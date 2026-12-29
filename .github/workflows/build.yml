@@ -23,7 +23,7 @@ jobs:
     name: Every file has PixelR's note
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/headers.py --check
 
   windows:
@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
       - name: Build the tests
         run: cargo test --no-run --locked
