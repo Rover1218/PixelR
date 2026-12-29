@@ -16,6 +16,8 @@
 
 ### [⬇ Download](https://github.com/Rover1218/PixelR/releases) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions) · [Discord](https://discord.gg/HwNubv9J5U)
 
+![A PC hangs, three keys open the task manager, and it ends what hangs; files are found while one types; a map shows what fills the drive; and a file goes to a friend far away with a code](docs/pictures/film.webp)
+
 </div>
 
 > [!WARNING]
