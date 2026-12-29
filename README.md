@@ -66,6 +66,103 @@ they give you Windows' own back.
 
 All pictures show made-up files and programs.
 
+## Everything it can do
+
+<details>
+<summary><b>Files</b>: the whole list</summary>
+
+- Tabs that can be moved and pulled out into a window, and that come back next time
+- Two panes, a preview with pictures, text, films and music
+- List or pictures, grouped by day, kind, size, letter or colour; each folder keeps its own
+- Undo and redo, also for moving, renaming and deleting
+- Rename many files at once by a pattern
+- Pinned folders, a terminal here, new empty file
+- Search over all drives, narrowed by kind, size, day or colour
+- Picture map of a drive, folder sizes, duplicates compared byte for byte
+- Colour tags that stay when a file is renamed or moved
+- Compare two folders and copy what is new
+- Convert pictures to JPG, PNG, TIFF or BMP
+- Says which app holds a file that can't be moved or deleted
+- Archives: look inside, pack, unpack, add to and delete from a ZIP, passwords, parts
+- Unpack an archive and free its room at the same time, where the drive is nearly full
+- Send files to a phone or PC on the same network, or to someone far away with a code
+- FTP and FTPS servers, Google Drive, OneDrive, Dropbox, Box and pCloud
+- Phones, network computers, drag and drop in and out
+
+</details>
+
+<details>
+<summary><b>Task Manager</b>: the whole list</summary>
+
+- Always ready: it waits out of sight, and opens when the PC is stuck
+- Apps and processes as a list or a tree, with the columns you choose
+- End, force, end with all it started, pause, restart Explorer, run something new
+- Network speed of each app
+- Rules that stay: priority, processors and efficiency mode for an app
+- Threads and libraries of a process, and every file and connection it has open
+- Pull the aim onto a window to find its process
+- Marks apps that may be leaking memory
+- Processor, memory, every disk, network, graphics card and NPU by itself, with graphs
+- Temperatures, where they can be read without a driver
+- 24 hours and 30 days of history, and who was busy at a moment
+- Which app talks to whom, on which port
+- Which app holds which file: drop a file on the window
+- Startup, services and scheduled tasks: switch, start, stop, run now
+- Health, warmth and hours of each drive
+
+</details>
+
+<details>
+<summary><b>Both</b></summary>
+
+- 20 languages, light and dark, screen readers
+- Can stand in for Windows' Explorer and Task Manager, and gives them back
+- Installs without an administrator, or runs from a folder
+
+</details>
+
+## Shortcuts
+
+**Anywhere in Windows**
+
+| Keys | What they do |
+|---|---|
+| **Ctrl+Alt+Esc** | opens the task manager, also when the PC is stuck (while *Keep counting in the background* is on) |
+| **Ctrl+Shift+Esc** | the same, once *Replace Task Manager* is on |
+
+**In PixelR Files**
+
+| Keys | What they do |
+|---|---|
+| **F7** | two panes, on and off |
+| **F6** or **Tab** | to the other pane |
+| **Ctrl+P** or **Space** | the preview, on and off |
+| **Ctrl+T**, **Ctrl+W** | new tab, close the tab |
+| **Ctrl+Tab**, **Ctrl+1** to **9** | the next tab, or that one |
+| just type, or **Ctrl+F** | search |
+| **Ctrl+L** or **Alt+D** | type an address |
+| **Ctrl+C**, **Ctrl+X**, **Ctrl+V** | copy, cut, paste |
+| **Ctrl+A** | choose all |
+| **Ctrl+Z**, **Ctrl+Y** | undo, redo |
+| **Ctrl+Shift+N** | new folder |
+| **Ctrl+G** | pictures or a list |
+| **Ctrl+H** | show or hide hidden files |
+| **F2**, **F5** | rename (several at once too), refresh |
+| **Delete**, **Shift+Delete** | to the Recycle Bin, or for good |
+| **Enter**, **Backspace** | open, up |
+| **Alt+←**, **Alt+→**, **Alt+↑** | back, forward, up |
+| **Shift+F10** or **Shift+right-click** | Windows' own menu |
+
+**In PixelR Task Manager**
+
+| Keys | What they do |
+|---|---|
+| just type, or **Ctrl+F** | find an app or a PID |
+| **Ctrl+1** to **9**, **Ctrl+Tab** | the pages |
+| **Ctrl+N** | run something |
+| **Delete**, **Shift+Delete** | end the task, or end it at once |
+| **Enter**, **Esc** | open a process, go back |
+
 ## How fast is it?
 
 Measured on one laptop with 12 logical processors, in December 2026. Yours will
