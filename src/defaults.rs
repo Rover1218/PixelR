@@ -290,7 +290,7 @@ pub fn own_program() -> Option<PathBuf> {
     own().read(OWN, PROGRAM).filter(|p| !p.is_empty()).map(PathBuf::from)
 }
 
-fn note_own_program(exe: &Path) {
+pub fn note_own_program(exe: &Path) {
     if own_program().is_some_and(|p| same(&p, exe)) || stand_in::is_it(exe) {
         return;
     }
@@ -489,12 +489,12 @@ pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
                 stand_in::take_away();
                 return Ok(());
             }
-            note_own_program(&exe);
-            let copy = stand_in::put(&exe).map_err(|e| e.to_string())?;
+            // Whose it is was said by who asked: this may be another user's account.
+            let copy = stand_in::put().map_err(|e| e.to_string())?;
             set_tasks(&stand_ins(), &copy, true)
         }
         What::Tasks => {
-            // The administrator may be somebody else: this is the user's to say.
+            // The administrator may be somebody else, so it is said here.
             if on {
                 note_own_program(&exe);
             }

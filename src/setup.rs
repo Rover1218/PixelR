@@ -195,8 +195,9 @@ pub fn install() -> Result<(), String> {
         return Err(STILL_OPEN.into());
     }
     let program = spots.fill(&exe)?;
-    // What opened in another copy opens in this one now.
+    // What opened in another copy opens in this one now, Task Manager too.
     autostart::lead(&program);
+    defaults::note_own_program(&program);
     if let Err(e) = defaults::lead_folders(&program) {
         crate::log::debug(&format!("folders still open in another PixelR: {e}"));
     }

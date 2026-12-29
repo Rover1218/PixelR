@@ -130,6 +130,10 @@ const MARK: usize = 0x5049_5850;
 
 /// Starts the program again for something else.
 pub fn another(role: Role, begin: &Begin) {
+    // With an administrator's rights nothing of the user's is opened.
+    if crate::stand_in::is_alone() {
+        return;
+    }
     if let Err(e) = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(begin.args(role)).spawn()) {
         crate::log::debug(&format!("the other window didn't open: {e}"));
     }

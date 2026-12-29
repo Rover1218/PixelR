@@ -11,11 +11,12 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-/// Where everything is kept: `data`, next to the program. Nothing can be kept
-/// beside the one in Program Files.
+/// Where everything is kept: `data`, next to the program. A user can't keep
+/// anything beside the one in Program Files; an administrator keeps it there.
 pub fn data_dir() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     if crate::stand_in::is_it(&exe)
+        && !crate::stand_in::is_alone()
         && let Some(own) = std::env::var_os("LOCALAPPDATA")
     {
         return PathBuf::from(own).join(r"PixelR\data");

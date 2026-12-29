@@ -297,6 +297,20 @@ fn time_of(t: zip::DateTime) -> Option<SystemTime> {
     SystemTime::UNIX_EPOCH.checked_add(std::time::Duration::from_nanos(ticks.checked_mul(100)?))
 }
 
+/// Whether the note may lead there. It came with the archive, so it may be
+/// somebody else's: only a real folder beside the archive, or in the one that
+/// was chosen, with no way around in its path.
+fn may_go_on_in(root: &Path, archive: &Path, dir: &Path) -> bool {
+    use std::path::{Component, Prefix};
+    let plain = root.components().all(|c| match c {
+        Component::Normal(_) | Component::RootDir => true,
+        Component::Prefix(p) => matches!(p.kind(), Prefix::Disk(_) | Prefix::UNC(..)),
+        _ => false,
+    });
+    let beside = root.parent().is_some_and(|p| p == dir || Some(p) == archive.parent());
+    plain && beside && std::fs::symlink_metadata(super::folder::long(root)).is_ok_and(|m| m.is_dir() && !m.is_symlink())
+}
+
 /// Unpacks into `dir` and uses the archive up. Returns what is there now. When
 /// it fails or is stopped, what is out stays, and so does the rest of the
 /// archive.
@@ -317,9 +331,7 @@ pub fn unpack(archive: &Path, dir: &Path, password: Option<&str>, progress: &Pro
     book.set_len(before.as_ref().map_or(0, |b| b.len))?;
     book.seek(io::SeekFrom::End(0))?;
     let root = match before {
-        // The number of a drive's own folder is no secret, so one that says that
-        // isn't ours; neither is a link that leads elsewhere.
-        Some(b) if b.id != 0 && b.root.parent().is_some() && std::fs::symlink_metadata(super::folder::long(&b.root)).is_ok_and(|m| m.is_dir() && !m.is_symlink()) && journal::id_of(&b.root) == Some(b.id) => b.root,
+        Some(b) if b.id != 0 && may_go_on_in(&b.root, archive, dir) && journal::id_of(&b.root) == Some(b.id) => b.root,
         _ => {
             let root = archive::unused(dir, &archive::stem(archive), "");
             std::fs::create_dir(&root)?;
@@ -478,6 +490,21 @@ mod tests {
 
     fn room_of(file: &Path) -> u64 {
         u64::from(unsafe { GetCompressedFileSizeW(&HSTRING::from(file), None) })
+    }
+
+    #[test]
+    fn a_note_from_somebody_else_leads_nowhere_else() {
+        let dir = TestDir::new("eat note");
+        let (archive, own, inner) = (dir.0.join("a.zip"), dir.0.join("a"), dir.0.join("a").join("b"));
+        std::fs::create_dir_all(&inner).unwrap();
+        assert!(may_go_on_in(&own, &archive, &dir.0) && may_go_on_in(&own, Path::new(r"D:\x.zip"), &dir.0));
+        for bad in [PathBuf::from(r"C:\"), inner.join(".."), own.join(".."), inner, dir.0.clone(), PathBuf::from(r"\\.\C:\"), PathBuf::from("a")] {
+            assert!(!may_go_on_in(&bad, &archive, &dir.0), "{}", bad.display());
+        }
+        // A link in its place.
+        let link = dir.0.join("link");
+        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&link).arg(&own).stdout(std::process::Stdio::null()).status().unwrap().success());
+        assert!(!may_go_on_in(&link, &archive, &dir.0));
     }
 
     #[test]
