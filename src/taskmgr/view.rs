@@ -875,6 +875,7 @@ impl View {
                 self.sending = None;
                 return Want::StopSending;
             }
+            Hit::Peek(PeekHit::Close) => return self.file_cmd(files::Cmd::Preview),
             Hit::Peek(PeekHit::Play) => return Want::Play,
             Hit::Peek(PeekHit::Mute) => return Want::Mute,
             Hit::Peek(PeekHit::Seek(r)) => return self.ptr.at.map_or(Want::Nothing, |at| Want::Seek(((at.0 - r.x) / r.w.max(1.0)).clamp(0.0, 1.0))),

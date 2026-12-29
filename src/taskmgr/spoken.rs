@@ -73,6 +73,7 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         Hit::ClearSearch => (Kind::Button, "Clear the search"),
         Hit::Fold(_) | Hit::FoldNode(_) => (Kind::Button, "Open or close"),
         Hit::Back => (Kind::Button, "Back"),
+        Hit::Peek(PeekHit::Close) => (Kind::Button, "Close"),
         Hit::Peek(PeekHit::Play) => (Kind::Button, "Play or pause"),
         Hit::Peek(PeekHit::Mute) => (Kind::Button, "Sound on or off"),
         Hit::Peek(PeekHit::Seek(_)) => return None,

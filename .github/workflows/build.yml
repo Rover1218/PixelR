@@ -31,12 +31,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      # The usual one has a shortened name in it (RUNNER~1).
-      TEMP: D:\a\_temp
-      TMP: D:\a\_temp
+      # The usual one has a shortened name in it (RUNNER~1), and D: keeps no
+      # journal of what changes.
+      TEMP: C:\pixelr-tests
+      TMP: C:\pixelr-tests
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
+      - run: mkdir C:\pixelr-tests
       - name: Build the tests
         run: cargo test --no-run --locked
       - name: Run them

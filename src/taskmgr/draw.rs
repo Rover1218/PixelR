@@ -1022,6 +1022,50 @@ pub mod tests {
         assert_eq!((v.click(Hit::StopShare), v.shared.is_none()), (crate::taskmgr::view::Want::StopShare, true));
     }
 
+    /// In a narrow window the button that turns the second pane off was gone, and
+    /// others ran into that pane.
+    #[test]
+    fn picture_two_panes_in_a_narrow_window() {
+        use crate::files::draw::{FileHit, PeekHit};
+        use crate::files::view::{Cmd, tests::listing};
+        for w in [640.0, 727.0, 800.0, 960.0, 1200.0, 1600.0] {
+            let mut v = made_up((w, 650.0));
+            v.role = Role::Files;
+            v.click(Hit::Page(Page::Files));
+            let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+            v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
+            v.file_cmd(Cmd::TwoPanes);
+            v.click(Hit::File(FileHit::Row(1)));
+            let hits = picture(&format!("narrow-{w}"), &v, false);
+            let (here, there, _) = v.panes();
+            let there = there.unwrap_or_else(|| panic!("{w}: there is a second pane"));
+            let buttons = |inside: RectF, of: &dyn Fn(&Hit) -> bool| {
+                let all: Vec<RectF> = hits.iter().filter(|h| of(&h.1)).map(|h| h.0).filter(|r| r.y > 88.0 && r.y < 125.0 && r.h < 40.0).collect();
+                assert!(all.len() > 1, "{w}: {}", all.len());
+                for (i, a) in all.iter().enumerate() {
+                    assert!(a.x >= inside.x - 0.5 && a.right() <= inside.right() + 0.5, "{w}: {a:?} in {inside:?}");
+                    assert!(all[i + 1..].iter().all(|b| a.right() <= b.x + 0.5 || b.right() <= a.x + 0.5), "{w}: {a:?}");
+                }
+            };
+            buttons(here, &|h| matches!(h, Hit::File(FileHit::Cmd(_) | FileHit::Panel(_))));
+            buttons(there, &|h| matches!(h, Hit::Other(FileHit::Cmd(_) | FileHit::Panel(_))));
+            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::TwoPanes))), "{w}: the way back");
+            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::SendAway))), "{w}");
+            // The same for the preview, which has a way out of its own as well.
+            v.file_cmd(Cmd::TwoPanes);
+            v.file_cmd(Cmd::Preview);
+            let hits = picture(&format!("narrow-preview-{w}"), &v, true);
+            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::TwoPanes))), "{w}");
+            if v.files.preview {
+                assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::Preview))), "{w}: the way out");
+                if hits.iter().any(|h| h.1 == Hit::Peek(PeekHit::Close)) {
+                    v.click(Hit::Peek(PeekHit::Close));
+                    assert!(!v.files.preview, "{w}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn picture_sending_to_somebody_far_away() {
         use crate::files::archive::Progress;

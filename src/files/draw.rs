@@ -511,6 +511,9 @@ fn dots(p: &mut Painter, a: &Around, x: f32, y: f32, on: Option<Tag>, hit: impl 
     }
 }
 
+/// A button without words, and the room beside it.
+const COMMAND_W: f32 = 34.0;
+
 fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let chosen = f.chosen();
     let any = !chosen.is_empty();
@@ -536,9 +539,21 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         all.push(('\u{E8B7}', "Unzip", Cmd::Unpack, true));
     }
     let st = TextStyle { size: 13.0, ..TextStyle::default() };
+    // In a narrow pane the words go first, then what the right-click menu has too.
+    let wide = |p: &Painter, label: &str, words: bool| if label.is_empty() || !words { 34.0 } else { 34.0 + p.text_width(label, &st).ceil() + 10.0 };
+    let needs = |p: &Painter, all: &[(char, &str, Cmd, bool)], words: bool| all.iter().map(|a| wide(p, a.1, words) + 2.0).sum::<f32>();
+    // What is on can be turned off again: the second pane, and the preview.
+    let room = c.w - COMMAND_W * if f.preview { 2.0 } else { 1.0 } - 4.0;
+    let words = needs(p, &all, true) <= room;
+    for spare in [Cmd::NewFile, Cmd::Rename, Cmd::Cut, Cmd::Pack(Kind::Zip), Cmd::Paste, Cmd::Copy, Cmd::Recycle, Cmd::Unpack, Cmd::NewFolder] {
+        if needs(p, &all, words) > room {
+            all.retain(|a| a.2 != spare);
+        }
+    }
     let mut x = c.x;
     for (glyph, label, cmd, works) in all {
-        let w = if label.is_empty() { 34.0 } else { 34.0 + p.text_width(label, &st).ceil() + 10.0 };
+        let label = if words { label } else { "" };
+        let w = wide(p, label, words);
         let r = RectF { x, y: CMD_Y, w, h: BUTTON_H };
         p.round_rect(r, R_CONTROL, line_fill(false, if works { a.ptr.look(r) } else { Look::Idle }));
         let colour = if works { ink() } else { faint(0x50) };
@@ -553,16 +568,16 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
     if f.typed.trim().is_empty() {
         let mut right = c.right();
         let shows = FileHit::Panel(Panel::Style);
-        let all = [('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), false), ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview), ('\u{F168}', shows, f.panel == Some(Panel::Style)), ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid()), ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized), ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false)];
+        let all = [('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), a.two), ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview), ('\u{F168}', shows, f.panel == Some(Panel::Style)), ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid()), ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized), ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false)];
         for (glyph, hit, on) in all {
             let r = RectF { x: right - 32.0, y: CMD_Y, w: 32.0, h: BUTTON_H };
-            if r.x < x + 4.0 {
+            if r.x < x + 1.0 {
                 break;
             }
             p.round_rect(r, R_CONTROL, line_fill(on, a.ptr.look(r)));
             p.icon(glyph, r, 15.0, if on { p.theme.accent } else { ink() });
             hits.push((r, hit));
-            right -= 34.0;
+            right -= COMMAND_W;
         }
     } else {
         let at = segments(p, a.ptr, c.right(), CMD_Y + BUTTON_H / 2.0, &["This folder", "All drives"], usize::from(f.everywhere));
@@ -1167,6 +1182,8 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
 /// What can be pressed in the preview.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum PeekHit {
+    /// No preview any more.
+    Close,
     Play,
     Mute,
     /// The line of its length.
@@ -1235,10 +1252,14 @@ pub fn draw_peek(p: &mut Painter, r: RectF, peek: Option<&Peek>, picture: Option
     card(p, RectF { y: 14.0, h: r.h - 28.0, ..r });
     let inner = peek_room(r);
     let small = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    let x = RectF { x: r.right() - 34.0, y: 20.0, w: 28.0, h: 28.0 };
+    p.round_rect(x, R_CONTROL, line_fill(false, ptr.look(x)));
+    p.icon('\u{E711}', x, 10.0, faint(0xC8));
+    hits.push((x, PeekHit::Close));
     let Some(peek) = peek else {
-        return p.text("Choose a file to see it here", RectF { h: 60.0, ..inner }, &TextStyle { align: Align::Center, ..small });
+        return p.text("Choose a file to see it here", RectF { y: inner.y + 24.0, h: 60.0, ..inner }, &TextStyle { align: Align::Center, ..small });
     };
-    p.name(&peek.name, RectF { h: 22.0, ..inner }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+    p.name(&peek.name, RectF { h: 22.0, w: inner.w - 24.0, ..inner }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
     let mut y = inner.y + 24.0;
     for fact in &peek.facts {
         p.text(fact, RectF { y, h: 17.0, ..inner }, &small);
