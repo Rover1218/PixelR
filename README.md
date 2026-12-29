@@ -11,9 +11,10 @@
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 ![Windows 11 and 10](https://img.shields.io/badge/Windows-11%20%7C%2010%20%C2%B7%20x64-0078D4)
 ![20 languages](https://img.shields.io/badge/languages-20-7C3AED)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/HwNubv9J5U)
 ![Being built right now](https://img.shields.io/badge/status-being%20built%20right%20now-F59E0B)
 
-### [⬇ Download](https://github.com/Rover1218/PixelR/releases) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions)
+### [⬇ Download](https://github.com/Rover1218/PixelR/releases) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions) · [Discord](https://discord.gg/HwNubv9J5U)
 
 </div>
 
@@ -65,6 +66,8 @@ they give you Windows' own back.
 </table>
 
 All pictures show made-up files and programs.
+
+<a href="https://discord.gg/HwNubv9J5U"><img src="docs/pictures/discord.webp" alt="Join our Discord: get help, tell us your idea, and build PixelR with us"></a>
 
 ## Everything it can do
 
@@ -201,6 +204,8 @@ cargo build --release
 You need [Rust](https://rustup.rs) and the Visual Studio C++ build tools.
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to help, and
 [docs/how-it-works.md](docs/how-it-works.md) how the code is put together.
+
+Want to help, or stuck somewhere? Come and talk to us on [Discord](https://discord.gg/HwNubv9J5U).
 
 ## Built something with PixelR?
 

@@ -9,7 +9,8 @@ ask before you start on something big.
 - **Found a bug?** [Open an issue](https://github.com/Rover1218/PixelR/issues/new/choose)
   with what you did, what happened, and your Windows version.
 - **Have an idea or a question?** Start a
-  [discussion](https://github.com/Rover1218/PixelR/discussions) first.
+  [discussion](https://github.com/Rover1218/PixelR/discussions) first, or talk to us
+  on [Discord](https://discord.gg/HwNubv9J5U).
 - **Found a security problem?** Don't open an issue; see [SECURITY.md](SECURITY.md).
 
 ## Building

@@ -7,6 +7,9 @@ contact_links:
   - name: Ask a question
     url: https://github.com/Rover1218/PixelR/discussions/categories/q-a
     about: How do I...? Questions and help from the community.
+  - name: Talk to us on Discord
+    url: https://discord.gg/HwNubv9J5U
+    about: Quick questions, ideas, and help with PixelR.
   - name: Read the wiki
     url: https://github.com/Rover1218/PixelR/wiki
     about: How everything works, page by page.
