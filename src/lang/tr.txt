@@ -1,0 +1,668 @@
+Processes	İşlemler
+Performance	Performans
+History	Geçmiş
+Connections	Bağlantılar
+In use	Kullanımda
+Startup	Başlangıç
+Services	Hizmetler
+Scheduled	Zamanlanmış
+Disks	Diskler
+Disk @	Disk @
+Settings	Ayarlar
+Files	Dosyalar
+Task Manager	Görev Yöneticisi
+Home	Giriş
+Desktop	Masaüstü
+Downloads	İndirilenler
+Documents	Belgeler
+Pictures	Resimler
+Videos	Videolar
+Music	Müzik
+Network	Ağ
+Folders	Klasörler
+Drives	Sürücüler
+New	Yeni
+Zip	Sıkıştır
+Unzip	Ayıkla
+Search	Ara
+Name	Ad
+Modified	Değiştirme
+Added	Eklenme
+Size	Boyut
+Kind	Tür
+In	Konum
+Folder	Klasör
+File	Dosya
+@ file	@ dosyası
+Today	Bugün
+Yesterday	Dün
+Last # days	Son # gün
+Older	Daha eski
+This folder	Bu klasör
+All drives	Tüm sürücüler
+Open	Aç
+Cut	Kes
+Copy	Kopyala
+Paste	Yapıştır
+Undo	Geri al
+Refresh	Yenile
+Rename	Ad değiştir
+Rename all…	Toplu ad değiştir…
+Delete	Sil
+New folder	Yeni klasör
+Select all	Tümünü seç
+As a list	Liste olarak
+As pictures	Resim olarak
+Preview	Önizleme
+Folder sizes	Klasör boyutları
+Without folder sizes	Klasör boyutları olmadan
+Two panes	İki bölme
+Compare two folders	İki klasörü karşılaştır
+Stop comparing	Karşılaştırmayı bitir
+Hide hidden files	Gizli dosyaları gizle
+Show hidden files	Gizli dosyaları göster
+More options…	Diğer seçenekler…
+Pack as ZIP	ZIP oluştur
+Pack as 7z	7z oluştur
+Pack…	Sıkıştır…
+Pack	Sıkıştır
+Unpack	Ayıkla
+Unpack here	Buraya ayıkla
+Unpack this	Bunu ayıkla
+Unpack all of it	Tümünü ayıkla
+Copy to the other pane	Diğer bölmeye kopyala
+Move to the other pane	Diğer bölmeye taşı
+Convert…	Dönüştür…
+Convert	Dönüştür
+What is using it?	Bunu ne kullanıyor?
+Copy path	Yolu kopyala
+What fills it?	Neyle dolu?
+# item	# öğe
+# items	# öğe
+# chosen	# seçili
+# chosen, #	# seçili, #
+# so far	şu ana dek #
+# used	# dolu
+# free	# boş
+Stop	Durdur
+Choose a file to see it here	Burada görmek için bir dosya seçin
+Searching all drives…	Tüm sürücülerde aranıyor…
+Nothing is called @	@ adında bir şey yok
+This folder is empty	Bu klasör boş
+Still reading your drives, only this once: # names so far	Sürücüleriniz hâlâ okunuyor, yalnızca bu seferlik: şu ana dek # ad
+Not found yet. Still reading your drives, only this once: # names so far	Henüz bulunamadı. Sürücüleriniz hâlâ okunuyor, yalnızca bu seferlik: şu ana dek # ad
+only here	yalnız burada
+newer	daha yeni
+older	daha eski
+different	farklı
+# only here	# yalnız burada
+# newer	# daha yeni
+# older	# daha eski
+# different	# farklı
+Comparing…	Karşılaştırılıyor…
+Both have the same	İkisi de aynı
+Choose what is new here	Burada yeni olanları seç
+Open the folder to compare with in one of the two.	Karşılaştırılacak klasörü iki bölmeden birinde açın.
+Packing @	Sıkıştırılıyor: @
+Unpacking @	Ayıklanıyor: @
+Copying # files	# dosya kopyalanıyor
+Deleting @	Siliniyor: @
+Deleting # things	# öğe siliniyor
+Converting # picture	# resim dönüştürülüyor
+Converting # pictures	# resim dönüştürülüyor
+One thing after the other: something else is still being done.	Sırayla: Başka bir iş hâlâ sürüyor.
+Cancel	İptal
+Make it	Oluştur
+New names	Yeni adlar
+Delete for good?	Kalıcı olarak silinsin mi?
+It won't be in the Recycle Bin. This can't be undone.	Geri Dönüşüm Kutusu'na gitmez. Bu işlem geri alınamaz.
+This archive needs a password	Bu arşiv için parola gerekiyor
+Format	Biçim
+Longest side	En uzun kenar
+As it is	Olduğu gibi
+# new picture beside the old one	Eskisinin yanına # yeni resim
+# new pictures beside the old ones	Eskilerinin yanına # yeni resim
+Squeeze	Sıkıştırma
+Not at all	Yok
+Fast	Hızlı
+Smallest	En küçük
+Password	Parola
+None	Yok
+Parts of	Parça boyutu
+One piece	Tek parça
+Passwords and parts go with ZIP and 7z.	Parola ve parçalar yalnızca ZIP ve 7z ile kullanılabilir.
+# counts, ### with zeros, * is the old name, old > new replaces	# sayar, ### sıfırlarla, * eski addır, eski > yeni değiştirir
+Type the password.	Parolayı yazın.
+It needs a name.	Bir ad gerekiyor.
+A name can't have any of these: < > : " / \ | ? *	Bir adda şunlar olamaz: < > : " / \ | ? *
+A name can't end with a dot or a space.	Bir ad nokta veya boşlukla bitemez.
+Type a name: # counts, * is the old name.	Bir ad yazın: # sayar, * eski addır.
+Type what is to be replaced before the arrow.	Neyin değiştirileceğini oktan önce yazın.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP parolasında yalnızca İngilizce harfler, rakamlar ve işaretler olabilir. 7z hepsini kabul eder.
+This archive needs a password.	Bu arşiv için parola gerekiyor.
+That isn't the password.	Parola doğru değil.
+There isn't enough room on the drive.	Sürücüde yeterli yer yok.
+Packing failed.	Sıkıştırılamadı.
+This isn't an archive, or it is damaged.	Bu bir arşiv değil veya bozuk.
+Windows has no menu for this.	Windows'ta bunun için bir menü yok.
+Windows doesn't know @.	Windows @ öğesini tanımıyor.
+There is no @.	@ yok.
+The preview needs a wider window.	Önizleme için daha geniş bir pencere gerekiyor.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	Windows, nokta veya boşlukla biten bir adla çalışamaz. Önce adını değiştirin.
+A name that ends with a dot or a space has to be renamed first.	Nokta veya boşlukla biten bir ad önce değiştirilmelidir.
+A whole drive can't be deleted here.	Bütün bir sürücü burada silinemez.
+Apps	Uygulamalar
+Tree	Ağaç
+Background	Arka plan
+Memory	Bellek
+Read/write	Okuma/yazma
+Measuring…	Ölçülüyor…
+# process	# işlem
+# processes	# işlem
+on for #	# süredir açık
+Find an app or a PID	Uygulama veya PID ara
+Find an app	Uygulama ara
+Find in this list	Bu listede ara
+Run new task	Yeni görev çalıştır
+Start Explorer	Explorer'ı başlat
+Restart Explorer	Explorer'ı yeniden başlat
+End task	Görevi sonlandır
+End process	İşlemi sonlandır
+End at once	Hemen sonlandır
+End with all it started	İşlem ağacını sonlandır
+Force	Zorla
+Force it	Zorla kapat
+Leave it	Vazgeç
+Show in folder	Klasörde göster
+What it has open	Açık tuttukları
+Ending @	Kapatılıyor: @
+It may be asking you something in its own window.	Kendi penceresinde size bir şey soruyor olabilir.
+Forcing it ends it at once. What isn't saved is lost.	Zorla kapatırsanız hemen sonlanır. Kaydedilmemiş olanlar kaybolur.
+Windows didn't allow it.	Windows buna izin vermedi.
+Windows needs this to run, so it can't be ended.	Windows'un çalışması için bu gerekli, bu yüzden sonlandırılamaz.
+It runs as administrator, so PixelR has to as well to end it.	Yönetici olarak çalışıyor. Sonlandırmak için PixelR de öyle çalışmalı.
+@ is still running	@ hâlâ çalışıyor
+@ can't be ended	@ sonlandırılamıyor
+Restart PixelR as administrator	PixelR'yi yönetici olarak yeniden başlat
+Priority	Öncelik
+Lowest	En düşük
+Low	Düşük
+Normal	Normal
+Raised	Normal üstü
+High	Yüksek
+Efficiency mode	Verimlilik modu
+Efficiency mode is on	Verimlilik modu açık
+Processors	İşlemciler
+All	Tümü
+# thing open	# açık öğe
+# things open	# açık öğe
+Windows doesn't tell how it was started.	Windows bunun nasıl başlatıldığını söylemiyor.
+Windows lets only an administrator see what this process has open.	Bu işlemin neleri açık tuttuğunu Windows yalnızca yöneticiye gösterir.
+Reading…	Okunuyor…
+Nothing here	Burada bir şey yok
+Nothing here has @ in it	Burada @ içeren bir şey yok
+App	Uygulama
+Port	Port
+With	Karşı taraf
+State	Durum
+Waits	Bekliyor
+Connected	Bağlı
+Closing	Kapanıyor
+Show process	İşlemi göster
+Cut it off	Bağlantıyı kes
+# connection or port	# bağlantı veya port
+# connections and ports	# bağlantı ve port
+What it holds	Açık tuttuğu
+Yours	Sizinkiler
+Everything	Her şey
+Program	Program
+Looking at every app…	Tüm uygulamalara bakılıyor…
+# thing is held	# öğe kullanımda
+# things are held	# öğe kullanımda
+drop a file here to ask about it alone	yalnızca birini sormak için dosyayı buraya bırakın
+# process of Windows can only be seen as administrator	# Windows işlemi yalnızca yönetici olarak görülebilir
+# processes of Windows can only be seen as administrator	# Windows işlemi yalnızca yönetici olarak görülebilir
+No app holds anything of yours	Hiçbir uygulama sizin bir şeyinizi açık tutmuyor
+Nobody has it open. Drop another file here.	Kimse bunu açık tutmuyor. Buraya başka bir dosya bırakın.
+On	Açık
+Off	Kapalı
+For	Kullanıcı
+You	Siz
+All users	Tümü
+Switch off	Devre dışı bırak
+Switch on	Etkinleştir
+# app starts with Windows	# uygulama Windows ile başlıyor
+# apps start with Windows	# uygulama Windows ile başlıyor
+Service	Hizmet
+Starts	Başlatma
+Runs	Çalışıyor
+Changing	Değişiyor
+Automatic	Otomatik
+By hand	El ile
+Start	Başlat
+# service	# hizmet
+# services	# hizmet
+Task	Görev
+Next time	Sonraki
+Last time	Önceki
+Went	Sonuç
+Well	İyi
+Not well	İyi değil
+Run it now	Şimdi çalıştır
+# task starts by itself	# görev kendiliğinden başlıyor
+# tasks start by themselves	# görev kendiliğinden başlıyor
+Only an administrator can do that. Services has a button that restarts PixelR as one.	Bunu yalnızca bir yönetici yapabilir. Hizmetler sayfasında PixelR'yi yönetici olarak yeniden başlatan bir düğme var.
+Drive	Sürücü
+Letters	Harfler
+Health	Sağlık
+Warm	Sıcaklık
+# drive	# sürücü
+# drives	# sürücü
+# left	# kaldı
+The last # days	Son # gün
+The last # days, counted since #	Son # gün, sayım başlangıcı: #
+# only. Click the bar again for all # days	Yalnızca #. Tüm günler (#) için çubuğa yeniden tıklayın
+Processor time	İşlemci süresi
+Processor time a day	Günlük işlemci süresi
+Read and written	Okunan ve yazılan
+Read and written a day	Günlük okunan ve yazılan
+Network a day	Günlük ağ kullanımı
+all apps	tüm uygulamalar
+#: the whole processor was busy for an hour	#: işlemcinin tamamı bir saat boyunca meşguldü
+PixelR keeps counting in the background, from sign-in on.	PixelR, oturum açılmasından itibaren arka planda saymayı sürdürür.
+PixelR only counts while it is open, so days without it stay thin.	PixelR yalnızca açıkken sayar, bu yüzden onsuz günler neredeyse boş kalır.
+Keep counting in the background	Arka planda saymayı sürdür
+Asking Windows…	Windows'a soruluyor…
+Nothing was counted on this day	Bu gün hiçbir şey sayılmadı
+Not known by app	Uygulaması bilinmiyor
+Live	Canlı
+# hours	# saat
+# days	# gün
+# seconds	# saniye
+now	şimdi
+today	bugün
+# ago	# önce
+on average	ortalama
+% in use	% kullanım
+% in use, each of # processors, # seconds	% kullanım, # işlemcinin her biri, # saniye
+% in use, the busiest card	% kullanım, en yoğun kart
+% of the time busy	% etkin süre
+Together	Birlikte
+Each	Ayrı ayrı
+Speed	Hız
+Threads	İş parçacığı
+Handles	Tanıtıcılar
+On for	Çalışma süresi
+On for #	# süredir açık
+Thermals	Sıcaklıklar
+Processor	İşlemci
+Inside the PC, @	Bilgisayarın içi, @
+The PC's own sensor	Bilgisayarın kendi sensörü
+The PC's own sensor, on average	Bilgisayarın kendi sensörü, ortalama
+It is a part of the processor: as warm as that, with no sensor of its own to read.	İşlemcinin bir parçasıdır: onun kadar sıcaktır, okunabilecek kendi sensörü yoktur.
+As the processor	İşlemci kadar
+Its hottest sensor	En sıcak sensörü
+Disk @, warmest spot	Disk @, en sıcak nokta
+Disk #, warmest spot	Disk #, en sıcak nokta
+Lowest and highest since this window opened	Bu pencere açıldığından beri en düşük ve en yüksek
+Warmest now	Şu an en sıcak
+Processor uses	İşlemci tüketimi
+Its cores use	Çekirdek tüketimi
+Slowed down by heat	Isı nedeniyle yavaşladı
+Sensor	Sensör
+Now	Şimdi
+Highest	En yüksek
+Limit	Sınır
+Fine	Normal
+Quite warm	Oldukça sıcak
+Too hot	Çok sıcak
+Rests	Uykuda
+at most	en çok
+It rests. PixelR doesn't wake it only to ask how warm it is.	Kart uykuda. PixelR yalnızca sıcaklığını sormak için onu uyandırmaz.
+This PC doesn't tell how warm it is.	Bu bilgisayar ne kadar sıcak olduğunu bildirmiyor.
+Ending them…	Kapatılıyor…
+They may be asking you something in their own windows.	Kendi pencerelerinde size bir şey soruyor olabilirler.
+Some are still running	Bazıları hâlâ çalışıyor
+Forcing ends them at once. What isn't saved is lost.	Zorla kapatırsanız hemen sonlanırlar. Kaydedilmemiş olanlar kaybolur.
+They can't be ended	Bunlar sonlandırılamaz
+End all	Tümünü kapat
+End with all they started	İşlem ağaçlarını sonlandır
+# of them can be ended	Bunlardan # tanesi sonlandırılabilir
+Choose all	Tümünü seç
+and # more	ve # tane daha
+Move to %1	%1 konumuna taşı
+Copy to %1	%1 konumuna kopyala
+See who holds it	Neyin kullandığını gör
+still asking about Windows' own services	Windows'un kendi hizmetlerine hâlâ soruluyor
+there is too much in it to ask all of Windows' own services	içinde Windows'un tüm hizmetlerine sorulamayacak kadar çok şey var
+Temperature	Sıcaklık
+Fan	Fan
+Power	Güç
+Base speed	Temel hız
+Sockets	Yuvalar
+Cores	Çekirdekler
+Logical processors	Mantıksal işlemciler
+Virtualization	Sanallaştırma
+Available	Kullanılabilir
+Committed	Kaydedilen
+Cached	Önbellekte
+Compressed	Sıkıştırılan
+Paged pool	Sayfalı havuz
+Non-paged pool	Sayfasız havuz
+Programs  #	Programlar  #
+Modified  #	Değiştirilen  #
+Standby  #	Bekleme  #
+Free  #	Boş  #
+Slots used	Dolu yuvalar
+Form factor	Form faktörü
+Modules	Modüller
+Made by	Üretici
+Hardware keeps	Donanıma ayrılan
+Page file	Disk belleği
+# of #	# / #
+Active time	Etkin süre
+Read speed	Okuma hızı
+Write speed	Yazma hızı
+Reads a second	Saniyede okuma
+Writes a second	Saniyede yazma
+Response time	Yanıt süresi
+Waiting	Beklemede
+Read and written a second	Saniyede okunan ve yazılan
+read	okunan
+written	yazılan
+Capacity	Kapasite
+Formatted	Biçimlenmiş
+Free	Boş
+System disk	Sistem diski
+Model	Model
+Yes	Evet
+No	Hayır
+Not known	Bilinmiyor
+Send	Gönderme
+Receive	Alma
+Sent so far	Toplam gönderilen
+Received so far	Toplam alınan
+Received and sent a second	Saniyede alınan ve gönderilen
+received	alınan
+sent	gönderilen
+Link speed	Bağlantı hızı
+Signal	Sinyal
+Gateway	Ağ geçidi
+Physical address	Fiziksel adres
+Driver	Sürücü
+Driver from	Sürücü tarihi
+Place	Konum
+Own memory	Kendi belleği
+Own memory in use	Kullanılan kendi belleği
+Borrowed memory	Ödünç bellek
+Memory borrowed from the PC	Bilgisayardan ödünç alınan bellek
+May borrow	Ödünç alabilir
+Memory speed	Bellek hızı
+Video decode	Video çözme
+Video encode	Video kodlama
+Video processing	Video işleme
+Busiest on #	En yoğun: #
+Nobody counted then.	O sırada kimse saymadı.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	Henüz bir şey sayılmadı. PixelR açıkken dakikada bir sayar; Geçmiş sayfasından sürekli sayması sağlanabilir.
+Each can be turned off again, and Windows is as it was.	Her biri yeniden kapatılabilir ve Windows eski hâline döner.
+Open folders in PixelR	Klasörleri PixelR'de aç
+Folders, drives and Win+E open here, not in File Explorer.	Klasörler, sürücüler ve Win+E, Dosya Gezgini yerine burada açılır.
+Replace Task Manager	Görev Yöneticisi'nin yerine geç
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc de dahil, tüm kullanıcılar için. Windows önce size sorar.
+The # days have no gaps, and an icon sits by the clock.	Son # günde boşluk kalmaz ve saatin yanında bir simge durur.
+Open with the tabs from last time	Son açık sekmelerle aç
+Folders and both panes come back as you left them.	Klasörler ve iki bölme, bıraktığınız gibi geri gelir.
+Language	Dil
+Names of files and programs stay as they are.	Dosya ve program adları olduğu gibi kalır.
+New file	Yeni dosya
+Redo	Yinele
+Open in Terminal	Terminal'de aç
+Pin to the sidebar	Kenar çubuğuna sabitle
+Take out of the sidebar	Kenar çubuğundan kaldır
+Open in a new tab	Yeni sekmede aç
+There is one with this name already.	Bu adda bir öğe zaten var.
+Pause	Duraklat
+Go on	Sürdür
+Paused	Duraklatıldı
+May be leaking	Sızıntı olabilir
+Columns	Sütunlar
+Thread	İş parçacığı
+Begins in	Başladığı yer
+Time	Süre
+Module	Modül
+Where	Konum
+Ready	Hazır
+Ended	Sonlandı
+# threads	# iş parçacığı
+# thread	# iş parçacığı
+# modules	# modül
+# module	# modül
+One of the things this process does at the same time	Bu işlemin aynı anda yaptığı işlerden biri
+Always for this app: whenever it starts it gets what is set here	Bu uygulama için her zaman: her başladığında burada ayarlananı alır
+Let go over a window to find its process	İşlemini bulmak için bir pencerenin üzerinde bırakın
+Pull this onto a window to find its process	İşlemini bulmak için bunu bir pencerenin üzerine sürükleyin
+This window is of @	Bu pencerenin sahibi: @
+Start again	Yeniden başlat
+Late	Gecikmeli
+Its memory only grows: from # to # in ten minutes. It may be leaking.	Belleği sürekli büyüyor: on dakika önce # idi, şimdi #. Sızıntı olabilir.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	Giderek daha çok şey açıyor: on dakika önce # idi, şimdi # tanıtıcı. Sızıntı olabilir.
+Windows keeps this name for itself.	Windows bu adı kendine ayırıyor.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	Kapalı, bir şey ona ihtiyaç duysa bile hiç başlamayacağı anlamına gelir. Eminseniz Kapalı düğmesine bir kez daha basın.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	PixelR açıkken bu uygulama için her zaman. Arka planda sayım (Ayarlar) açıksa her an
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	Klasörler, sürücüler, Bu bilgisayar, Win+E ve görev çubuğundaki Dosya Gezgini simgesi.
+Pin to the taskbar	Görev çubuğuna sabitle
+Windows asks you once.	Windows size bir kez sorar.
+It is there.	Zaten orada.
+Welcome to PixelR	PixelR'ye hoş geldiniz
+Choose what it is to do. You can change all of it here later.	Ne yapacağını seçin. Hepsini daha sonra burada değiştirebilirsiniz.
+Done	Bitti
+A fast file explorer and task manager	Hızlı bir dosya gezgini ve görev yöneticisi
+Opens a folder of 100,000 files at once	100.000 dosyalık bir klasörü anında açar
+Finds any file while you type	Siz yazarken her dosyayı bulur
+Knows what every app used in the last 30 days	Her uygulamanın son 30 günde ne kullandığını bilir
+Installing…	Yükleniyor…
+Install PixelR	PixelR'yi yükle
+Update PixelR	PixelR'yi güncelleştir
+For you only, without an administrator. Windows can uninstall it like any app.	Yalnızca sizin için, yönetici gerekmez. Windows onu her uygulama gibi kaldırabilir.
+Use it from this folder instead	Bunun yerine bu klasörden kullan
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	Bu PixelR hiç yüklenmedi. Ayarlarından ikisini de kapatın, sonra klasörünü silin.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	PixelR bu bilgisayardan kaldırılsın mı? Klasörler ve Görev Yöneticisi yeniden Windows'un kendi programlarıyla açılır.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	Sakladıkları da silinsin mi? Bunlar 30 günlük geçmiş, sabitlenen klasörler ve ayarlardır.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows hâlâ kendi programlarının yerine PixelR'yi açıyor, bu yüzden kaldırılmadı. Yeniden deneyin ve değişikliğe izin verin.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR hâlâ bir şey yapıyor. Bitmesini bekleyin, sonra yeniden deneyin.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc de dahil, bu bilgisayarın tüm kullanıcıları için.
+Windows asks for an administrator when you switch this. Everything else here works without one.	Bunu değiştirdiğinizde Windows yönetici izni ister. Buradaki diğer her şey onsuz çalışır.
+It leads to another PixelR now. Switch it on to have this one.	Şu anda başka bir PixelR açılıyor. Bunu kullanmak için etkinleştirin.
+Another PixelR is still doing something. Wait until it is done, then try again.	Başka bir PixelR hâlâ bir şey yapıyor. Bitmesini bekleyin, sonra yeniden deneyin.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	Windows son adımın başlamasına izin vermedi. Her şey kapatıldı ama PixelR hâlâ burada: yeniden deneyin.
+Archives	Arşivler
+Programs	Programlar
+Other files	Diğer dosyalar
+Changed	Değiştirme
+Colour	Renk
+Red	Kırmızı
+Orange	Turuncu
+Yellow	Sarı
+Green	Yeşil
+Blue	Mavi
+Purple	Mor
+No colour	Renksiz
+Day	Gün
+Letter	Harf
+Signs	Simgeler
+List	Liste
+Show as	Gösterim
+In groups by	Gruplama
+Use for all folders	Tüm klasörlerde kullan
+Each folder keeps its own.	Her klasör kendi görünümünü korur.
+Empty	Boş
+Over #	# üstü
+Under #	# altı
+# to #	# ile # arası
+This year	Bu yıl
+Over a year ago	Bir yıldan eski
+It can be typed too: size:>50mb, date:2026-12, type:pdf	Yazarak da olur: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	Burada öyle bir şey yok
+More than once	Birden fazla olanlar
+Picture map	Resimli harita
+# times the same, # each	# kez aynı, her biri #
+Choose all but one of each	Her birinden biri dışında tümünü seç
+# can be won back	# geri kazanılabilir
+Looking what takes the room here…	Burada neyin yer kapladığına bakılıyor…
+Looking for files that are here more than once…	Burada birden fazla olan dosyalar aranıyor…
+There is nothing in here	Bunun içinde bir şey yok
+Nothing larger than # is here twice	Burada # üstünde olup iki kez bulunan bir şey yok
+What takes the room?	Yer kaplayan ne?
+Find duplicates	Yinelenenleri bul
+Look again	Yeniden ara
+Show the folder	Klasörü göster
+Measuring	Ölçülüyor
+Comparing	Karşılaştırılıyor
+It was stopped.	Durduruldu.
+Something else is still being done. Look again when it is.	Başka bir iş hâlâ sürüyor. Bitince yeniden arayın.
+Delete from the archive	Arşivden sil
+Unpack and free its room…	Ayıkla ve yerini boşalt…
+Unpack and use the archive up?	Arşiv ayıklanırken adım adım silinsin mi?
+For when there is no room for the archive and its files.	Arşive ve dosyalarına birlikte yer olmadığında kullanılır.
+There isn't room for all of it beside the archive.	Arşivin yanında hepsine yetecek yer yok.
+Each part of the archive is deleted as soon as its files are out.	Arşivin her bölümü, içindeki dosyalar çıkar çıkmaz silinir.
+In the end only the files are left. This can't be undone.	Sonunda yalnızca dosyalar kalır. Bu işlem geri alınamaz.
+Changing @	Değiştiriliyor: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	Yalnızca ZIP değiştirilebilir. Bunu ayıklayın, sonra yeniden sıkıştırın.
+This ZIP has a password. Unpack it, then pack it again.	Bu ZIP parolalı. Ayıklayın, sonra yeniden sıkıştırın.
+One of these wasn't found in the archive, so nothing was changed.	Bunlardan biri arşivde bulunamadı, bu yüzden hiçbir şey değiştirilmedi.
+The changed archive wasn't right, so the old one stays.	Değiştirilen arşiv doğru çıkmadı, bu yüzden eskisi kalıyor.
+The archive stayed as it was.	Arşiv olduğu gibi kaldı.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	Yeri boşaltılarak ayıklandığı için bu arşivin bazı bölümleri artık yok. Yalnızca kalanın tamamı ayıklanabilir.
+# file in it took the place of older ones. Undo brings those back.	İçindeki # dosya eskisinin yerini aldı. Geri al, eskisini geri getirir.
+# files in it took the place of older ones. Undo brings those back.	İçindeki # dosya eskilerinin yerini aldı. Geri al, eskilerini geri getirir.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	Bu arşiv ayıklanırken silinemez: bazı dosyaları arşivin bir bölümünü paylaşıyor.
+This archive can't be used up while it is unpacked: there are links in it.	Bu arşiv ayıklanırken silinemez: içinde bağlantılar var.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	Bu arşiv ayıklanırken silinemez: yalnızca normal ayıklamanın tanıdığı bir yolla sıkıştırılmış.
+This archive can't be used up while it is unpacked: two of its files have the same name.	Bu arşiv ayıklanırken silinemez: dosyalarından ikisinin adı aynı.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	Bu arşiv ayıklanırken silinemez: dosyalarının nerede olduğunu belirtmiyor.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	Bu arşiv ayıklanırken silinemez: başka bir yerde ikinci bir adı var.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	Bu arşiv ayıklanırken silinemez: Windows onu özel bir biçimde saklıyor.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	Bu arşiv ayıklanırken silinemez: sürücüsü bir dosyanın bir bölümünü geri veremiyor.
+Stopped. What is out is in @. Unpack the archive again to go on.	Durduruldu. Çıkanların yeri: @. Devam etmek için arşivi yeniden ayıklayın.
+Into a new window	Yeni pencereye
+Close tab	Sekmeyi kapat
+Close the others	Diğerlerini kapat
+Only a folder can have a window of its own.	Yalnızca bir klasörün kendi penceresi olabilir.
+Filter	Filtre
+View	Görünüm
+Parts of it are out already. This unpacks the rest.	Bazı bölümleri zaten çıkarıldı. Bu, kalanı ayıklar.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	Bu arşiv ayıklanırken silinemez: içinde listesinde olmayan bir şey var.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	Bu ZIP içinde listesinde olmayan bir şey var, bu yüzden değiştirilemez. Ayıklayın, sonra yeniden sıkıştırın.
+@ has changed since they were compared, so nothing was deleted. Look again first.	@ karşılaştırmadan sonra değişti, bu yüzden hiçbir şey silinmedi. Önce yeniden arayın.
+Windows can't play this one. Open it to have its own program play it.	Windows bunu çalamıyor. Kendi programında çalmak için dosyayı açın.
+Play or pause	Çal veya duraklat
+Sound on or off	Ses açık veya kapalı
+This archive can't be used up while it is unpacked: the note on it is about another one.	Bu arşiv ayıklanırken silinemez: üzerindeki not başka bir arşivle ilgili.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	Bu arşiv ayıklanırken silinemez: klasörlerinden biri aynı zamanda bir dosya.
+There is another @ in the new folder already.	Yeni klasörde zaten başka bir @ var.
+Add a server or a cloud drive	Sunucu veya bulut sürücüsü ekle
+Add	Ekle
+Address	Adres
+Call it	Adı
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// veya ftps:// ve adresi. Gerekirse sizden bir ad istenir.
+Your browser opens to sign in. The drive comes through rclone, a free program:	Oturum açmanız için tarayıcınız açılır. Sürücü, ücretsiz bir program olan rclone ile gelir:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	bu bilgisayarda yoksa Windows'un kendi yükleyicisi (winget) onu indirir, yaklaşık 25 MB.
+Who are you on this server?	Bu sunucuda kimsiniz?
+Sign in	Oturum aç
+FTP sends the password unprotected. With ftps:// it is safe.	FTP parolayı korumasız gönderir. ftps:// ile güvendedir.
+Windows keeps the password for you.	Windows parolayı sizin için saklar.
+The server doesn't take these.	Sunucu bunları kabul etmiyor.
+The server wants to know who you are.	Sunucu kim olduğunuzu bilmek istiyor.
+The server wants a name and a password.	Sunucu bir ad ve parola istiyor.
+The server doesn't answer.	Sunucu yanıt vermiyor.
+There is no server @.	@ adında bir sunucu yok.
+A server has no Recycle Bin. This can't be undone.	Sunucuda Geri Dönüşüm Kutusu yoktur. Bu işlem geri alınamaz.
+This name can't be used on the server.	Bu ad sunucuda kullanılamaz.
+Type your name on that server.	O sunucudaki adınızı yazın.
+Type its address, like ftp://example.com	Adresini yazın, örneğin ftp://example.com
+Give it a name of letters and numbers.	Harf ve rakamlardan oluşan bir ad verin.
+This is a copy: what you change in it stays on this PC.	Bu bir kopyadır: içinde değiştirdikleriniz bu bilgisayarda kalır.
+Copy it to a folder on this PC first.	Önce bunu bu bilgisayardaki bir klasöre kopyalayın.
+Fetching # file	# dosya alınıyor
+Fetching # files	# dosya alınıyor
+Fetching @	Alınıyor: @
+Sending # file	# dosya gönderiliyor
+Sending # files	# dosya gönderiliyor
+Asking the server	Sunucuya soruluyor
+Adding the drive. Sign in in your browser	Sürücü ekleniyor. Tarayıcınızda oturum açın
+rclone wasn't installed. It can be had from rclone.org.	rclone yüklenemedi. rclone.org adresinden alınabilir.
+Cloud drives come through rclone, and that isn't on this PC any more.	Bulut sürücüleri rclone ile gelir ve o artık bu bilgisayarda yok.
+Send to another device…	Başka bir cihaza gönder…
+Get files from another device…	Başka bir cihazdan dosya al…
+Send to another device	Başka bir cihaza gönder
+Get files from another device	Başka bir cihazdan dosya al
+Read this with the other device's camera,	Bunu diğer cihazın kamerasıyla okutun
+or type the address in its browser.	veya adresi onun tarayıcısına yazın.
+Both have to be on the same network.	İkisi de aynı ağda olmalıdır.
+Nobody was here yet.	Henüz kimse gelmedi.
+If Windows asks, let PixelR through.	Windows sorarsa PixelR için izin verin.
+Whoever has this address can take these files	Bu adrese sahip olan herkes bu dosyaları alabilir,
+until you close this window.	siz bu pencereyi kapatana kadar.
+Sent: @	Gönderildi: @
+Came: @	Geldi: @
+Close	Kapat
+Files for you	Sizin için dosyalar
+Send files to this PC	Bu bilgisayara dosya gönder
+Choose files	Dosya seç
+Get all of them as a ZIP	Tümünü ZIP olarak al
+Sent	Gönderildi
+It didn't arrive	Ulaşmadı
+Show	Göster
+Only a part of it came.	Yalnızca bir bölümü geldi.
+@ wasn't sent whole: #	@ tam gönderilemedi: #
+There is a drive called @ already. Give it another name.	@ adında bir sürücü zaten var. Başka bir ad verin.
+The server says that every name is taken.	Sunucu tüm adların alınmış olduğunu söylüyor.
+@ wasn't sent whole: it was changed meanwhile	@ tam gönderilemedi: bu sırada değiştirildi
+Task Manager is always ready	Görev Yöneticisi hep hazır
+It waits out of sight, so it opens at once even when the PC is stuck.	Gözden uzakta bekler, bu yüzden bilgisayar takıldığında bile hemen açılır.
+Jan	Oca
+Feb	Şub
+Mar	Mar
+Apr	Nis
+May	May
+Jun	Haz
+Jul	Tem
+Aug	Ağu
+Sep	Eyl
+Oct	Eki
+Nov	Kas
+Dec	Ara
+Get files with a code…	Kodla dosya al…
+Send to someone far away…	Uzaktaki birine gönder…
+Send to someone far away	Uzaktaki birine gönder
+Get files with a code	Kodla dosya al
+Get them	Al
+A code has 16 letters and numbers.	Bir kodda 16 harf ve rakam olur.
+Whoever sends them has this code. They come into this folder:	Kod, gönderen kişidedir. Dosyalar bu klasöre gelir:
+They type this code in their PixelR, under Get files with a code.	Karşıdaki kişi bu kodu kendi PixelR'sinde Kodla dosya al bölümüne yazar.
+Copy the code	Kodu kopyala
+Hide	Gizle
+Getting ready…	Hazırlanıyor…
+Waiting for them	Karşı taraf bekleniyor
+It begins	Başlıyor
+The line is gone. It goes on by itself.	Bağlantı koptu. Kendiliğinden sürecek.
+They have everything.	Karşı taraf her şeyi aldı.
+straight to their PC	doğrudan karşıdaki bilgisayara
+through a relay, so it is slower	aktarıcı üzerinden, bu yüzden daha yavaş
+through a relay	aktarıcı üzerinden
+the line is gone, it is tried again	bağlantı koptu, yeniden deneniyor
+Keep PixelR open until they have it.	Karşı taraf her şeyi alana kadar PixelR'yi açık tutun.
+Whoever has the code can take these files.	Kodu olan herkes bu dosyaları alabilir.
+Looking for the other PC	Diğer bilgisayar aranıyor
+This PC isn't online.	Bu bilgisayar çevrimiçi değil.
+Nobody offers files with this code now. Is PixelR still open there?	Şu anda bu kodla dosya sunan yok. PixelR orada hâlâ açık mı?
+The line to the other PC broke.	Diğer bilgisayarla bağlantı koptu.
+They stopped sending.	Karşı taraf göndermeyi durdurdu.
+This code isn't right.	Bu kod doğru değil.
+Too many are taking these files now. Try again later.	Şu anda bu dosyaları çok kişi alıyor. Daha sonra deneyin.
+The other PC sent something that isn't right.	Diğer bilgisayar doğru olmayan bir şey gönderdi.
+@ was changed meanwhile, so it can't be sent.	@ bu sırada değişti, bu yüzden gönderilemiyor.
+These are too many files for one time. Pack them first.	Bunlar tek seferde çok fazla dosya. Önce paketleyin.
+# file	# dosya
+# files	# dosya

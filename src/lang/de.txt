@@ -1,0 +1,668 @@
+Processes	Prozesse
+Performance	Leistung
+History	Verlauf
+Connections	Verbindungen
+In use	In Gebrauch
+Startup	Autostart
+Services	Dienste
+Scheduled	Geplant
+Disks	Datenträger
+Disk @	Datenträger @
+Settings	Einstellungen
+Files	Dateien
+Task Manager	Task-Manager
+Home	Start
+Desktop	Desktop
+Downloads	Downloads
+Documents	Dokumente
+Pictures	Bilder
+Videos	Videos
+Music	Musik
+Network	Netzwerk
+Folders	Ordner
+Drives	Laufwerke
+New	Neu
+Zip	Zippen
+Unzip	Entpacken
+Search	Suchen
+Name	Name
+Modified	Geändert
+Added	Hinzugefügt
+Size	Größe
+Kind	Typ
+In	In
+Folder	Ordner
+File	Datei
+@ file	@-Datei
+Today	Heute
+Yesterday	Gestern
+Last # days	Letzte # Tage
+Older	Älter
+This folder	Dieser Ordner
+All drives	Alle Laufwerke
+Open	Öffnen
+Cut	Ausschneiden
+Copy	Kopieren
+Paste	Einfügen
+Undo	Rückgängig
+Refresh	Aktualisieren
+Rename	Umbenennen
+Rename all…	Alle umbenennen…
+Delete	Löschen
+New folder	Neuer Ordner
+Select all	Alles auswählen
+As a list	Als Liste
+As pictures	Als Bilder
+Preview	Vorschau
+Folder sizes	Ordnergrößen
+Without folder sizes	Ohne Ordnergrößen
+Two panes	Zwei Bereiche
+Compare two folders	Zwei Ordner vergleichen
+Stop comparing	Vergleich beenden
+Hide hidden files	Versteckte ausblenden
+Show hidden files	Versteckte anzeigen
+More options…	Weitere Optionen…
+Pack as ZIP	Als ZIP packen
+Pack as 7z	Als 7z packen
+Pack…	Packen…
+Pack	Packen
+Unpack	Entpacken
+Unpack here	Hier entpacken
+Unpack this	Dies entpacken
+Unpack all of it	Alles entpacken
+Copy to the other pane	In anderen Bereich kopieren
+Move to the other pane	In anderen Bereich verschieben
+Convert…	Umwandeln…
+Convert	Umwandeln
+What is using it?	Was benutzt es?
+Copy path	Pfad kopieren
+What fills it?	Was belegt Platz?
+# item	# Element
+# items	# Elemente
+# chosen	# ausgewählt
+# chosen, #	# ausgewählt, #
+# so far	bisher #
+# used	# belegt
+# free	# frei
+Stop	Stoppen
+Choose a file to see it here	Wählen Sie eine Datei aus, um sie hier zu sehen
+Searching all drives…	Alle Laufwerke werden durchsucht…
+Nothing is called @	Nichts gefunden mit dem Namen @
+This folder is empty	Dieser Ordner ist leer
+Still reading your drives, only this once: # names so far	Ihre Laufwerke werden noch gelesen, nur dieses eine Mal: bisher # Namen
+Not found yet. Still reading your drives, only this once: # names so far	Noch nicht gefunden. Ihre Laufwerke werden noch gelesen, nur dieses eine Mal: bisher # Namen
+only here	nur hier
+newer	neuer
+older	älter
+different	anders
+# only here	# nur hier
+# newer	# neuer
+# older	# älter
+# different	# anders
+Comparing…	Wird verglichen…
+Both have the same	Beide haben das Gleiche
+Choose what is new here	Neues hier auswählen
+Open the folder to compare with in one of the two.	Öffnen Sie den Ordner zum Vergleichen in einem der beiden Bereiche.
+Packing @	Wird gepackt: @
+Unpacking @	Wird entpackt: @
+Copying # files	Dateien werden kopiert: #
+Deleting @	Wird gelöscht: @
+Deleting # things	Elemente werden gelöscht: #
+Converting # picture	# Bild wird umgewandelt
+Converting # pictures	# Bilder werden umgewandelt
+One thing after the other: something else is still being done.	Eins nach dem anderen: Etwas anderes läuft noch.
+Cancel	Abbrechen
+Make it	Erstellen
+New names	Neue Namen
+Delete for good?	Endgültig löschen?
+It won't be in the Recycle Bin. This can't be undone.	Es landet nicht im Papierkorb. Das lässt sich nicht rückgängig machen.
+This archive needs a password	Dieses Archiv braucht ein Kennwort
+Format	Format
+Longest side	Längste Seite
+As it is	Unverändert
+# new picture beside the old one	# neues Bild neben dem alten
+# new pictures beside the old ones	# neue Bilder neben den alten
+Squeeze	Komprimierung
+Not at all	Keine
+Fast	Schnell
+Smallest	Am kleinsten
+Password	Kennwort
+None	Ohne
+Parts of	Teile zu je
+One piece	Ein Stück
+Passwords and parts go with ZIP and 7z.	Kennwörter und Teile gibt es nur bei ZIP und 7z.
+# counts, ### with zeros, * is the old name, old > new replaces	# zählt, ### mit Nullen, * ist der alte Name, alt > neu ersetzt
+Type the password.	Geben Sie das Kennwort ein.
+It needs a name.	Es braucht einen Namen.
+A name can't have any of these: < > : " / \ | ? *	Ein Name darf keins dieser Zeichen enthalten: < > : " / \ | ? *
+A name can't end with a dot or a space.	Ein Name darf nicht mit einem Punkt oder Leerzeichen enden.
+Type a name: # counts, * is the old name.	Geben Sie einen Namen ein: # zählt, * ist der alte Name.
+Type what is to be replaced before the arrow.	Geben Sie vor dem Pfeil ein, was ersetzt werden soll.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	Das Kennwort einer ZIP darf nur englische Buchstaben, Ziffern und Zeichen enthalten. 7z nimmt alle.
+This archive needs a password.	Dieses Archiv braucht ein Kennwort.
+That isn't the password.	Das ist nicht das richtige Kennwort.
+There isn't enough room on the drive.	Auf dem Laufwerk ist nicht genug Platz.
+Packing failed.	Packen fehlgeschlagen.
+This isn't an archive, or it is damaged.	Das ist kein Archiv, oder es ist beschädigt.
+Windows has no menu for this.	Windows hat dafür kein Menü.
+Windows doesn't know @.	Windows kennt @ nicht.
+There is no @.	@ gibt es nicht.
+The preview needs a wider window.	Die Vorschau braucht ein breiteres Fenster.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	Windows kann mit einem Namen, der mit einem Punkt oder Leerzeichen endet, nicht arbeiten. Benennen Sie ihn zuerst um.
+A name that ends with a dot or a space has to be renamed first.	Ein Name, der mit einem Punkt oder Leerzeichen endet, muss zuerst geändert werden.
+A whole drive can't be deleted here.	Ein ganzes Laufwerk kann hier nicht gelöscht werden.
+Apps	Apps
+Tree	Struktur
+Background	Hintergrund
+Memory	Speicher
+Read/write	Lesen/Schreiben
+Measuring…	Wird gemessen…
+# process	# Prozess
+# processes	# Prozesse
+on for #	läuft seit #
+Find an app or a PID	App oder PID suchen
+Find an app	App suchen
+Find in this list	In dieser Liste suchen
+Run new task	Task ausführen
+Start Explorer	Explorer starten
+Restart Explorer	Explorer neu starten
+End task	Task beenden
+End process	Prozess beenden
+End at once	Sofort beenden
+End with all it started	Prozessstruktur beenden
+Force	Erzwingen
+Force it	Erzwingen
+Leave it	Belassen
+Show in folder	Im Ordner anzeigen
+What it has open	Was er geöffnet hat
+Ending @	Wird beendet: @
+It may be asking you something in its own window.	Vielleicht fragt das Programm Sie etwas in seinem eigenen Fenster.
+Forcing it ends it at once. What isn't saved is lost.	Erzwingen beendet es sofort. Was nicht gespeichert ist, geht verloren.
+Windows didn't allow it.	Windows hat es nicht erlaubt.
+Windows needs this to run, so it can't be ended.	Windows braucht diesen Prozess, deshalb kann er nicht beendet werden.
+It runs as administrator, so PixelR has to as well to end it.	Er läuft als Administrator. Um ihn zu beenden, muss PixelR das auch.
+@ is still running	@ läuft noch
+@ can't be ended	@ kann nicht beendet werden
+Restart PixelR as administrator	PixelR als Administrator neu starten
+Priority	Priorität
+Lowest	Niedrigste
+Low	Niedrig
+Normal	Normal
+Raised	Erhöht
+High	Hoch
+Efficiency mode	Effizienzmodus
+Efficiency mode is on	Effizienzmodus ist an
+Processors	Prozessoren
+All	Alle
+# thing open	# Objekt offen
+# things open	# Objekte offen
+Windows doesn't tell how it was started.	Windows verrät nicht, wie er gestartet wurde.
+Windows lets only an administrator see what this process has open.	Was dieser Prozess geöffnet hat, zeigt Windows nur einem Administrator.
+Reading…	Wird gelesen…
+Nothing here	Hier ist nichts
+Nothing here has @ in it	Hier enthält nichts @
+App	App
+Port	Port
+With	Gegenstelle
+State	Status
+Waits	Wartet
+Connected	Verbunden
+Closing	Schließt
+Show process	Prozess anzeigen
+Cut it off	Trennen
+# connection or port	# Verbindung oder Port
+# connections and ports	# Verbindungen und Ports
+What it holds	Hält offen
+Yours	Eigene
+Everything	Alles
+Program	Programm
+Looking at every app…	Alle Apps werden geprüft…
+# thing is held	# Objekt wird benutzt
+# things are held	# Objekte werden benutzt
+drop a file here to ask about it alone	Datei hier ablegen, um nur nach ihr zu fragen
+# process of Windows can only be seen as administrator	# Windows-Prozess ist nur als Administrator sichtbar
+# processes of Windows can only be seen as administrator	# Windows-Prozesse sind nur als Administrator sichtbar
+No app holds anything of yours	Keine App benutzt etwas von Ihnen
+Nobody has it open. Drop another file here.	Niemand hat sie geöffnet. Legen Sie hier eine andere Datei ab.
+On	Ein
+Off	Aus
+For	Für
+You	Sie
+All users	Alle Benutzer
+Switch off	Deaktivieren
+Switch on	Aktivieren
+# app starts with Windows	# App startet mit Windows
+# apps start with Windows	# Apps starten mit Windows
+Service	Dienst
+Starts	Starttyp
+Runs	Läuft
+Changing	Ändert sich
+Automatic	Automatisch
+By hand	Manuell
+Start	Starten
+# service	# Dienst
+# services	# Dienste
+Task	Aufgabe
+Next time	Als Nächstes
+Last time	Zuletzt
+Went	Ergebnis
+Well	OK
+Not well	Nicht OK
+Run it now	Jetzt ausführen
+# task starts by itself	# Aufgabe startet von selbst
+# tasks start by themselves	# Aufgaben starten von selbst
+Only an administrator can do that. Services has a button that restarts PixelR as one.	Das kann nur ein Administrator. Unter Dienste gibt es eine Schaltfläche, die PixelR als Administrator neu startet.
+Drive	Laufwerk
+Letters	Buchstaben
+Health	Zustand
+Warm	Wärme
+# drive	# Laufwerk
+# drives	# Laufwerke
+# left	# übrig
+The last # days	Die letzten # Tage
+The last # days, counted since #	Die letzten # Tage, gezählt seit #
+# only. Click the bar again for all # days	Nur #. Für alle # Tage erneut auf den Balken klicken
+Processor time	CPU-Zeit
+Processor time a day	CPU-Zeit pro Tag
+Read and written	Gelesen und geschrieben
+Read and written a day	Gelesen und geschrieben pro Tag
+Network a day	Netzwerk pro Tag
+all apps	alle Apps
+#: the whole processor was busy for an hour	#: Der ganze Prozessor war eine Stunde lang ausgelastet
+PixelR keeps counting in the background, from sign-in on.	PixelR zählt ab der Anmeldung im Hintergrund weiter.
+PixelR only counts while it is open, so days without it stay thin.	PixelR zählt nur, solange es geöffnet ist. Tage ohne PixelR bleiben daher fast leer.
+Keep counting in the background	Im Hintergrund weiterzählen
+Asking Windows…	Windows wird gefragt…
+Nothing was counted on this day	An diesem Tag wurde nichts gezählt
+Not known by app	App unbekannt
+Live	Live
+# hours	# Stunden
+# days	# Tage
+# seconds	# Sekunden
+now	jetzt
+today	heute
+# ago	vor #
+on average	im Durchschnitt
+% in use	% ausgelastet
+% in use, each of # processors, # seconds	% ausgelastet, jeder von # Prozessoren, # Sekunden
+% in use, the busiest card	% ausgelastet, die aktivste Karte
+% of the time busy	% der Zeit aktiv
+Together	Gesamt
+Each	Einzeln
+Speed	Tempo
+Threads	Threads
+Handles	Handles
+On for	Betriebszeit
+On for #	Läuft seit #
+Thermals	Temperaturen
+Processor	Prozessor
+Inside the PC, @	Im PC, @
+The PC's own sensor	Der eigene Sensor des PCs
+The PC's own sensor, on average	Der eigene Sensor des PCs, im Durchschnitt
+It is a part of the processor: as warm as that, with no sensor of its own to read.	Sie ist ein Teil des Prozessors: genauso warm und ohne eigenen Sensor, der sich ablesen ließe.
+As the processor	Wie der Prozessor
+Its hottest sensor	Heißester Sensor
+Disk @, warmest spot	Datenträger @, wärmste Stelle
+Disk #, warmest spot	Datenträger #, wärmste Stelle
+Lowest and highest since this window opened	Niedrigster und höchster Wert, seit dieses Fenster geöffnet ist
+Warmest now	Jetzt am wärmsten
+Processor uses	CPU-Verbrauch
+Its cores use	Kern-Verbrauch
+Slowed down by heat	Durch Hitze gedrosselt
+Sensor	Sensor
+Now	Jetzt
+Highest	Höchste
+Limit	Grenze
+Fine	Normal
+Quite warm	Recht warm
+Too hot	Zu heiß
+Rests	Ruht
+at most	höchstens
+It rests. PixelR doesn't wake it only to ask how warm it is.	Die Karte ruht. PixelR weckt sie nicht nur, um nach der Temperatur zu fragen.
+This PC doesn't tell how warm it is.	Dieser PC verrät nicht, wie warm er ist.
+Ending them…	Werden beendet…
+They may be asking you something in their own windows.	Vielleicht fragen die Programme Sie etwas in ihren eigenen Fenstern.
+Some are still running	Einige laufen noch
+Forcing ends them at once. What isn't saved is lost.	Erzwingen beendet sie sofort. Was nicht gespeichert ist, geht verloren.
+They can't be ended	Sie können nicht beendet werden
+End all	Alle beenden
+End with all they started	Prozessstrukturen beenden
+# of them can be ended	Davon können beendet werden: #
+Choose all	Alle auswählen
+and # more	und # weitere
+Move to %1	Nach %1 verschieben
+Copy to %1	Nach %1 kopieren
+See who holds it	Zeigen, wer es benutzt
+still asking about Windows' own services	die Dienste von Windows werden noch gefragt
+there is too much in it to ask all of Windows' own services	es ist zu viel darin, um alle Dienste von Windows zu fragen
+Temperature	Temperatur
+Fan	Lüfter
+Power	Verbrauch
+Base speed	Basistakt
+Sockets	Sockets
+Cores	Kerne
+Logical processors	Logische Prozessoren
+Virtualization	Virtualisierung
+Available	Verfügbar
+Committed	Committet
+Cached	Im Cache
+Compressed	Komprimiert
+Paged pool	Ausgel. Pool
+Non-paged pool	Nicht ausgel. Pool
+Programs  #	Programme  #
+Modified  #	Geändert  #
+Standby  #	Standby  #
+Free  #	Frei  #
+Slots used	Belegte Slots
+Form factor	Formfaktor
+Modules	Module
+Made by	Hersteller
+Hardware keeps	Hardwarereserviert
+Page file	Auslagerungsdatei
+# of #	# von #
+Active time	Aktive Zeit
+Read speed	Leserate
+Write speed	Schreibrate
+Reads a second	Lesezugriffe/s
+Writes a second	Schreibzugriffe/s
+Response time	Antwortzeit
+Waiting	Wartend
+Read and written a second	Gelesen und geschrieben pro Sekunde
+read	gelesen
+written	geschrieben
+Capacity	Kapazität
+Formatted	Formatiert
+Free	Frei
+System disk	Systemdatenträger
+Model	Modell
+Yes	Ja
+No	Nein
+Not known	Unbekannt
+Send	Senden
+Receive	Empfangen
+Sent so far	Bisher gesendet
+Received so far	Bisher empfangen
+Received and sent a second	Empfangen und gesendet pro Sekunde
+received	empfangen
+sent	gesendet
+Link speed	Verbindungstempo
+Signal	Signal
+Gateway	Gateway
+Physical address	Physische Adresse
+Driver	Treiber
+Driver from	Treiberdatum
+Place	Ort
+Own memory	Eigener Speicher
+Own memory in use	Eigener Speicher belegt
+Borrowed memory	Geliehener Speicher
+Memory borrowed from the PC	Vom PC geliehener Speicher
+May borrow	Darf leihen
+Memory speed	Speichertakt
+Video decode	Videodecodierung
+Video encode	Videocodierung
+Video processing	Videoverarbeitung
+Busiest on #	Meiste Last: #
+Nobody counted then.	Da hat niemand gezählt.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	Noch nichts gezählt. PixelR zählt einmal pro Minute, solange es geöffnet ist. Auf der Seite Verlauf lässt sich einstellen, dass es immer weiterzählt.
+Each can be turned off again, and Windows is as it was.	Alles lässt sich wieder abschalten, und Windows ist wie zuvor.
+Open folders in PixelR	Ordner in PixelR öffnen
+Folders, drives and Win+E open here, not in File Explorer.	Ordner, Laufwerke und Win+E öffnen sich hier statt im Explorer.
+Replace Task Manager	Task-Manager ersetzen
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Auch Ctrl+Shift+Esc, für alle Benutzer. Windows fragt Sie vorher.
+The # days have no gaps, and an icon sits by the clock.	Die # Tage haben keine Lücken, und neben der Uhr ist ein Symbol.
+Open with the tabs from last time	Mit den Tabs vom letzten Mal öffnen
+Folders and both panes come back as you left them.	Ordner und beide Bereiche sind wieder so, wie Sie sie verlassen haben.
+Language	Sprache
+Names of files and programs stay as they are.	Namen von Dateien und Programmen bleiben, wie sie sind.
+New file	Neue Datei
+Redo	Wiederholen
+Open in Terminal	In Terminal öffnen
+Pin to the sidebar	An Seitenleiste anheften
+Take out of the sidebar	Von Seitenleiste lösen
+Open in a new tab	In neuem Tab öffnen
+There is one with this name already.	Diesen Namen gibt es schon.
+Pause	Anhalten
+Go on	Fortsetzen
+Paused	Angehalten
+May be leaking	Evtl. ein Leck
+Columns	Spalten
+Thread	Thread
+Begins in	Beginnt in
+Time	Zeit
+Module	Modul
+Where	Ort
+Ready	Bereit
+Ended	Beendet
+# threads	# Threads
+# thread	# Thread
+# modules	# Module
+# module	# Modul
+One of the things this process does at the same time	Eines der Dinge, die dieser Prozess gleichzeitig tut
+Always for this app: whenever it starts it gets what is set here	Immer für diese App: Bei jedem Start gilt, was hier eingestellt ist
+Let go over a window to find its process	Über einem Fenster loslassen, um seinen Prozess zu finden
+Pull this onto a window to find its process	Auf ein Fenster ziehen, um seinen Prozess zu finden
+This window is of @	Dieses Fenster gehört zu @
+Start again	Neu starten
+Late	Verzögert
+Its memory only grows: from # to # in ten minutes. It may be leaking.	Sein Speicher wächst nur: von # auf # in zehn Minuten. Vielleicht hat er ein Leck.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	Er öffnet immer mehr: von # auf # Handles in zehn Minuten. Vielleicht hat er ein Leck.
+Windows keeps this name for itself.	Diesen Namen behält Windows für sich.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	Aus heißt, dass er nie startet, auch wenn etwas ihn braucht. Drücken Sie noch einmal auf Aus, wenn Sie sicher sind.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	Immer für diese App, solange PixelR geöffnet ist. Mit dem Zählen im Hintergrund (Einstellungen) jederzeit
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	Ordner, Laufwerke, Dieser PC, Win+E und das Explorer-Symbol in der Taskleiste.
+Pin to the taskbar	An Taskleiste anheften
+Windows asks you once.	Windows fragt Sie einmal.
+It is there.	Es ist schon da.
+Welcome to PixelR	Willkommen bei PixelR
+Choose what it is to do. You can change all of it here later.	Wählen Sie, was PixelR tun soll. Sie können alles später hier ändern.
+Done	Fertig
+A fast file explorer and task manager	Ein schneller Explorer und Task-Manager
+Opens a folder of 100,000 files at once	Öffnet einen Ordner mit 100.000 Dateien sofort
+Finds any file while you type	Findet jede Datei schon beim Tippen
+Knows what every app used in the last 30 days	Weiß, was jede App in den letzten 30 Tagen verbraucht hat
+Installing…	Wird installiert…
+Install PixelR	PixelR installieren
+Update PixelR	PixelR aktualisieren
+For you only, without an administrator. Windows can uninstall it like any app.	Nur für Sie, ohne Administrator. Windows kann es wie jede App deinstallieren.
+Use it from this folder instead	Stattdessen aus diesem Ordner nutzen
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	Dieses PixelR wurde nie installiert. Deaktivieren Sie beides in den Einstellungen, und löschen Sie dann seinen Ordner.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	PixelR von diesem PC entfernen? Ordner und Task-Manager öffnen sich dann wieder mit den Programmen von Windows.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	Auch löschen, was es gespeichert hat? Das sind der Verlauf von 30 Tagen, angeheftete Ordner und Einstellungen.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows öffnet PixelR noch anstelle der eigenen Programme, deshalb bleibt es. Versuchen Sie es noch einmal, und lassen Sie die Änderung zu.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR ist noch beschäftigt. Warten Sie, bis es fertig ist, und versuchen Sie es dann noch einmal.
+Ctrl+Shift+Esc too, for all users of this PC.	Auch Ctrl+Shift+Esc, für alle Benutzer dieses PCs.
+Windows asks for an administrator when you switch this. Everything else here works without one.	Windows fragt nach einem Administrator, wenn Sie das ändern. Alles andere hier geht ohne.
+It leads to another PixelR now. Switch it on to have this one.	Im Moment führt es zu einem anderen PixelR. Aktivieren Sie es, um dieses zu nehmen.
+Another PixelR is still doing something. Wait until it is done, then try again.	Ein anderes PixelR ist noch beschäftigt. Warten Sie, bis es fertig ist, und versuchen Sie es dann noch einmal.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	Windows hat den letzten Schritt nicht starten lassen. Alles ist deaktiviert, und PixelR ist noch da: Versuchen Sie es noch einmal.
+Archives	Archive
+Programs	Programme
+Other files	Andere Dateien
+Changed	Geändert
+Colour	Farbe
+Red	Rot
+Orange	Orange
+Yellow	Gelb
+Green	Grün
+Blue	Blau
+Purple	Lila
+No colour	Keine Farbe
+Day	Tag
+Letter	Buchstabe
+Signs	Zeichen
+List	Liste
+Show as	Anzeigen als
+In groups by	Gruppieren nach
+Use for all folders	Für alle Ordner nutzen
+Each folder keeps its own.	Jeder Ordner behält seine eigene Ansicht.
+Empty	Leer
+Over #	Über #
+Under #	Unter #
+# to #	# bis #
+This year	Dieses Jahr
+Over a year ago	Älter als ein Jahr
+It can be typed too: size:>50mb, date:2026-12, type:pdf	Auch eintippen geht: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	Nichts hier passt dazu
+More than once	Mehrfach vorhanden
+Picture map	Bildkarte
+# times the same, # each	#-mal gleich, je #
+Choose all but one of each	Alle außer je einer auswählen
+# can be won back	# können frei werden
+Looking what takes the room here…	Es wird geprüft, was hier Platz belegt…
+Looking for files that are here more than once…	Mehrfach vorhandene Dateien werden gesucht…
+There is nothing in here	Hier ist nichts drin
+Nothing larger than # is here twice	Nichts, was größer als # ist, gibt es hier doppelt
+What takes the room?	Was belegt den Platz?
+Find duplicates	Duplikate suchen
+Look again	Erneut suchen
+Show the folder	Ordner anzeigen
+Measuring	Wird gemessen
+Comparing	Wird verglichen
+It was stopped.	Es wurde gestoppt.
+Something else is still being done. Look again when it is.	Etwas anderes läuft noch. Suchen Sie erneut, wenn es fertig ist.
+Delete from the archive	Aus dem Archiv löschen
+Unpack and free its room…	Entpacken und Platz freigeben…
+Unpack and use the archive up?	Entpacken und das Archiv dabei aufbrauchen?
+For when there is no room for the archive and its files.	Für den Fall, dass der Platz nicht für das Archiv und seine Dateien reicht.
+There isn't room for all of it beside the archive.	Neben dem Archiv ist nicht genug Platz für alles.
+Each part of the archive is deleted as soon as its files are out.	Jeder Teil des Archivs wird gelöscht, sobald seine Dateien entpackt sind.
+In the end only the files are left. This can't be undone.	Am Ende bleiben nur die Dateien. Das lässt sich nicht rückgängig machen.
+Changing @	Wird geändert: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	Nur eine ZIP kann geändert werden. Entpacken Sie dieses Archiv, und packen Sie es dann neu.
+This ZIP has a password. Unpack it, then pack it again.	Diese ZIP hat ein Kennwort. Entpacken Sie sie, und packen Sie sie dann neu.
+One of these wasn't found in the archive, so nothing was changed.	Eines davon wurde im Archiv nicht gefunden, deshalb wurde nichts geändert.
+The changed archive wasn't right, so the old one stays.	Das geänderte Archiv war nicht in Ordnung, deshalb bleibt das alte.
+The archive stayed as it was.	Das Archiv ist geblieben, wie es war.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	Teile dieses Archivs sind schon entpackt und gelöscht, um Platz freizugeben. Es lässt sich nur noch der ganze Rest entpacken.
+# file in it took the place of older ones. Undo brings those back.	# Datei darin hat eine ältere ersetzt. Rückgängig holt die ältere zurück.
+# files in it took the place of older ones. Undo brings those back.	# Dateien darin haben ältere ersetzt. Rückgängig holt die älteren zurück.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Einige seiner Dateien teilen sich einen Teil davon.
+This archive can't be used up while it is unpacked: there are links in it.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Es enthält Links.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Es ist so gepackt, dass nur das normale Entpacken damit zurechtkommt.
+This archive can't be used up while it is unpacked: two of its files have the same name.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Zwei seiner Dateien haben denselben Namen.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Es gibt nicht an, wo seine Dateien sind.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Es hat anderswo einen zweiten Namen.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Windows bewahrt es auf besondere Weise auf.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Sein Laufwerk kann keine Teile einer Datei freigeben.
+Stopped. What is out is in @. Unpack the archive again to go on.	Gestoppt. Was entpackt ist, liegt in @. Entpacken Sie das Archiv noch einmal, um weiterzumachen.
+Into a new window	In neues Fenster
+Close tab	Tab schließen
+Close the others	Andere schließen
+Only a folder can have a window of its own.	Nur ein Ordner kann ein eigenes Fenster haben.
+Filter	Filter
+View	Ansicht
+Parts of it are out already. This unpacks the rest.	Teile davon sind schon entpackt. Dies entpackt den Rest.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Es enthält etwas, das nicht in seiner Liste steht.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	Diese ZIP enthält etwas, das nicht in ihrer Liste steht, deshalb kann sie nicht geändert werden. Entpacken Sie sie, und packen Sie sie dann neu.
+@ has changed since they were compared, so nothing was deleted. Look again first.	@ hat sich seit dem Vergleich geändert, deshalb wurde nichts gelöscht. Suchen Sie zuerst erneut.
+Windows can't play this one. Open it to have its own program play it.	Windows kann das nicht abspielen. Öffnen Sie die Datei, damit ihr eigenes Programm sie abspielt.
+Play or pause	Wiedergabe oder Pause
+Sound on or off	Ton an oder aus
+This archive can't be used up while it is unpacked: the note on it is about another one.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Die Notiz dazu gehört zu einem anderen.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	Dieses Archiv kann beim Entpacken nicht aufgebraucht werden: Einer seiner Ordner ist zugleich eine Datei.
+There is another @ in the new folder already.	Im neuen Ordner gibt es schon etwas anderes namens @.
+Add a server or a cloud drive	Server oder Cloudlaufwerk hinzufügen
+Add	Hinzufügen
+Address	Adresse
+Call it	Name dafür
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// oder ftps:// und die Adresse. Nach einem Namen werden Sie gefragt, falls er nötig ist.
+Your browser opens to sign in. The drive comes through rclone, a free program:	Zum Anmelden öffnet sich Ihr Browser. Das Laufwerk kommt über rclone, ein kostenloses Programm:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	Fehlt es auf diesem PC, holt es der Installer von Windows (winget), etwa 25 MB.
+Who are you on this server?	Wer sind Sie auf diesem Server?
+Sign in	Anmelden
+FTP sends the password unprotected. With ftps:// it is safe.	FTP sendet das Kennwort ungeschützt. Mit ftps:// ist es sicher.
+Windows keeps the password for you.	Windows bewahrt das Kennwort für Sie auf.
+The server doesn't take these.	Der Server nimmt diese Angaben nicht an.
+The server wants to know who you are.	Der Server möchte wissen, wer Sie sind.
+The server wants a name and a password.	Der Server möchte einen Namen und ein Kennwort.
+The server doesn't answer.	Der Server antwortet nicht.
+There is no server @.	Es gibt keinen Server @.
+A server has no Recycle Bin. This can't be undone.	Ein Server hat keinen Papierkorb. Das lässt sich nicht rückgängig machen.
+This name can't be used on the server.	Dieser Name geht auf dem Server nicht.
+Type your name on that server.	Geben Sie Ihren Namen auf diesem Server ein.
+Type its address, like ftp://example.com	Geben Sie die Adresse ein, z. B. ftp://example.com
+Give it a name of letters and numbers.	Geben Sie einen Namen aus Buchstaben und Ziffern ein.
+This is a copy: what you change in it stays on this PC.	Das ist eine Kopie: Was Sie darin ändern, bleibt auf diesem PC.
+Copy it to a folder on this PC first.	Kopieren Sie es zuerst in einen Ordner auf diesem PC.
+Fetching # file	# Datei wird geholt
+Fetching # files	# Dateien werden geholt
+Fetching @	Wird geholt: @
+Sending # file	# Datei wird gesendet
+Sending # files	# Dateien werden gesendet
+Asking the server	Der Server wird gefragt
+Adding the drive. Sign in in your browser	Laufwerk wird hinzugefügt. Melden Sie sich im Browser an
+rclone wasn't installed. It can be had from rclone.org.	rclone wurde nicht installiert. Sie bekommen es auf rclone.org.
+Cloud drives come through rclone, and that isn't on this PC any more.	Cloudlaufwerke kommen über rclone, und das ist nicht mehr auf diesem PC.
+Send to another device…	An anderes Gerät senden…
+Get files from another device…	Dateien von anderem Gerät holen…
+Send to another device	An anderes Gerät senden
+Get files from another device	Dateien von anderem Gerät holen
+Read this with the other device's camera,	Lesen Sie das mit der Kamera des anderen Geräts,
+or type the address in its browser.	oder geben Sie die Adresse in dessen Browser ein.
+Both have to be on the same network.	Beide müssen im selben Netzwerk sein.
+Nobody was here yet.	Es war noch niemand hier.
+If Windows asks, let PixelR through.	Wenn Windows fragt, lassen Sie PixelR durch.
+Whoever has this address can take these files	Wer diese Adresse hat, kann diese Dateien holen,
+until you close this window.	bis Sie dieses Fenster schließen.
+Sent: @	Gesendet: @
+Came: @	Empfangen: @
+Close	Schließen
+Files for you	Dateien für Sie
+Send files to this PC	Dateien an diesen PC senden
+Choose files	Dateien auswählen
+Get all of them as a ZIP	Alle als ZIP holen
+Sent	Gesendet
+It didn't arrive	Nicht angekommen
+Show	Anzeigen
+Only a part of it came.	Nur ein Teil davon ist angekommen.
+@ wasn't sent whole: #	@ wurde nicht ganz gesendet: #
+There is a drive called @ already. Give it another name.	Es gibt schon ein Laufwerk namens @. Geben Sie ihm einen anderen Namen.
+The server says that every name is taken.	Der Server sagt, dass alle Namen vergeben sind.
+@ wasn't sent whole: it was changed meanwhile	@ wurde nicht ganz gesendet: In der Zwischenzeit geändert
+Task Manager is always ready	Task-Manager immer bereit
+It waits out of sight, so it opens at once even when the PC is stuck.	Er wartet unsichtbar und öffnet sich deshalb sofort, auch wenn der PC hängt.
+Jan	Jan
+Feb	Feb
+Mar	Mär
+Apr	Apr
+May	Mai
+Jun	Jun
+Jul	Jul
+Aug	Aug
+Sep	Sep
+Oct	Okt
+Nov	Nov
+Dec	Dez
+Get files with a code…	Dateien mit Code holen…
+Send to someone far away…	An jemanden weit weg senden…
+Send to someone far away	An jemanden weit weg senden
+Get files with a code	Dateien mit Code holen
+Get them	Holen
+A code has 16 letters and numbers.	Ein Code hat 16 Buchstaben und Zahlen.
+Whoever sends them has this code. They come into this folder:	Wer sie sendet, hat diesen Code. Sie kommen in diesen Ordner:
+They type this code in their PixelR, under Get files with a code.	Die andere Person gibt diesen Code in ihrem PixelR ein, unter Dateien mit Code holen.
+Copy the code	Code kopieren
+Hide	Ausblenden
+Getting ready…	Wird vorbereitet…
+Waiting for them	Warten auf die andere Person
+It begins	Es beginnt
+The line is gone. It goes on by itself.	Die Verbindung ist weg. Es geht von selbst weiter.
+They have everything.	Alles ist angekommen.
+straight to their PC	direkt zu deren PC
+through a relay, so it is slower	über ein Relais, daher langsamer
+through a relay	über ein Relais
+the line is gone, it is tried again	Verbindung weg, neuer Versuch läuft
+Keep PixelR open until they have it.	Lassen Sie PixelR offen, bis alles angekommen ist.
+Whoever has the code can take these files.	Wer den Code hat, kann diese Dateien holen.
+Looking for the other PC	Der andere PC wird gesucht
+This PC isn't online.	Dieser PC ist nicht online.
+Nobody offers files with this code now. Is PixelR still open there?	Mit diesem Code bietet gerade niemand Dateien an. Ist PixelR dort noch offen?
+The line to the other PC broke.	Die Verbindung zum anderen PC ist abgebrochen.
+They stopped sending.	Das Senden wurde beendet.
+This code isn't right.	Dieser Code stimmt nicht.
+Too many are taking these files now. Try again later.	Zu viele holen diese Dateien gerade. Versuchen Sie es später.
+The other PC sent something that isn't right.	Der andere PC hat etwas gesendet, das nicht stimmt.
+@ was changed meanwhile, so it can't be sent.	@ wurde inzwischen geändert und kann nicht gesendet werden.
+These are too many files for one time. Pack them first.	Das sind zu viele Dateien auf einmal. Packen Sie sie zuerst.
+# file	# Datei
+# files	# Dateien

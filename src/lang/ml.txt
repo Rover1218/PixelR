@@ -1,0 +1,668 @@
+Processes	പ്രോസസുകൾ
+Performance	പ്രകടനം
+History	ചരിത്രം
+Connections	കണക്ഷനുകൾ
+In use	ഉപയോഗത്തിൽ
+Startup	സ്റ്റാർട്ടപ്പ്
+Services	സേവനങ്ങൾ
+Scheduled	ഷെഡ്യൂൾ
+Disks	ഡിസ്കുകൾ
+Disk @	ഡിസ്ക് @
+Settings	ക്രമീകരണം
+Files	ഫയലുകൾ
+Task Manager	ടാസ്ക് മാനേജർ
+Home	ഹോം
+Desktop	ഡെസ്ക്ടോപ്പ്
+Downloads	ഡൗൺലോഡുകൾ
+Documents	ഡോക്യുമെന്റുകൾ
+Pictures	ചിത്രങ്ങൾ
+Videos	വീഡിയോകൾ
+Music	സംഗീതം
+Network	നെറ്റ്‌വർക്ക്
+Folders	ഫോൾഡറുകൾ
+Drives	ഡ്രൈവുകൾ
+New	പുതിയത്
+Zip	സിപ്പ്
+Unzip	അൺസിപ്പ്
+Search	തിരയുക
+Name	പേര്
+Modified	മാറ്റിയത്
+Added	ചേർത്തത്
+Size	വലുപ്പം
+Kind	തരം
+In	എവിടെ
+Folder	ഫോൾഡർ
+File	ഫയൽ
+@ file	@ ഫയൽ
+Today	ഇന്ന്
+Yesterday	ഇന്നലെ
+Last # days	കഴിഞ്ഞ # ദിവസം
+Older	കൂടുതൽ പഴയത്
+This folder	ഈ ഫോൾഡർ
+All drives	എല്ലാ ഡ്രൈവുകളും
+Open	തുറക്കുക
+Cut	മുറിക്കുക
+Copy	പകർത്തുക
+Paste	ഒട്ടിക്കുക
+Undo	പഴയപടിയാക്കുക
+Refresh	പുതുക്കുക
+Rename	പേര് മാറ്റുക
+Rename all…	എല്ലാ പേരും മാറ്റുക…
+Delete	ഇല്ലാതാക്കുക
+New folder	പുതിയ ഫോൾഡർ
+Select all	എല്ലാം തിരഞ്ഞെടുക്കുക
+As a list	ലിസ്റ്റായി
+As pictures	ചിത്രങ്ങളായി
+Preview	പ്രിവ്യൂ
+Folder sizes	ഫോൾഡർ വലുപ്പം
+Without folder sizes	ഫോൾഡർ വലുപ്പം ഇല്ലാതെ
+Two panes	രണ്ട് പാനൽ
+Compare two folders	രണ്ട് ഫോൾഡർ ഒത്തുനോക്കുക
+Stop comparing	ഒത്തുനോക്കൽ നിർത്തുക
+Hide hidden files	മറച്ച ഫയൽ കാണിക്കരുത്
+Show hidden files	മറച്ച ഫയൽ കാണിക്കുക
+More options…	കൂടുതൽ ഓപ്ഷനുകൾ…
+Pack as ZIP	ZIP ആക്കുക
+Pack as 7z	7z ആക്കുക
+Pack…	പാക്ക്…
+Pack	പാക്ക്
+Unpack	അൺപാക്ക്
+Unpack here	ഇവിടെ അൺപാക്ക് ചെയ്യുക
+Unpack this	ഇത് അൺപാക്ക് ചെയ്യുക
+Unpack all of it	മുഴുവൻ അൺപാക്ക് ചെയ്യുക
+Copy to the other pane	മറ്റേ പാനലിലേക്ക് പകർത്തുക
+Move to the other pane	മറ്റേ പാനലിലേക്ക് നീക്കുക
+Convert…	കൺവെർട്ട്…
+Convert	കൺവെർട്ട്
+What is using it?	ഇത് ഉപയോഗിക്കുന്നത് ഏതാണ്?
+Copy path	പാത്ത് പകർത്തുക
+What fills it?	എന്താണ് നിറഞ്ഞത്?
+# item	# ഇനം
+# items	# ഇനങ്ങൾ
+# chosen	# തിരഞ്ഞെടുത്തു
+# chosen, #	# തിരഞ്ഞെടുത്തു, #
+# so far	ഇതുവരെ #
+# used	# ഉപയോഗിച്ചു
+# free	# ഒഴിവുണ്ട്
+Stop	നിർത്തുക
+Choose a file to see it here	ഇവിടെ കാണാൻ ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക
+Searching all drives…	എല്ലാ ഡ്രൈവുകളിലും തിരയുന്നു…
+Nothing is called @	@ എന്ന പേരിൽ ഒന്നുമില്ല
+This folder is empty	ഈ ഫോൾഡർ ശൂന്യമാണ്
+Still reading your drives, only this once: # names so far	നിങ്ങളുടെ ഡ്രൈവുകൾ വായിച്ചുകൊണ്ടിരിക്കുന്നു, ഇത്തവണ മാത്രം: ഇതുവരെ # പേരുകൾ
+Not found yet. Still reading your drives, only this once: # names so far	ഇതുവരെ കിട്ടിയില്ല. നിങ്ങളുടെ ഡ്രൈവുകൾ വായിച്ചുകൊണ്ടിരിക്കുന്നു, ഇത്തവണ മാത്രം: ഇതുവരെ # പേരുകൾ
+only here	ഇവിടെ മാത്രം
+newer	പുതിയത്
+older	പഴയത്
+different	വ്യത്യസ്തം
+# only here	# ഇവിടെ മാത്രം
+# newer	# പുതിയത്
+# older	# പഴയത്
+# different	# വ്യത്യസ്തം
+Comparing…	ഒത്തുനോക്കുന്നു…
+Both have the same	രണ്ടിലും ഒരുപോലെയാണ്
+Choose what is new here	ഇവിടെ പുതിയത് തിരഞ്ഞെടുക്കുക
+Open the folder to compare with in one of the two.	ഒത്തുനോക്കേണ്ട ഫോൾഡർ രണ്ട് പാനലുകളിൽ ഒന്നിൽ തുറക്കുക.
+Packing @	പാക്ക് ചെയ്യുന്നു: @
+Unpacking @	അൺപാക്ക് ചെയ്യുന്നു: @
+Copying # files	# ഫയൽ പകർത്തുന്നു
+Deleting @	ഇല്ലാതാക്കുന്നു: @
+Deleting # things	# ഇനം ഇല്ലാതാക്കുന്നു
+Converting # picture	# ചിത്രം കൺവെർട്ട് ചെയ്യുന്നു
+Converting # pictures	# ചിത്രങ്ങൾ കൺവെർട്ട് ചെയ്യുന്നു
+One thing after the other: something else is still being done.	ഒന്നിനു ശേഷം മറ്റൊന്ന്: വേറൊരു ജോലി ഇപ്പോഴും നടക്കുന്നുണ്ട്.
+Cancel	റദ്ദാക്കുക
+Make it	സൃഷ്ടിക്കുക
+New names	പുതിയ പേരുകൾ
+Delete for good?	ശാശ്വതമായി ഇല്ലാതാക്കണോ?
+It won't be in the Recycle Bin. This can't be undone.	ഇത് റീസൈക്കിൾ ബിന്നിൽ ഉണ്ടാകില്ല. ഇത് പഴയപടിയാക്കാനാകില്ല.
+This archive needs a password	ഈ ആർക്കൈവിന് പാസ്‌വേഡ് വേണം
+Format	ഫോർമാറ്റ്
+Longest side	ഏറ്റവും നീളമുള്ള വശം
+As it is	ഉള്ളതുപോലെ
+# new picture beside the old one	പഴയതിന്റെ അടുത്ത് # പുതിയ ചിത്രം
+# new pictures beside the old ones	പഴയവയുടെ അടുത്ത് # പുതിയ ചിത്രങ്ങൾ
+Squeeze	ചുരുക്കൽ
+Not at all	വേണ്ട
+Fast	വേഗത്തിൽ
+Smallest	ഏറ്റവും ചെറുത്
+Password	പാസ്‌വേഡ്
+None	ഇല്ല
+Parts of	ഭാഗ വലുപ്പം
+One piece	ഒറ്റ ഭാഗം
+Passwords and parts go with ZIP and 7z.	പാസ്‌വേഡും ഭാഗങ്ങളും ZIP, 7z എന്നിവയിൽ മാത്രമേ പറ്റൂ.
+# counts, ### with zeros, * is the old name, old > new replaces	# എണ്ണുന്നു, ### പൂജ്യങ്ങളോടെ, * പഴയ പേര്, പഴയത് > പുതിയത് പകരം വയ്ക്കുന്നു
+Type the password.	പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.
+It needs a name.	ഇതിന് ഒരു പേര് വേണം.
+A name can't have any of these: < > : " / \ | ? *	പേരിൽ ഇവയൊന്നും പാടില്ല: < > : " / \ | ? *
+A name can't end with a dot or a space.	പേരിന്റെ അവസാനം കുത്തോ സ്പേസോ പാടില്ല.
+Type a name: # counts, * is the old name.	ഒരു പേര് ടൈപ്പ് ചെയ്യുക: # എണ്ണുന്നു, * പഴയ പേരാണ്.
+Type what is to be replaced before the arrow.	മാറ്റേണ്ടത് അമ്പടയാളത്തിന് മുമ്പ് ടൈപ്പ് ചെയ്യുക.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP പാസ്‌വേഡിൽ ഇംഗ്ലീഷ് അക്ഷരങ്ങളും അക്കങ്ങളും ചിഹ്നങ്ങളും മാത്രമേ പറ്റൂ. 7z-ൽ എന്തും ആകാം.
+This archive needs a password.	ഈ ആർക്കൈവിന് പാസ്‌വേഡ് വേണം.
+That isn't the password.	ഈ പാസ്‌വേഡ് ശരിയല്ല.
+There isn't enough room on the drive.	ഡ്രൈവിൽ വേണ്ടത്ര സ്ഥലമില്ല.
+Packing failed.	പാക്ക് ചെയ്യാനായില്ല.
+This isn't an archive, or it is damaged.	ഇത് ആർക്കൈവ് അല്ല, അല്ലെങ്കിൽ കേടായതാണ്.
+Windows has no menu for this.	ഇതിനായി Windows-ൽ മെനു ഇല്ല.
+Windows doesn't know @.	Windows-ന് @ അറിയില്ല.
+There is no @.	@ ഇല്ല.
+The preview needs a wider window.	പ്രിവ്യൂവിന് കൂടുതൽ വീതിയുള്ള വിൻഡോ വേണം.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	പേരിന്റെ അവസാനം കുത്തോ സ്പേസോ ഉണ്ടെങ്കിൽ Windows-ന് അത് ഉപയോഗിക്കാനാകില്ല. ആദ്യം പേര് മാറ്റുക.
+A name that ends with a dot or a space has to be renamed first.	പേരിന്റെ അവസാനം കുത്തോ സ്പേസോ ഉണ്ടെങ്കിൽ ആദ്യം പേര് മാറ്റണം.
+A whole drive can't be deleted here.	ഒരു ഡ്രൈവ് മുഴുവനായി ഇവിടെ ഇല്ലാതാക്കാനാകില്ല.
+Apps	ആപ്പുകൾ
+Tree	ട്രീ
+Background	പശ്ചാത്തലം
+Memory	മെമ്മറി
+Read/write	വായന/എഴുത്ത്
+Measuring…	അളക്കുന്നു…
+# process	# പ്രോസസ്
+# processes	# പ്രോസസുകൾ
+on for #	ഓണായിട്ട് #
+Find an app or a PID	ആപ്പോ PID-യോ തിരയുക
+Find an app	ആപ്പ് തിരയുക
+Find in this list	ഈ ലിസ്റ്റിൽ തിരയുക
+Run new task	പുതിയ ടാസ്ക് റൺ ചെയ്യുക
+Start Explorer	Explorer ആരംഭിക്കുക
+Restart Explorer	Explorer പുനരാരംഭിക്കുക
+End task	ടാസ്ക് നിർത്തുക
+End process	പ്രോസസ് നിർത്തുക
+End at once	ഉടൻ നിർത്തുക
+End with all it started	ഇത് ആരംഭിച്ചവ സഹിതം നിർത്തുക
+Force	നിർബന്ധം
+Force it	നിർബന്ധിക്കുക
+Leave it	വിട്ടേക്കുക
+Show in folder	ഫോൾഡറിൽ കാണിക്കുക
+What it has open	ഇത് തുറന്നിരിക്കുന്നവ
+Ending @	നിർത്തുന്നു: @
+It may be asking you something in its own window.	ഇത് സ്വന്തം വിൻഡോയിൽ നിങ്ങളോട് എന്തെങ്കിലും ചോദിക്കുന്നുണ്ടാകാം.
+Forcing it ends it at once. What isn't saved is lost.	നിർബന്ധിച്ചാൽ ഇത് ഉടൻ നിൽക്കും. സേവ് ചെയ്യാത്തത് നഷ്ടപ്പെടും.
+Windows didn't allow it.	Windows ഇത് അനുവദിച്ചില്ല.
+Windows needs this to run, so it can't be ended.	Windows പ്രവർത്തിക്കാൻ ഇത് വേണം, അതിനാൽ ഇത് നിർത്താനാകില്ല.
+It runs as administrator, so PixelR has to as well to end it.	ഇത് അഡ്മിനായാണ് പ്രവർത്തിക്കുന്നത്, അതിനാൽ ഇത് നിർത്താൻ PixelR-ഉം അഡ്മിനായി പ്രവർത്തിക്കണം.
+@ is still running	@ ഇപ്പോഴും പ്രവർത്തിക്കുന്നു
+@ can't be ended	@ നിർത്താനാകില്ല
+Restart PixelR as administrator	PixelR അഡ്മിനായി പുനരാരംഭിക്കുക
+Priority	മുൻഗണന
+Lowest	ഏറ്റവും കുറവ്
+Low	കുറവ്
+Normal	സാധാരണം
+Raised	അൽപ്പം കൂടുതൽ
+High	കൂടുതൽ
+Efficiency mode	കാര്യക്ഷമതാ മോഡ്
+Efficiency mode is on	കാര്യക്ഷമതാ മോഡ് ഓണാണ്
+Processors	പ്രോസസറുകൾ
+All	എല്ലാം
+# thing open	# ഇനം തുറന്നു
+# things open	# ഇനങ്ങൾ തുറന്നു
+Windows doesn't tell how it was started.	ഇത് എങ്ങനെ തുടങ്ങിയെന്ന് Windows പറയുന്നില്ല.
+Windows lets only an administrator see what this process has open.	ഈ പ്രോസസ് എന്തൊക്കെ തുറന്നിട്ടുണ്ടെന്ന് കാണാൻ Windows അഡ്മിനെ മാത്രമേ അനുവദിക്കൂ.
+Reading…	വായിക്കുന്നു…
+Nothing here	ഇവിടെ ഒന്നുമില്ല
+Nothing here has @ in it	ഇവിടെ ഒന്നിലും @ ഇല്ല
+App	ആപ്പ്
+Port	പോർട്ട്
+With	ആരുമായി
+State	നില
+Waits	കാത്തിരിപ്പിൽ
+Connected	കണക്റ്റഡ്
+Closing	അടയ്ക്കുന്നു
+Show process	പ്രോസസ് കാണിക്കുക
+Cut it off	വിച്ഛേദിക്കുക
+# connection or port	# കണക്ഷൻ അല്ലെങ്കിൽ പോർട്ട്
+# connections and ports	# കണക്ഷനുകളും പോർട്ടുകളും
+What it holds	ഉപയോഗിക്കുന്നത്
+Yours	നിങ്ങളുടേത്
+Everything	എല്ലാം
+Program	പ്രോഗ്രാം
+Looking at every app…	എല്ലാ ആപ്പും നോക്കുന്നു…
+# thing is held	# ഇനം ഉപയോഗത്തിലാണ്
+# things are held	# ഇനങ്ങൾ ഉപയോഗത്തിലാണ്
+drop a file here to ask about it alone	ഒന്നിനെക്കുറിച്ച് മാത്രം അറിയാൻ ഒരു ഫയൽ ഇവിടെ ഇടുക
+# process of Windows can only be seen as administrator	Windows-ന്റെ # പ്രോസസ് അഡ്മിനായി മാത്രമേ കാണാനാകൂ
+# processes of Windows can only be seen as administrator	Windows-ന്റെ # പ്രോസസുകൾ അഡ്മിനായി മാത്രമേ കാണാനാകൂ
+No app holds anything of yours	ഒരു ആപ്പും നിങ്ങളുടേതൊന്നും ഉപയോഗിക്കുന്നില്ല
+Nobody has it open. Drop another file here.	ഇത് ആരും തുറന്നിട്ടില്ല. മറ്റൊരു ഫയൽ ഇവിടെ ഇടുക.
+On	ഓൺ
+Off	ഓഫ്
+For	ആർക്ക്
+You	നിങ്ങൾക്ക്
+All users	എല്ലാവർക്കും
+Switch off	ഓഫാക്കുക
+Switch on	ഓണാക്കുക
+# app starts with Windows	# ആപ്പ് Windows-നൊപ്പം തുടങ്ങുന്നു
+# apps start with Windows	# ആപ്പുകൾ Windows-നൊപ്പം തുടങ്ങുന്നു
+Service	സേവനം
+Starts	തുടക്കം
+Runs	സജീവം
+Changing	മാറുന്നു
+Automatic	ഓട്ടോ
+By hand	മാനുവൽ
+Start	ആരംഭിക്കുക
+# service	# സേവനം
+# services	# സേവനങ്ങൾ
+Task	ടാസ്ക്
+Next time	അടുത്ത തവണ
+Last time	കഴിഞ്ഞ തവണ
+Went	ഫലം
+Well	വിജയിച്ചു
+Not well	പരാജയപ്പെട്ടു
+Run it now	ഇപ്പോൾ റൺ ചെയ്യുക
+# task starts by itself	# ടാസ്ക് തനിയെ തുടങ്ങുന്നു
+# tasks start by themselves	# ടാസ്കുകൾ തനിയെ തുടങ്ങുന്നു
+Only an administrator can do that. Services has a button that restarts PixelR as one.	അഡ്മിന് മാത്രമേ ഇത് ചെയ്യാനാകൂ. PixelR അഡ്മിനായി പുനരാരംഭിക്കാനുള്ള ബട്ടൺ സേവനങ്ങൾ പേജിലുണ്ട്.
+Drive	ഡ്രൈവ്
+Letters	അക്ഷരങ്ങൾ
+Health	ആരോഗ്യം
+Warm	ചൂട്
+# drive	# ഡ്രൈവ്
+# drives	# ഡ്രൈവുകൾ
+# left	# ബാക്കി
+The last # days	കഴിഞ്ഞ # ദിവസം
+The last # days, counted since #	കഴിഞ്ഞ # ദിവസം, # മുതൽ എണ്ണിയത്
+# only. Click the bar again for all # days	# മാത്രം. എല്ലാ # ദിവസവും കാണാൻ ബാറിൽ വീണ്ടും ക്ലിക്ക് ചെയ്യുക
+Processor time	പ്രോസസർ സമയം
+Processor time a day	ദിവസേന പ്രോസസർ സമയം
+Read and written	വായിച്ചതും എഴുതിയതും
+Read and written a day	ദിവസേന വായിച്ചതും എഴുതിയതും
+Network a day	ദിവസേന നെറ്റ്‌വർക്ക്
+all apps	എല്ലാ ആപ്പുകളും
+#: the whole processor was busy for an hour	#: പ്രോസസർ മുഴുവനും ഒരു മണിക്കൂർ തിരക്കിലായിരുന്നു
+PixelR keeps counting in the background, from sign-in on.	സൈൻ ഇൻ ചെയ്തതു മുതൽ PixelR പശ്ചാത്തലത്തിൽ എണ്ണിക്കൊണ്ടിരിക്കും.
+PixelR only counts while it is open, so days without it stay thin.	PixelR തുറന്നിരിക്കുമ്പോൾ മാത്രമേ എണ്ണൂ, അതിനാൽ തുറക്കാത്ത ദിവസങ്ങളിൽ കുറവായി കാണും.
+Keep counting in the background	പശ്ചാത്തലത്തിൽ എണ്ണൽ തുടരുക
+Asking Windows…	Windows-നോട് ചോദിക്കുന്നു…
+Nothing was counted on this day	ഈ ദിവസം ഒന്നും എണ്ണിയിട്ടില്ല
+Not known by app	ഏത് ആപ്പെന്ന് അറിയില്ല
+Live	തത്സമയം
+# hours	# മണിക്കൂർ
+# days	# ദിവസം
+# seconds	# സെക്കൻഡ്
+now	ഇപ്പോൾ
+today	ഇന്ന്
+# ago	# മുമ്പ്
+on average	ശരാശരി
+% in use	% ഉപയോഗത്തിൽ
+% in use, each of # processors, # seconds	% ഉപയോഗത്തിൽ, # പ്രോസസറുകളിൽ ഓരോന്നും, # സെക്കൻഡ്
+% in use, the busiest card	% ഉപയോഗത്തിൽ, ഏറ്റവും തിരക്കുള്ള കാർഡ്
+% of the time busy	തിരക്കിലായിരുന്ന സമയത്തിന്റെ %
+Together	ഒരുമിച്ച്
+Each	ഓരോന്നും
+Speed	വേഗത
+Threads	ത്രെഡുകൾ
+Handles	ഹാൻഡിലുകൾ
+On for	പ്രവർത്തന സമയം
+On for #	ഓണായിട്ട് #
+Thermals	താപനിലകൾ
+Processor	പ്രോസസർ
+Inside the PC, @	PC-ക്കുള്ളിൽ, @
+The PC's own sensor	PC-യുടെ സ്വന്തം സെൻസർ
+The PC's own sensor, on average	PC-യുടെ സ്വന്തം സെൻസർ, ശരാശരി
+It is a part of the processor: as warm as that, with no sensor of its own to read.	ഇത് പ്രോസസറിന്റെ ഭാഗമാണ്: അതിന്റെ അതേ ചൂട്, വായിക്കാൻ സ്വന്തമായി സെൻസർ ഇല്ല.
+As the processor	പ്രോസസറിന്റെ അത്ര
+Its hottest sensor	ഇതിന്റെ ഏറ്റവും ചൂടുള്ള സെൻസർ
+Disk @, warmest spot	ഡിസ്ക് @, ഏറ്റവും ചൂടുള്ള ഭാഗം
+Disk #, warmest spot	ഡിസ്ക് #, ഏറ്റവും ചൂടുള്ള ഭാഗം
+Lowest and highest since this window opened	ഈ വിൻഡോ തുറന്നതു മുതൽ ഏറ്റവും കുറവും ഏറ്റവും കൂടുതലും
+Warmest now	ഇപ്പോൾ ഏറ്റവും ചൂട്
+Processor uses	പ്രോസസർ ഉപയോഗം
+Its cores use	കോറുകളുടെ ഉപയോഗം
+Slowed down by heat	ചൂട് കാരണം വേഗത കുറഞ്ഞു
+Sensor	സെൻസർ
+Now	ഇപ്പോൾ
+Highest	കൂടിയത്
+Limit	പരിധി
+Fine	കുഴപ്പമില്ല
+Quite warm	നല്ല ചൂട്
+Too hot	അമിത ചൂട്
+Rests	വിശ്രമത്തിൽ
+at most	പരമാവധി
+It rests. PixelR doesn't wake it only to ask how warm it is.	ഇത് വിശ്രമത്തിലാണ്. എത്ര ചൂടുണ്ടെന്ന് ചോദിക്കാൻ മാത്രമായി PixelR ഇതിനെ ഉണർത്തില്ല.
+This PC doesn't tell how warm it is.	എത്ര ചൂടുണ്ടെന്ന് ഈ PC പറയുന്നില്ല.
+Ending them…	നിർത്തുന്നു…
+They may be asking you something in their own windows.	ഇവ സ്വന്തം വിൻഡോകളിൽ നിങ്ങളോട് എന്തെങ്കിലും ചോദിക്കുന്നുണ്ടാകാം.
+Some are still running	ചിലത് ഇപ്പോഴും പ്രവർത്തിക്കുന്നു
+Forcing ends them at once. What isn't saved is lost.	നിർബന്ധിച്ചാൽ ഇവ ഉടൻ നിൽക്കും. സേവ് ചെയ്യാത്തത് നഷ്ടപ്പെടും.
+They can't be ended	ഇവ നിർത്താനാകില്ല
+End all	എല്ലാം നിർത്തുക
+End with all they started	ഇവ ആരംഭിച്ചവ സഹിതം നിർത്തുക
+# of them can be ended	ഇവയിൽ # എണ്ണം നിർത്താം
+Choose all	എല്ലാം തിരഞ്ഞെടുക്കുക
+and # more	കൂടാതെ # എണ്ണം കൂടി
+Move to %1	%1-ലേക്ക് നീക്കുക
+Copy to %1	%1-ലേക്ക് പകർത്തുക
+See who holds it	ഉപയോഗിക്കുന്നത് ഏതെന്ന് കാണുക
+still asking about Windows' own services	Windows-ന്റെ സ്വന്തം സേവനങ്ങൾ ഇപ്പോഴും പരിശോധിക്കുന്നു
+there is too much in it to ask all of Windows' own services	ഇതിൽ വളരെയധികം ഉള്ളതിനാൽ Windows-ന്റെ എല്ലാ സേവനങ്ങളും പരിശോധിക്കാനായില്ല
+Temperature	താപനില
+Fan	ഫാൻ
+Power	പവർ
+Base speed	അടിസ്ഥാന വേഗത
+Sockets	സോക്കറ്റുകൾ
+Cores	കോറുകൾ
+Logical processors	ലോജിക്കൽ പ്രോസസറുകൾ
+Virtualization	വെർച്വലൈസേഷൻ
+Available	ലഭ്യം
+Committed	കമ്മിറ്റ് ചെയ്തത്
+Cached	കാഷെ ചെയ്തത്
+Compressed	ചുരുക്കിയത്
+Paged pool	പേജ്ഡ് പൂൾ
+Non-paged pool	നോൺ-പേജ്ഡ് പൂൾ
+Programs  #	പ്രോഗ്രാമുകൾ  #
+Modified  #	മാറ്റിയത്  #
+Standby  #	സ്റ്റാൻഡ്‌ബൈ  #
+Free  #	ഒഴിവ്  #
+Slots used	സ്ലോട്ട് ഉപയോഗം
+Form factor	ഫോം ഫാക്റ്റർ
+Modules	മൊഡ്യൂളുകൾ
+Made by	നിർമ്മാതാവ്
+Hardware keeps	ഹാർഡ്‌വെയർ റിസർവ്ഡ്
+Page file	പേജ് ഫയൽ
+# of #	# / #
+Active time	സജീവ സമയം
+Read speed	വായനാ വേഗത
+Write speed	എഴുത്ത് വേഗത
+Reads a second	സെക്കൻഡിൽ വായന
+Writes a second	സെക്കൻഡിൽ എഴുത്ത്
+Response time	പ്രതികരണ സമയം
+Waiting	കാത്തിരിപ്പിൽ
+Read and written a second	സെക്കൻഡിൽ വായിച്ചതും എഴുതിയതും
+read	വായിച്ചത്
+written	എഴുതിയത്
+Capacity	ശേഷി
+Formatted	ഫോർമാറ്റ് ചെയ്തത്
+Free	ഒഴിവ്
+System disk	സിസ്റ്റം ഡിസ്ക്
+Model	മോഡൽ
+Yes	അതെ
+No	ഇല്ല
+Not known	അറിയില്ല
+Send	അയയ്ക്കൽ
+Receive	സ്വീകരിക്കൽ
+Sent so far	ഇതുവരെ അയച്ചത്
+Received so far	ഇതുവരെ സ്വീകരിച്ചത്
+Received and sent a second	സെക്കൻഡിൽ സ്വീകരിച്ചതും അയച്ചതും
+received	സ്വീകരിച്ചത്
+sent	അയച്ചത്
+Link speed	ലിങ്ക് വേഗത
+Signal	സിഗ്നൽ
+Gateway	ഗേറ്റ്‌വേ
+Physical address	ഭൗതിക വിലാസം
+Driver	ഡ്രൈവർ
+Driver from	ഡ്രൈവർ തീയതി
+Place	സ്ഥാനം
+Own memory	സ്വന്തം മെമ്മറി
+Own memory in use	സ്വന്തം മെമ്മറി ഉപയോഗം
+Borrowed memory	കടമെടുത്ത മെമ്മറി
+Memory borrowed from the PC	PC-യിൽ നിന്ന് കടമെടുത്ത മെമ്മറി
+May borrow	കടമെടുക്കാവുന്നത്
+Memory speed	മെമ്മറി വേഗത
+Video decode	വീഡിയോ ഡീകോഡ്
+Video encode	വീഡിയോ എൻകോഡ്
+Video processing	വീഡിയോ പ്രോസസിംഗ്
+Busiest on #	കൂടുതൽ തിരക്ക്: #
+Nobody counted then.	അപ്പോൾ ആരും എണ്ണിയില്ല.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	ഇതുവരെ ഒന്നും എണ്ണിയിട്ടില്ല. PixelR തുറന്നിരിക്കുമ്പോൾ മിനിറ്റിൽ ഒരിക്കൽ എണ്ണും; എപ്പോഴും എണ്ണാൻ ചരിത്രം പേജിൽ ഓണാക്കാം.
+Each can be turned off again, and Windows is as it was.	ഓരോന്നും വീണ്ടും ഓഫാക്കാം, അപ്പോൾ Windows പഴയതുപോലെയാകും.
+Open folders in PixelR	ഫോൾഡറുകൾ PixelR-ൽ തുറക്കുക
+Folders, drives and Win+E open here, not in File Explorer.	ഫോൾഡറുകളും ഡ്രൈവുകളും Win+E-യും ഫയൽ എക്സ്പ്ലോററിന് പകരം ഇവിടെ തുറക്കും.
+Replace Task Manager	ടാസ്ക് മാനേജറിന് പകരമാക്കുക
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc കൂടി, എല്ലാ ഉപയോക്താക്കൾക്കും. ആദ്യം Windows നിങ്ങളോട് ചോദിക്കും.
+The # days have no gaps, and an icon sits by the clock.	# ദിവസത്തിൽ ഒന്നും വിട്ടുപോകില്ല, ക്ലോക്കിനടുത്ത് ഒരു ഐക്കൺ ഉണ്ടാകും.
+Open with the tabs from last time	കഴിഞ്ഞ തവണത്തെ ടാബുകളോടെ തുറക്കുക
+Folders and both panes come back as you left them.	ഫോൾഡറുകളും രണ്ട് പാനലുകളും നിങ്ങൾ വിട്ടതുപോലെ തിരികെ വരും.
+Language	ഭാഷ
+Names of files and programs stay as they are.	ഫയലുകളുടെയും പ്രോഗ്രാമുകളുടെയും പേരുകൾ അതേപടി തുടരും.
+New file	പുതിയ ഫയൽ
+Redo	വീണ്ടും ചെയ്യുക
+Open in Terminal	ടെർമിനലിൽ തുറക്കുക
+Pin to the sidebar	സൈഡ്‌ബാറിൽ പിൻ ചെയ്യുക
+Take out of the sidebar	സൈഡ്‌ബാറിൽ നിന്ന് മാറ്റുക
+Open in a new tab	പുതിയ ടാബിൽ തുറക്കുക
+There is one with this name already.	ഈ പേരിൽ ഒന്ന് ഇതിനകം ഉണ്ട്.
+Pause	പോസ്
+Go on	തുടരുക
+Paused	പോസിലാണ്
+May be leaking	ലീക്ക് ഉണ്ടാകാം
+Columns	കോളങ്ങൾ
+Thread	ത്രെഡ്
+Begins in	തുടങ്ങുന്നിടം
+Time	സമയം
+Module	മൊഡ്യൂൾ
+Where	എവിടെ
+Ready	തയ്യാർ
+Ended	അവസാനിച്ചു
+# threads	# ത്രെഡുകൾ
+# thread	# ത്രെഡ്
+# modules	# മൊഡ്യൂളുകൾ
+# module	# മൊഡ്യൂൾ
+One of the things this process does at the same time	ഈ പ്രോസസ് ഒരേ സമയം ചെയ്യുന്ന കാര്യങ്ങളിൽ ഒന്ന്
+Always for this app: whenever it starts it gets what is set here	ഈ ആപ്പിന് എപ്പോഴും: തുടങ്ങുമ്പോഴെല്ലാം ഇവിടെ സജ്ജമാക്കിയത് ഇതിന് ബാധകമാകും
+Let go over a window to find its process	ഒരു വിൻഡോയ്ക്ക് മുകളിൽ വിടുക, അതിന്റെ പ്രോസസ് കണ്ടെത്താം
+Pull this onto a window to find its process	ഇത് ഒരു വിൻഡോയിലേക്ക് വലിച്ചിടുക, അതിന്റെ പ്രോസസ് കണ്ടെത്താം
+This window is of @	ഈ വിൻഡോ ഇതിന്റേതാണ്: @
+Start again	വീണ്ടും തുടങ്ങുക
+Late	വൈകി
+Its memory only grows: from # to # in ten minutes. It may be leaking.	ഇതിന്റെ മെമ്മറി കൂടിക്കൊണ്ടേയിരിക്കുന്നു: പത്ത് മിനിറ്റിൽ # മുതൽ # വരെ. ലീക്ക് ഉണ്ടാകാം.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	ഇത് കൂടുതൽ കൂടുതൽ തുറക്കുന്നു: പത്ത് മിനിറ്റിൽ # മുതൽ # വരെ ഹാൻഡിലുകൾ. ലീക്ക് ഉണ്ടാകാം.
+Windows keeps this name for itself.	ഈ പേര് Windows സ്വന്തം ആവശ്യത്തിന് മാറ്റിവച്ചതാണ്.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	ഓഫ് എന്നാൽ ഇത് ഒരിക്കലും തുടങ്ങില്ല, എന്തിനെങ്കിലും ആവശ്യം വന്നാലും. ഉറപ്പാണെങ്കിൽ ഓഫ് ഒന്നുകൂടി അമർത്തുക.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	ഈ ആപ്പിന് എപ്പോഴും, PixelR തുറന്നിരിക്കുമ്പോൾ. പശ്ചാത്തലത്തിലെ എണ്ണൽ (ക്രമീകരണം) ഓണാണെങ്കിൽ ഏത് സമയത്തും
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	ഫോൾഡറുകൾ, ഡ്രൈവുകൾ, ഈ PC, Win+E, ടാസ്ക്ബാറിലെ ഫയൽ എക്സ്പ്ലോറർ ഐക്കൺ എന്നിവ.
+Pin to the taskbar	ടാസ്ക്ബാറിൽ പിൻ ചെയ്യുക
+Windows asks you once.	Windows ഒരിക്കൽ നിങ്ങളോട് ചോദിക്കും.
+It is there.	അത് അവിടെയുണ്ട്.
+Welcome to PixelR	PixelR-ലേക്ക് സ്വാഗതം
+Choose what it is to do. You can change all of it here later.	ഇത് എന്തൊക്കെ ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക. എല്ലാം പിന്നീട് ഇവിടെത്തന്നെ മാറ്റാം.
+Done	കഴിഞ്ഞു
+A fast file explorer and task manager	വേഗതയേറിയ ഫയൽ എക്സ്പ്ലോററും ടാസ്ക് മാനേജറും
+Opens a folder of 100,000 files at once	ഒരു ലക്ഷം ഫയലുകളുള്ള ഫോൾഡർ ഉടനടി തുറക്കുന്നു
+Finds any file while you type	ടൈപ്പ് ചെയ്യുമ്പോൾത്തന്നെ ഏത് ഫയലും കണ്ടെത്തുന്നു
+Knows what every app used in the last 30 days	കഴിഞ്ഞ 30 ദിവസം ഓരോ ആപ്പും എന്തൊക്കെ ഉപയോഗിച്ചെന്ന് അറിയാം
+Installing…	ഇൻസ്റ്റാൾ ചെയ്യുന്നു…
+Install PixelR	PixelR ഇൻസ്റ്റാൾ ചെയ്യുക
+Update PixelR	PixelR അപ്ഡേറ്റ് ചെയ്യുക
+For you only, without an administrator. Windows can uninstall it like any app.	നിങ്ങൾക്ക് മാത്രം, അഡ്മിൻ വേണ്ട. മറ്റേത് ആപ്പും പോലെ Windows-ന് ഇത് അൺഇൻസ്റ്റാൾ ചെയ്യാം.
+Use it from this folder instead	പകരം ഈ ഫോൾഡറിൽ നിന്ന് ഉപയോഗിക്കുക
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	ഈ PixelR ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ഇതിന്റെ ക്രമീകരണത്തിൽ രണ്ടും ഓഫാക്കുക, എന്നിട്ട് ഇതിന്റെ ഫോൾഡർ ഇല്ലാതാക്കുക.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	ഈ PC-യിൽ നിന്ന് PixelR നീക്കണോ? ഫോൾഡറുകളും ടാസ്ക് മാനേജറും വീണ്ടും Windows-ന്റെ സ്വന്തം പ്രോഗ്രാമുകളിൽ തുറക്കും.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	ഇത് സൂക്ഷിച്ചതും ഇല്ലാതാക്കണോ? അതായത് 30 ദിവസത്തെ ചരിത്രം, പിൻ ചെയ്ത ഫോൾഡറുകൾ, ക്രമീകരണം എന്നിവ.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows ഇപ്പോഴും സ്വന്തം പ്രോഗ്രാമുകൾക്ക് പകരം PixelR തുറക്കുന്നു, അതിനാൽ അത് ഇവിടെത്തന്നെ ഉണ്ടാകും. വീണ്ടും ശ്രമിച്ച് മാറ്റം അനുവദിക്കുക.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR ഇപ്പോഴും എന്തോ ചെയ്യുകയാണ്. അത് കഴിയുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc കൂടി, ഈ PC-യിലെ എല്ലാ ഉപയോക്താക്കൾക്കും.
+Windows asks for an administrator when you switch this. Everything else here works without one.	ഇത് മാറ്റുമ്പോൾ Windows അഡ്മിന്റെ അനുമതി ചോദിക്കും. ഇവിടെയുള്ള മറ്റെല്ലാം അതില്ലാതെ പ്രവർത്തിക്കും.
+It leads to another PixelR now. Switch it on to have this one.	ഇപ്പോൾ ഇത് മറ്റൊരു PixelR ആണ് തുറക്കുന്നത്. ഇത് തന്നെ ഉപയോഗിക്കാൻ ഓണാക്കുക.
+Another PixelR is still doing something. Wait until it is done, then try again.	മറ്റൊരു PixelR ഇപ്പോഴും എന്തോ ചെയ്യുകയാണ്. അത് കഴിയുന്നതുവരെ കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	അവസാന ഘട്ടം തുടങ്ങാൻ Windows അനുവദിച്ചില്ല. എല്ലാം ഓഫാക്കി, പക്ഷേ PixelR ഇപ്പോഴും ഇവിടെയുണ്ട്: വീണ്ടും ശ്രമിക്കുക.
+Archives	ആർക്കൈവുകൾ
+Programs	പ്രോഗ്രാമുകൾ
+Other files	മറ്റ് ഫയലുകൾ
+Changed	മാറ്റിയത്
+Colour	നിറം
+Red	ചുവപ്പ്
+Orange	ഓറഞ്ച്
+Yellow	മഞ്ഞ
+Green	പച്ച
+Blue	നീല
+Purple	പർപ്പിൾ
+No colour	നിറമില്ല
+Day	ദിവസം
+Letter	അക്ഷരം
+Signs	ചിഹ്നങ്ങൾ
+List	ലിസ്റ്റ്
+Show as	കാണിക്കേണ്ട രീതി
+In groups by	ഗ്രൂപ്പാക്കുക
+Use for all folders	എല്ലാ ഫോൾഡറിനും ഉപയോഗിക്കുക
+Each folder keeps its own.	ഓരോ ഫോൾഡറും സ്വന്തം രീതി ഓർത്തുവയ്ക്കും.
+Empty	ശൂന്യം
+Over #	#-ൽ കൂടുതൽ
+Under #	#-ൽ കുറവ്
+# to #	# – #
+This year	ഈ വർഷം
+Over a year ago	ഒരു വർഷത്തിലേറെ മുമ്പ്
+It can be typed too: size:>50mb, date:2026-12, type:pdf	ടൈപ്പ് ചെയ്യുകയുമാകാം: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	ഇവിടെ അങ്ങനെയൊന്നില്ല
+More than once	ഒന്നിലധികം തവണ
+Picture map	ചിത്ര മാപ്പ്
+# times the same, # each	ഒരുപോലെയുള്ള # ഫയലുകൾ, ഓരോന്നും #
+Choose all but one of each	ഓരോന്നിലും ഒന്നൊഴികെ എല്ലാം തിരഞ്ഞെടുക്കുക
+# can be won back	# തിരികെ കിട്ടും
+Looking what takes the room here…	ഇവിടെ സ്ഥലം എടുക്കുന്നത് എന്താണെന്ന് നോക്കുന്നു…
+Looking for files that are here more than once…	ഇവിടെ ഒന്നിലധികം തവണയുള്ള ഫയലുകൾ തിരയുന്നു…
+There is nothing in here	ഇതിനുള്ളിൽ ഒന്നുമില്ല
+Nothing larger than # is here twice	#-ൽ കൂടുതൽ വലുപ്പമുള്ള ഒന്നും ഇവിടെ രണ്ടുതവണയില്ല
+What takes the room?	സ്ഥലം എടുക്കുന്നത് എന്താണ്?
+Find duplicates	ഡ്യൂപ്ലിക്കേറ്റ് കണ്ടെത്തുക
+Look again	വീണ്ടും നോക്കുക
+Show the folder	ഫോൾഡർ കാണിക്കുക
+Measuring	അളക്കുന്നു
+Comparing	ഒത്തുനോക്കുന്നു
+It was stopped.	ഇത് നിർത്തി.
+Something else is still being done. Look again when it is.	വേറൊരു ജോലി ഇപ്പോഴും നടക്കുന്നുണ്ട്. അത് കഴിഞ്ഞ് വീണ്ടും നോക്കുക.
+Delete from the archive	ആർക്കൈവിൽ നിന്ന് ഇല്ലാതാക്കുക
+Unpack and free its room…	അൺപാക്ക് ചെയ്ത് സ്ഥലം ലാഭിക്കുക…
+Unpack and use the archive up?	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ആർക്കൈവ് ഇല്ലാതാക്കണോ?
+For when there is no room for the archive and its files.	ആർക്കൈവിനും അതിലെ ഫയലുകൾക്കും കൂടി സ്ഥലമില്ലാത്തപ്പോൾ.
+There isn't room for all of it beside the archive.	ആർക്കൈവിനൊപ്പം അതിലുള്ളതെല്ലാം വയ്ക്കാൻ സ്ഥലമില്ല.
+Each part of the archive is deleted as soon as its files are out.	ആർക്കൈവിന്റെ ഓരോ ഭാഗവും അതിലെ ഫയലുകൾ പുറത്തെടുത്താലുടൻ ഇല്ലാതാക്കും.
+In the end only the files are left. This can't be undone.	അവസാനം ഫയലുകൾ മാത്രം ബാക്കിയാകും. ഇത് പഴയപടിയാക്കാനാകില്ല.
+Changing @	മാറ്റുന്നു: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	ZIP മാത്രമേ മാറ്റാനാകൂ. ഇത് അൺപാക്ക് ചെയ്ത് വീണ്ടും പാക്ക് ചെയ്യുക.
+This ZIP has a password. Unpack it, then pack it again.	ഈ ZIP-ന് പാസ്‌വേഡ് ഉണ്ട്. ഇത് അൺപാക്ക് ചെയ്ത് വീണ്ടും പാക്ക് ചെയ്യുക.
+One of these wasn't found in the archive, so nothing was changed.	ഇവയിലൊന്ന് ആർക്കൈവിൽ കണ്ടെത്തിയില്ല, അതിനാൽ ഒന്നും മാറ്റിയില്ല.
+The changed archive wasn't right, so the old one stays.	മാറ്റിയ ആർക്കൈവ് ശരിയായിരുന്നില്ല, അതിനാൽ പഴയത് തന്നെ തുടരും.
+The archive stayed as it was.	ആർക്കൈവ് പഴയതുപോലെ തന്നെയുണ്ട്.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	സ്ഥലം ലാഭിക്കാൻ അൺപാക്ക് ചെയ്തതിനാൽ ഈ ആർക്കൈവിന്റെ ചില ഭാഗങ്ങൾ ഇതിനകം പുറത്താണ്. ബാക്കിയുള്ളത് മുഴുവനായി മാത്രമേ അൺപാക്ക് ചെയ്യാനാകൂ.
+# file in it took the place of older ones. Undo brings those back.	ഇതിലെ # ഫയൽ പഴയതിന്റെ സ്ഥാനത്ത് വന്നു. പഴയപടിയാക്കിയാൽ പഴയത് തിരികെ വരും.
+# files in it took the place of older ones. Undo brings those back.	ഇതിലെ # ഫയലുകൾ പഴയവയുടെ സ്ഥാനത്ത് വന്നു. പഴയപടിയാക്കിയാൽ പഴയവ തിരികെ വരും.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിലെ ചില ഫയലുകൾ ഒരേ ഭാഗം പങ്കിടുന്നു.
+This archive can't be used up while it is unpacked: there are links in it.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിൽ ലിങ്കുകളുണ്ട്.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: സാധാരണ അൺപാക്കിംഗിന് മാത്രം അറിയാവുന്ന രീതിയിലാണ് ഇത് പാക്ക് ചെയ്തത്.
+This archive can't be used up while it is unpacked: two of its files have the same name.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിലെ രണ്ട് ഫയലുകൾക്ക് ഒരേ പേരാണ്.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഫയലുകൾ എവിടെയാണെന്ന് ഇത് പറയുന്നില്ല.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിന് മറ്റൊരിടത്ത് രണ്ടാമതൊരു പേരുണ്ട്.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: Windows ഇത് പ്രത്യേക രീതിയിലാണ് സൂക്ഷിക്കുന്നത്.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിന്റെ ഡ്രൈവിന് ഒരു ഫയലിന്റെ ഭാഗം മാത്രം തിരികെ നൽകാനാകില്ല.
+Stopped. What is out is in @. Unpack the archive again to go on.	നിർത്തി. പുറത്തെടുത്തത് @ എന്നതിലുണ്ട്. തുടരാൻ ആർക്കൈവ് വീണ്ടും അൺപാക്ക് ചെയ്യുക.
+Into a new window	പുതിയ വിൻഡോയിലേക്ക്
+Close tab	ടാബ് അടയ്ക്കുക
+Close the others	മറ്റുള്ളവ അടയ്ക്കുക
+Only a folder can have a window of its own.	ഫോൾഡറിന് മാത്രമേ സ്വന്തം വിൻഡോ ഉണ്ടാകൂ.
+Filter	ഫിൽട്ടർ
+View	കാഴ്ച
+Parts of it are out already. This unpacks the rest.	ഇതിന്റെ ചില ഭാഗങ്ങൾ ഇതിനകം പുറത്താണ്. ഇത് ബാക്കിയുള്ളത് അൺപാക്ക് ചെയ്യും.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിന്റെ ലിസ്റ്റിൽ ഇല്ലാത്ത എന്തോ ഇതിലുണ്ട്.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	ഈ ZIP-ന്റെ ലിസ്റ്റിൽ ഇല്ലാത്ത എന്തോ ഇതിലുണ്ട്, അതിനാൽ ഇത് മാറ്റാനാകില്ല. ഇത് അൺപാക്ക് ചെയ്ത് വീണ്ടും പാക്ക് ചെയ്യുക.
+@ has changed since they were compared, so nothing was deleted. Look again first.	ഒത്തുനോക്കിയ ശേഷം @ മാറിയിട്ടുണ്ട്, അതിനാൽ ഒന്നും ഇല്ലാതാക്കിയില്ല. ആദ്യം വീണ്ടും നോക്കുക.
+Windows can't play this one. Open it to have its own program play it.	Windows-ന് ഇത് പ്ലേ ചെയ്യാനാകില്ല. ഇതിന്റെ സ്വന്തം പ്രോഗ്രാമിൽ പ്ലേ ചെയ്യാൻ ഇത് തുറക്കുക.
+Play or pause	പ്ലേ അല്ലെങ്കിൽ പോസ്
+Sound on or off	ശബ്ദം ഓൺ അല്ലെങ്കിൽ ഓഫ്
+This archive can't be used up while it is unpacked: the note on it is about another one.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിലെ കുറിപ്പ് മറ്റൊന്നിനെക്കുറിച്ചാണ്.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	അൺപാക്ക് ചെയ്യുന്നതിനൊപ്പം ഈ ആർക്കൈവ് ഇല്ലാതാക്കാനാകില്ല: ഇതിലെ ഒരു ഫോൾഡർ ഫയലും കൂടിയാണ്.
+There is another @ in the new folder already.	പുതിയ ഫോൾഡറിൽ മറ്റൊരു @ ഇതിനകം ഉണ്ട്.
+Add a server or a cloud drive	സെർവറോ ക്ലൗഡ് ഡ്രൈവോ ചേർക്കുക
+Add	ചേർക്കുക
+Address	വിലാസം
+Call it	പേരിടുക
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// അല്ലെങ്കിൽ ftps:// ഒപ്പം അതിന്റെ വിലാസം. ആവശ്യമെങ്കിൽ നിങ്ങളുടെ പേര് ചോദിക്കും.
+Your browser opens to sign in. The drive comes through rclone, a free program:	സൈൻ ഇൻ ചെയ്യാൻ നിങ്ങളുടെ ബ്രൗസർ തുറക്കും. rclone എന്ന സൗജന്യ പ്രോഗ്രാം വഴിയാണ് ഡ്രൈവ് വരുന്നത്:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	അത് ഈ PC-യിൽ ഇല്ലെങ്കിൽ Windows-ന്റെ സ്വന്തം ഇൻസ്റ്റാളർ (winget) അത് കൊണ്ടുവരും, ഏകദേശം 25 MB.
+Who are you on this server?	ഈ സെർവറിൽ നിങ്ങൾ ആരാണ്?
+Sign in	സൈൻ ഇൻ
+FTP sends the password unprotected. With ftps:// it is safe.	FTP പാസ്‌വേഡ് സുരക്ഷയില്ലാതെ അയയ്ക്കുന്നു. ftps:// ആണെങ്കിൽ സുരക്ഷിതമാണ്.
+Windows keeps the password for you.	Windows നിങ്ങൾക്കായി പാസ്‌വേഡ് സൂക്ഷിക്കും.
+The server doesn't take these.	സെർവർ ഇവ സ്വീകരിക്കുന്നില്ല.
+The server wants to know who you are.	നിങ്ങൾ ആരാണെന്ന് സെർവറിന് അറിയണം.
+The server wants a name and a password.	സെർവറിന് പേരും പാസ്‌വേഡും വേണം.
+The server doesn't answer.	സെർവർ പ്രതികരിക്കുന്നില്ല.
+There is no server @.	@ എന്നൊരു സെർവർ ഇല്ല.
+A server has no Recycle Bin. This can't be undone.	സെർവറിൽ റീസൈക്കിൾ ബിൻ ഇല്ല. ഇത് പഴയപടിയാക്കാനാകില്ല.
+This name can't be used on the server.	ഈ പേര് സെർവറിൽ ഉപയോഗിക്കാനാകില്ല.
+Type your name on that server.	ആ സെർവറിലെ നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക.
+Type its address, like ftp://example.com	അതിന്റെ വിലാസം ടൈപ്പ് ചെയ്യുക, ഉദാ. ftp://example.com
+Give it a name of letters and numbers.	അക്ഷരങ്ങളും അക്കങ്ങളും ചേർന്ന ഒരു പേര് നൽകുക.
+This is a copy: what you change in it stays on this PC.	ഇതൊരു പകർപ്പാണ്: ഇതിൽ വരുത്തുന്ന മാറ്റങ്ങൾ ഈ PC-യിൽ തന്നെ നിൽക്കും.
+Copy it to a folder on this PC first.	ആദ്യം ഇത് ഈ PC-യിലെ ഒരു ഫോൾഡറിലേക്ക് പകർത്തുക.
+Fetching # file	# ഫയൽ എടുക്കുന്നു
+Fetching # files	# ഫയലുകൾ എടുക്കുന്നു
+Fetching @	എടുക്കുന്നു: @
+Sending # file	# ഫയൽ അയയ്ക്കുന്നു
+Sending # files	# ഫയലുകൾ അയയ്ക്കുന്നു
+Asking the server	സെർവറിനോട് ചോദിക്കുന്നു
+Adding the drive. Sign in in your browser	ഡ്രൈവ് ചേർക്കുന്നു. നിങ്ങളുടെ ബ്രൗസറിൽ സൈൻ ഇൻ ചെയ്യുക
+rclone wasn't installed. It can be had from rclone.org.	rclone ഇൻസ്റ്റാൾ ആയില്ല. അത് rclone.org-ൽ നിന്ന് കിട്ടും.
+Cloud drives come through rclone, and that isn't on this PC any more.	ക്ലൗഡ് ഡ്രൈവുകൾ rclone വഴിയാണ് വരുന്നത്, അത് ഇപ്പോൾ ഈ PC-യിൽ ഇല്ല.
+Send to another device…	മറ്റൊരു ഉപകരണത്തിലേക്ക് അയയ്ക്കുക…
+Get files from another device…	മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് ഫയൽ എടുക്കുക…
+Send to another device	മറ്റൊരു ഉപകരണത്തിലേക്ക് അയയ്ക്കുക
+Get files from another device	മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് ഫയൽ എടുക്കുക
+Read this with the other device's camera,	ഇത് മറ്റേ ഉപകരണത്തിന്റെ ക്യാമറ കൊണ്ട് സ്കാൻ ചെയ്യുക,
+or type the address in its browser.	അല്ലെങ്കിൽ അതിന്റെ ബ്രൗസറിൽ ഈ വിലാസം ടൈപ്പ് ചെയ്യുക.
+Both have to be on the same network.	രണ്ടും ഒരേ നെറ്റ്‌വർക്കിൽ ആയിരിക്കണം.
+Nobody was here yet.	ഇതുവരെ ആരും വന്നിട്ടില്ല.
+If Windows asks, let PixelR through.	Windows ചോദിച്ചാൽ PixelR-നെ അനുവദിക്കുക.
+Whoever has this address can take these files	ഈ വിലാസം ഉള്ള ആർക്കും ഈ ഫയലുകൾ എടുക്കാം
+until you close this window.	നിങ്ങൾ ഈ വിൻഡോ അടയ്ക്കുന്നതുവരെ.
+Sent: @	അയച്ചത്: @
+Came: @	വന്നത്: @
+Close	അടയ്ക്കുക
+Files for you	നിങ്ങൾക്കുള്ള ഫയലുകൾ
+Send files to this PC	ഈ PC-യിലേക്ക് ഫയലുകൾ അയയ്ക്കുക
+Choose files	ഫയലുകൾ തിരഞ്ഞെടുക്കുക
+Get all of them as a ZIP	എല്ലാം ഒരു ZIP ആയി എടുക്കുക
+Sent	അയച്ചു
+It didn't arrive	അത് എത്തിയില്ല
+Show	കാണിക്കുക
+Only a part of it came.	ഇതിന്റെ ഒരു ഭാഗം മാത്രമേ വന്നുള്ളൂ.
+@ wasn't sent whole: #	@ മുഴുവനായി അയച്ചില്ല: #
+There is a drive called @ already. Give it another name.	@ എന്ന പേരിൽ ഒരു ഡ്രൈവ് ഇതിനകം ഉണ്ട്. മറ്റൊരു പേര് നൽകുക.
+The server says that every name is taken.	എല്ലാ പേരുകളും എടുത്തുകഴിഞ്ഞെന്ന് സെർവർ പറയുന്നു.
+@ wasn't sent whole: it was changed meanwhile	@ മുഴുവനായി അയച്ചില്ല: അതിനിടെ അത് മാറി
+Task Manager is always ready	ടാസ്ക് മാനേജർ എപ്പോഴും തയ്യാർ
+It waits out of sight, so it opens at once even when the PC is stuck.	ഇത് കാണാതെ കാത്തിരിക്കും, അതിനാൽ PC ഹാങ്ങായാലും ഉടൻ തുറക്കും.
+Jan	ജനു
+Feb	ഫെബ്രു
+Mar	മാർ
+Apr	ഏപ്രി
+May	മേയ്
+Jun	ജൂൺ
+Jul	ജൂലൈ
+Aug	ഓഗ
+Sep	സെപ്റ്റം
+Oct	ഒക്ടോ
+Nov	നവം
+Dec	ഡിസം
+Get files with a code…	കോഡ് നൽകി ഫയലുകൾ നേടുക…
+Send to someone far away…	ദൂരെയുള്ളയാൾക്ക് അയയ്ക്കുക…
+Send to someone far away	ദൂരെയുള്ളയാൾക്ക് അയയ്ക്കുക
+Get files with a code	കോഡ് നൽകി ഫയലുകൾ നേടുക
+Get them	നേടുക
+A code has 16 letters and numbers.	കോഡിൽ 16 അക്ഷരങ്ങളും അക്കങ്ങളും ഉണ്ടാകും.
+Whoever sends them has this code. They come into this folder:	അയയ്ക്കുന്നയാളുടെ കൈവശം ഈ കോഡുണ്ട്. ഫയലുകൾ ഈ ഫോൾഡറിലേക്ക് വരും:
+They type this code in their PixelR, under Get files with a code.	അവർ PixelR-ൽ “കോഡ് നൽകി ഫയലുകൾ നേടുക” എന്നതിൽ ഇത് നൽകണം.
+Copy the code	കോഡ് പകർത്തുക
+Hide	മറയ്ക്കുക
+Getting ready…	തയ്യാറാകുന്നു…
+Waiting for them	അവർക്കായി കാത്തിരിക്കുന്നു
+It begins	തുടങ്ങുന്നു
+The line is gone. It goes on by itself.	കണക്ഷൻ മുറിഞ്ഞു. അത് തനിയെ തുടരും.
+They have everything.	അവർക്ക് എല്ലാം കിട്ടി.
+straight to their PC	നേരിട്ട് അവരുടെ പിസിയിലേക്ക്
+through a relay, so it is slower	റിലേ വഴി, അതിനാൽ വേഗം കുറവ്
+through a relay	റിലേ വഴി
+the line is gone, it is tried again	കണക്ഷൻ മുറിഞ്ഞു, വീണ്ടും ശ്രമിക്കുന്നു
+Keep PixelR open until they have it.	അവർക്ക് എല്ലാം കിട്ടുന്നതുവരെ PixelR തുറന്നുവയ്ക്കുക.
+Whoever has the code can take these files.	കോഡുള്ള ആർക്കും ഈ ഫയലുകൾ എടുക്കാം.
+Looking for the other PC	മറ്റേ പിസി തിരയുന്നു
+This PC isn't online.	ഈ പിസി ഓൺലൈനിലല്ല.
+Nobody offers files with this code now. Is PixelR still open there?	ഈ കോഡിൽ ഇപ്പോൾ ആരും ഫയലുകൾ നൽകുന്നില്ല. അവിടെ PixelR ഇപ്പോഴും തുറന്നിട്ടുണ്ടോ?
+The line to the other PC broke.	മറ്റേ പിസിയുമായുള്ള കണക്ഷൻ മുറിഞ്ഞു.
+They stopped sending.	അവർ അയയ്ക്കുന്നത് നിർത്തി.
+This code isn't right.	ഈ കോഡ് ശരിയല്ല.
+Too many are taking these files now. Try again later.	ഇപ്പോൾ പലരും ഈ ഫയലുകൾ എടുക്കുന്നു. പിന്നീട് ശ്രമിക്കുക.
+The other PC sent something that isn't right.	മറ്റേ പിസി അയച്ചത് ശരിയല്ല.
+@ was changed meanwhile, so it can't be sent.	@ ഇതിനിടെ മാറി, അതിനാൽ അയയ്ക്കാനാകില്ല.
+These are too many files for one time. Pack them first.	ഒറ്റത്തവണയ്ക്ക് ഇവ വളരെയധികം ഫയലുകളാണ്. ആദ്യം പാക്ക് ചെയ്യുക.
+# file	# ഫയൽ
+# files	# ഫയലുകൾ

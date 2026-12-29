@@ -1,0 +1,668 @@
+Processes	प्रोसेस
+Performance	परफॉर्मन्स
+History	इतिहास
+Connections	कनेक्शन
+In use	वापरात
+Startup	स्टार्टअप
+Services	सेवा
+Scheduled	नियोजित कामे
+Disks	डिस्क
+Disk @	डिस्क @
+Settings	सेटिंग्ज
+Files	फाइल्स
+Task Manager	टास्क मॅनेजर
+Home	होम
+Desktop	डेस्कटॉप
+Downloads	डाउनलोड
+Documents	दस्तऐवज
+Pictures	चित्रे
+Videos	व्हिडिओ
+Music	संगीत
+Network	नेटवर्क
+Folders	फोल्डर
+Drives	ड्राइव्ह
+New	नवीन
+Zip	झिप
+Unzip	अनझिप
+Search	शोधा
+Name	नाव
+Modified	बदलले
+Added	जोडले
+Size	आकार
+Kind	प्रकार
+In	कुठे
+Folder	फोल्डर
+File	फाइल
+@ file	@ फाइल
+Today	आज
+Yesterday	काल
+Last # days	मागील # दिवस
+Older	त्याआधीचे
+This folder	हा फोल्डर
+All drives	सर्व ड्राइव्ह
+Open	उघडा
+Cut	कट करा
+Copy	कॉपी करा
+Paste	पेस्ट करा
+Undo	पूर्ववत करा
+Refresh	रिफ्रेश करा
+Rename	नाव बदला
+Rename all…	सर्वांची नावे बदला…
+Delete	हटवा
+New folder	नवीन फोल्डर
+Select all	सर्व निवडा
+As a list	यादी स्वरूपात
+As pictures	चित्र स्वरूपात
+Preview	प्रिव्ह्यू
+Folder sizes	फोल्डरचे आकार
+Without folder sizes	फोल्डरच्या आकारांशिवाय
+Two panes	दोन पॅनल
+Compare two folders	दोन फोल्डरची तुलना करा
+Stop comparing	तुलना थांबवा
+Hide hidden files	लपवलेल्या फाइल्स लपवा
+Show hidden files	लपवलेल्या फाइल्स दाखवा
+More options…	आणखी पर्याय…
+Pack as ZIP	ZIP बनवा
+Pack as 7z	7z बनवा
+Pack…	पॅक करा…
+Pack	पॅक करा
+Unpack	अनपॅक करा
+Unpack here	येथे अनपॅक करा
+Unpack this	हे अनपॅक करा
+Unpack all of it	सर्व अनपॅक करा
+Copy to the other pane	दुसऱ्या पॅनलमध्ये कॉपी करा
+Move to the other pane	दुसऱ्या पॅनलमध्ये हलवा
+Convert…	फॉरमॅट बदला…
+Convert	फॉरमॅट बदला
+What is using it?	हे कोण वापरत आहे?
+Copy path	पाथ कॉपी करा
+What fills it?	कशाने भरले आहे?
+# item	# आयटम
+# items	# आयटम
+# chosen	# निवडले
+# chosen, #	# निवडले, #
+# so far	आतापर्यंत #
+# used	# वापरले
+# free	# मोकळे
+Stop	थांबवा
+Choose a file to see it here	येथे पाहण्यासाठी फाइल निवडा
+Searching all drives…	सर्व ड्राइव्हमध्ये शोधत आहे…
+Nothing is called @	@ नावाचे काहीही नाही
+This folder is empty	हा फोल्डर रिकामा आहे
+Still reading your drives, only this once: # names so far	तुमचे ड्राइव्ह अजून वाचत आहे, फक्त एकदाच: आतापर्यंत # नावे
+Not found yet. Still reading your drives, only this once: # names so far	अजून सापडले नाही. तुमचे ड्राइव्ह वाचत आहे, फक्त एकदाच: आतापर्यंत # नावे
+only here	फक्त येथे
+newer	अधिक नवीन
+older	जुने
+different	वेगळे
+# only here	# फक्त येथे
+# newer	# अधिक नवीन
+# older	# जुने
+# different	# वेगळे
+Comparing…	तुलना करत आहे…
+Both have the same	दोन्हींमध्ये सारखेच आहे
+Choose what is new here	येथे जे नवीन आहे ते निवडा
+Open the folder to compare with in one of the two.	ज्याच्याशी तुलना करायची आहे तो फोल्डर दोन्हींपैकी एकात उघडा.
+Packing @	@ पॅक करत आहे
+Unpacking @	@ अनपॅक करत आहे
+Copying # files	# फाइल्स कॉपी करत आहे
+Deleting @	@ हटवत आहे
+Deleting # things	# आयटम हटवत आहे
+Converting # picture	# चित्र रूपांतरित करत आहे
+Converting # pictures	# चित्रे रूपांतरित करत आहे
+One thing after the other: something else is still being done.	एका वेळी एकच काम: दुसरे काम अजून चालू आहे.
+Cancel	रद्द करा
+Make it	बनवा
+New names	नवीन नावे
+Delete for good?	कायमचे हटवायचे?
+It won't be in the Recycle Bin. This can't be undone.	हे रीसायकल बिनमध्ये राहणार नाही. हे पूर्ववत करता येणार नाही.
+This archive needs a password	या आर्काइव्हसाठी पासवर्ड लागेल
+Format	फॉरमॅट
+Longest side	सर्वात लांब बाजू
+As it is	आहे तसे
+# new picture beside the old one	जुन्या चित्राशेजारी # नवीन चित्र
+# new pictures beside the old ones	जुन्या चित्रांशेजारी # नवीन चित्रे
+Squeeze	कॉम्प्रेशन
+Not at all	अजिबात नाही
+Fast	जलद
+Smallest	सर्वात लहान
+Password	पासवर्ड
+None	काहीही नाही
+Parts of	भागांचा आकार
+One piece	एकच भाग
+Passwords and parts go with ZIP and 7z.	पासवर्ड आणि भाग फक्त ZIP आणि 7z सोबत चालतात.
+# counts, ### with zeros, * is the old name, old > new replaces	# क्रमांक देते, ### शून्यांसह, * म्हणजे जुने नाव, जुने > नवीन बदलते
+Type the password.	पासवर्ड टाइप करा.
+It needs a name.	नाव देणे आवश्यक आहे.
+A name can't have any of these: < > : " / \ | ? *	नावात यांपैकी काहीही असू शकत नाही: < > : " / \ | ? *
+A name can't end with a dot or a space.	नावाच्या शेवटी डॉट किंवा स्पेस असू शकत नाही.
+Type a name: # counts, * is the old name.	नाव टाइप करा: # क्रमांक देते, * म्हणजे जुने नाव.
+Type what is to be replaced before the arrow.	काय बदलायचे आहे ते बाणाच्या आधी टाइप करा.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP च्या पासवर्डमध्ये फक्त इंग्रजी अक्षरे, अंक आणि चिन्हे चालतात. 7z मध्ये काहीही चालते.
+This archive needs a password.	या आर्काइव्हसाठी पासवर्ड लागेल.
+That isn't the password.	हा पासवर्ड बरोबर नाही.
+There isn't enough room on the drive.	ड्राइव्हवर पुरेशी जागा नाही.
+Packing failed.	पॅक करता आले नाही.
+This isn't an archive, or it is damaged.	हे आर्काइव्ह नाही किंवा ते खराब झाले आहे.
+Windows has no menu for this.	यासाठी Windows कडे मेनू नाही.
+Windows doesn't know @.	Windows ला @ माहीत नाही.
+There is no @.	@ अस्तित्वात नाही.
+The preview needs a wider window.	प्रिव्ह्यूसाठी विंडो आणखी रुंद हवी.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	नावाच्या शेवटी डॉट किंवा स्पेस असेल तर Windows ते हाताळू शकत नाही. आधी नाव बदला.
+A name that ends with a dot or a space has to be renamed first.	शेवटी डॉट किंवा स्पेस असलेले नाव आधी बदलावे लागेल.
+A whole drive can't be deleted here.	संपूर्ण ड्राइव्ह येथे हटवता येत नाही.
+Apps	ॲप्स
+Tree	ट्री
+Background	बॅकग्राउंड
+Memory	मेमरी
+Read/write	वाचन/लेखन
+Measuring…	मोजत आहे…
+# process	# प्रोसेस
+# processes	# प्रोसेस
+on for #	# पासून चालू
+Find an app or a PID	ॲप किंवा PID शोधा
+Find an app	ॲप शोधा
+Find in this list	या यादीत शोधा
+Run new task	नवीन टास्क चालवा
+Start Explorer	Explorer सुरू करा
+Restart Explorer	Explorer रीस्टार्ट करा
+End task	टास्क बंद करा
+End process	प्रोसेस बंद करा
+End at once	लगेच बंद करा
+End with all it started	सुरू केलेल्या सर्वांसह बंद करा
+Force	सक्ती करा
+Force it	सक्तीने बंद करा
+Leave it	राहू द्या
+Show in folder	फोल्डरमध्ये दाखवा
+What it has open	याने काय उघडले आहे
+Ending @	@ बंद करत आहे
+It may be asking you something in its own window.	ते कदाचित स्वतःच्या विंडोमध्ये तुम्हाला काही विचारत असेल.
+Forcing it ends it at once. What isn't saved is lost.	सक्तीने बंद केल्यास ते लगेच बंद होते. जे सेव्ह केलेले नाही ते जाईल.
+Windows didn't allow it.	Windows ने परवानगी दिली नाही.
+Windows needs this to run, so it can't be ended.	Windows चालण्यासाठी हे आवश्यक आहे, म्हणून ते बंद करता येत नाही.
+It runs as administrator, so PixelR has to as well to end it.	हे ॲडमिन म्हणून चालते, म्हणून ते बंद करण्यासाठी PixelR देखील ॲडमिन म्हणून चालवावे लागेल.
+@ is still running	@ अजून चालू आहे
+@ can't be ended	@ बंद करता येत नाही
+Restart PixelR as administrator	PixelR ॲडमिन म्हणून रीस्टार्ट करा
+Priority	प्राधान्य
+Lowest	सर्वात कमी
+Low	कमी
+Normal	सामान्य
+Raised	थोडे जास्त
+High	जास्त
+Efficiency mode	कार्यक्षमता मोड
+Efficiency mode is on	कार्यक्षमता मोड चालू आहे
+Processors	प्रोसेसर
+All	सर्व
+# thing open	# उघडी गोष्ट
+# things open	# उघड्या गोष्टी
+Windows doesn't tell how it was started.	हे कसे सुरू झाले ते Windows सांगत नाही.
+Windows lets only an administrator see what this process has open.	या प्रोसेसने काय उघडले आहे ते Windows फक्त ॲडमिनला पाहू देते.
+Reading…	वाचत आहे…
+Nothing here	येथे काहीही नाही
+Nothing here has @ in it	येथे कशातही @ नाही
+App	ॲप
+Port	पोर्ट
+With	कोणाशी
+State	स्थिती
+Waits	प्रतीक्षेत
+Connected	कनेक्टेड
+Closing	बंद होत आहे
+Show process	प्रोसेस दाखवा
+Cut it off	कनेक्शन तोडा
+# connection or port	# कनेक्शन किंवा पोर्ट
+# connections and ports	# कनेक्शन आणि पोर्ट
+What it holds	काय धरून ठेवले
+Yours	तुमचे
+Everything	सर्व काही
+Program	प्रोग्राम
+Looking at every app…	प्रत्येक ॲप तपासत आहे…
+# thing is held	# गोष्ट धरून ठेवली आहे
+# things are held	# गोष्टी धरून ठेवल्या आहेत
+drop a file here to ask about it alone	फक्त एका फाइलबद्दल विचारण्यासाठी ती येथे सोडा
+# process of Windows can only be seen as administrator	Windows ची # प्रोसेस फक्त ॲडमिन म्हणून पाहता येते
+# processes of Windows can only be seen as administrator	Windows च्या # प्रोसेस फक्त ॲडमिन म्हणून पाहता येतात
+No app holds anything of yours	कोणत्याही ॲपने तुमचे काहीही धरून ठेवलेले नाही
+Nobody has it open. Drop another file here.	हे कोणीही उघडलेले नाही. दुसरी फाइल येथे सोडा.
+On	चालू
+Off	बंद
+For	कोणासाठी
+You	तुम्ही
+All users	सर्व वापरकर्ते
+Switch off	बंद करा
+Switch on	चालू करा
+# app starts with Windows	# ॲप Windows सोबत सुरू होते
+# apps start with Windows	# ॲप्स Windows सोबत सुरू होतात
+Service	सेवा
+Starts	कशी सुरू होते
+Runs	चालू आहे
+Changing	बदलत आहे
+Automatic	आपोआप
+By hand	मॅन्युअल
+Start	सुरू करा
+# service	# सेवा
+# services	# सेवा
+Task	काम
+Next time	पुढची वेळ
+Last time	मागची वेळ
+Went	निकाल
+Well	ठीक
+Not well	ठीक नाही
+Run it now	आता चालवा
+# task starts by itself	# काम आपोआप सुरू होते
+# tasks start by themselves	# कामे आपोआप सुरू होतात
+Only an administrator can do that. Services has a button that restarts PixelR as one.	हे फक्त ॲडमिन करू शकतो. सेवा पेजवरील बटण PixelR ॲडमिन म्हणून रीस्टार्ट करते.
+Drive	ड्राइव्ह
+Letters	अक्षरे
+Health	आरोग्य
+Warm	तापमान
+# drive	# ड्राइव्ह
+# drives	# ड्राइव्ह
+# left	# शिल्लक
+The last # days	मागील # दिवस
+The last # days, counted since #	मागील # दिवस, # पासून मोजलेले
+# only. Click the bar again for all # days	फक्त #. सर्व # दिवसांसाठी बारवर पुन्हा क्लिक करा
+Processor time	प्रोसेसरचा वेळ
+Processor time a day	रोजचा प्रोसेसर वेळ
+Read and written	वाचले आणि लिहिले
+Read and written a day	रोज वाचले आणि लिहिले
+Network a day	रोजचे नेटवर्क
+all apps	सर्व ॲप्स
+#: the whole processor was busy for an hour	#: संपूर्ण प्रोसेसर एक तास व्यस्त होता
+PixelR keeps counting in the background, from sign-in on.	साइन इन केल्यापासून PixelR बॅकग्राउंडमध्ये मोजत राहते.
+PixelR only counts while it is open, so days without it stay thin.	PixelR फक्त उघडे असतानाच मोजते, त्यामुळे ते बंद असलेल्या दिवसांचे आकडे कमी दिसतात.
+Keep counting in the background	बॅकग्राउंडमध्ये मोजत राहा
+Asking Windows…	Windows ला विचारत आहे…
+Nothing was counted on this day	या दिवशी काहीही मोजले गेले नाही
+Not known by app	कोणते ॲप ते माहीत नाही
+Live	लाइव्ह
+# hours	# तास
+# days	# दिवस
+# seconds	# सेकंद
+now	आता
+today	आज
+# ago	# पूर्वी
+on average	सरासरी
+% in use	% वापरात
+% in use, each of # processors, # seconds	% वापरात, # प्रोसेसरपैकी प्रत्येक, # सेकंद
+% in use, the busiest card	% वापरात, सर्वात व्यस्त कार्ड
+% of the time busy	% वेळ व्यस्त
+Together	एकत्र
+Each	वेगवेगळे
+Speed	वेग
+Threads	थ्रेड
+Handles	हँडल
+On for	किती वेळ चालू
+On for #	# पासून चालू
+Thermals	तापमान
+Processor	प्रोसेसर
+Inside the PC, @	पीसीच्या आत, @
+The PC's own sensor	पीसीचा स्वतःचा सेन्सर
+The PC's own sensor, on average	पीसीचा स्वतःचा सेन्सर, सरासरी
+It is a part of the processor: as warm as that, with no sensor of its own to read.	हा प्रोसेसरचाच भाग आहे: तेवढाच गरम, वाचता येईल असा स्वतःचा सेन्सर नाही.
+As the processor	प्रोसेसरइतके
+Its hottest sensor	याचा सर्वात गरम सेन्सर
+Disk @, warmest spot	डिस्क @, सर्वात गरम जागा
+Disk #, warmest spot	डिस्क #, सर्वात गरम जागा
+Lowest and highest since this window opened	ही विंडो उघडल्यापासून सर्वात कमी आणि सर्वात जास्त
+Warmest now	आता सर्वात गरम
+Processor uses	प्रोसेसरचा वापर
+Its cores use	त्याच्या कोरचा वापर
+Slowed down by heat	उष्णतेमुळे मंदावला
+Sensor	सेन्सर
+Now	आता
+Highest	सर्वात जास्त
+Limit	मर्यादा
+Fine	ठीक
+Quite warm	बरेच गरम
+Too hot	खूप गरम
+Rests	विश्रांतीत
+at most	जास्तीत जास्त
+It rests. PixelR doesn't wake it only to ask how warm it is.	ते विश्रांती घेत आहे. फक्त तापमान विचारण्यासाठी PixelR त्याला जागे करत नाही.
+This PC doesn't tell how warm it is.	हा पीसी किती गरम आहे ते सांगत नाही.
+Ending them…	बंद करत आहे…
+They may be asking you something in their own windows.	ती कदाचित स्वतःच्या विंडोमध्ये तुम्हाला काही विचारत असतील.
+Some are still running	काही अजून चालू आहेत
+Forcing ends them at once. What isn't saved is lost.	सक्तीने बंद केल्यास ती लगेच बंद होतात. जे सेव्ह केलेले नाही ते जाईल.
+They can't be ended	ती बंद करता येत नाहीत
+End all	सर्व बंद करा
+End with all they started	त्यांनी सुरू केलेल्यांसह बंद करा
+# of them can be ended	यांपैकी # बंद करणे शक्य आहे
+Choose all	सर्व निवडा
+and # more	आणि आणखी #
+Move to %1	%1 मध्ये हलवा
+Copy to %1	%1 मध्ये कॉपी करा
+See who holds it	कोणी धरून ठेवले ते पहा
+still asking about Windows' own services	Windows च्या स्वतःच्या सेवांबद्दल अजून विचारत आहे
+there is too much in it to ask all of Windows' own services	यात इतके काही आहे की Windows च्या सर्व सेवांबद्दल विचारता येत नाही
+Temperature	तापमान
+Fan	पंखा
+Power	पॉवर
+Base speed	मूळ वेग
+Sockets	सॉकेट
+Cores	कोर
+Logical processors	लॉजिकल प्रोसेसर
+Virtualization	व्हर्च्युअलायझेशन
+Available	उपलब्ध
+Committed	वाटप केलेली
+Cached	कॅशे केलेली
+Compressed	कॉम्प्रेस केलेली
+Paged pool	पेज्ड पूल
+Non-paged pool	नॉन-पेज्ड पूल
+Programs  #	प्रोग्राम  #
+Modified  #	बदललेली  #
+Standby  #	स्टँडबाय  #
+Free  #	मोकळी  #
+Slots used	वापरलेले स्लॉट
+Form factor	फॉर्म फॅक्टर
+Modules	मॉड्यूल
+Made by	निर्माता
+Hardware keeps	हार्डवेअरसाठी राखीव
+Page file	पेज फाइल
+# of #	{2} पैकी {1}
+Active time	सक्रिय वेळ
+Read speed	वाचण्याचा वेग
+Write speed	लिहिण्याचा वेग
+Reads a second	प्रति सेकंद वाचन
+Writes a second	प्रति सेकंद लेखन
+Response time	प्रतिसाद वेळ
+Waiting	प्रतीक्षेत
+Read and written a second	प्रति सेकंद वाचन आणि लेखन
+read	वाचले
+written	लिहिले
+Capacity	क्षमता
+Formatted	फॉरमॅट केलेली
+Free	मोकळी जागा
+System disk	सिस्टम डिस्क
+Model	मॉडेल
+Yes	होय
+No	नाही
+Not known	माहीत नाही
+Send	पाठवणे
+Receive	मिळवणे
+Sent so far	आतापर्यंत पाठवले
+Received so far	आतापर्यंत मिळाले
+Received and sent a second	प्रति सेकंद मिळाले आणि पाठवले
+received	मिळाले
+sent	पाठवले
+Link speed	कनेक्शनचा वेग
+Signal	सिग्नल
+Gateway	गेटवे
+Physical address	हार्डवेअर पत्ता
+Driver	ड्रायव्हर
+Driver from	ड्रायव्हरची तारीख
+Place	स्थान
+Own memory	स्वतःची मेमरी
+Own memory in use	वापरातील स्वतःची मेमरी
+Borrowed memory	उसनी मेमरी
+Memory borrowed from the PC	पीसीकडून उसनी घेतलेली मेमरी
+May borrow	उसनी घेऊ शकते
+Memory speed	मेमरीचा वेग
+Video decode	व्हिडिओ डीकोड
+Video encode	व्हिडिओ एन्कोड
+Video processing	व्हिडिओ प्रोसेसिंग
+Busiest on #	# रोजी सर्वात व्यस्त
+Nobody counted then.	तेव्हा मोजणी झाली नाही.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	अजून काहीही मोजलेले नाही. उघडे असताना PixelR दर मिनिटाला एकदा मोजते; इतिहास पेजवरून ते सतत मोजत ठेवता येते.
+Each can be turned off again, and Windows is as it was.	प्रत्येक गोष्ट पुन्हा बंद करता येते आणि Windows आधीसारखे होते.
+Open folders in PixelR	फोल्डर PixelR मध्ये उघडा
+Folders, drives and Win+E open here, not in File Explorer.	फोल्डर, ड्राइव्ह आणि Win+E हे File Explorer ऐवजी येथे उघडतात.
+Replace Task Manager	टास्क मॅनेजरऐवजी वापरा
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc सुद्धा, सर्व वापरकर्त्यांसाठी. Windows आधी तुम्हाला विचारते.
+The # days have no gaps, and an icon sits by the clock.	# दिवसांत खंड पडत नाही आणि घड्याळाजवळ एक आयकॉन असतो.
+Open with the tabs from last time	मागच्या वेळच्या टॅबसह उघडा
+Folders and both panes come back as you left them.	फोल्डर आणि दोन्ही पॅनल तुम्ही सोडले होते तसेच परत येतात.
+Language	भाषा
+Names of files and programs stay as they are.	फाइल्स आणि प्रोग्रामची नावे आहेत तशीच राहतात.
+New file	नवीन फाइल
+Redo	पुन्हा करा
+Open in Terminal	टर्मिनलमध्ये उघडा
+Pin to the sidebar	साइडबारवर पिन करा
+Take out of the sidebar	साइडबारमधून काढा
+Open in a new tab	नवीन टॅबमध्ये उघडा
+There is one with this name already.	या नावाचे एक आधीपासून आहे.
+Pause	पॉझ करा
+Go on	सुरू ठेवा
+Paused	पॉझ केले
+May be leaking	कदाचित लीक होत आहे
+Columns	कॉलम
+Thread	थ्रेड
+Begins in	येथून सुरू
+Time	वेळ
+Module	मॉड्यूल
+Where	कुठे
+Ready	तयार
+Ended	संपले
+# threads	# थ्रेड
+# thread	# थ्रेड
+# modules	# मॉड्यूल
+# module	# मॉड्यूल
+One of the things this process does at the same time	ही प्रोसेस एकाच वेळी करत असलेल्या कामांपैकी एक
+Always for this app: whenever it starts it gets what is set here	या ॲपसाठी नेहमी: ते सुरू होताच त्याला येथे सेट केलेले लागू होते
+Let go over a window to find its process	विंडोची प्रोसेस शोधण्यासाठी तिच्यावर सोडा
+Pull this onto a window to find its process	विंडोची प्रोसेस शोधण्यासाठी हे तिच्यावर ओढा
+This window is of @	ही विंडो @ ची आहे
+Start again	पुन्हा सुरू करा
+Late	उशिरा
+Its memory only grows: from # to # in ten minutes. It may be leaking.	याची मेमरी फक्त वाढतच आहे: दहा मिनिटांत # वरून # वर. कदाचित ती लीक होत आहे.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	हे अधिकाधिक उघडत आहे: दहा मिनिटांत # वरून # हँडल. कदाचित ते लीक होत आहेत.
+Windows keeps this name for itself.	हे नाव Windows ने स्वतःसाठी राखून ठेवले आहे.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	बंद म्हणजे ती कधीच सुरू होणार नाही, कशाला तिची गरज असली तरीही. खात्री असेल तर पुन्हा एकदा बंद दाबा.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	या ॲपसाठी नेहमी, PixelR उघडे असताना. बॅकग्राउंडमध्ये मोजणी (सेटिंग्ज) चालू असेल तर कधीही
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	फोल्डर, ड्राइव्ह, This PC, Win+E आणि टास्कबारवरील File Explorer चा आयकॉन.
+Pin to the taskbar	टास्कबारवर पिन करा
+Windows asks you once.	Windows तुम्हाला एकदा विचारते.
+It is there.	ते तिथे आहे.
+Welcome to PixelR	PixelR मध्ये स्वागत आहे
+Choose what it is to do. You can change all of it here later.	त्याने काय करावे ते निवडा. हे सर्व नंतर येथेच बदलता येते.
+Done	पूर्ण झाले
+A fast file explorer and task manager	वेगवान फाइल एक्सप्लोरर आणि टास्क मॅनेजर
+Opens a folder of 100,000 files at once	एक लाख फाइल्सचा फोल्डर लगेच उघडते
+Finds any file while you type	तुम्ही टाइप करत असतानाच कोणतीही फाइल शोधते
+Knows what every app used in the last 30 days	मागील 30 दिवसांत प्रत्येक ॲपने काय वापरले ते सांगते
+Installing…	इंस्टॉल करत आहे…
+Install PixelR	PixelR इंस्टॉल करा
+Update PixelR	PixelR अपडेट करा
+For you only, without an administrator. Windows can uninstall it like any app.	फक्त तुमच्यासाठी, ॲडमिनशिवाय. Windows ते इतर कोणत्याही ॲपप्रमाणे अनइंस्टॉल करू शकते.
+Use it from this folder instead	त्याऐवजी याच फोल्डरमधून वापरा
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	हे PixelR कधीच इंस्टॉल केलेले नव्हते. त्याच्या सेटिंग्जमध्ये दोन्ही बंद करा, मग त्याचा फोल्डर हटवा.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	या पीसीवरून PixelR काढायचे? फोल्डर आणि टास्क मॅनेजर पुन्हा Windows च्या स्वतःच्या प्रोग्राममध्ये उघडतील.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	त्याने साठवलेलेही हटवायचे? म्हणजे 30 दिवसांचा इतिहास, पिन केलेले फोल्डर आणि सेटिंग्ज.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows अजूनही स्वतःच्या प्रोग्रामच्या जागी PixelR उघडते, म्हणून ते राहील. पुन्हा प्रयत्न करा आणि बदलाला परवानगी द्या.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR अजून काहीतरी करत आहे. ते पूर्ण होईपर्यंत थांबा, मग पुन्हा प्रयत्न करा.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc सुद्धा, या पीसीच्या सर्व वापरकर्त्यांसाठी.
+Windows asks for an administrator when you switch this. Everything else here works without one.	हे बदलताना Windows ॲडमिनची परवानगी मागते. येथील बाकी सर्व त्याशिवाय चालते.
+It leads to another PixelR now. Switch it on to have this one.	ते सध्या दुसरे PixelR उघडते. हे वापरण्यासाठी चालू करा.
+Another PixelR is still doing something. Wait until it is done, then try again.	दुसरे PixelR अजून काहीतरी करत आहे. ते पूर्ण होईपर्यंत थांबा, मग पुन्हा प्रयत्न करा.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	Windows ने शेवटची पायरी सुरू होऊ दिली नाही. सर्व काही बंद केले आहे आणि PixelR अजून तिथेच आहे: पुन्हा प्रयत्न करा.
+Archives	आर्काइव्ह
+Programs	प्रोग्राम
+Other files	इतर फाइल्स
+Changed	बदलले
+Colour	रंग
+Red	लाल
+Orange	नारिंगी
+Yellow	पिवळा
+Green	हिरवा
+Blue	निळा
+Purple	जांभळा
+No colour	रंग नाही
+Day	दिवस
+Letter	अक्षर
+Signs	चिन्हे
+List	यादी
+Show as	असे दाखवा
+In groups by	यानुसार गट करा
+Use for all folders	सर्व फोल्डरसाठी वापरा
+Each folder keeps its own.	प्रत्येक फोल्डर स्वतःचे लक्षात ठेवतो.
+Empty	रिकामे
+Over #	# पेक्षा जास्त
+Under #	# पेक्षा कमी
+# to #	# ते #
+This year	या वर्षी
+Over a year ago	वर्षापेक्षा जुने
+It can be typed too: size:>50mb, date:2026-12, type:pdf	हे टाइपही करता येते: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	येथे तसे काहीही नाही
+More than once	एकापेक्षा जास्त वेळा
+Picture map	चित्र नकाशा
+# times the same, # each	# वेळा सारखेच, प्रत्येकी #
+Choose all but one of each	प्रत्येकातील एक सोडून सर्व निवडा
+# can be won back	# परत मिळू शकते
+Looking what takes the room here…	येथे जागा कशाने घेतली ते पाहत आहे…
+Looking for files that are here more than once…	येथे एकापेक्षा जास्त वेळा असलेल्या फाइल्स शोधत आहे…
+There is nothing in here	यात काहीही नाही
+Nothing larger than # is here twice	# पेक्षा मोठे काहीही येथे दोनदा नाही
+What takes the room?	जागा कशाने घेतली?
+Find duplicates	डुप्लिकेट शोधा
+Look again	पुन्हा पहा
+Show the folder	फोल्डर दाखवा
+Measuring	मोजत आहे
+Comparing	तुलना करत आहे
+It was stopped.	ते थांबवले गेले.
+Something else is still being done. Look again when it is.	दुसरे काहीतरी अजून चालू आहे. ते झाल्यावर पुन्हा पहा.
+Delete from the archive	आर्काइव्हमधून हटवा
+Unpack and free its room…	अनपॅक करून जागा मोकळी करा…
+Unpack and use the archive up?	अनपॅक करताना आर्काइव्ह संपवायचे?
+For when there is no room for the archive and its files.	आर्काइव्ह आणि त्यातील फाइल्स अशा दोन्हींसाठी जागा नसेल तेव्हासाठी.
+There isn't room for all of it beside the archive.	आर्काइव्हसोबत या सर्वांसाठी जागा नाही.
+Each part of the archive is deleted as soon as its files are out.	आर्काइव्हच्या प्रत्येक भागातील फाइल्स बाहेर येताच तो भाग हटवला जातो.
+In the end only the files are left. This can't be undone.	शेवटी फक्त फाइल्स उरतात. हे पूर्ववत करता येणार नाही.
+Changing @	@ बदलत आहे
+Only a ZIP can be changed. Unpack this one, then pack it again.	फक्त ZIP बदलता येते. हे अनपॅक करा, मग पुन्हा पॅक करा.
+This ZIP has a password. Unpack it, then pack it again.	या ZIP ला पासवर्ड आहे. ते अनपॅक करा, मग पुन्हा पॅक करा.
+One of these wasn't found in the archive, so nothing was changed.	यांपैकी एक आर्काइव्हमध्ये सापडले नाही, म्हणून काहीही बदलले नाही.
+The changed archive wasn't right, so the old one stays.	बदललेले आर्काइव्ह बरोबर नव्हते, म्हणून जुनेच राहील.
+The archive stayed as it was.	आर्काइव्ह होते तसेच राहिले.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	या आर्काइव्हचे काही भाग आधीच बाहेर काढले आहेत, कारण जागा मोकळी करण्यासाठी ते अनपॅक केले होते. आता फक्त उरलेले सर्व एकत्रच अनपॅक करता येते.
+# file in it took the place of older ones. Undo brings those back.	यातील # फाइलने जुन्या फाइलची जागा घेतली. पूर्ववत केल्यास जुनी परत येते.
+# files in it took the place of older ones. Undo brings those back.	यातील # फाइल्सनी जुन्या फाइल्सची जागा घेतली. पूर्ववत केल्यास जुन्या परत येतात.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यातील काही फाइल्स एकाच भागात आहेत.
+This archive can't be used up while it is unpacked: there are links in it.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यात लिंक आहेत.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: ते ज्या पद्धतीने पॅक केले आहे ती फक्त नेहमीच्या अनपॅकिंगला समजते.
+This archive can't be used up while it is unpacked: two of its files have the same name.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यातील दोन फाइल्सचे नाव एकच आहे.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: फाइल्स कुठे आहेत हे त्यात दिलेले नाही.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: दुसरीकडे त्याचे आणखी एक नाव आहे.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: Windows ते खास पद्धतीने ठेवते.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्याचा ड्राइव्ह फाइलचा एखादा भाग परत देऊ शकत नाही.
+Stopped. What is out is in @. Unpack the archive again to go on.	थांबवले. बाहेर आलेले @ मध्ये आहे. पुढे चालू ठेवण्यासाठी आर्काइव्ह पुन्हा अनपॅक करा.
+Into a new window	नवीन विंडोमध्ये
+Close tab	टॅब बंद करा
+Close the others	इतर बंद करा
+Only a folder can have a window of its own.	फक्त फोल्डरलाच स्वतःची विंडो असू शकते.
+Filter	फिल्टर
+View	दृश्य
+Parts of it are out already. This unpacks the rest.	याचे काही भाग आधीच बाहेर काढले आहेत. यामुळे उरलेले अनपॅक होते.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यात असे काहीतरी आहे जे त्याच्या यादीत नाही.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	या ZIP मध्ये असे काहीतरी आहे जे त्याच्या यादीत नाही, म्हणून ते बदलता येत नाही. ते अनपॅक करा, मग पुन्हा पॅक करा.
+@ has changed since they were compared, so nothing was deleted. Look again first.	तुलना केल्यानंतर @ बदलले आहे, म्हणून काहीही हटवले नाही. आधी पुन्हा पहा.
+Windows can't play this one. Open it to have its own program play it.	Windows हे प्ले करू शकत नाही. ते त्याच्या स्वतःच्या प्रोग्राममध्ये प्ले करण्यासाठी उघडा.
+Play or pause	प्ले किंवा पॉझ करा
+Sound on or off	आवाज चालू किंवा बंद
+This archive can't be used up while it is unpacked: the note on it is about another one.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यावरील नोंद दुसऱ्या आर्काइव्हबद्दल आहे.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	अनपॅक करताना हे आर्काइव्ह संपवता येत नाही: त्यातील एक फोल्डर फाइलही आहे.
+There is another @ in the new folder already.	नवीन फोल्डरमध्ये आणखी एक @ आधीपासून आहे.
+Add a server or a cloud drive	सर्व्हर किंवा क्लाउड ड्राइव्ह जोडा
+Add	जोडा
+Address	पत्ता
+Call it	नाव द्या
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// किंवा ftps:// आणि त्याचा पत्ता. नाव हवे असल्यास तुम्हाला विचारले जाईल.
+Your browser opens to sign in. The drive comes through rclone, a free program:	साइन इन करण्यासाठी तुमचा ब्राउझर उघडतो. ड्राइव्ह rclone या मोफत प्रोग्रामद्वारे येतो:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	तो या पीसीवर नसेल तर Windows चा स्वतःचा इंस्टॉलर (winget) तो आणतो, सुमारे 25 MB.
+Who are you on this server?	या सर्व्हरवर तुम्ही कोण आहात?
+Sign in	साइन इन करा
+FTP sends the password unprotected. With ftps:// it is safe.	FTP पासवर्ड सुरक्षित न करता पाठवते. ftps:// सह तो सुरक्षित असतो.
+Windows keeps the password for you.	Windows तुमच्यासाठी पासवर्ड जपून ठेवते.
+The server doesn't take these.	सर्व्हर हे स्वीकारत नाही.
+The server wants to know who you are.	तुम्ही कोण आहात हे सर्व्हरला जाणून घ्यायचे आहे.
+The server wants a name and a password.	सर्व्हरला नाव आणि पासवर्ड हवा आहे.
+The server doesn't answer.	सर्व्हर उत्तर देत नाही.
+There is no server @.	@ नावाचा सर्व्हर नाही.
+A server has no Recycle Bin. This can't be undone.	सर्व्हरवर रीसायकल बिन नसतो. हे पूर्ववत करता येणार नाही.
+This name can't be used on the server.	हे नाव सर्व्हरवर वापरता येत नाही.
+Type your name on that server.	त्या सर्व्हरवरील तुमचे नाव टाइप करा.
+Type its address, like ftp://example.com	त्याचा पत्ता टाइप करा, जसे ftp://example.com
+Give it a name of letters and numbers.	त्याला अक्षरे आणि अंकांचे नाव द्या.
+This is a copy: what you change in it stays on this PC.	ही एक प्रत आहे: यात तुम्ही केलेले बदल याच पीसीवर राहतात.
+Copy it to a folder on this PC first.	आधी ते या पीसीवरील फोल्डरमध्ये कॉपी करा.
+Fetching # file	# फाइल आणत आहे
+Fetching # files	# फाइल्स आणत आहे
+Fetching @	@ आणत आहे
+Sending # file	# फाइल पाठवत आहे
+Sending # files	# फाइल्स पाठवत आहे
+Asking the server	सर्व्हरला विचारत आहे
+Adding the drive. Sign in in your browser	ड्राइव्ह जोडत आहे. तुमच्या ब्राउझरमध्ये साइन इन करा
+rclone wasn't installed. It can be had from rclone.org.	rclone इंस्टॉल झाला नाही. तो rclone.org वरून मिळू शकतो.
+Cloud drives come through rclone, and that isn't on this PC any more.	क्लाउड ड्राइव्ह rclone द्वारे येतात आणि तो आता या पीसीवर नाही.
+Send to another device…	दुसऱ्या डिव्हाइसवर पाठवा…
+Get files from another device…	दुसऱ्या डिव्हाइसवरून फाइल्स घ्या…
+Send to another device	दुसऱ्या डिव्हाइसवर पाठवा
+Get files from another device	दुसऱ्या डिव्हाइसवरून फाइल्स घ्या
+Read this with the other device's camera,	दुसऱ्या डिव्हाइसच्या कॅमेऱ्याने हे स्कॅन करा,
+or type the address in its browser.	किंवा त्याच्या ब्राउझरमध्ये पत्ता टाइप करा.
+Both have to be on the same network.	दोन्ही एकाच नेटवर्कवर असायला हवीत.
+Nobody was here yet.	अजून येथे कोणीही आलेले नाही.
+If Windows asks, let PixelR through.	Windows ने विचारल्यास PixelR ला परवानगी द्या.
+Whoever has this address can take these files	हा पत्ता असलेली कोणतीही व्यक्ती या फाइल्स घेऊ शकते
+until you close this window.	तुम्ही ही विंडो बंद करेपर्यंत.
+Sent: @	पाठवले: @
+Came: @	आले: @
+Close	बंद करा
+Files for you	तुमच्यासाठी फाइल्स
+Send files to this PC	या पीसीवर फाइल्स पाठवा
+Choose files	फाइल्स निवडा
+Get all of them as a ZIP	सर्व फाइल्स ZIP म्हणून घ्या
+Sent	पाठवले
+It didn't arrive	ते पोहोचले नाही
+Show	दाखवा
+Only a part of it came.	त्याचा फक्त एक भाग आला.
+@ wasn't sent whole: #	@ पूर्ण पाठवले गेले नाही: #
+There is a drive called @ already. Give it another name.	@ नावाचा ड्राइव्ह आधीपासून आहे. त्याला दुसरे नाव द्या.
+The server says that every name is taken.	सर्व्हर म्हणतो की प्रत्येक नाव आधीच घेतलेले आहे.
+@ wasn't sent whole: it was changed meanwhile	@ पूर्ण पाठवले गेले नाही: दरम्यान ते बदलले गेले
+Task Manager is always ready	टास्क मॅनेजर नेहमी तयार
+It waits out of sight, so it opens at once even when the PC is stuck.	ते नजरेआड तयार असते, त्यामुळे पीसी अडकला तरी लगेच उघडते.
+Jan	जाने
+Feb	फेब्रु
+Mar	मार्च
+Apr	एप्रिल
+May	मे
+Jun	जून
+Jul	जुलै
+Aug	ऑग
+Sep	सप्टें
+Oct	ऑक्टो
+Nov	नोव्हें
+Dec	डिसें
+Get files with a code…	कोडने फाइल्स घ्या…
+Send to someone far away…	दूर कोणाला तरी पाठवा…
+Send to someone far away	दूर कोणाला तरी पाठवा
+Get files with a code	कोडने फाइल्स घ्या
+Get them	घ्या
+A code has 16 letters and numbers.	कोडमध्ये 16 अक्षरे आणि अंक असतात.
+Whoever sends them has this code. They come into this folder:	पाठवणाऱ्याकडे हा कोड आहे. फाइल्स या फोल्डरमध्ये येतील:
+They type this code in their PixelR, under Get files with a code.	त्यांनी त्यांच्या PixelR मध्ये “कोडने फाइल्स घ्या” येथे हा कोड टाकावा.
+Copy the code	कोड कॉपी करा
+Hide	लपवा
+Getting ready…	तयारी सुरू आहे…
+Waiting for them	त्यांची वाट पाहत आहे
+It begins	सुरू होत आहे
+The line is gone. It goes on by itself.	कनेक्शन तुटले. ते आपोआप पुढे सुरू होईल.
+They have everything.	त्यांना सर्व काही मिळाले.
+straight to their PC	थेट त्यांच्या पीसीवर
+through a relay, so it is slower	रिलेमार्गे, म्हणून हळू
+through a relay	रिलेमार्गे
+the line is gone, it is tried again	कनेक्शन तुटले, पुन्हा प्रयत्न सुरू
+Keep PixelR open until they have it.	त्यांना सर्व मिळेपर्यंत PixelR उघडे ठेवा.
+Whoever has the code can take these files.	ज्याच्याकडे कोड आहे तो या फाइल्स घेऊ शकतो.
+Looking for the other PC	दुसरा पीसी शोधत आहे
+This PC isn't online.	हा पीसी ऑनलाइन नाही.
+Nobody offers files with this code now. Is PixelR still open there?	या कोडने आत्ता कोणी फाइल्स देत नाही. तिथे PixelR अजून उघडे आहे का?
+The line to the other PC broke.	दुसऱ्या पीसीशी कनेक्शन तुटले.
+They stopped sending.	त्यांनी पाठवणे थांबवले.
+This code isn't right.	हा कोड बरोबर नाही.
+Too many are taking these files now. Try again later.	आत्ता खूप जण या फाइल्स घेत आहेत. नंतर पुन्हा प्रयत्न करा.
+The other PC sent something that isn't right.	दुसऱ्या पीसीने पाठवलेले काहीतरी बरोबर नाही.
+@ was changed meanwhile, so it can't be sent.	@ दरम्यान बदलली, म्हणून पाठवता येत नाही.
+These are too many files for one time. Pack them first.	एका वेळी इतक्या फाइल्स पाठवता येत नाहीत. आधी त्या पॅक करा.
+# file	# फाइल
+# files	# फाइल्स

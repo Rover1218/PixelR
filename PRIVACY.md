@@ -1,0 +1,30 @@
+# Privacy
+
+**In short:** PixelR has no account, no advertising and no tracking. Its maker,
+Rover1218, receives nothing about you. What the app keeps stays on your PC.
+
+## What it keeps
+
+All of it is in the folder `data` beside the program:
+
+| What | What for |
+|---|---|
+| What each app used: processor time, bytes read and written | the 30 days in History |
+| The names, sizes and dates of the files on your drives | the search over all drives |
+| Pinned folders, tabs, colours, rules, columns, language | so they are there next time |
+| Addresses of servers you add | to show them on Home. Their passwords are kept by Windows, not by PixelR |
+
+Uninstalling asks whether this is to be deleted too.
+
+## What goes online
+
+Nothing goes online by itself. These do when you use them:
+
+| When you | What goes where |
+|---|---|
+| send to someone far away, or get files with a code | the files go to the other PC, encrypted. To find each other, both PCs ask servers of the [iroh](https://www.iroh.computer) project, which see your IP address and a random number made for this one time. When no direct way is found, the encrypted files pass through one of their relays, which can't read them |
+| send to another device | the files go to that device over your own network. Nothing leaves it |
+| add an FTP server | your name, password and files go to that server. With `ftp://` they aren't encrypted, with `ftps://` they are |
+| add a cloud drive | [rclone](https://rclone.org), a program of its own, talks to the cloud you chose |
+
+PixelR doesn't look for updates yet.

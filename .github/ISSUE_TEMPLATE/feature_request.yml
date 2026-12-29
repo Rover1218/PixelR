@@ -1,0 +1,31 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+name: Feature idea
+description: Something new for PixelR, or a change to what is there.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! PixelR tries to stay small and fast, so not every idea can go in, but every one is read.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What should PixelR do, and where (Files, Task Manager, Settings...)?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What would it help you do? What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A sketch, a screenshot, or how another app does it.

@@ -1,0 +1,422 @@
+// PixelR, https://github.com/Rover1218/PixelR
+// Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+// Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+//! Putting PixelR on a PC, and taking it off again: the program does both by
+//! itself, so what one downloads is one file. It goes into the user's own
+//! programs folder, which needs no administrator, and Windows lists it among the
+//! installed apps. Taking it off gives folders and Task Manager back to Windows
+//! first: otherwise nothing would open them any more.
+
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+use windows::Win32::Foundation::{CloseHandle, ERROR_FILE_NOT_FOUND, HWND, LPARAM, WPARAM};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_DWORD, REG_SZ, RegDeleteTreeW, RegSetKeyValueW};
+use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
+use windows::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Programs, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId, IDYES, MB_ICONINFORMATION, MB_ICONQUESTION, MB_ICONWARNING, MB_OK, MB_SETFOREGROUND, MB_YESNO, MESSAGEBOX_STYLE, MessageBoxW, PostMessageW, WM_CLOSE};
+use windows::core::{GUID, HSTRING};
+
+use crate::defaults::same;
+use crate::lang::tr;
+use crate::taskmgr::sys::{ProcReader, exe_path};
+use crate::taskmgr::view::Role;
+use crate::{autostart, background, defaults, links};
+
+/// Windows starts this from its list of installed apps.
+pub const UNINSTALL: &str = "--uninstall";
+/// A copy in the folder for passing things takes the last file away, as a
+/// program can't delete itself.
+pub const GONE: &str = "--gone";
+/// The first start after it was installed.
+pub const WELCOME: &str = "--welcome";
+
+const PROGRAM: &str = "pixelr.exe";
+const DATA: &str = "data";
+/// Says that it is used from the folder it lies in.
+const HERE: &str = "used here.txt";
+/// By any of these a folder with what it keeps is known.
+const OURS: [&str; 5] = [HERE, "usage.json", "tabs.json", "settings.json", "names.bin"];
+const STILL_OPEN: &str = "Another PixelR is still doing something. Wait until it is done, then try again.";
+const LISTED: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PixelR";
+
+/// What a window is opened for before it can be used.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Stage {
+    /// It was downloaded, and isn't installed. Whether an older one is.
+    Install { update: bool },
+    /// It is new here: what is it to do?
+    Choose,
+}
+
+fn known(id: &GUID) -> Option<PathBuf> {
+    unsafe {
+        let p = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
+        let path = p.to_string().ok().map(PathBuf::from);
+        CoTaskMemFree(Some(p.0.cast()));
+        path
+    }
+}
+
+/// Where it is installed.
+fn place() -> Option<PathBuf> {
+    known(&FOLDERID_LocalAppData).map(|l| l.join(r"Programs\PixelR"))
+}
+
+/// Everywhere something of it goes; a test has places of its own.
+struct Spots {
+    dir: PathBuf,
+    /// The Start menu.
+    programs: PathBuf,
+    /// The entry among the installed apps.
+    listed: String,
+}
+
+impl Spots {
+    fn real() -> Option<Spots> {
+        Some(Spots { dir: place()?, programs: known(&FOLDERID_Programs)?, listed: LISTED.into() })
+    }
+
+    /// Puts the program there, with its entries. Answers with where it is.
+    fn fill(&self, exe: &Path) -> Result<PathBuf, String> {
+        let program = put(exe, &self.dir).map_err(|e| format!("It couldn't be put into {}: {e}", self.dir.display()))?;
+        links::make(&program, &self.programs).map_err(|e| format!("The entries in the Start menu weren't made: {}", e.message()))?;
+        list(&self.listed, &program).map_err(|e| e.message())?;
+        Ok(program)
+    }
+
+    /// Takes the entries away again: those that start this very program.
+    fn empty(&self) {
+        for role in [Role::Files, Role::Tasks] {
+            let link = self.programs.join(format!("{}.lnk", links::title(role)));
+            if links::leads_to(&link).is_some_and(|p| same(&p, &self.dir.join(PROGRAM))) {
+                let _ = std::fs::remove_file(link);
+            }
+        }
+        let _ = unlist(&self.listed);
+    }
+}
+
+/// Whether the program in `dir` was never used there: it keeps what it knows
+/// beside it. Anybody may have a folder called "data".
+fn is_new(dir: &Path, place: &Path) -> bool {
+    let data = dir.join(DATA);
+    !same(dir, place) && !OURS.iter().any(|f| data.join(f).exists())
+}
+
+/// What this start is for. None: it is settled in here.
+pub fn stage() -> Option<Stage> {
+    let exe = std::env::current_exe().ok()?;
+    let place = place()?;
+    is_new(exe.parent()?, &place).then(|| Stage::Install { update: place.join(PROGRAM).exists() })
+}
+
+/// It is used from where it lies: from now on it keeps its things there.
+/// Starts it once more for that.
+pub fn stay() -> Result<(), String> {
+    let kept = |e: std::io::Error| format!("It can't keep anything in this folder: {e}");
+    let data = crate::kept::data_dir();
+    std::fs::create_dir_all(&data).and_then(|()| std::fs::write(data.join(HERE), "PixelR keeps its things in this folder.\r\n")).map_err(kept)?;
+    // Another copy's window would be shown in place of a new one.
+    if !close_all(None, Duration::from_secs(10)) {
+        return Err(STILL_OPEN.into());
+    }
+    std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(WELCOME).spawn()).map(drop).map_err(|e| e.to_string())
+}
+
+/// Puts the program into `dir`: all of the new one is there before the old one
+/// is touched, and one that runs can at least be renamed.
+fn put(exe: &Path, dir: &Path) -> std::io::Result<PathBuf> {
+    std::fs::create_dir_all(dir)?;
+    let (new, to) = (dir.join("pixelr.new"), dir.join(PROGRAM));
+    std::fs::copy(exe, &new)?;
+    let old = dir.join(format!("pixelr-{}.old", std::process::id()));
+    let had = to.exists();
+    if had {
+        std::fs::rename(&to, &old)?;
+    }
+    if let Err(e) = std::fs::rename(&new, &to) {
+        if had {
+            let _ = std::fs::rename(&old, &to);
+        }
+        return Err(e);
+    }
+    sweep(dir);
+    Ok(to)
+}
+
+/// Older ones that no longer run.
+fn sweep(dir: &Path) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().to_lowercase();
+        if name.starts_with("pixelr-") && name.ends_with(".old") {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
+/// Has Windows list it among the installed apps.
+fn list(key: &str, exe: &Path) -> windows::core::Result<()> {
+    let dir = exe.parent().unwrap_or(exe);
+    let size = std::fs::metadata(exe).map_or(0, |m| m.len() / 1024) as u32;
+    let text = |name: &str, text: &str| {
+        let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
+        unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(name), REG_SZ.0, Some(wide.as_ptr().cast()), (wide.len() * 2) as u32) }.ok()
+    };
+    let number = |name: &str, n: u32| unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(name), REG_DWORD.0, Some((&raw const n).cast()), 4) }.ok();
+    text("DisplayName", "PixelR")?;
+    text("DisplayVersion", env!("CARGO_PKG_VERSION"))?;
+    text("Publisher", "PixelR")?;
+    text("DisplayIcon", &exe.display().to_string())?;
+    text("InstallLocation", &dir.display().to_string())?;
+    text("UninstallString", &format!("\"{}\" {UNINSTALL}", exe.display()))?;
+    number("EstimatedSize", size)?;
+    number("NoModify", 1)?;
+    number("NoRepair", 1)
+}
+
+fn unlist(key: &str) -> windows::core::Result<()> {
+    match unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(key)) } {
+        ERROR_FILE_NOT_FOUND => Ok(()),
+        other => other.ok(),
+    }
+}
+
+/// Installs this very program and opens what was installed. Takes a moment, and
+/// COM on this thread.
+pub fn install() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let spots = Spots::real().ok_or("Windows doesn't say where programs go.")?;
+    // Also one from another folder: its window would be shown in place of the
+    // new one's. One that is still copying files finishes first.
+    if !close_all(None, Duration::from_secs(20)) {
+        return Err(STILL_OPEN.into());
+    }
+    let program = spots.fill(&exe)?;
+    // What opened in another copy opens in this one now.
+    autostart::lead(&program);
+    if let Err(e) = defaults::lead_folders(&program) {
+        crate::log::debug(&format!("folders still open in another PixelR: {e}"));
+    }
+    // What it kept until now goes on; else it asks what it is to do.
+    let fresh = !spots.dir.join(DATA).exists();
+    std::process::Command::new(&program).arg(if fresh { WELCOME } else { crate::start::FILES }).spawn().map(drop).map_err(|e| e.to_string())
+}
+
+/// Asks every other window of PixelR to close, also the one that counts, and
+/// waits for them. `only`: those of the program with this path. False: one is
+/// still there.
+fn close_all(only: Option<&Path>, longest: Duration) -> bool {
+    let ours = |name: &str| name.to_lowercase().starts_with("pixelr") && name.to_lowercase().ends_with(".exe");
+    let mine = |pid: u32| pid != std::process::id() && exe_path(pid).is_some_and(|p| only.map_or_else(|| Path::new(&p).file_name().is_some_and(|n| ours(&n.to_string_lossy())), |o| same(o, Path::new(&p))));
+    defaults::stop_settling();
+    let ask = || {
+        for class in [crate::window::class(Role::Files), crate::window::class(Role::Tasks), background::CLASS] {
+            let mut last: Option<HWND> = None;
+            while let Ok(hwnd) = unsafe { FindWindowExW(None, last, class, None) } {
+                let mut pid = 0;
+                unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+                if mine(pid) {
+                    let _ = unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) };
+                }
+                last = Some(hwnd);
+            }
+        }
+    };
+    let end = Instant::now() + longest;
+    loop {
+        // Again and again: one that was just starting had no window before.
+        ask();
+        if !ProcReader::default().read().iter().any(|p| ours(&p.image) && mine(p.id.pid)) {
+            return true;
+        }
+        if Instant::now() > end {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
+fn say(text: &str, how: MESSAGEBOX_STYLE) -> bool {
+    unsafe { MessageBoxW(None, &HSTRING::from(tr(text).as_ref()), windows::core::w!("PixelR"), how | MB_SETFOREGROUND) == IDYES }
+}
+
+/// Takes PixelR off this PC, after asking. The number is for whoever started us.
+pub fn uninstall() -> i32 {
+    crate::lang::begin();
+    let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+    let (Ok(exe), Some(dir)) = (std::env::current_exe(), place()) else { return 1 };
+    if !exe.parent().is_some_and(|d| same(d, &dir)) {
+        say("This PixelR was never installed. Switch both off in its Settings, then delete its folder.", MB_OK | MB_ICONINFORMATION);
+        return 1;
+    }
+    if !say("Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.", MB_YESNO | MB_ICONQUESTION) {
+        return 1;
+    }
+    let all = say("Delete what it has kept too? That is the history of 30 days, pinned folders and settings.", MB_YESNO | MB_ICONQUESTION);
+    match take_off(&exe, all) {
+        Ok(()) => 0,
+        Err(why) => {
+            say(why, MB_OK | MB_ICONWARNING);
+            1
+        }
+    }
+}
+
+fn take_off(exe: &Path, all: bool) -> Result<(), &'static str> {
+    // Before anything is changed: what still runs could not be taken away.
+    if !close_all(Some(exe), Duration::from_secs(20)) {
+        return Err("PixelR is still doing something. Wait until it is done, then try again.");
+    }
+    // What would lead nowhere without us. What another copy does stays.
+    let leads = defaults::depends_on(exe);
+    for (what, on) in [(defaults::What::Folders, leads.folders), (defaults::What::Tasks, leads.tasks)] {
+        if on {
+            let _ = defaults::switch(what, false);
+        }
+    }
+    let leads = defaults::depends_on(exe);
+    if leads.folders || leads.tasks {
+        return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.");
+    }
+    autostart::leave(exe);
+    // The last file is taken away by a copy elsewhere.
+    let copy = std::env::temp_dir().join(format!("pixelr-gone-{}.exe", std::process::id()));
+    std::fs::copy(exe, &copy).map_err(|_| "There is no room for the last step. Nothing was deleted.")?;
+    let mut last = std::process::Command::new(&copy);
+    last.arg(GONE).arg(std::process::id().to_string()).args(all.then_some("all"));
+    last.spawn().map(drop).map_err(|_| "Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.")
+}
+
+/// The last step: waits for the one that was started from there, and deletes
+/// its files. `args`: its number, and whether to delete what it kept too.
+pub fn gone(args: &[String]) {
+    const LONGEST_MS: u32 = 20_000;
+    let Some(dir) = place() else { return };
+    if let Some(pid) = args.first().and_then(|a| a.parse().ok())
+        && let Ok(process) = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) }
+    {
+        unsafe {
+            WaitForSingleObject(process, LONGEST_MS);
+            let _ = CloseHandle(process);
+        }
+    }
+    clear(&dir, args.get(1).is_some_and(|a| a == "all"));
+    // Last, so it can be tried again from Windows' list should its file stay.
+    if !dir.join(PROGRAM).exists()
+        && let Some(spots) = Spots::real()
+    {
+        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+        spots.empty();
+    }
+}
+
+/// Deletes what is ours in `dir`, by name, and the folder when nothing else is
+/// in it.
+fn clear(dir: &Path, all: bool) {
+    // Windows may still have a hand on the program for a moment.
+    for _ in 0..20 {
+        let _ = std::fs::remove_file(dir.join(PROGRAM));
+        if !dir.join(PROGRAM).exists() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    let _ = std::fs::remove_file(dir.join("pixelr.new"));
+    sweep(dir);
+    if all {
+        // A link in its place leads somewhere else: only the link would go.
+        let data = dir.join(DATA);
+        let is_link = std::fs::symlink_metadata(&data).is_ok_and(|m| m.file_type().is_symlink());
+        let _ = if is_link { std::fs::remove_dir(&data) } else { std::fs::remove_dir_all(&data) };
+    }
+    let _ = std::fs::remove_dir(dir);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kept::TestDir;
+    use windows::Win32::System::Registry::{RRF_RT_REG_SZ, RegGetValueW};
+
+    #[test]
+    fn a_download_is_new_and_one_that_was_used_is_not() {
+        let dir = TestDir::new("setup new");
+        let place = dir.0.join("Programs");
+        assert!(is_new(&dir.0, &place));
+        assert!(!is_new(&dir.0.join("PROGRAMS"), &place), "it is the installed one");
+        std::fs::create_dir(dir.0.join(DATA)).unwrap();
+        assert!(is_new(&dir.0, &place), "a folder of that name may be anybody's");
+        std::fs::write(dir.0.join(DATA).join("tabs.json"), "{}").unwrap();
+        assert!(!is_new(&dir.0, &place), "it has kept something here");
+    }
+
+    #[test]
+    fn a_new_version_takes_the_place_of_the_old_one_and_what_was_kept_stays() {
+        let dir = TestDir::new("setup put");
+        let to = dir.0.join("PixelR");
+        let (one, two) = (dir.0.join("one.exe"), dir.0.join("two.exe"));
+        std::fs::write(&one, "1").unwrap();
+        std::fs::write(&two, "2").unwrap();
+        assert_eq!(put(&one, &to).unwrap(), to.join(PROGRAM));
+        std::fs::create_dir(to.join(DATA)).unwrap();
+        std::fs::write(to.join(DATA).join("usage.json"), "{}").unwrap();
+        put(&two, &to).unwrap();
+        assert_eq!(std::fs::read_to_string(to.join(PROGRAM)).unwrap(), "2");
+        assert_eq!(std::fs::read_dir(&to).unwrap().count(), 2, "the old one is gone");
+        // Taken off: only what is ours goes.
+        std::fs::write(to.join("letter.txt"), "mine").unwrap();
+        clear(&to, false);
+        assert!(!to.join(PROGRAM).exists() && to.join(DATA).join("usage.json").exists());
+        clear(&to, true);
+        assert_eq!(std::fs::read_dir(&to).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>(), ["letter.txt"]);
+        std::fs::remove_file(to.join("letter.txt")).unwrap();
+        clear(&to, true);
+        assert!(!to.exists());
+    }
+
+    #[test]
+    fn windows_is_told_how_to_take_it_off() {
+        let key = format!(r"Software\PixelR test {} listed", std::process::id());
+        let dir = TestDir::new("setup list");
+        let exe = dir.0.join(PROGRAM);
+        std::fs::write(&exe, vec![0; 5000]).unwrap();
+        list(&key, &exe).unwrap();
+        let mut buf = [0u16; 600];
+        let mut len = size_of_val(&buf) as u32;
+        unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(key.as_str()), windows::core::w!("UninstallString"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) }.ok().unwrap();
+        assert_eq!(String::from_utf16_lossy(buf.split(|c| *c == 0).next().unwrap()), format!("\"{}\" --uninstall", exe.display()));
+        unlist(&key).unwrap();
+        unlist(&key).unwrap();
+    }
+
+    #[test]
+    fn it_is_installed_and_taken_off_again_with_everything_that_belongs_to_it() {
+        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+        let dir = TestDir::new("setup whole");
+        let spots = Spots { dir: dir.0.join("Programs").join("PixelR"), programs: dir.0.join("Start menu"), listed: format!(r"Software\PixelR test {} whole", std::process::id()) };
+        std::fs::create_dir(&spots.programs).unwrap();
+        // Another program's entry, and an entry of our name for a PixelR elsewhere.
+        std::fs::write(spots.programs.join("Other.lnk"), "x").unwrap();
+        let exe = dir.0.join("pixelr download.exe");
+        std::fs::write(&exe, vec![7; 4096]).unwrap();
+        let program = spots.fill(&exe).unwrap();
+        assert_eq!(std::fs::read(&program).unwrap().len(), 4096);
+        assert_eq!(links::leads_to(&spots.programs.join("PixelR Files.lnk")).as_deref(), Some(program.as_path()));
+        assert_eq!(std::fs::read_dir(&spots.programs).unwrap().count(), 3);
+        // One leads to another copy by now: it stays.
+        let elsewhere = dir.0.join("elsewhere");
+        std::fs::create_dir(&elsewhere).unwrap();
+        std::fs::copy(&exe, elsewhere.join(PROGRAM)).unwrap();
+        links::make(&elsewhere.join(PROGRAM), &elsewhere).unwrap();
+        std::fs::copy(elsewhere.join("PixelR Files.lnk"), spots.programs.join("PixelR Files.lnk")).unwrap();
+        spots.empty();
+        clear(&spots.dir, true);
+        let mut left: Vec<String> = std::fs::read_dir(&spots.programs).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        left.sort();
+        assert_eq!(left, ["Other.lnk", "PixelR Files.lnk"]);
+        assert!(!spots.dir.exists() && exe.exists());
+    }
+}

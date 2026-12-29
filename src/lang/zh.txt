@@ -1,0 +1,668 @@
+Processes	进程
+Performance	性能
+History	历史记录
+Connections	连接
+In use	使用中
+Startup	启动
+Services	服务
+Scheduled	计划任务
+Disks	磁盘
+Disk @	磁盘 @
+Settings	设置
+Files	文件
+Task Manager	任务管理器
+Home	主文件夹
+Desktop	桌面
+Downloads	下载
+Documents	文档
+Pictures	图片
+Videos	视频
+Music	音乐
+Network	网络
+Folders	文件夹
+Drives	驱动器
+New	新建
+Zip	压缩
+Unzip	解压
+Search	搜索
+Name	名称
+Modified	修改日期
+Added	添加日期
+Size	大小
+Kind	类型
+In	位置
+Folder	文件夹
+File	文件
+@ file	@ 文件
+Today	今天
+Yesterday	昨天
+Last # days	过去 # 天
+Older	更早
+This folder	此文件夹
+All drives	所有驱动器
+Open	打开
+Cut	剪切
+Copy	复制
+Paste	粘贴
+Undo	撤消
+Refresh	刷新
+Rename	重命名
+Rename all…	全部重命名…
+Delete	删除
+New folder	新建文件夹
+Select all	全选
+As a list	列表视图
+As pictures	图片视图
+Preview	预览
+Folder sizes	显示文件夹大小
+Without folder sizes	隐藏文件夹大小
+Two panes	双窗格
+Compare two folders	比较两个文件夹
+Stop comparing	停止比较
+Hide hidden files	不显示隐藏文件
+Show hidden files	显示隐藏文件
+More options…	更多选项…
+Pack as ZIP	压缩为 ZIP
+Pack as 7z	压缩为 7z
+Pack…	压缩…
+Pack	压缩
+Unpack	解压
+Unpack here	解压到此处
+Unpack this	解压此项
+Unpack all of it	全部解压
+Copy to the other pane	复制到另一窗格
+Move to the other pane	移动到另一窗格
+Convert…	转换…
+Convert	转换
+What is using it?	谁在使用它？
+Copy path	复制路径
+What fills it?	空间占用情况
+# item	# 个项目
+# items	# 个项目
+# chosen	已选择 # 个
+# chosen, #	已选择 # 个，#
+# so far	目前 #
+# used	已用 #
+# free	可用 #
+Stop	停止
+Choose a file to see it here	选择一个文件以在此处查看
+Searching all drives…	正在搜索所有驱动器…
+Nothing is called @	没有名为 @ 的项目
+This folder is empty	此文件夹为空
+Still reading your drives, only this once: # names so far	正在读取驱动器 (仅此一次)：目前已读取 # 个名称
+Not found yet. Still reading your drives, only this once: # names so far	尚未找到。正在读取驱动器 (仅此一次)：目前已读取 # 个名称
+only here	仅此处有
+newer	较新
+older	较旧
+different	不同
+# only here	# 个仅此处有
+# newer	# 个较新
+# older	# 个较旧
+# different	# 个不同
+Comparing…	正在比较…
+Both have the same	两边内容相同
+Choose what is new here	选择此处的新内容
+Open the folder to compare with in one of the two.	请在其中一个窗格中打开要比较的文件夹。
+Packing @	正在压缩 @
+Unpacking @	正在解压 @
+Copying # files	正在复制 # 个文件
+Deleting @	正在删除 @
+Deleting # things	正在删除 # 个项目
+Converting # picture	正在转换 # 张图片
+Converting # pictures	正在转换 # 张图片
+One thing after the other: something else is still being done.	一次只能做一件事：其他操作仍在进行。
+Cancel	取消
+Make it	创建
+New names	新名称
+Delete for good?	永久删除？
+It won't be in the Recycle Bin. This can't be undone.	它不会进入回收站。此操作无法撤消。
+This archive needs a password	此压缩包需要密码
+Format	格式
+Longest side	最长边
+As it is	保持原样
+# new picture beside the old one	在原图旁新建 # 张图片
+# new pictures beside the old ones	在原图旁新建 # 张图片
+Squeeze	压缩级别
+Not at all	不压缩
+Fast	快速
+Smallest	最小
+Password	密码
+None	无
+Parts of	分卷大小
+One piece	不分卷
+Passwords and parts go with ZIP and 7z.	密码和分卷适用于 ZIP 和 7z。
+# counts, ### with zeros, * is the old name, old > new replaces	# 为编号，### 为补零编号，* 为原名称，旧 > 新 表示替换
+Type the password.	请输入密码。
+It needs a name.	需要输入名称。
+A name can't have any of these: < > : " / \ | ? *	名称不能包含以下任何字符：< > : " / \ | ? *
+A name can't end with a dot or a space.	名称不能以点或空格结尾。
+Type a name: # counts, * is the old name.	请输入名称：# 为编号，* 为原名称。
+Type what is to be replaced before the arrow.	请在箭头前输入要替换的内容。
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP 的密码只能使用英文字母、数字和符号。7z 可以使用任何字符。
+This archive needs a password.	此压缩包需要密码。
+That isn't the password.	密码不正确。
+There isn't enough room on the drive.	驱动器空间不足。
+Packing failed.	压缩失败。
+This isn't an archive, or it is damaged.	这不是压缩包，或者已损坏。
+Windows has no menu for this.	Windows 没有适用于此项的菜单。
+Windows doesn't know @.	Windows 无法识别 @。
+There is no @.	找不到 @。
+The preview needs a wider window.	需要更宽的窗口才能显示预览。
+Windows can't work with a name that ends with a dot or a space. Rename it first.	Windows 无法处理以点或空格结尾的名称。请先重命名。
+A name that ends with a dot or a space has to be renamed first.	以点或空格结尾的名称必须先重命名。
+A whole drive can't be deleted here.	不能在此处删除整个驱动器。
+Apps	应用
+Tree	树形
+Background	后台
+Memory	内存
+Read/write	读取/写入
+Measuring…	正在测量…
+# process	# 个进程
+# processes	# 个进程
+on for #	已运行 #
+Find an app or a PID	查找应用或 PID
+Find an app	查找应用
+Find in this list	在此列表中查找
+Run new task	运行新任务
+Start Explorer	启动 Explorer
+Restart Explorer	重启 Explorer
+End task	结束任务
+End process	结束进程
+End at once	立即结束
+End with all it started	结束进程树
+Force	强制
+Force it	强制结束
+Leave it	保持运行
+Show in folder	在文件夹中显示
+What it has open	它打开的内容
+Ending @	正在结束 @
+It may be asking you something in its own window.	它可能正在自己的窗口中等待你的回应。
+Forcing it ends it at once. What isn't saved is lost.	强制结束会立即关闭它。未保存的内容将丢失。
+Windows didn't allow it.	Windows 不允许此操作。
+Windows needs this to run, so it can't be ended.	Windows 需要它才能运行，因此无法结束。
+It runs as administrator, so PixelR has to as well to end it.	它以管理员身份运行，因此 PixelR 也必须以管理员身份运行才能结束它。
+@ is still running	@ 仍在运行
+@ can't be ended	无法结束 @
+Restart PixelR as administrator	以管理员身份重启 PixelR
+Priority	优先级
+Lowest	低
+Low	低于正常
+Normal	正常
+Raised	高于正常
+High	高
+Efficiency mode	效率模式
+Efficiency mode is on	效率模式已开启
+Processors	处理器
+All	全部
+# thing open	已打开 # 项
+# things open	已打开 # 项
+Windows doesn't tell how it was started.	Windows 未提供它的启动方式。
+Windows lets only an administrator see what this process has open.	只有管理员才能查看此进程打开的内容。
+Reading…	正在读取…
+Nothing here	此处没有内容
+Nothing here has @ in it	没有包含 @ 的项目
+App	应用
+Port	端口
+With	远程地址
+State	状态
+Waits	侦听中
+Connected	已连接
+Closing	正在关闭
+Show process	显示进程
+Cut it off	断开连接
+# connection or port	# 个连接和端口
+# connections and ports	# 个连接和端口
+What it holds	占用的内容
+Yours	我的文件
+Everything	全部
+Program	程序
+Looking at every app…	正在查看每个应用…
+# thing is held	# 项被占用
+# things are held	# 项被占用
+drop a file here to ask about it alone	将文件拖放到此处可单独查询
+# process of Windows can only be seen as administrator	# 个 Windows 进程只能以管理员身份查看
+# processes of Windows can only be seen as administrator	# 个 Windows 进程只能以管理员身份查看
+No app holds anything of yours	没有应用占用你的文件
+Nobody has it open. Drop another file here.	没有应用打开它。可将其他文件拖放到此处。
+On	开
+Off	关
+For	适用于
+You	当前用户
+All users	所有用户
+Switch off	关闭
+Switch on	开启
+# app starts with Windows	# 个应用随 Windows 启动
+# apps start with Windows	# 个应用随 Windows 启动
+Service	服务
+Starts	启动类型
+Runs	正在运行
+Changing	正在更改
+Automatic	自动
+By hand	手动
+Start	启动
+# service	# 个服务
+# services	# 个服务
+Task	任务
+Next time	下次运行
+Last time	上次运行
+Went	结果
+Well	成功
+Not well	失败
+Run it now	立即运行
+# task starts by itself	# 个任务自动启动
+# tasks start by themselves	# 个任务自动启动
+Only an administrator can do that. Services has a button that restarts PixelR as one.	只有管理员才能执行此操作。服务页面上有一个按钮，可以管理员身份重启 PixelR。
+Drive	驱动器
+Letters	盘符
+Health	健康状况
+Warm	温度
+# drive	# 个驱动器
+# drives	# 个驱动器
+# left	剩余 #
+The last # days	过去 # 天
+The last # days, counted since #	过去 # 天，自 # 起统计
+# only. Click the bar again for all # days	仅 #。再次点击柱形可显示全部 # 天
+Processor time	CPU 时间
+Processor time a day	每天的 CPU 时间
+Read and written	读取和写入
+Read and written a day	每天的读取和写入
+Network a day	每天的网络用量
+all apps	所有应用
+#: the whole processor was busy for an hour	#：相当于整个处理器满负荷运行一小时
+PixelR keeps counting in the background, from sign-in on.	PixelR 会从登录起在后台持续统计。
+PixelR only counts while it is open, so days without it stay thin.	PixelR 仅在打开时统计，因此未打开的日子数据较少。
+Keep counting in the background	在后台持续统计
+Asking Windows…	正在询问 Windows…
+Nothing was counted on this day	这一天没有统计数据
+Not known by app	应用未知
+Live	实时
+# hours	# 小时
+# days	# 天
+# seconds	# 秒
+now	现在
+today	今天
+# ago	# 前
+on average	平均
+% in use	使用率 (%)
+% in use, each of # processors, # seconds	使用率 (%)，# 个处理器分别显示，# 秒
+% in use, the busiest card	使用率 (%)，最繁忙的显卡
+% of the time busy	活动时间 (%)
+Together	总体
+Each	逐个
+Speed	速度
+Threads	线程
+Handles	句柄
+On for	运行时间
+On for #	已运行 #
+Thermals	温度
+Processor	处理器
+Inside the PC, @	电脑内部，@
+The PC's own sensor	电脑自带的传感器
+The PC's own sensor, on average	电脑自带的传感器，平均
+It is a part of the processor: as warm as that, with no sensor of its own to read.	它是处理器的一部分：温度与处理器相同，没有可单独读取的传感器。
+As the processor	与处理器相同
+Its hottest sensor	最热的传感器
+Disk @, warmest spot	磁盘 @，最热处
+Disk #, warmest spot	磁盘 #，最热处
+Lowest and highest since this window opened	此窗口打开以来的最低和最高温度
+Warmest now	当前最热
+Processor uses	处理器功耗
+Its cores use	内核功耗
+Slowed down by heat	因过热而降速
+Sensor	传感器
+Now	当前
+Highest	最高
+Limit	上限
+Fine	正常
+Quite warm	偏热
+Too hot	过热
+Rests	休眠中
+at most	最高
+It rests. PixelR doesn't wake it only to ask how warm it is.	它正在休眠。PixelR 不会只为了读取温度而唤醒它。
+This PC doesn't tell how warm it is.	此电脑不提供温度信息。
+Ending them…	正在结束…
+They may be asking you something in their own windows.	它们可能正在自己的窗口中等待你的回应。
+Some are still running	有些仍在运行
+Forcing ends them at once. What isn't saved is lost.	强制结束会立即关闭它们。未保存的内容将丢失。
+They can't be ended	无法结束它们
+End all	全部结束
+End with all they started	结束所有进程树
+# of them can be ended	其中 # 个可以结束
+Choose all	全选
+and # more	以及另外 # 个
+Move to %1	移动到 %1
+Copy to %1	复制到 %1
+See who holds it	查看谁在占用
+still asking about Windows' own services	仍在查询 Windows 自身的服务
+there is too much in it to ask all of Windows' own services	内容太多，无法查询 Windows 自身的所有服务
+Temperature	温度
+Fan	风扇
+Power	功耗
+Base speed	基准速度
+Sockets	插槽
+Cores	内核
+Logical processors	逻辑处理器
+Virtualization	虚拟化
+Available	可用
+Committed	已提交
+Cached	已缓存
+Compressed	已压缩
+Paged pool	分页缓冲池
+Non-paged pool	非分页缓冲池
+Programs  #	程序  #
+Modified  #	已修改  #
+Standby  #	备用  #
+Free  #	空闲  #
+Slots used	已使用的插槽
+Form factor	外形规格
+Modules	模块
+Made by	制造商
+Hardware keeps	为硬件保留
+Page file	页面文件
+# of #	# / #
+Active time	活动时间
+Read speed	读取速度
+Write speed	写入速度
+Reads a second	每秒读取次数
+Writes a second	每秒写入次数
+Response time	响应时间
+Waiting	等待中
+Read and written a second	每秒读取和写入
+read	读取
+written	写入
+Capacity	容量
+Formatted	已格式化
+Free	可用
+System disk	系统磁盘
+Model	型号
+Yes	是
+No	否
+Not known	未知
+Send	发送
+Receive	接收
+Sent so far	累计发送
+Received so far	累计接收
+Received and sent a second	每秒接收和发送
+received	接收
+sent	发送
+Link speed	链接速度
+Signal	信号
+Gateway	网关
+Physical address	物理地址
+Driver	驱动程序
+Driver from	驱动程序日期
+Place	位置
+Own memory	专用内存
+Own memory in use	专用内存使用量
+Borrowed memory	共享内存
+Memory borrowed from the PC	与电脑共享的内存
+May borrow	共享上限
+Memory speed	内存速度
+Video decode	视频解码
+Video encode	视频编码
+Video processing	视频处理
+Busiest on #	峰值：#
+Nobody counted then.	当时没有统计。
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	尚无统计数据。PixelR 打开时每分钟统计一次；可在历史记录页面设置为持续统计。
+Each can be turned off again, and Windows is as it was.	每一项都可以再次关闭，Windows 会恢复原样。
+Open folders in PixelR	用 PixelR 打开文件夹
+Folders, drives and Win+E open here, not in File Explorer.	文件夹、驱动器和 Win+E 会在此处打开，而不是在文件资源管理器中。
+Replace Task Manager	替换任务管理器
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	包括 Ctrl+Shift+Esc，对所有用户生效。Windows 会先征求你的同意。
+The # days have no gaps, and an icon sits by the clock.	# 天的记录不会中断，时钟旁会显示一个图标。
+Open with the tabs from last time	打开时恢复上次的标签页
+Folders and both panes come back as you left them.	文件夹和两个窗格会恢复到你离开时的样子。
+Language	语言
+Names of files and programs stay as they are.	文件和程序的名称保持不变。
+New file	新建文件
+Redo	重做
+Open in Terminal	在终端中打开
+Pin to the sidebar	固定到侧边栏
+Take out of the sidebar	从侧边栏移除
+Open in a new tab	在新标签页中打开
+There is one with this name already.	已存在同名项目。
+Pause	暂停
+Go on	继续
+Paused	已暂停
+May be leaking	可能有泄漏
+Columns	列
+Thread	线程
+Begins in	起始位置
+Time	时间
+Module	模块
+Where	位置
+Ready	就绪
+Ended	已结束
+# threads	# 个线程
+# thread	# 个线程
+# modules	# 个模块
+# module	# 个模块
+One of the things this process does at the same time	此进程同时执行的工作之一
+Always for this app: whenever it starts it gets what is set here	始终用于此应用：每次启动时都会应用此处的设置
+Let go over a window to find its process	在窗口上松开即可查找其进程
+Pull this onto a window to find its process	将它拖到窗口上即可查找其进程
+This window is of @	此窗口属于 @
+Start again	重新启动
+Late	延迟
+Its memory only grows: from # to # in ten minutes. It may be leaking.	它的内存持续增长：十分钟内从 # 增加到 #。可能有泄漏。
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	它打开的内容越来越多：十分钟内从 # 个句柄增加到 # 个。可能有泄漏。
+Windows keeps this name for itself.	此名称由 Windows 保留。
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	关闭后它将永不启动，即使有程序需要它。如果确定，请再按一次该按钮。
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	PixelR 打开时始终用于此应用。如果在设置中开启后台统计，则随时有效
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	文件夹、驱动器、此电脑、Win+E 以及任务栏上的文件资源管理器图标。
+Pin to the taskbar	固定到任务栏
+Windows asks you once.	Windows 会询问你一次。
+It is there.	已经有了。
+Welcome to PixelR	欢迎使用 PixelR
+Choose what it is to do. You can change all of it here later.	选择要让它做什么。以后可以在此处更改所有选项。
+Done	完成
+A fast file explorer and task manager	快速的文件管理器和任务管理器
+Opens a folder of 100,000 files at once	瞬间打开包含 100,000 个文件的文件夹
+Finds any file while you type	边输入边查找任何文件
+Knows what every app used in the last 30 days	了解每个应用过去 30 天的使用量
+Installing…	正在安装…
+Install PixelR	安装 PixelR
+Update PixelR	更新 PixelR
+For you only, without an administrator. Windows can uninstall it like any app.	仅为你安装，无需管理员。可以像其他应用一样在 Windows 中卸载。
+Use it from this folder instead	不安装，直接从此文件夹使用
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	此 PixelR 从未安装过。请在其设置中关闭这两项，然后删除它的文件夹。
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	从此电脑中移除 PixelR？文件夹和任务管理器将重新使用 Windows 自带的程序打开。
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	同时删除它保存的数据？包括 30 天的历史记录、固定的文件夹和设置。
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows 仍会打开 PixelR 来代替自带的程序，因此 PixelR 已保留。请重试并允许更改。
+PixelR is still doing something. Wait until it is done, then try again.	PixelR 仍在处理任务。请等待其完成，然后重试。
+Ctrl+Shift+Esc too, for all users of this PC.	包括 Ctrl+Shift+Esc，对此电脑的所有用户生效。
+Windows asks for an administrator when you switch this. Everything else here works without one.	切换此项时，Windows 会要求管理员权限。此处的其他功能都不需要。
+It leads to another PixelR now. Switch it on to have this one.	它现在指向另一个 PixelR。开启后将使用这一个。
+Another PixelR is still doing something. Wait until it is done, then try again.	另一个 PixelR 仍在处理任务。请等待其完成，然后重试。
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	Windows 未能启动最后一步。所有选项都已关闭，但 PixelR 仍在：请重试。
+Archives	压缩包
+Programs	程序
+Other files	其他文件
+Changed	修改日期
+Colour	颜色
+Red	红色
+Orange	橙色
+Yellow	黄色
+Green	绿色
+Blue	蓝色
+Purple	紫色
+No colour	无颜色
+Day	日期
+Letter	首字母
+Signs	符号
+List	列表
+Show as	显示方式
+In groups by	分组依据
+Use for all folders	应用到所有文件夹
+Each folder keeps its own.	每个文件夹会记住自己的设置。
+Empty	空
+Over #	大于 #
+Under #	小于 #
+# to #	# 至 #
+This year	今年
+Over a year ago	一年以前
+It can be typed too: size:>50mb, date:2026-12, type:pdf	也可以直接输入：size:>50mb、date:2026-12、type:pdf
+Nothing here is like that	此处没有符合条件的项目
+More than once	重复文件
+Picture map	空间分布图
+# times the same, # each	# 个相同文件，每个 #
+Choose all but one of each	每组保留一个，其余全选
+# can be won back	可释放 #
+Looking what takes the room here…	正在查看哪些内容占用了空间…
+Looking for files that are here more than once…	正在查找重复文件…
+There is nothing in here	里面没有内容
+Nothing larger than # is here twice	没有大于 # 的重复文件
+What takes the room?	什么占用了空间？
+Find duplicates	查找重复文件
+Look again	重新扫描
+Show the folder	显示文件夹
+Measuring	正在测量
+Comparing	正在比较
+It was stopped.	已停止。
+Something else is still being done. Look again when it is.	其他操作仍在进行。完成后请重新扫描。
+Delete from the archive	从压缩包中删除
+Unpack and free its room…	边解压边释放空间…
+Unpack and use the archive up?	边解压边删除压缩包？
+For when there is no room for the archive and its files.	适用于空间不足以同时存放压缩包及其文件的情况。
+There isn't room for all of it beside the archive.	保留压缩包时，没有足够空间解压全部内容。
+Each part of the archive is deleted as soon as its files are out.	压缩包的每个部分在其文件解压后会立即删除。
+In the end only the files are left. This can't be undone.	最后只会留下文件。此操作无法撤消。
+Changing @	正在更改 @
+Only a ZIP can be changed. Unpack this one, then pack it again.	只能更改 ZIP。请先解压此压缩包，然后重新压缩。
+This ZIP has a password. Unpack it, then pack it again.	此 ZIP 有密码。请先解压，然后重新压缩。
+One of these wasn't found in the archive, so nothing was changed.	在压缩包中找不到其中一项，因此未做任何更改。
+The changed archive wasn't right, so the old one stays.	更改后的压缩包有问题，因此保留了原来的压缩包。
+The archive stayed as it was.	压缩包保持原样。
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	此压缩包曾边解压边释放空间，部分内容已经取出。只能解压剩余的全部内容。
+# file in it took the place of older ones. Undo brings those back.	其中 # 个文件替换了旧文件。撤消可恢复旧文件。
+# files in it took the place of older ones. Undo brings those back.	其中 # 个文件替换了旧文件。撤消可恢复旧文件。
+This archive can't be used up while it is unpacked: some of its files share a part of it.	此压缩包无法边解压边释放空间：其中一些文件共用同一部分。
+This archive can't be used up while it is unpacked: there are links in it.	此压缩包无法边解压边释放空间：其中包含链接。
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	此压缩包无法边解压边释放空间：它的压缩方式只有普通解压才支持。
+This archive can't be used up while it is unpacked: two of its files have the same name.	此压缩包无法边解压边释放空间：其中有两个文件同名。
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	此压缩包无法边解压边释放空间：它没有注明文件的位置。
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	此压缩包无法边解压边释放空间：它在别处还有另一个名称。
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	此压缩包无法边解压边释放空间：Windows 以特殊方式存储它。
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	此压缩包无法边解压边释放空间：所在驱动器无法释放文件的一部分。
+Stopped. What is out is in @. Unpack the archive again to go on.	已停止。已解压的内容在 @ 中。要继续，请再次解压此压缩包。
+Into a new window	移到新窗口
+Close tab	关闭标签页
+Close the others	关闭其他标签页
+Only a folder can have a window of its own.	只有文件夹才能在单独的窗口中打开。
+Filter	筛选
+View	查看
+Parts of it are out already. This unpacks the rest.	部分内容已经取出。此操作会解压其余内容。
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	此压缩包无法边解压边释放空间：其中有内容不在其列表中。
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	此 ZIP 中有内容不在其列表中，因此无法更改。请先解压，然后重新压缩。
+@ has changed since they were compared, so nothing was deleted. Look again first.	@ 在比较后发生了更改，因此未删除任何内容。请先重新扫描。
+Windows can't play this one. Open it to have its own program play it.	Windows 无法播放此文件。打开它即可用对应的程序播放。
+Play or pause	播放/暂停
+Sound on or off	打开/关闭声音
+This archive can't be used up while it is unpacked: the note on it is about another one.	此压缩包无法边解压边释放空间：附带的记录属于另一个压缩包。
+This archive can't be used up while it is unpacked: one of its folders is a file too.	此压缩包无法边解压边释放空间：其中一个文件夹同时也是文件。
+There is another @ in the new folder already.	新文件夹中已有另一个 @。
+Add a server or a cloud drive	添加服务器或云盘
+Add	添加
+Address	地址
+Call it	显示名称
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	以 ftp:// 或 ftps:// 开头的地址。如果服务器需要，会要求你输入用户名。
+Your browser opens to sign in. The drive comes through rclone, a free program:	浏览器将打开以供登录。云盘通过免费程序 rclone 连接：
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	如果此电脑上没有，Windows 自带的安装程序 (winget) 会获取它，约 25 MB。
+Who are you on this server?	你在此服务器上的用户名是？
+Sign in	登录
+FTP sends the password unprotected. With ftps:// it is safe.	FTP 发送密码时不加保护。使用 ftps:// 则是安全的。
+Windows keeps the password for you.	Windows 会为你保存密码。
+The server doesn't take these.	服务器不接受此用户名和密码。
+The server wants to know who you are.	服务器需要知道你的用户名。
+The server wants a name and a password.	服务器需要用户名和密码。
+The server doesn't answer.	服务器没有响应。
+There is no server @.	找不到服务器 @。
+A server has no Recycle Bin. This can't be undone.	服务器没有回收站。此操作无法撤消。
+This name can't be used on the server.	此名称不能在服务器上使用。
+Type your name on that server.	请输入你在该服务器上的用户名。
+Type its address, like ftp://example.com	请输入地址，例如 ftp://example.com
+Give it a name of letters and numbers.	请用字母和数字为它命名。
+This is a copy: what you change in it stays on this PC.	这是副本：你所做的更改只保留在此电脑上。
+Copy it to a folder on this PC first.	请先将它复制到此电脑上的文件夹。
+Fetching # file	正在获取 # 个文件
+Fetching # files	正在获取 # 个文件
+Fetching @	正在获取 @
+Sending # file	正在发送 # 个文件
+Sending # files	正在发送 # 个文件
+Asking the server	正在询问服务器
+Adding the drive. Sign in in your browser	正在添加云盘。请在浏览器中登录
+rclone wasn't installed. It can be had from rclone.org.	rclone 未能安装。可从 rclone.org 获取。
+Cloud drives come through rclone, and that isn't on this PC any more.	云盘通过 rclone 连接，但此电脑上已没有 rclone。
+Send to another device…	发送到其他设备…
+Get files from another device…	从其他设备获取文件…
+Send to another device	发送到其他设备
+Get files from another device	从其他设备获取文件
+Read this with the other device's camera,	用另一台设备的相机扫描此码，
+or type the address in its browser.	或在其浏览器中输入地址。
+Both have to be on the same network.	两台设备必须在同一网络中。
+Nobody was here yet.	还没有人访问。
+If Windows asks, let PixelR through.	如果 Windows 询问，请允许 PixelR 通过。
+Whoever has this address can take these files	任何拥有此地址的人都可以获取这些文件，
+until you close this window.	直到你关闭此窗口。
+Sent: @	已发送：@
+Came: @	已收到：@
+Close	关闭
+Files for you	给你的文件
+Send files to this PC	向此电脑发送文件
+Choose files	选择文件
+Get all of them as a ZIP	以 ZIP 获取全部文件
+Sent	已发送
+It didn't arrive	未送达
+Show	显示
+Only a part of it came.	只收到了一部分。
+@ wasn't sent whole: #	@ 未完整发送：#
+There is a drive called @ already. Give it another name.	已有名为 @ 的云盘。请换一个名称。
+The server says that every name is taken.	服务器表示所有名称都已被占用。
+@ wasn't sent whole: it was changed meanwhile	@ 未完整发送：发送期间它发生了更改
+Task Manager is always ready	任务管理器随时待命
+It waits out of sight, so it opens at once even when the PC is stuck.	它在后台等待，因此即使电脑卡住也能立即打开。
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+Get files with a code…	用代码接收文件…
+Send to someone far away…	发送给远方的人…
+Send to someone far away	发送给远方的人
+Get files with a code	用代码接收文件
+Get them	接收
+A code has 16 letters and numbers.	代码由 16 个字母和数字组成。
+Whoever sends them has this code. They come into this folder:	发送方有此代码。文件将保存到此文件夹：
+They type this code in their PixelR, under Get files with a code.	对方在自己的 PixelR 中选择“用代码接收文件”，然后输入此代码。
+Copy the code	复制代码
+Hide	隐藏
+Getting ready…	正在准备…
+Waiting for them	正在等待对方
+It begins	正在开始
+The line is gone. It goes on by itself.	连接已断开。会自动继续。
+They have everything.	对方已全部收到。
+straight to their PC	直接传到对方电脑
+through a relay, so it is slower	经由中继，因此较慢
+through a relay	经由中继
+the line is gone, it is tried again	连接已断开，正在重试
+Keep PixelR open until they have it.	在对方全部收到之前，请保持 PixelR 打开。
+Whoever has the code can take these files.	任何有代码的人都可以接收这些文件。
+Looking for the other PC	正在查找对方电脑
+This PC isn't online.	此电脑未联网。
+Nobody offers files with this code now. Is PixelR still open there?	目前没有人用此代码提供文件。对方的 PixelR 还开着吗？
+The line to the other PC broke.	与对方电脑的连接已断开。
+They stopped sending.	对方已停止发送。
+This code isn't right.	此代码不正确。
+Too many are taking these files now. Try again later.	现在接收这些文件的人太多。请稍后再试。
+The other PC sent something that isn't right.	对方电脑发送的内容不正确。
+@ was changed meanwhile, so it can't be sent.	@ 在此期间已更改，因此无法发送。
+These are too many files for one time. Pack them first.	一次发送的文件太多。请先打包。
+# file	# 个文件
+# files	# 个文件

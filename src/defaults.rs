@@ -1,0 +1,739 @@
+// PixelR, https://github.com/Rover1218/PixelR
+// Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+// Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+//! PixelR in the place of Windows' own programs: folders open in it (for this
+//! user), and it comes where Task Manager would (for the whole PC, so Windows
+//! asks for permission). Only ever written when the user asks for it, and taken
+//! back without a trace. What another program has set stays as it is.
+//!
+//! Real folders and drives come here, and of what lies on no drive only what
+//! PixelR can show: This PC, the user's own folder and the network. The Recycle
+//! Bin, Control Panel and the like stay with Windows.
+
+use std::path::{Path, PathBuf};
+
+use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, WAIT_OBJECT_0, WIN32_ERROR};
+use windows::Win32::System::Registry::{
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RRF_RT_ANY, RRF_RT_REG_SZ, RegCloseKey, RegDeleteKeyValueW, RegDeleteKeyW, RegGetValueW, RegOpenKeyExW, RegQueryInfoKeyW,
+    RegSetKeyValueW,
+};
+use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows::Win32::System::Threading::{CreateEventW, EVENT_MODIFY_STATE, GetExitCodeProcess, OpenEventW, SetEvent, WaitForSingleObject};
+use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify, SHELLEXECUTEINFOW, ShellExecuteExW};
+use windows::core::{HSTRING, PCWSTR, Result, w};
+
+use crate::start::{self, FILES, TASKS};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum What {
+    Folders,
+    Tasks,
+}
+
+/// Which of them this PixelR stands in for.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Defaults {
+    pub folders: bool,
+    pub tasks: bool,
+    /// Task Manager leads to another copy of PixelR, or to one that is gone.
+    pub tasks_astray: bool,
+}
+
+/// `pixelr --default folders on` does what the switch in Settings does.
+pub const DEFAULT: &str = "--default";
+
+/// How a folder is opened: some programs say "open", some "explore".
+const OPENS: [&str; 4] = [r"Directory\shell\open", r"Directory\shell\explore", r"Drive\shell\open", r"Drive\shell\explore"];
+const DIRECTORY: &str = r"Directory\shell\open\command";
+/// Where Windows looks for what a double click does.
+const SHELLS: [&str; 5] = [
+    r"Directory\shell",
+    r"Drive\shell",
+    // Windows says "none" for This PC: then no entry of its own counts.
+    r"CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\shell",
+    r"CLSID\{59031a47-3f72-44a7-89c5-5595fe6b30ee}\shell",
+    r"CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\shell",
+];
+/// File Explorer itself: Win+E and its icon on the taskbar. Which of the two
+/// is used depends on the build of Windows.
+const EXPLORER: [&str; 2] = [r"CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}\shell\open", r"CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}\shell\opennewwindow"];
+/// The icons on the desktop that PixelR has a place for, by the names Windows
+/// has for them: This PC, the user's own folder, the network.
+const NAMED: [(&str, &str); 3] = [
+    (r"CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\shell\open", start::THIS_PC),
+    (r"CLSID\{59031a47-3f72-44a7-89c5-5595fe6b30ee}\shell\open", start::OWN_FILES),
+    (r"CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\shell\open", start::NETWORK),
+];
+/// Where Explorer writes down, at each sign-in, which of its windows a click on
+/// its taskbar icon goes to. Since Windows 11 26H2 such a click asks nobody else.
+/// (Learned from RustyFiles, MIT.)
+const SESSIONS: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo";
+const HANDLERS: &str = "DirectLaunchHandlers";
+const TASKBAR_ICON: &str = "microsoft.windows.explorer";
+/// `pixelr --settle` sees to that icon after a sign-in, and ends.
+pub const SETTLE: &str = "--settle";
+const TASK_MANAGER: &str = "taskmgr.exe";
+/// Windows starts what this names in a program's place.
+const INSTEAD: &str = "Debugger";
+/// Names a part of Windows that goes before a command.
+const HANDLER: &str = "DelegateExecute";
+/// Holds, beside a text of ours, that text once more: what another program has
+/// written over it since is no longer ours to take away.
+const MARK: &str = "PixelR";
+/// Says that the icons on the desktop were seen to: whoever takes one away
+/// after that wants it so.
+const SEEN_TO: &str = "PixelR icons";
+const TAKEN: &str = "Another program has set this. Turn it off there first.";
+/// How a copy of us with more rights says that.
+const TAKEN_CODE: i32 = 2;
+
+/// A part of the registry; tests have one of their own.
+struct Keys {
+    root: HKEY,
+    base: String,
+}
+
+fn classes() -> Keys {
+    Keys { root: HKEY_CURRENT_USER, base: r"Software\Classes".into() }
+}
+
+fn stand_ins() -> Keys {
+    Keys { root: HKEY_LOCAL_MACHINE, base: r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options".into() }
+}
+
+impl Keys {
+    fn path(&self, key: &str) -> HSTRING {
+        HSTRING::from(format!(r"{}\{key}", self.base))
+    }
+
+    /// A text; empty also for what is there but isn't one we can read, so that
+    /// it is never taken for free.
+    fn read(&self, key: &str, name: &str) -> Option<String> {
+        let mut buf = [0u16; 2048];
+        let mut len = size_of_val(&buf) as u32;
+        match unsafe { RegGetValueW(self.root, &self.path(key), &HSTRING::from(name), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) } {
+            ERROR_SUCCESS => Some(String::from_utf16_lossy(buf.split(|c| *c == 0).next().unwrap_or_default())),
+            ERROR_FILE_NOT_FOUND => None,
+            _ => Some(String::new()),
+        }
+    }
+
+    fn write(&self, key: &str, name: &str, text: &str) -> Result<()> {
+        let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
+        unsafe { RegSetKeyValueW(self.root, &self.path(key), &HSTRING::from(name), REG_SZ.0, Some(wide.as_ptr().cast()), (wide.len() * 2) as u32) }.ok()
+    }
+
+    /// Whether there is a value of this name, whatever it is.
+    fn has(&self, key: &str, name: &str) -> bool {
+        unsafe { RegGetValueW(self.root, &self.path(key), &HSTRING::from(name), RRF_RT_ANY, None, None, None) == ERROR_SUCCESS }
+    }
+
+    /// Takes a value away; it is no trouble if it isn't there.
+    fn forget(&self, key: &str, name: &str) -> Result<()> {
+        gone(unsafe { RegDeleteKeyValueW(self.root, &self.path(key), &HSTRING::from(name)) })
+    }
+
+    fn put(&self, key: &str, name: &str, text: &str) -> Result<()> {
+        self.write(key, MARK, text)?;
+        self.write(key, name, text)
+    }
+
+    fn is_ours(&self, key: &str, name: &str) -> bool {
+        self.read(key, name).is_some_and(|text| !text.is_empty() && self.read(key, MARK).as_ref() == Some(&text))
+    }
+
+    /// Takes away what `put` wrote, and the keys that are empty then.
+    fn take_back(&self, key: &str, name: &str) -> Result<()> {
+        if self.is_ours(key, name) {
+            self.forget(key, name)?;
+        }
+        self.forget(key, MARK)?;
+        self.tidy(key);
+        Ok(())
+    }
+
+    fn is_empty(&self, key: &str) -> bool {
+        matches!(self.inside(key), None | Some(0))
+    }
+
+    /// How many keys and values are in it; None: it isn't there.
+    fn inside(&self, key: &str) -> Option<u32> {
+        let (mut open, mut keys, mut values) = (HKEY::default(), 0, 0);
+        unsafe {
+            RegOpenKeyExW(self.root, &self.path(key), None, KEY_READ, &mut open).ok().ok()?;
+            let read = RegQueryInfoKeyW(open, None, None, None, Some(&mut keys), None, None, Some(&mut values), None, None, None, None);
+            let _ = RegCloseKey(open);
+            // What can't be looked at isn't called empty.
+            Some(if read == ERROR_SUCCESS { keys + values } else { u32::MAX })
+        }
+    }
+
+    #[cfg(test)]
+    fn is_there(&self, key: &str) -> bool {
+        self.inside(key).is_some()
+    }
+
+    /// Takes away the empty keys from `key` upwards.
+    fn tidy(&self, key: &str) {
+        let mut key = Some(key);
+        while let Some(k) = key.filter(|k| self.inside(k) == Some(0)) {
+            if unsafe { RegDeleteKeyW(self.root, &self.path(k)) } != ERROR_SUCCESS {
+                return;
+            }
+            key = k.rsplit_once('\\').map(|(up, _)| up);
+        }
+    }
+}
+
+fn gone(done: WIN32_ERROR) -> Result<()> {
+    if done == ERROR_FILE_NOT_FOUND { Ok(()) } else { done.ok() }
+}
+
+fn opens(exe: &Path) -> String {
+    format!("\"{}\" \"%1\"", exe.display())
+}
+
+/// Everything that opens a folder.
+fn verbs() -> impl Iterator<Item = &'static str> {
+    OPENS.into_iter().chain(EXPLORER).chain(NAMED.map(|n| n.0))
+}
+
+/// Whether anything of ours is there, whichever copy of PixelR it leads to.
+fn folders_ours(at: &Keys) -> bool {
+    verbs().any(|v| at.is_ours(&format!(r"{v}\command"), "")) || SHELLS.iter().any(|k| at.is_ours(k, ""))
+}
+
+/// The programs that folders open in, as far as those are PixelR.
+fn folder_programs(at: &Keys) -> Vec<PathBuf> {
+    let of = |v: &str| {
+        let key = format!(r"{v}\command");
+        at.read(&key, "").filter(|_| at.is_ours(&key, "")).map(|c| program(&c).to_path_buf())
+    };
+    verbs().filter_map(of).collect()
+}
+
+/// Whether folders open in this very program.
+fn folders_on(at: &Keys, exe: &Path) -> bool {
+    folder_programs(at).iter().any(|p| same(p, exe))
+}
+
+pub fn same(a: &Path, b: &Path) -> bool {
+    a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
+}
+
+fn set_folders(at: &Keys, exe: &Path, on: bool) -> std::result::Result<(), String> {
+    // What is ours goes first; what is there then belongs to others.
+    take_folders_back(at).map_err(|e| e.message())?;
+    if !on {
+        return Ok(());
+    }
+    if !verbs().all(|v| at.is_empty(v)) || SHELLS.iter().any(|k| at.read(k, "").is_some()) {
+        return Err(TAKEN.into());
+    }
+    put_folders(at, exe).map_err(|e| {
+        // Half of it would be worse than nothing.
+        let _ = take_folders_back(at);
+        e.message()
+    })
+}
+
+fn put_folders(at: &Keys, exe: &Path) -> Result<()> {
+    for verb in OPENS {
+        at.put(&format!(r"{verb}\command"), "", &opens(exe))?;
+    }
+    for verb in EXPLORER {
+        let key = format!(r"{verb}\command");
+        at.put(&key, "", &format!("\"{}\" {}", exe.display(), FILES))?;
+        // Windows' own handler steps back, now that there is something else.
+        at.write(&key, HANDLER, "")?;
+    }
+    NAMED.iter().try_for_each(|n| put_named(at, exe, *n))?;
+    at.write(DIRECTORY, SEEN_TO, "1")?;
+    SHELLS.iter().try_for_each(|shell| at.put(shell, "", "open"))
+}
+
+fn put_named(at: &Keys, exe: &Path, (verb, place): (&str, &str)) -> Result<()> {
+    let key = format!(r"{verb}\command");
+    at.put(&key, "", &format!("\"{}\" {} {place}", exe.display(), start::PLACE))?;
+    at.write(&key, HANDLER, "")
+}
+
+fn take_folders_back(at: &Keys) -> Result<()> {
+    for key in EXPLORER.into_iter().chain(NAMED.map(|n| n.0)).map(|verb| format!(r"{verb}\command")) {
+        if at.is_ours(&key, "") {
+            at.forget(&key, HANDLER)?;
+        }
+    }
+    at.forget(DIRECTORY, SEEN_TO)?;
+    SHELLS.iter().try_for_each(|shell| at.take_back(shell, ""))?;
+    verbs().try_for_each(|v| at.take_back(&format!(r"{v}\command"), ""))
+}
+
+/// The program at the start of a command of ours.
+pub fn program(command: &str) -> &Path {
+    Path::new(command.split('"').nth(1).unwrap_or_default())
+}
+
+/// The PixelR that comes in Task Manager's place, also when it is gone.
+fn task_program(at: &Keys) -> Option<PathBuf> {
+    at.read(TASK_MANAGER, INSTEAD).filter(|_| at.is_ours(TASK_MANAGER, INSTEAD)).map(|c| program(&c).to_path_buf())
+}
+
+#[cfg(test)]
+fn tasks_on(at: &Keys, exe: &Path) -> bool {
+    task_program(at).is_some_and(|p| same(&p, exe))
+}
+
+/// What leads to `exe`, or to a PixelR that is no longer there: nothing would
+/// come of that any more when `exe` goes.
+fn depends(folders: &Keys, tasks: &Keys, exe: &Path) -> Defaults {
+    let leads = |p: &PathBuf| same(p, exe) || !p.exists();
+    Defaults { folders: folder_programs(folders).iter().any(leads), tasks: task_program(tasks).iter().any(leads), tasks_astray: false }
+}
+
+pub fn depends_on(exe: &Path) -> Defaults {
+    depends(&classes(), &stand_ins(), exe)
+}
+
+/// Folders that opened in another copy of PixelR open in this one from now on.
+pub fn lead_folders(exe: &Path) -> std::result::Result<(), String> {
+    if folders_ours(&classes()) { set_folders(&classes(), exe, true) } else { Ok(()) }
+}
+
+fn set_tasks(at: &Keys, exe: &Path, on: bool) -> std::result::Result<(), String> {
+    at.take_back(TASK_MANAGER, INSTEAD).map_err(|e| e.message())?;
+    if !on {
+        return Ok(());
+    }
+    if at.read(TASK_MANAGER, INSTEAD).is_some() {
+        return Err(TAKEN.into());
+    }
+    at.put(TASK_MANAGER, INSTEAD, &format!("\"{}\" {}", exe.display(), TASKS)).map_err(|e| {
+        let _ = at.take_back(TASK_MANAGER, INSTEAD);
+        e.message()
+    })
+}
+
+/// Folders were to open in a PixelR that is no longer there: in this one now.
+fn follow(at: &Keys, exe: &Path) {
+    let is_lost = |v: &str| {
+        let key = format!(r"{v}\command");
+        at.is_ours(&key, "") && at.read(&key, "").is_some_and(|c| !program(&c).exists())
+    };
+    if verbs().any(is_lost)
+        && let Err(e) = set_folders(at, exe, true)
+    {
+        crate::log::debug(&format!("folders weren't led here: {e}"));
+    }
+    if !folders_on(at, exe) || at.has(DIRECTORY, SEEN_TO) {
+        return;
+    }
+    // Versions before had nothing for the icons on the desktop.
+    for named in NAMED.into_iter().filter(|n| at.is_empty(n.0)) {
+        if let Err(e) = put_named(at, exe, named) {
+            crate::log::debug(&format!("an icon on the desktop stays with Explorer: {e}"));
+        }
+    }
+    for shell in SHELLS.into_iter().filter(|s| at.read(s, "").is_none() && at.is_ours(&format!(r"{s}\open\command"), "")) {
+        if let Err(e) = at.put(shell, "", "open") {
+            crate::log::debug(&format!("{shell} stays with Explorer: {e}"));
+        }
+    }
+    if let Err(e) = at.write(DIRECTORY, SEEN_TO, "1") {
+        crate::log::debug(&format!("the icons will be looked at again: {e}"));
+    }
+}
+
+/// Has a click on File Explorer's taskbar icon go the usual way, and so come to
+/// us. Explorer writes its note again whenever it starts. True: it was there.
+fn free_the_icon(at: &Keys) -> bool {
+    at.has(HANDLERS, TASKBAR_ICON) && at.forget(HANDLERS, TASKBAR_ICON).is_ok()
+}
+
+/// This sign-in's part of what Explorer writes down.
+fn session() -> Option<Keys> {
+    let mut number = 0;
+    unsafe { ProcessIdToSessionId(std::process::id(), &mut number) }.ok()?;
+    Some(Keys { root: HKEY_CURRENT_USER, base: format!(r"{SESSIONS}\{number}") })
+}
+
+/// Sees to the taskbar's icon, where folders open here. Costs next to nothing.
+pub fn see_to_the_icon() -> bool {
+    // Nearly always there is no such note, and nothing more to look up.
+    session().is_some_and(|s| s.has(HANDLERS, TASKBAR_ICON) && folders_ours(&classes()) && free_the_icon(&s))
+}
+
+/// The same while Explorer is starting: it may take a while to write its note.
+/// Ends at once when it is told to.
+pub fn settle(longest: std::time::Duration) {
+    settle_with(longest, LEAVE, || {
+        see_to_the_icon();
+    });
+}
+
+/// Tells those that settle to end: they have no window that could be closed.
+const LEAVE: PCWSTR = w!("Local\\PixelR.Leave");
+
+fn settle_with(longest: std::time::Duration, leave: PCWSTR, look: impl Fn()) {
+    const EVERY_MS: u32 = 2000;
+    let end = std::time::Instant::now() + longest;
+    let told = unsafe { CreateEventW(None, true, false, leave) }.ok();
+    while std::time::Instant::now() < end {
+        look();
+        match told {
+            Some(h) if unsafe { WaitForSingleObject(h, EVERY_MS) } == WAIT_OBJECT_0 => break,
+            Some(_) => {}
+            None => std::thread::sleep(std::time::Duration::from_millis(EVERY_MS.into())),
+        }
+    }
+    if let Some(h) = told {
+        let _ = unsafe { CloseHandle(h) };
+    }
+}
+
+pub fn stop_settling() {
+    tell_to_leave(LEAVE);
+}
+
+fn tell_to_leave(leave: PCWSTR) {
+    unsafe {
+        // Only there while somebody waits for it.
+        if let Ok(h) = OpenEventW(EVENT_MODIFY_STATE, false, leave) {
+            let _ = SetEvent(h);
+            let _ = CloseHandle(h);
+        }
+    }
+}
+
+/// How it is now.
+pub fn now() -> Defaults {
+    let exe = std::env::current_exe().unwrap_or_default();
+    let tasks = task_program(&stand_ins());
+    let here = tasks.as_ref().is_some_and(|p| same(p, &exe));
+    Defaults { folders: folders_on(&classes(), &exe), tasks: here, tasks_astray: tasks.is_some() && !here }
+}
+
+/// When the program was moved.
+pub fn repoint() {
+    if let Ok(exe) = std::env::current_exe() {
+        follow(&classes(), &exe);
+        // Also for those who switched it on in a version before.
+        let here = folders_on(&classes(), &exe);
+        // Where they open in another copy, that one sees to it.
+        if (here || !folders_ours(&classes()))
+            && let Err(e) = crate::autostart::set_settle(here)
+        {
+            crate::log::debug(&format!("the sign-in entry for folders: {e}"));
+        }
+        see_to_the_icon();
+    }
+}
+
+/// Turns one on or off. Windows may ask the user first, so not on the UI thread.
+pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    match what {
+        What::Folders => {
+            set_folders(&classes(), &exe, on)?;
+            see_to_the_icon();
+            if let Err(e) = crate::autostart::set_settle(on) {
+                crate::log::debug(&format!("the taskbar's icon may be Explorer's again after the next sign-in: {e}"));
+            }
+            // Explorer reads it again.
+            unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
+            Ok(())
+        }
+        What::Tasks if crate::shell::is_admin() => set_tasks(&stand_ins(), &exe, on),
+        What::Tasks => as_admin(&exe, on),
+    }
+}
+
+/// Has a copy of us with the rights for it do the same.
+fn as_admin(exe: &Path, on: bool) -> std::result::Result<(), String> {
+    const LONG: u32 = 30_000;
+    let (file, args) = (HSTRING::from(exe), HSTRING::from(format!("{DEFAULT} tasks {}", if on { "on" } else { "off" })));
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC,
+        lpVerb: w!("runas"),
+        lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: PCWSTR(args.as_ptr()),
+        ..Default::default()
+    };
+    match unsafe { ShellExecuteExW(&mut info) } {
+        // The user said no.
+        Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => return Ok(()),
+        done => done.map_err(|e| e.message())?,
+    }
+    let mut code = 1;
+    unsafe {
+        WaitForSingleObject(info.hProcess, LONG);
+        let _ = GetExitCodeProcess(info.hProcess, &mut code);
+        let _ = CloseHandle(info.hProcess);
+    }
+    match code as i32 {
+        0 => Ok(()),
+        TAKEN_CODE => Err(TAKEN.into()),
+        _ => Err("Windows didn't let this change. Try again.".into()),
+    }
+}
+
+/// Does what the command line asks for; the number is for whoever started us.
+pub fn run((what, on): (What, bool)) -> i32 {
+    match switch(what, on) {
+        Ok(()) => 0,
+        Err(e) => {
+            crate::log::debug(&format!("{what:?} stays as it was: {e}"));
+            if e == TAKEN { TAKEN_CODE } else { 1 }
+        }
+    }
+}
+
+/// What the command line asks for.
+pub fn asked(args: &[String]) -> Option<(What, bool)> {
+    let [first, what, on] = args else { return None };
+    let what = match what.as_str() {
+        "folders" => What::Folders,
+        "tasks" => What::Tasks,
+        _ => return None,
+    };
+    let on = match on.as_str() {
+        "on" => true,
+        "off" => false,
+        _ => return None,
+    };
+    (first == DEFAULT).then_some((what, on))
+}
+
+/// The folder in an argument. Windows' rules for quotes turn `"C:\"` into `C:"`.
+pub fn folder_in(arg: &str) -> PathBuf {
+    arg.strip_suffix('"').map_or_else(|| arg.into(), |start| format!("{start}\\").into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::System::Registry::RegDeleteTreeW;
+
+    /// A place of the test's own, gone when it ends.
+    struct Trial(Keys);
+
+    impl Trial {
+        fn new(name: &str) -> Trial {
+            Trial(Keys { root: HKEY_CURRENT_USER, base: format!(r"Software\PixelR test {} {name}", std::process::id()) })
+        }
+    }
+
+    impl Drop for Trial {
+        fn drop(&mut self) {
+            let _ = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(self.0.base.as_str())) };
+        }
+    }
+
+    const EXE: &str = r"C:\My Apps\pixelr.exe";
+
+    #[test]
+    fn folders_come_to_us_and_go_back_without_a_trace() {
+        let t = Trial::new("folders");
+        assert!(!folders_ours(&t.0));
+        set_folders(&t.0, Path::new(EXE), true).unwrap();
+        assert!(folders_on(&t.0, Path::new(EXE)) && !folders_on(&t.0, Path::new(r"C:\Other\pixelr.exe")));
+        for key in OPENS {
+            assert_eq!(t.0.read(&format!(r"{key}\command"), "").as_deref(), Some(r#""C:\My Apps\pixelr.exe" "%1""#));
+        }
+        for shell in SHELLS {
+            assert_eq!(t.0.read(shell, "").as_deref(), Some("open"));
+        }
+        for verb in ["open", "opennewwindow"] {
+            let new = format!(r"CLSID\{{52205fd8-5dfb-447d-801a-d0b52f2e83e1}}\shell\{verb}\command");
+            assert_eq!(t.0.read(&new, "").as_deref(), Some(r#""C:\My Apps\pixelr.exe" --files"#));
+            assert_eq!(t.0.read(&new, "DelegateExecute").as_deref(), Some(""), "or Windows' own would go first");
+        }
+        set_folders(&t.0, Path::new(EXE), false).unwrap();
+        assert!(!folders_ours(&t.0));
+        assert!(!t.0.is_there("Directory") && !t.0.is_there("Drive") && !t.0.is_there("CLSID"));
+        set_folders(&t.0, Path::new(EXE), false).unwrap();
+    }
+
+    #[test]
+    fn the_icons_on_the_desktop_come_to_us_also_after_an_update() {
+        let (t, exe) = (Trial::new("desktop"), std::env::current_exe().unwrap());
+        let exe = exe.as_path();
+        let key = r"CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\shell\open\command";
+        follow(&t.0, exe);
+        assert!(!t.0.is_there("CLSID"), "only where folders were wanted here");
+        set_folders(&t.0, exe, true).unwrap();
+        assert_eq!(t.0.read(key, ""), Some(format!("\"{}\" --place this-pc", exe.display())));
+        // As a version before left it, and with one that is another program's.
+        for n in NAMED {
+            t.0.forget(&format!(r"{}\command", n.0), HANDLER).unwrap();
+            t.0.take_back(&format!(r"{}\command", n.0), "").unwrap();
+            t.0.take_back(n.0.trim_end_matches(r"\open"), "").unwrap();
+        }
+        follow(&t.0, exe);
+        assert!(!t.0.is_there(key), "who takes one away wants it so");
+        t.0.forget(DIRECTORY, SEEN_TO).unwrap();
+        let network = format!(r"{}\command", NAMED[2].0);
+        t.0.write(&network, "", "theirs.exe").unwrap();
+        assert!(!t.0.is_there(key) && folders_ours(&t.0));
+        follow(&t.0, exe);
+        assert!(t.0.is_ours(key, "") && t.0.read(key, HANDLER).as_deref() == Some(""));
+        assert_eq!(t.0.read(SHELLS[2], "").as_deref(), Some("open"), "or Windows' own entry counts");
+        assert_eq!(t.0.read(SHELLS[4], ""), None, "that one is theirs");
+        assert_eq!(t.0.read(&network, "").as_deref(), Some("theirs.exe"));
+    }
+
+    #[test]
+    fn only_explorers_note_about_its_icon_is_taken_away() {
+        let t = Trial::new("taskbar icon");
+        assert!(!free_the_icon(&t.0));
+        t.0.write("DirectLaunchHandlers", TASKBAR_ICON, "65894").unwrap();
+        t.0.write("DirectLaunchHandlers", "another.program", "1").unwrap();
+        assert!(free_the_icon(&t.0) && !free_the_icon(&t.0));
+        assert_eq!(t.0.read("DirectLaunchHandlers", "another.program").as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn what_others_have_set_is_left_alone() {
+        let t = Trial::new("others");
+        t.0.write(r"Drive\shell\open\command", "", "other.exe").unwrap();
+        t.0.write(r"Directory\shell\tool\command", "", "tool.exe").unwrap();
+        assert_eq!(set_folders(&t.0, Path::new(EXE), true), Err(TAKEN.into()));
+        assert!(!t.0.is_there(r"Directory\shell\open"), "nothing is half done");
+        set_folders(&t.0, Path::new(EXE), false).unwrap();
+        assert_eq!(t.0.read(r"Drive\shell\open\command", "").as_deref(), Some("other.exe"));
+        t.0.forget(r"Drive\shell\open\command", "").unwrap();
+        set_folders(&t.0, Path::new(EXE), true).unwrap();
+        set_folders(&t.0, Path::new(EXE), false).unwrap();
+        assert_eq!(t.0.read(r"Directory\shell\tool\command", "").as_deref(), Some("tool.exe"));
+
+        t.0.write(r"Directory\shell", "", "tool").unwrap();
+        assert_eq!(set_folders(&t.0, Path::new(EXE), true), Err(TAKEN.into()));
+        assert_eq!(t.0.read(r"Directory\shell", "").as_deref(), Some("tool"));
+    }
+
+    #[test]
+    fn more_than_a_command_is_somebody_elses_too() {
+        for (name, key, value) in [("icon", r"Directory\shell\open", "Icon"), ("handler", r"Drive\shell\explore\command", "DelegateExecute")] {
+            let t = Trial::new(name);
+            t.0.write(key, value, "theirs").unwrap();
+            assert_eq!(set_folders(&t.0, Path::new(EXE), true), Err(TAKEN.into()));
+            set_folders(&t.0, Path::new(EXE), false).unwrap();
+            assert_eq!(t.0.read(key, value).as_deref(), Some("theirs"));
+        }
+    }
+
+    #[test]
+    fn what_another_program_takes_over_later_is_theirs() {
+        let t = Trial::new("later");
+        let (key, exe) = (r"Drive\shell\open\command", Path::new(EXE));
+        set_folders(&t.0, exe, true).unwrap();
+        t.0.write(key, "", r#"C:\theirs.exe "%1""#).unwrap();
+        assert!(folders_ours(&t.0), "the rest is still ours, and can be turned off");
+        follow(&t.0, exe);
+        set_folders(&t.0, exe, false).unwrap();
+        assert!(!folders_ours(&t.0) && !t.0.is_there("Directory") && !t.0.is_there("CLSID"));
+        assert_eq!(t.0.read(key, "").as_deref(), Some(r#"C:\theirs.exe "%1""#));
+        assert_eq!(t.0.read(key, MARK), None);
+
+        set_tasks(&t.0, exe, true).unwrap();
+        t.0.write(TASK_MANAGER, INSTEAD, "theirs.exe").unwrap();
+        assert_eq!(set_tasks(&t.0, exe, true), Err(TAKEN.into()));
+        set_tasks(&t.0, exe, false).unwrap();
+        assert_eq!(t.0.read(TASK_MANAGER, INSTEAD).as_deref(), Some("theirs.exe"));
+    }
+
+    #[test]
+    fn a_task_manager_that_is_gone_is_not_called_on() {
+        let t = Trial::new("gone");
+        set_tasks(&t.0, Path::new(r"C:\nothing here\pixelr.exe"), true).unwrap();
+        let here = std::env::current_exe().unwrap();
+        assert!(!tasks_on(&t.0, &here));
+        set_tasks(&t.0, &here, true).unwrap();
+        assert!(tasks_on(&t.0, &here), "turning it on again leads it here");
+    }
+
+    #[test]
+    fn we_come_where_task_manager_would_and_step_back() {
+        let t = Trial::new("tasks");
+        let here = std::env::current_exe().unwrap();
+        let exe = here.clone();
+        t.0.write(TASK_MANAGER, "Theirs", "stays").unwrap();
+        assert!(!tasks_on(&t.0, &here));
+        set_tasks(&t.0, &exe, true).unwrap();
+        assert!(tasks_on(&t.0, &here));
+        assert_eq!(t.0.read(TASK_MANAGER, INSTEAD), Some(format!("\"{}\" --tasks", exe.display())));
+        set_tasks(&t.0, Path::new(EXE), false).unwrap();
+        assert_eq!((tasks_on(&t.0, &here), t.0.read(TASK_MANAGER, INSTEAD), t.0.read(TASK_MANAGER, "Theirs").as_deref()), (false, None, Some("stays")));
+        t.0.write(TASK_MANAGER, INSTEAD, "other.exe").unwrap();
+        assert_eq!(set_tasks(&t.0, Path::new(EXE), true), Err(TAKEN.into()));
+        set_tasks(&t.0, Path::new(EXE), false).unwrap();
+        assert_eq!(t.0.read(TASK_MANAGER, INSTEAD).as_deref(), Some("other.exe"));
+    }
+
+    #[test]
+    fn only_a_program_that_is_gone_is_followed_to_its_new_place() {
+        let t = Trial::new("moved");
+        let here = std::env::current_exe().unwrap();
+        set_folders(&t.0, &here, true).unwrap();
+        follow(&t.0, Path::new(EXE));
+        assert_eq!(t.0.read(r"Drive\shell\open\command", ""), Some(opens(&here)), "it is still there");
+        set_folders(&t.0, Path::new(r"C:\nothing here\pixelr.exe"), true).unwrap();
+        follow(&t.0, &here);
+        assert_eq!(t.0.read(r"Drive\shell\open\command", ""), Some(opens(&here)));
+    }
+
+    #[test]
+    fn what_would_lead_nowhere_is_known_before_a_copy_goes() {
+        let (f, t) = (Trial::new("depends folders"), Trial::new("depends tasks"));
+        let here = std::env::current_exe().unwrap();
+        // Any other program that is there.
+        let other = PathBuf::from(r"C:\Windows\explorer.exe");
+        let of = |exe: &Path| {
+            let d = depends(&f.0, &t.0, exe);
+            (d.folders, d.tasks)
+        };
+        assert_eq!(of(&here), (false, false));
+        set_folders(&f.0, &here, true).unwrap();
+        set_tasks(&t.0, &other, true).unwrap();
+        assert_eq!((of(&here), of(&other)), ((true, false), (false, true)), "what another copy does stays");
+        set_folders(&f.0, Path::new(EXE), true).unwrap();
+        set_tasks(&t.0, Path::new(EXE), true).unwrap();
+        assert_eq!(of(&here), (true, true), "nobody else could take these away any more");
+        t.0.write(TASK_MANAGER, INSTEAD, "theirs.exe").unwrap();
+        assert_eq!(of(&here), (true, false));
+    }
+
+    #[test]
+    fn looking_after_the_icon_ends_when_it_is_told_to() {
+        let name = HSTRING::from(format!("Local\\PixelR test {}", std::process::id()));
+        let start = std::time::Instant::now();
+        let looks = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|s| {
+            let (looks, name) = (&looks, &name);
+            let waits = s.spawn(move || settle_with(std::time::Duration::from_secs(60), PCWSTR(name.as_ptr()), || drop(looks.fetch_add(1, std::sync::atomic::Ordering::Relaxed))));
+            while !waits.is_finished() {
+                tell_to_leave(PCWSTR(name.as_ptr()));
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            assert!(looks.load(std::sync::atomic::Ordering::Relaxed) > 0);
+        });
+        assert!(start.elapsed().as_secs() < 30);
+    }
+
+    #[test]
+    fn a_drive_arrives_whole() {
+        // Windows' rules for quotes turn "C:\" into C:"
+        assert_eq!(folder_in("C:\""), Path::new(r"C:\"));
+        assert_eq!(folder_in(r"C:\Users\A b"), Path::new(r"C:\Users\A b"));
+    }
+
+    #[test]
+    fn the_command_line_says_what_and_whether() {
+        let of = |s: &str| asked(&s.split(' ').map(String::from).collect::<Vec<_>>());
+        assert_eq!(of("--default folders on"), Some((What::Folders, true)));
+        assert_eq!(of("--default tasks off"), Some((What::Tasks, false)));
+        assert_eq!((of("--default"), of("--default tasks maybe"), of("folders on now")), (None, None, None));
+    }
+}

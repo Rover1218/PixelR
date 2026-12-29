@@ -1,0 +1,668 @@
+Processes	Proses
+Performance	Kinerja
+History	Riwayat
+Connections	Koneksi
+In use	Digunakan
+Startup	Startup
+Services	Layanan
+Scheduled	Terjadwal
+Disks	Disk
+Disk @	Disk @
+Settings	Pengaturan
+Files	File
+Task Manager	Manajer Tugas
+Home	Beranda
+Desktop	Desktop
+Downloads	Unduhan
+Documents	Dokumen
+Pictures	Gambar
+Videos	Video
+Music	Musik
+Network	Jaringan
+Folders	Folder
+Drives	Drive
+New	Baru
+Zip	Kompres
+Unzip	Ekstrak
+Search	Cari
+Name	Nama
+Modified	Diubah
+Added	Ditambahkan
+Size	Ukuran
+Kind	Jenis
+In	Lokasi
+Folder	Folder
+File	File
+@ file	File @
+Today	Hari ini
+Yesterday	Kemarin
+Last # days	# hari terakhir
+Older	Lebih lama
+This folder	Folder ini
+All drives	Semua drive
+Open	Buka
+Cut	Potong
+Copy	Salin
+Paste	Tempel
+Undo	Urungkan
+Refresh	Segarkan
+Rename	Ganti nama
+Rename all…	Ganti semua nama…
+Delete	Hapus
+New folder	Folder baru
+Select all	Pilih semua
+As a list	Sebagai daftar
+As pictures	Sebagai gambar
+Preview	Pratinjau
+Folder sizes	Ukuran folder
+Without folder sizes	Tanpa ukuran folder
+Two panes	Dua panel
+Compare two folders	Bandingkan dua folder
+Stop comparing	Akhiri perbandingan
+Hide hidden files	Sembunyikan file tersembunyi
+Show hidden files	Tampilkan file tersembunyi
+More options…	Opsi lainnya…
+Pack as ZIP	Kompres ke ZIP
+Pack as 7z	Kompres ke 7z
+Pack…	Kompres…
+Pack	Kompres
+Unpack	Ekstrak
+Unpack here	Ekstrak di sini
+Unpack this	Ekstrak ini
+Unpack all of it	Ekstrak semua
+Copy to the other pane	Salin ke panel lain
+Move to the other pane	Pindahkan ke panel lain
+Convert…	Konversi…
+Convert	Konversi
+What is using it?	Dipakai oleh apa?
+Copy path	Salin jalur
+What fills it?	Terisi oleh apa?
+# item	# item
+# items	# item
+# chosen	# dipilih
+# chosen, #	# dipilih, #
+# so far	sejauh ini #
+# used	# terpakai
+# free	# kosong
+Stop	Hentikan
+Choose a file to see it here	Pilih file untuk melihatnya di sini
+Searching all drives…	Mencari di semua drive…
+Nothing is called @	Tidak ada yang bernama @
+This folder is empty	Folder ini kosong
+Still reading your drives, only this once: # names so far	Masih membaca drive Anda, hanya kali ini: sejauh ini # nama
+Not found yet. Still reading your drives, only this once: # names so far	Belum ditemukan. Masih membaca drive Anda, hanya kali ini: sejauh ini # nama
+only here	hanya di sini
+newer	lebih baru
+older	lebih lama
+different	berbeda
+# only here	# hanya di sini
+# newer	# lebih baru
+# older	# lebih lama
+# different	# berbeda
+Comparing…	Membandingkan…
+Both have the same	Isi keduanya sama
+Choose what is new here	Pilih yang baru di sini
+Open the folder to compare with in one of the two.	Buka folder yang akan dibandingkan di salah satu dari kedua panel.
+Packing @	Mengompres @
+Unpacking @	Mengekstrak @
+Copying # files	Menyalin # file
+Deleting @	Menghapus @
+Deleting # things	Menghapus # item
+Converting # picture	Mengonversi # gambar
+Converting # pictures	Mengonversi # gambar
+One thing after the other: something else is still being done.	Satu per satu: pekerjaan lain masih berjalan.
+Cancel	Batal
+Make it	Buat
+New names	Nama baru
+Delete for good?	Hapus permanen?
+It won't be in the Recycle Bin. This can't be undone.	Ini tidak akan ada di Keranjang Sampah. Tindakan ini tidak bisa diurungkan.
+This archive needs a password	Arsip ini memerlukan kata sandi
+Format	Format
+Longest side	Sisi terpanjang
+As it is	Apa adanya
+# new picture beside the old one	# gambar baru di samping yang lama
+# new pictures beside the old ones	# gambar baru di samping yang lama
+Squeeze	Kompresi
+Not at all	Tanpa
+Fast	Cepat
+Smallest	Terkecil
+Password	Kata sandi
+None	Tidak ada
+Parts of	Per bagian
+One piece	Satu bagian
+Passwords and parts go with ZIP and 7z.	Kata sandi dan bagian hanya untuk ZIP dan 7z.
+# counts, ### with zeros, * is the old name, old > new replaces	# menghitung, ### dengan nol, * adalah nama lama, lama > baru mengganti
+Type the password.	Ketik kata sandinya.
+It needs a name.	Perlu nama.
+A name can't have any of these: < > : " / \ | ? *	Nama tidak boleh berisi ini: < > : " / \ | ? *
+A name can't end with a dot or a space.	Nama tidak boleh diakhiri titik atau spasi.
+Type a name: # counts, * is the old name.	Ketik nama: # menghitung, * adalah nama lama.
+Type what is to be replaced before the arrow.	Ketik yang akan diganti sebelum tanda panah.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	Kata sandi ZIP hanya boleh berisi huruf Inggris, angka, dan tanda. 7z menerima semuanya.
+This archive needs a password.	Arsip ini memerlukan kata sandi.
+That isn't the password.	Kata sandinya salah.
+There isn't enough room on the drive.	Ruang di drive tidak cukup.
+Packing failed.	Gagal mengompres.
+This isn't an archive, or it is damaged.	Ini bukan arsip, atau arsipnya rusak.
+Windows has no menu for this.	Windows tidak punya menu untuk ini.
+Windows doesn't know @.	Windows tidak mengenal @.
+There is no @.	Tidak ada @.
+The preview needs a wider window.	Pratinjau memerlukan jendela yang lebih lebar.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	Windows tidak bisa bekerja dengan nama yang diakhiri titik atau spasi. Ganti namanya dulu.
+A name that ends with a dot or a space has to be renamed first.	Nama yang diakhiri titik atau spasi harus diganti dulu.
+A whole drive can't be deleted here.	Seluruh drive tidak bisa dihapus di sini.
+Apps	Aplikasi
+Tree	Pohon
+Background	Latar belakang
+Memory	Memori
+Read/write	Baca/tulis
+Measuring…	Mengukur…
+# process	# proses
+# processes	# proses
+on for #	aktif selama #
+Find an app or a PID	Cari aplikasi atau PID
+Find an app	Cari aplikasi
+Find in this list	Cari di daftar ini
+Run new task	Jalankan tugas baru
+Start Explorer	Mulai Explorer
+Restart Explorer	Mulai ulang Explorer
+End task	Akhiri tugas
+End process	Akhiri proses
+End at once	Akhiri segera
+End with all it started	Akhiri pohon proses
+Force	Paksa
+Force it	Paksa akhiri
+Leave it	Biarkan
+Show in folder	Tampilkan di folder
+What it has open	Yang dibukanya
+Ending @	Mengakhiri @
+It may be asking you something in its own window.	Mungkin aplikasi ini menanyakan sesuatu di jendelanya sendiri.
+Forcing it ends it at once. What isn't saved is lost.	Jika dipaksa, langsung berakhir. Yang belum disimpan akan hilang.
+Windows didn't allow it.	Windows tidak mengizinkannya.
+Windows needs this to run, so it can't be ended.	Windows memerlukannya untuk berjalan, jadi tidak bisa diakhiri.
+It runs as administrator, so PixelR has to as well to end it.	Proses ini berjalan sebagai administrator, jadi PixelR juga harus begitu untuk mengakhirinya.
+@ is still running	@ masih berjalan
+@ can't be ended	@ tidak bisa diakhiri
+Restart PixelR as administrator	Mulai ulang PixelR sebagai administrator
+Priority	Prioritas
+Lowest	Terendah
+Low	Rendah
+Normal	Normal
+Raised	Agak tinggi
+High	Tinggi
+Efficiency mode	Mode efisiensi
+Efficiency mode is on	Mode efisiensi aktif
+Processors	Prosesor
+All	Semua
+# thing open	# item terbuka
+# things open	# item terbuka
+Windows doesn't tell how it was started.	Windows tidak memberi tahu bagaimana proses ini dimulai.
+Windows lets only an administrator see what this process has open.	Hanya administrator yang boleh melihat apa yang dibuka proses ini.
+Reading…	Membaca…
+Nothing here	Tidak ada apa-apa
+Nothing here has @ in it	Tidak ada yang berisi @ di sini
+App	Aplikasi
+Port	Port
+With	Dengan
+State	Status
+Waits	Menunggu
+Connected	Terhubung
+Closing	Menutup
+Show process	Tampilkan proses
+Cut it off	Putuskan
+# connection or port	# koneksi atau port
+# connections and ports	# koneksi dan port
+What it holds	Yang dipakai
+Yours	Milik Anda
+Everything	Semuanya
+Program	Program
+Looking at every app…	Memeriksa semua aplikasi…
+# thing is held	# item sedang dipakai
+# things are held	# item sedang dipakai
+drop a file here to ask about it alone	letakkan file di sini untuk menanyakan file itu saja
+# process of Windows can only be seen as administrator	# proses Windows hanya bisa dilihat sebagai administrator
+# processes of Windows can only be seen as administrator	# proses Windows hanya bisa dilihat sebagai administrator
+No app holds anything of yours	Tidak ada aplikasi yang memakai file Anda
+Nobody has it open. Drop another file here.	Tidak ada yang membukanya. Letakkan file lain di sini.
+On	Aktif
+Off	Nonaktif
+For	Untuk
+You	Anda
+All users	Semua pengguna
+Switch off	Nonaktifkan
+Switch on	Aktifkan
+# app starts with Windows	# aplikasi mulai bersama Windows
+# apps start with Windows	# aplikasi mulai bersama Windows
+Service	Layanan
+Starts	Cara mulai
+Runs	Berjalan
+Changing	Berubah
+Automatic	Otomatis
+By hand	Manual
+Start	Mulai
+# service	# layanan
+# services	# layanan
+Task	Tugas
+Next time	Berikutnya
+Last time	Terakhir
+Went	Hasil
+Well	Baik
+Not well	Bermasalah
+Run it now	Jalankan sekarang
+# task starts by itself	# tugas mulai sendiri
+# tasks start by themselves	# tugas mulai sendiri
+Only an administrator can do that. Services has a button that restarts PixelR as one.	Hanya administrator yang bisa melakukannya. Di halaman Layanan ada tombol untuk memulai ulang PixelR sebagai administrator.
+Drive	Drive
+Letters	Huruf
+Health	Kesehatan
+Warm	Suhu
+# drive	# drive
+# drives	# drive
+# left	sisa #
+The last # days	# hari terakhir
+The last # days, counted since #	# hari terakhir, dihitung sejak #
+# only. Click the bar again for all # days	Hanya #. Klik batangnya lagi untuk semua # hari
+Processor time	Waktu prosesor
+Processor time a day	Waktu prosesor per hari
+Read and written	Dibaca dan ditulis
+Read and written a day	Dibaca dan ditulis per hari
+Network a day	Jaringan per hari
+all apps	semua aplikasi
+#: the whole processor was busy for an hour	#: seluruh prosesor sibuk selama satu jam
+PixelR keeps counting in the background, from sign-in on.	PixelR terus menghitung di latar belakang sejak Anda masuk.
+PixelR only counts while it is open, so days without it stay thin.	PixelR hanya menghitung selama terbuka, jadi hari tanpa PixelR hampir kosong.
+Keep counting in the background	Terus hitung di latar belakang
+Asking Windows…	Menanyakan ke Windows…
+Nothing was counted on this day	Tidak ada yang dihitung pada hari ini
+Not known by app	Aplikasi tidak diketahui
+Live	Langsung
+# hours	# jam
+# days	# hari
+# seconds	# detik
+now	sekarang
+today	hari ini
+# ago	# lalu
+on average	rata-rata
+% in use	% terpakai
+% in use, each of # processors, # seconds	% terpakai, masing-masing dari # prosesor, # detik
+% in use, the busiest card	% terpakai, kartu tersibuk
+% of the time busy	% waktu sibuk
+Together	Gabungan
+Each	Terpisah
+Speed	Kecepatan
+Threads	Thread
+Handles	Handle
+On for	Lama menyala
+On for #	Menyala #
+Thermals	Suhu
+Processor	Prosesor
+Inside the PC, @	Di dalam PC, @
+The PC's own sensor	Sensor bawaan PC
+The PC's own sensor, on average	Sensor bawaan PC, rata-rata
+It is a part of the processor: as warm as that, with no sensor of its own to read.	Ini bagian dari prosesor: sama hangatnya, tanpa sensor sendiri yang bisa dibaca.
+As the processor	Seperti prosesor
+Its hottest sensor	Sensor terpanasnya
+Disk @, warmest spot	Disk @, titik terpanas
+Disk #, warmest spot	Disk #, titik terpanas
+Lowest and highest since this window opened	Terendah dan tertinggi sejak jendela ini dibuka
+Warmest now	Terpanas sekarang
+Processor uses	Daya prosesor
+Its cores use	Daya intinya
+Slowed down by heat	Melambat karena panas
+Sensor	Sensor
+Now	Sekarang
+Highest	Tertinggi
+Limit	Batas
+Fine	Normal
+Quite warm	Cukup hangat
+Too hot	Terlalu panas
+Rests	Tidur
+at most	maksimal
+It rests. PixelR doesn't wake it only to ask how warm it is.	Kartu ini sedang tidur. PixelR tidak membangunkannya hanya untuk menanyakan suhunya.
+This PC doesn't tell how warm it is.	PC ini tidak memberi tahu berapa suhunya.
+Ending them…	Mengakhiri…
+They may be asking you something in their own windows.	Mungkin aplikasi-aplikasi ini menanyakan sesuatu di jendelanya sendiri.
+Some are still running	Beberapa masih berjalan
+Forcing ends them at once. What isn't saved is lost.	Jika dipaksa, semuanya langsung berakhir. Yang belum disimpan akan hilang.
+They can't be ended	Semuanya tidak bisa diakhiri
+End all	Akhiri semua
+End with all they started	Akhiri semua pohon proses
+# of them can be ended	# di antaranya bisa diakhiri
+Choose all	Pilih semua
+and # more	dan # lainnya
+Move to %1	Pindahkan ke %1
+Copy to %1	Salin ke %1
+See who holds it	Lihat siapa yang memakainya
+still asking about Windows' own services	masih menanyakan layanan Windows sendiri
+there is too much in it to ask all of Windows' own services	isinya terlalu banyak untuk menanyakan semua layanan Windows
+Temperature	Suhu
+Fan	Kipas
+Power	Daya
+Base speed	Kecepatan dasar
+Sockets	Soket
+Cores	Inti
+Logical processors	Prosesor logis
+Virtualization	Virtualisasi
+Available	Tersedia
+Committed	Dialokasikan
+Cached	Di-cache
+Compressed	Terkompresi
+Paged pool	Pool halaman
+Non-paged pool	Pool nonhalaman
+Programs  #	Program  #
+Modified  #	Diubah  #
+Standby  #	Siaga  #
+Free  #	Kosong  #
+Slots used	Slot terpakai
+Form factor	Faktor bentuk
+Modules	Modul
+Made by	Pembuat
+Hardware keeps	Untuk hardware
+Page file	File halaman
+# of #	# dari #
+Active time	Waktu aktif
+Read speed	Kecepatan baca
+Write speed	Kecepatan tulis
+Reads a second	Baca per detik
+Writes a second	Tulis per detik
+Response time	Waktu respons
+Waiting	Menunggu
+Read and written a second	Dibaca dan ditulis per detik
+read	dibaca
+written	ditulis
+Capacity	Kapasitas
+Formatted	Diformat
+Free	Kosong
+System disk	Disk sistem
+Model	Model
+Yes	Ya
+No	Tidak
+Not known	Tidak diketahui
+Send	Kirim
+Receive	Terima
+Sent so far	Total terkirim
+Received so far	Total diterima
+Received and sent a second	Diterima dan dikirim per detik
+received	diterima
+sent	dikirim
+Link speed	Kecepatan tautan
+Signal	Sinyal
+Gateway	Gateway
+Physical address	Alamat fisik
+Driver	Driver
+Driver from	Tanggal driver
+Place	Lokasi
+Own memory	Memori sendiri
+Own memory in use	Memori sendiri terpakai
+Borrowed memory	Memori pinjaman
+Memory borrowed from the PC	Memori pinjaman dari PC
+May borrow	Boleh pinjam
+Memory speed	Kecepatan memori
+Video decode	Dekode video
+Video encode	Enkode video
+Video processing	Proses video
+Busiest on #	Tersibuk pada #
+Nobody counted then.	Saat itu tidak ada yang menghitung.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	Belum ada yang dihitung. PixelR menghitung sekali per menit selama terbuka; di halaman Riwayat Anda bisa membuatnya terus menghitung.
+Each can be turned off again, and Windows is as it was.	Semuanya bisa dinonaktifkan lagi, dan Windows kembali seperti semula.
+Open folders in PixelR	Buka folder di PixelR
+Folders, drives and Win+E open here, not in File Explorer.	Folder, drive, dan Win+E terbuka di sini, bukan di File Explorer.
+Replace Task Manager	Gantikan Manajer Tugas
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc juga, untuk semua pengguna. Windows bertanya dulu kepada Anda.
+The # days have no gaps, and an icon sits by the clock.	Riwayat # hari tidak terputus, dan ada ikon di dekat jam.
+Open with the tabs from last time	Buka dengan tab terakhir kali
+Folders and both panes come back as you left them.	Folder dan kedua panel kembali seperti saat Anda tinggalkan.
+Language	Bahasa
+Names of files and programs stay as they are.	Nama file dan program tetap apa adanya.
+New file	File baru
+Redo	Ulangi
+Open in Terminal	Buka di Terminal
+Pin to the sidebar	Sematkan ke bilah sisi
+Take out of the sidebar	Lepaskan dari bilah sisi
+Open in a new tab	Buka di tab baru
+There is one with this name already.	Nama ini sudah ada.
+Pause	Jeda
+Go on	Lanjutkan
+Paused	Dijeda
+May be leaking	Mungkin bocor
+Columns	Kolom
+Thread	Thread
+Begins in	Mulai di
+Time	Waktu
+Module	Modul
+Where	Lokasi
+Ready	Siap
+Ended	Berakhir
+# threads	# thread
+# thread	# thread
+# modules	# modul
+# module	# modul
+One of the things this process does at the same time	Salah satu hal yang dilakukan proses ini secara bersamaan
+Always for this app: whenever it starts it gets what is set here	Selalu untuk aplikasi ini: setiap kali mulai, yang diatur di sini berlaku
+Let go over a window to find its process	Lepaskan di atas jendela untuk menemukan prosesnya
+Pull this onto a window to find its process	Tarik ini ke sebuah jendela untuk menemukan prosesnya
+This window is of @	Jendela ini milik @
+Start again	Mulai ulang
+Late	Tertunda
+Its memory only grows: from # to # in ten minutes. It may be leaking.	Memorinya terus bertambah: dari # menjadi # dalam sepuluh menit. Mungkin bocor.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	Yang dibukanya terus bertambah: dari # menjadi # handle dalam sepuluh menit. Mungkin bocor.
+Windows keeps this name for itself.	Nama ini khusus untuk Windows.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	Nonaktif berarti layanan ini tidak pernah mulai, juga saat diperlukan. Tekan Nonaktif sekali lagi jika Anda yakin.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	Selalu untuk aplikasi ini, selama PixelR terbuka. Dengan penghitungan di latar belakang (Pengaturan), kapan saja
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	Folder, drive, PC Ini, Win+E, dan ikon File Explorer di bilah tugas.
+Pin to the taskbar	Sematkan ke bilah tugas
+Windows asks you once.	Windows bertanya sekali kepada Anda.
+It is there.	Sudah ada di sana.
+Welcome to PixelR	Selamat datang di PixelR
+Choose what it is to do. You can change all of it here later.	Pilih apa yang akan dilakukannya. Semuanya bisa Anda ubah di sini nanti.
+Done	Selesai
+A fast file explorer and task manager	Penjelajah file dan manajer tugas yang cepat
+Opens a folder of 100,000 files at once	Langsung membuka folder berisi 100.000 file
+Finds any file while you type	Menemukan file apa pun saat Anda mengetik
+Knows what every app used in the last 30 days	Tahu apa yang dipakai setiap aplikasi dalam 30 hari terakhir
+Installing…	Menginstal…
+Install PixelR	Instal PixelR
+Update PixelR	Perbarui PixelR
+For you only, without an administrator. Windows can uninstall it like any app.	Hanya untuk Anda, tanpa administrator. Windows bisa menghapus instalannya seperti aplikasi lain.
+Use it from this folder instead	Gunakan dari folder ini saja
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	PixelR ini tidak pernah diinstal. Nonaktifkan keduanya di Pengaturan, lalu hapus foldernya.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	Hapus PixelR dari PC ini? Folder dan Manajer Tugas akan terbuka lagi dengan program Windows sendiri.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	Hapus juga yang disimpannya? Yaitu riwayat 30 hari, folder yang disematkan, dan pengaturan.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows masih membuka PixelR sebagai pengganti programnya sendiri, jadi PixelR tetap ada. Coba lagi dan izinkan perubahannya.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR masih mengerjakan sesuatu. Tunggu sampai selesai, lalu coba lagi.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc juga, untuk semua pengguna PC ini.
+Windows asks for an administrator when you switch this. Everything else here works without one.	Windows meminta administrator saat Anda mengubah ini. Yang lain di sini berfungsi tanpa administrator.
+It leads to another PixelR now. Switch it on to have this one.	Sekarang ini membuka PixelR yang lain. Aktifkan untuk memakai yang ini.
+Another PixelR is still doing something. Wait until it is done, then try again.	PixelR lain masih mengerjakan sesuatu. Tunggu sampai selesai, lalu coba lagi.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	Windows tidak mengizinkan langkah terakhir dimulai. Semuanya sudah dinonaktifkan, dan PixelR masih ada: coba lagi.
+Archives	Arsip
+Programs	Program
+Other files	File lain
+Changed	Diubah
+Colour	Warna
+Red	Merah
+Orange	Oranye
+Yellow	Kuning
+Green	Hijau
+Blue	Biru
+Purple	Ungu
+No colour	Tanpa warna
+Day	Hari
+Letter	Huruf
+Signs	Simbol
+List	Daftar
+Show as	Tampil sebagai
+In groups by	Kelompokkan menurut
+Use for all folders	Pakai untuk semua folder
+Each folder keeps its own.	Setiap folder menyimpan tampilannya sendiri.
+Empty	Kosong
+Over #	Di atas #
+Under #	Di bawah #
+# to #	# sampai #
+This year	Tahun ini
+Over a year ago	Lebih dari setahun lalu
+It can be typed too: size:>50mb, date:2026-12, type:pdf	Bisa juga diketik: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	Tidak ada yang seperti itu di sini
+More than once	Lebih dari sekali
+Picture map	Peta gambar
+# times the same, # each	# kali sama, masing-masing #
+Choose all but one of each	Pilih semua kecuali satu dari tiap kelompok
+# can be won back	# bisa dikosongkan
+Looking what takes the room here…	Memeriksa apa yang memakai ruang di sini…
+Looking for files that are here more than once…	Mencari file yang ada lebih dari sekali di sini…
+There is nothing in here	Tidak ada apa pun di dalamnya
+Nothing larger than # is here twice	Tidak ada file di atas # yang dobel di sini
+What takes the room?	Apa yang memakai ruang?
+Find duplicates	Cari duplikat
+Look again	Periksa lagi
+Show the folder	Tampilkan folder
+Measuring	Mengukur
+Comparing	Membandingkan
+It was stopped.	Sudah dihentikan.
+Something else is still being done. Look again when it is.	Pekerjaan lain masih berjalan. Periksa lagi setelah selesai.
+Delete from the archive	Hapus dari arsip
+Unpack and free its room…	Ekstrak dan kosongkan ruangnya…
+Unpack and use the archive up?	Ekstrak sambil menghapus arsipnya?
+For when there is no room for the archive and its files.	Untuk saat ruang tidak cukup bagi arsip beserta file-filenya.
+There isn't room for all of it beside the archive.	Tidak ada cukup ruang untuk semuanya di samping arsip.
+Each part of the archive is deleted as soon as its files are out.	Setiap bagian arsip dihapus begitu file-filenya sudah keluar.
+In the end only the files are left. This can't be undone.	Pada akhirnya hanya file-filenya yang tersisa. Tindakan ini tidak bisa diurungkan.
+Changing @	Mengubah @
+Only a ZIP can be changed. Unpack this one, then pack it again.	Hanya ZIP yang bisa diubah. Ekstrak arsip ini, lalu kompres lagi.
+This ZIP has a password. Unpack it, then pack it again.	ZIP ini memakai kata sandi. Ekstrak, lalu kompres lagi.
+One of these wasn't found in the archive, so nothing was changed.	Salah satunya tidak ditemukan di arsip, jadi tidak ada yang diubah.
+The changed archive wasn't right, so the old one stays.	Arsip yang diubah tidak benar, jadi yang lama tetap dipakai.
+The archive stayed as it was.	Arsipnya tetap seperti semula.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	Sebagian arsip ini sudah tidak ada, karena diekstrak sambil mengosongkan ruangnya. Yang bisa diekstrak hanya seluruh sisanya.
+# file in it took the place of older ones. Undo brings those back.	# file di dalamnya menggantikan yang lama. Urungkan akan mengembalikan yang lama.
+# files in it took the place of older ones. Undo brings those back.	# file di dalamnya menggantikan yang lama. Urungkan akan mengembalikan yang lama.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	Arsip ini tidak bisa dihapus sambil diekstrak: beberapa filenya berbagi satu bagian arsip.
+This archive can't be used up while it is unpacked: there are links in it.	Arsip ini tidak bisa dihapus sambil diekstrak: ada tautan di dalamnya.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	Arsip ini tidak bisa dihapus sambil diekstrak: cara kompresnya hanya dikenal oleh ekstraksi biasa.
+This archive can't be used up while it is unpacked: two of its files have the same name.	Arsip ini tidak bisa dihapus sambil diekstrak: dua filenya bernama sama.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	Arsip ini tidak bisa dihapus sambil diekstrak: arsip ini tidak menyebutkan di mana filenya.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	Arsip ini tidak bisa dihapus sambil diekstrak: arsip ini punya nama kedua di tempat lain.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	Arsip ini tidak bisa dihapus sambil diekstrak: Windows menyimpannya dengan cara khusus.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	Arsip ini tidak bisa dihapus sambil diekstrak: drivenya tidak bisa mengosongkan sebagian dari sebuah file.
+Stopped. What is out is in @. Unpack the archive again to go on.	Dihentikan. Yang sudah keluar ada di @. Ekstrak arsipnya lagi untuk melanjutkan.
+Into a new window	Ke jendela baru
+Close tab	Tutup tab
+Close the others	Tutup yang lain
+Only a folder can have a window of its own.	Hanya folder yang bisa punya jendela sendiri.
+Filter	Filter
+View	Tampilan
+Parts of it are out already. This unpacks the rest.	Sebagian sudah dikeluarkan. Ini mengekstrak sisanya.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	Arsip ini tidak bisa dihapus sambil diekstrak: ada sesuatu di dalamnya yang tidak tercantum di daftarnya.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	Ada sesuatu di ZIP ini yang tidak tercantum di daftarnya, jadi tidak bisa diubah. Ekstrak, lalu kompres lagi.
+@ has changed since they were compared, so nothing was deleted. Look again first.	@ sudah berubah sejak dibandingkan, jadi tidak ada yang dihapus. Periksa lagi dulu.
+Windows can't play this one. Open it to have its own program play it.	Windows tidak bisa memutar yang ini. Buka file ini untuk memutarnya di programnya sendiri.
+Play or pause	Putar atau jeda
+Sound on or off	Suara aktif atau mati
+This archive can't be used up while it is unpacked: the note on it is about another one.	Arsip ini tidak bisa dihapus sambil diekstrak: catatannya tentang arsip lain.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	Arsip ini tidak bisa dihapus sambil diekstrak: salah satu foldernya juga sebuah file.
+There is another @ in the new folder already.	Sudah ada @ lain di folder baru.
+Add a server or a cloud drive	Tambahkan server atau drive cloud
+Add	Tambah
+Address	Alamat
+Call it	Beri nama
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// atau ftps:// dan alamatnya. Anda akan dimintai nama jika diperlukan.
+Your browser opens to sign in. The drive comes through rclone, a free program:	Browser Anda terbuka untuk masuk. Drive ini lewat rclone, program gratis:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	jika belum ada di PC ini, penginstal Windows sendiri (winget) akan mengambilnya, sekitar 25 MB.
+Who are you on this server?	Siapa Anda di server ini?
+Sign in	Masuk
+FTP sends the password unprotected. With ftps:// it is safe.	FTP mengirim kata sandi tanpa perlindungan. Dengan ftps:// aman.
+Windows keeps the password for you.	Windows menyimpan kata sandi untuk Anda.
+The server doesn't take these.	Server tidak menerima ini.
+The server wants to know who you are.	Server ingin tahu siapa Anda.
+The server wants a name and a password.	Server meminta nama dan kata sandi.
+The server doesn't answer.	Server tidak menjawab.
+There is no server @.	Tidak ada server @.
+A server has no Recycle Bin. This can't be undone.	Server tidak punya Keranjang Sampah. Tindakan ini tidak bisa diurungkan.
+This name can't be used on the server.	Nama ini tidak bisa dipakai di server.
+Type your name on that server.	Ketik nama Anda di server itu.
+Type its address, like ftp://example.com	Ketik alamatnya, misalnya ftp://example.com
+Give it a name of letters and numbers.	Beri nama dari huruf dan angka.
+This is a copy: what you change in it stays on this PC.	Ini salinan: yang Anda ubah di dalamnya tetap di PC ini.
+Copy it to a folder on this PC first.	Salin dulu ke folder di PC ini.
+Fetching # file	Mengambil # file
+Fetching # files	Mengambil # file
+Fetching @	Mengambil @
+Sending # file	Mengirim # file
+Sending # files	Mengirim # file
+Asking the server	Menghubungi server
+Adding the drive. Sign in in your browser	Menambahkan drive. Masuklah di browser Anda
+rclone wasn't installed. It can be had from rclone.org.	rclone tidak terinstal. Anda bisa mendapatkannya di rclone.org.
+Cloud drives come through rclone, and that isn't on this PC any more.	Drive cloud lewat rclone, dan rclone sudah tidak ada di PC ini.
+Send to another device…	Kirim ke perangkat lain…
+Get files from another device…	Ambil file dari perangkat lain…
+Send to another device	Kirim ke perangkat lain
+Get files from another device	Ambil file dari perangkat lain
+Read this with the other device's camera,	Pindai ini dengan kamera perangkat lain itu,
+or type the address in its browser.	atau ketik alamatnya di browsernya.
+Both have to be on the same network.	Keduanya harus berada di jaringan yang sama.
+Nobody was here yet.	Belum ada yang datang.
+If Windows asks, let PixelR through.	Jika Windows bertanya, izinkan PixelR.
+Whoever has this address can take these files	Siapa pun yang punya alamat ini bisa mengambil file ini
+until you close this window.	sampai Anda menutup jendela ini.
+Sent: @	Terkirim: @
+Came: @	Diterima: @
+Close	Tutup
+Files for you	File untuk Anda
+Send files to this PC	Kirim file ke PC ini
+Choose files	Pilih file
+Get all of them as a ZIP	Ambil semua sebagai ZIP
+Sent	Terkirim
+It didn't arrive	Tidak sampai
+Show	Tampilkan
+Only a part of it came.	Hanya sebagian yang sampai.
+@ wasn't sent whole: #	@ tidak terkirim utuh: #
+There is a drive called @ already. Give it another name.	Sudah ada drive bernama @. Beri nama lain.
+The server says that every name is taken.	Server mengatakan semua nama sudah dipakai.
+@ wasn't sent whole: it was changed meanwhile	@ tidak terkirim utuh: file berubah selagi dikirim
+Task Manager is always ready	Manajer Tugas selalu siap
+It waits out of sight, so it opens at once even when the PC is stuck.	Ia menunggu tanpa terlihat, jadi langsung terbuka meski PC macet.
+Jan	Jan
+Feb	Feb
+Mar	Mar
+Apr	Apr
+May	Mei
+Jun	Jun
+Jul	Jul
+Aug	Agu
+Sep	Sep
+Oct	Okt
+Nov	Nov
+Dec	Des
+Get files with a code…	Ambil file dengan kode…
+Send to someone far away…	Kirim ke orang yang jauh…
+Send to someone far away	Kirim ke orang yang jauh
+Get files with a code	Ambil file dengan kode
+Get them	Ambil
+A code has 16 letters and numbers.	Sebuah kode berisi 16 huruf dan angka.
+Whoever sends them has this code. They come into this folder:	Pengirim punya kode ini. File akan masuk ke folder ini:
+They type this code in their PixelR, under Get files with a code.	Penerima mengetik kode ini di PixelR miliknya, di Ambil file dengan kode.
+Copy the code	Salin kode
+Hide	Sembunyikan
+Getting ready…	Menyiapkan…
+Waiting for them	Menunggu penerima
+It begins	Mulai
+The line is gone. It goes on by itself.	Koneksi terputus. Akan lanjut sendiri.
+They have everything.	Penerima sudah mendapat semuanya.
+straight to their PC	langsung ke PC penerima
+through a relay, so it is slower	lewat relai, jadi lebih lambat
+through a relay	lewat relai
+the line is gone, it is tried again	koneksi terputus, sedang dicoba lagi
+Keep PixelR open until they have it.	Biarkan PixelR terbuka sampai penerima mendapat semuanya.
+Whoever has the code can take these files.	Siapa pun yang punya kode bisa mengambil file ini.
+Looking for the other PC	Mencari PC lain
+This PC isn't online.	PC ini tidak online.
+Nobody offers files with this code now. Is PixelR still open there?	Tidak ada yang menawarkan file dengan kode ini sekarang. Apakah PixelR di sana masih terbuka?
+The line to the other PC broke.	Koneksi ke PC lain terputus.
+They stopped sending.	Pengirim berhenti mengirim.
+This code isn't right.	Kode ini tidak benar.
+Too many are taking these files now. Try again later.	Terlalu banyak orang mengambil file ini sekarang. Coba lagi nanti.
+The other PC sent something that isn't right.	PC lain mengirim sesuatu yang tidak benar.
+@ was changed meanwhile, so it can't be sent.	@ berubah sementara itu, jadi tidak bisa dikirim.
+These are too many files for one time. Pack them first.	Terlalu banyak file untuk sekali kirim. Kemas dulu.
+# file	# file
+# files	# file

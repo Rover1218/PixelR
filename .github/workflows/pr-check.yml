@@ -1,0 +1,33 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+# Checks that a pull request has the template's sections. It reads only the
+# description; it never runs the pull request's code.
+name: PR check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  template:
+    name: Uses the PR template
+    runs-on: ubuntu-latest
+    steps:
+      - name: The description has the template's sections
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          missing=0
+          for section in "## What does this change?" "## How was it tested?" "## Checklist"; do
+            if ! grep -qF -- "$section" <<<"$BODY"; then
+              echo "::error::The description is missing \"$section\"."
+              missing=1
+            fi
+          done
+          exit "$missing"

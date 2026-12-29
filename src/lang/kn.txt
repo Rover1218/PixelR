@@ -1,0 +1,668 @@
+Processes	ಪ್ರಕ್ರಿಯೆಗಳು
+Performance	ಕಾರ್ಯಕ್ಷಮತೆ
+History	ಇತಿಹಾಸ
+Connections	ಸಂಪರ್ಕಗಳು
+In use	ಬಳಕೆಯಲ್ಲಿ
+Startup	ಸ್ಟಾರ್ಟ್‌ಅಪ್
+Services	ಸೇವೆಗಳು
+Scheduled	ನಿಗದಿತ
+Disks	ಡಿಸ್ಕ್‌ಗಳು
+Disk @	ಡಿಸ್ಕ್ @
+Settings	ಸೆಟ್ಟಿಂಗ್‌ಗಳು
+Files	ಫೈಲ್‌ಗಳು
+Task Manager	ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್
+Home	ಹೋಮ್
+Desktop	ಡೆಸ್ಕ್‌ಟಾಪ್
+Downloads	ಡೌನ್‌ಲೋಡ್‌ಗಳು
+Documents	ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು
+Pictures	ಚಿತ್ರಗಳು
+Videos	ವೀಡಿಯೊಗಳು
+Music	ಸಂಗೀತ
+Network	ನೆಟ್‌ವರ್ಕ್
+Folders	ಫೋಲ್ಡರ್‌ಗಳು
+Drives	ಡ್ರೈವ್‌ಗಳು
+New	ಹೊಸದು
+Zip	ಜಿಪ್
+Unzip	ಅನ್‌ಜಿಪ್
+Search	ಹುಡುಕಿ
+Name	ಹೆಸರು
+Modified	ಬದಲಾದ ದಿನ
+Added	ಸೇರಿದ ದಿನ
+Size	ಗಾತ್ರ
+Kind	ವಿಧ
+In	ಎಲ್ಲಿ
+Folder	ಫೋಲ್ಡರ್
+File	ಫೈಲ್
+@ file	@ ಫೈಲ್
+Today	ಇಂದು
+Yesterday	ನಿನ್ನೆ
+Last # days	ಕಳೆದ # ದಿನ
+Older	ಇನ್ನೂ ಹಳೆಯದು
+This folder	ಈ ಫೋಲ್ಡರ್
+All drives	ಎಲ್ಲಾ ಡ್ರೈವ್‌ಗಳು
+Open	ತೆರೆಯಿರಿ
+Cut	ಕತ್ತರಿಸಿ
+Copy	ನಕಲಿಸಿ
+Paste	ಅಂಟಿಸಿ
+Undo	ಹಿಂದಿನಂತೆ ಮಾಡಿ
+Refresh	ರಿಫ್ರೆಶ್
+Rename	ಹೆಸರು ಬದಲಿಸಿ
+Rename all…	ಎಲ್ಲಾ ಹೆಸರು ಬದಲಿಸಿ…
+Delete	ಅಳಿಸಿ
+New folder	ಹೊಸ ಫೋಲ್ಡರ್
+Select all	ಎಲ್ಲಾ ಆಯ್ಕೆಮಾಡಿ
+As a list	ಪಟ್ಟಿಯಾಗಿ
+As pictures	ಚಿತ್ರಗಳಾಗಿ
+Preview	ಪೂರ್ವವೀಕ್ಷಣೆ
+Folder sizes	ಫೋಲ್ಡರ್ ಗಾತ್ರಗಳು
+Without folder sizes	ಫೋಲ್ಡರ್ ಗಾತ್ರಗಳಿಲ್ಲದೆ
+Two panes	ಎರಡು ಪ್ಯಾನೆಲ್
+Compare two folders	ಎರಡು ಫೋಲ್ಡರ್ ಹೋಲಿಸಿ
+Stop comparing	ಹೋಲಿಕೆ ನಿಲ್ಲಿಸಿ
+Hide hidden files	ಮರೆಮಾಡಿದ ಫೈಲ್ ತೋರಿಸಬೇಡಿ
+Show hidden files	ಮರೆಮಾಡಿದ ಫೈಲ್ ತೋರಿಸಿ
+More options…	ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು…
+Pack as ZIP	ZIP ಆಗಿ ಪ್ಯಾಕ್ ಮಾಡಿ
+Pack as 7z	7z ಆಗಿ ಪ್ಯಾಕ್ ಮಾಡಿ
+Pack…	ಪ್ಯಾಕ್ ಮಾಡಿ…
+Pack	ಪ್ಯಾಕ್ ಮಾಡಿ
+Unpack	ಅನ್‌ಪ್ಯಾಕ್
+Unpack here	ಇಲ್ಲಿ ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ
+Unpack this	ಇದನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ
+Unpack all of it	ಎಲ್ಲವನ್ನೂ ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ
+Copy to the other pane	ಇನ್ನೊಂದು ಪ್ಯಾನೆಲ್‌ಗೆ ನಕಲಿಸಿ
+Move to the other pane	ಇನ್ನೊಂದು ಪ್ಯಾನೆಲ್‌ಗೆ ಸರಿಸಿ
+Convert…	ಪರಿವರ್ತಿಸಿ…
+Convert	ಪರಿವರ್ತಿಸಿ
+What is using it?	ಇದನ್ನು ಯಾವುದು ಬಳಸುತ್ತಿದೆ?
+Copy path	ಪಾಥ್ ನಕಲಿಸಿ
+What fills it?	ಇದರಲ್ಲಿ ಏನು ತುಂಬಿದೆ?
+# item	# ಐಟಂ
+# items	# ಐಟಂಗಳು
+# chosen	# ಆಯ್ಕೆಯಾಗಿದೆ
+# chosen, #	# ಆಯ್ಕೆಯಾಗಿದೆ, #
+# so far	ಇಲ್ಲಿಯವರೆಗೆ #
+# used	# ಬಳಕೆಯಾಗಿದೆ
+# free	# ಖಾಲಿ ಇದೆ
+Stop	ನಿಲ್ಲಿಸಿ
+Choose a file to see it here	ಇಲ್ಲಿ ನೋಡಲು ಒಂದು ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ
+Searching all drives…	ಎಲ್ಲಾ ಡ್ರೈವ್‌ಗಳಲ್ಲಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ…
+Nothing is called @	@ ಹೆಸರಿನ ಯಾವುದೂ ಇಲ್ಲ
+This folder is empty	ಈ ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ
+Still reading your drives, only this once: # names so far	ನಿಮ್ಮ ಡ್ರೈವ್‌ಗಳನ್ನು ಇನ್ನೂ ಓದಲಾಗುತ್ತಿದೆ, ಇದೊಂದು ಬಾರಿ ಮಾತ್ರ: ಇಲ್ಲಿಯವರೆಗೆ # ಹೆಸರುಗಳು
+Not found yet. Still reading your drives, only this once: # names so far	ಇನ್ನೂ ಸಿಕ್ಕಿಲ್ಲ. ನಿಮ್ಮ ಡ್ರೈವ್‌ಗಳನ್ನು ಇನ್ನೂ ಓದಲಾಗುತ್ತಿದೆ, ಇದೊಂದು ಬಾರಿ ಮಾತ್ರ: ಇಲ್ಲಿಯವರೆಗೆ # ಹೆಸರುಗಳು
+only here	ಇಲ್ಲಿ ಮಾತ್ರ
+newer	ಹೆಚ್ಚು ಹೊಸದು
+older	ಹಳೆಯದು
+different	ಬೇರೆ
+# only here	# ಇಲ್ಲಿ ಮಾತ್ರ
+# newer	# ಹೆಚ್ಚು ಹೊಸದು
+# older	# ಹಳೆಯದು
+# different	# ಬೇರೆ
+Comparing…	ಹೋಲಿಸಲಾಗುತ್ತಿದೆ…
+Both have the same	ಎರಡರಲ್ಲೂ ಒಂದೇ ರೀತಿ ಇದೆ
+Choose what is new here	ಇಲ್ಲಿ ಹೊಸದಾಗಿರುವುದನ್ನು ಆಯ್ಕೆಮಾಡಿ
+Open the folder to compare with in one of the two.	ಹೋಲಿಸಬೇಕಾದ ಫೋಲ್ಡರ್ ಅನ್ನು ಎರಡರಲ್ಲಿ ಒಂದು ಪ್ಯಾನೆಲ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ.
+Packing @	ಪ್ಯಾಕ್ ಆಗುತ್ತಿದೆ: @
+Unpacking @	ಅನ್‌ಪ್ಯಾಕ್ ಆಗುತ್ತಿದೆ: @
+Copying # files	# ಫೈಲ್ ನಕಲಿಸಲಾಗುತ್ತಿದೆ
+Deleting @	ಅಳಿಸಲಾಗುತ್ತಿದೆ: @
+Deleting # things	# ಐಟಂ ಅಳಿಸಲಾಗುತ್ತಿದೆ
+Converting # picture	# ಚಿತ್ರ ಪರಿವರ್ತಿಸಲಾಗುತ್ತಿದೆ
+Converting # pictures	# ಚಿತ್ರಗಳನ್ನು ಪರಿವರ್ತಿಸಲಾಗುತ್ತಿದೆ
+One thing after the other: something else is still being done.	ಒಂದರ ನಂತರ ಒಂದು: ಬೇರೊಂದು ಕೆಲಸ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ.
+Cancel	ರದ್ದುಮಾಡಿ
+Make it	ರಚಿಸಿ
+New names	ಹೊಸ ಹೆಸರುಗಳು
+Delete for good?	ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ?
+It won't be in the Recycle Bin. This can't be undone.	ಇದು ರೀಸೈಕಲ್ ಬಿನ್‌ನಲ್ಲಿ ಇರುವುದಿಲ್ಲ. ಇದನ್ನು ಹಿಂದಿನಂತೆ ಮಾಡಲಾಗದು.
+This archive needs a password	ಈ ಆರ್ಕೈವ್‌ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಬೇಕು
+Format	ಫಾರ್ಮ್ಯಾಟ್
+Longest side	ಅತಿ ಉದ್ದದ ಬದಿ
+As it is	ಇದ್ದಂತೆಯೇ
+# new picture beside the old one	ಹಳೆಯದರ ಪಕ್ಕದಲ್ಲಿ # ಹೊಸ ಚಿತ್ರ
+# new pictures beside the old ones	ಹಳೆಯವುಗಳ ಪಕ್ಕದಲ್ಲಿ # ಹೊಸ ಚಿತ್ರಗಳು
+Squeeze	ಸಂಕುಚನ
+Not at all	ಬೇಡ
+Fast	ವೇಗವಾಗಿ
+Smallest	ಅತಿ ಚಿಕ್ಕದು
+Password	ಪಾಸ್‌ವರ್ಡ್
+None	ಇಲ್ಲ
+Parts of	ಭಾಗದ ಗಾತ್ರ
+One piece	ಒಂದೇ ಭಾಗ
+Passwords and parts go with ZIP and 7z.	ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತು ಭಾಗಗಳು ZIP ಹಾಗೂ 7z ನಲ್ಲಿ ಮಾತ್ರ ಸಾಧ್ಯ.
+# counts, ### with zeros, * is the old name, old > new replaces	# ಎಣಿಸುತ್ತದೆ, ### ಸೊನ್ನೆಗಳೊಂದಿಗೆ, * ಹಳೆಯ ಹೆಸರು, ಹಳೆಯದು > ಹೊಸದು ಬದಲಿಸುತ್ತದೆ
+Type the password.	ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ.
+It needs a name.	ಇದಕ್ಕೆ ಒಂದು ಹೆಸರು ಬೇಕು.
+A name can't have any of these: < > : " / \ | ? *	ಹೆಸರಿನಲ್ಲಿ ಇವು ಇರಬಾರದು: < > : " / \ | ? *
+A name can't end with a dot or a space.	ಹೆಸರಿನ ಕೊನೆಯಲ್ಲಿ ಚುಕ್ಕೆ ಅಥವಾ ಖಾಲಿ ಜಾಗ ಇರಬಾರದು.
+Type a name: # counts, * is the old name.	ಹೆಸರು ಟೈಪ್ ಮಾಡಿ: # ಎಣಿಸುತ್ತದೆ, * ಹಳೆಯ ಹೆಸರು.
+Type what is to be replaced before the arrow.	ಬದಲಿಸಬೇಕಾದದ್ದನ್ನು ಬಾಣದ ಗುರುತಿನ ಮೊದಲು ಟೈಪ್ ಮಾಡಿ.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP ಪಾಸ್‌ವರ್ಡ್‌ನಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳು ಮಾತ್ರ ಇರಬಹುದು. 7z ನಲ್ಲಿ ಏನು ಬೇಕಾದರೂ ಇರಬಹುದು.
+This archive needs a password.	ಈ ಆರ್ಕೈವ್‌ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಬೇಕು.
+That isn't the password.	ಈ ಪಾಸ್‌ವರ್ಡ್ ಸರಿಯಿಲ್ಲ.
+There isn't enough room on the drive.	ಡ್ರೈವ್‌ನಲ್ಲಿ ಸಾಕಷ್ಟು ಜಾಗವಿಲ್ಲ.
+Packing failed.	ಪ್ಯಾಕ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ.
+This isn't an archive, or it is damaged.	ಇದು ಆರ್ಕೈವ್ ಅಲ್ಲ, ಅಥವಾ ಹಾಳಾಗಿದೆ.
+Windows has no menu for this.	ಇದಕ್ಕಾಗಿ Windows ನಲ್ಲಿ ಮೆನು ಇಲ್ಲ.
+Windows doesn't know @.	Windows ಗೆ @ ಗೊತ್ತಿಲ್ಲ.
+There is no @.	@ ಇಲ್ಲ.
+The preview needs a wider window.	ಪೂರ್ವವೀಕ್ಷಣೆಗೆ ಹೆಚ್ಚು ಅಗಲದ ವಿಂಡೋ ಬೇಕು.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	ಹೆಸರಿನ ಕೊನೆಯಲ್ಲಿ ಚುಕ್ಕೆ ಅಥವಾ ಖಾಲಿ ಜಾಗ ಇದ್ದರೆ Windows ಅದನ್ನು ಬಳಸಲಾರದು. ಮೊದಲು ಹೆಸರು ಬದಲಿಸಿ.
+A name that ends with a dot or a space has to be renamed first.	ಹೆಸರಿನ ಕೊನೆಯಲ್ಲಿ ಚುಕ್ಕೆ ಅಥವಾ ಖಾಲಿ ಜಾಗ ಇದ್ದರೆ ಮೊದಲು ಹೆಸರು ಬದಲಿಸಬೇಕು.
+A whole drive can't be deleted here.	ಇಡೀ ಡ್ರೈವ್ ಅನ್ನು ಇಲ್ಲಿ ಅಳಿಸಲಾಗದು.
+Apps	ಆ್ಯಪ್‌ಗಳು
+Tree	ಟ್ರೀ
+Background	ಹಿನ್ನೆಲೆ
+Memory	ಮೆಮೊರಿ
+Read/write	ಓದು/ಬರಹ
+Measuring…	ಅಳೆಯಲಾಗುತ್ತಿದೆ…
+# process	# ಪ್ರಕ್ರಿಯೆ
+# processes	# ಪ್ರಕ್ರಿಯೆಗಳು
+on for #	ಆನ್ ಆಗಿ #
+Find an app or a PID	ಆ್ಯಪ್ ಅಥವಾ PID ಹುಡುಕಿ
+Find an app	ಆ್ಯಪ್ ಹುಡುಕಿ
+Find in this list	ಈ ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ
+Run new task	ಹೊಸ ಕಾರ್ಯ ರನ್ ಮಾಡಿ
+Start Explorer	Explorer ಪ್ರಾರಂಭಿಸಿ
+Restart Explorer	Explorer ಮರುಪ್ರಾರಂಭಿಸಿ
+End task	ಕಾರ್ಯ ಕೊನೆಗೊಳಿಸಿ
+End process	ಪ್ರಕ್ರಿಯೆ ಕೊನೆಗೊಳಿಸಿ
+End at once	ತಕ್ಷಣ ಕೊನೆಗೊಳಿಸಿ
+End with all it started	ಇದು ಆರಂಭಿಸಿದ್ದರ ಸಹಿತ ಕೊನೆಗೊಳಿಸಿ
+Force	ಬಲವಂತ
+Force it	ಬಲವಂತ ಮಾಡಿ
+Leave it	ಹಾಗೇ ಬಿಡಿ
+Show in folder	ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ತೋರಿಸಿ
+What it has open	ಇದು ತೆರೆದಿರುವುದು
+Ending @	ಕೊನೆಗೊಳ್ಳುತ್ತಿದೆ: @
+It may be asking you something in its own window.	ಇದು ತನ್ನದೇ ವಿಂಡೋದಲ್ಲಿ ನಿಮ್ಮನ್ನು ಏನೋ ಕೇಳುತ್ತಿರಬಹುದು.
+Forcing it ends it at once. What isn't saved is lost.	ಬಲವಂತವಾಗಿ ನಿಲ್ಲಿಸಿದರೆ ತಕ್ಷಣ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ. ಸೇವ್ ಮಾಡದಿರುವುದು ಕಳೆದುಹೋಗುತ್ತದೆ.
+Windows didn't allow it.	Windows ಇದಕ್ಕೆ ಅನುಮತಿ ನೀಡಲಿಲ್ಲ.
+Windows needs this to run, so it can't be ended.	Windows ಕೆಲಸ ಮಾಡಲು ಇದು ಬೇಕು, ಆದ್ದರಿಂದ ಇದನ್ನು ಕೊನೆಗೊಳಿಸಲಾಗದು.
+It runs as administrator, so PixelR has to as well to end it.	ಇದು ಅಡ್ಮಿನ್ ಆಗಿ ರನ್ ಆಗುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಕೊನೆಗೊಳಿಸಲು PixelR ಕೂಡ ಅಡ್ಮಿನ್ ಆಗಿ ರನ್ ಆಗಬೇಕು.
+@ is still running	@ ಇನ್ನೂ ರನ್ ಆಗುತ್ತಿದೆ
+@ can't be ended	@ ಅನ್ನು ಕೊನೆಗೊಳಿಸಲಾಗದು
+Restart PixelR as administrator	PixelR ಅನ್ನು ಅಡ್ಮಿನ್ ಆಗಿ ಮರುಪ್ರಾರಂಭಿಸಿ
+Priority	ಆದ್ಯತೆ
+Lowest	ಅತಿ ಕಡಿಮೆ
+Low	ಕಡಿಮೆ
+Normal	ಸಾಮಾನ್ಯ
+Raised	ಸ್ವಲ್ಪ ಹೆಚ್ಚು
+High	ಹೆಚ್ಚು
+Efficiency mode	ದಕ್ಷತೆ ಮೋಡ್
+Efficiency mode is on	ದಕ್ಷತೆ ಮೋಡ್ ಆನ್ ಆಗಿದೆ
+Processors	ಪ್ರೊಸೆಸರ್‌ಗಳು
+All	ಎಲ್ಲಾ
+# thing open	# ಐಟಂ ತೆರೆದಿದೆ
+# things open	# ಐಟಂಗಳು ತೆರೆದಿವೆ
+Windows doesn't tell how it was started.	ಇದು ಹೇಗೆ ಪ್ರಾರಂಭವಾಯಿತು ಎಂದು Windows ಹೇಳುವುದಿಲ್ಲ.
+Windows lets only an administrator see what this process has open.	ಈ ಪ್ರಕ್ರಿಯೆ ಏನೆಲ್ಲಾ ತೆರೆದಿದೆ ಎಂದು ನೋಡಲು Windows ಅಡ್ಮಿನ್‌ಗೆ ಮಾತ್ರ ಬಿಡುತ್ತದೆ.
+Reading…	ಓದಲಾಗುತ್ತಿದೆ…
+Nothing here	ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ
+Nothing here has @ in it	ಇಲ್ಲಿ ಯಾವುದರಲ್ಲೂ @ ಇಲ್ಲ
+App	ಆ್ಯಪ್
+Port	ಪೋರ್ಟ್
+With	ಯಾರೊಂದಿಗೆ
+State	ಸ್ಥಿತಿ
+Waits	ಕಾಯುತ್ತಿದೆ
+Connected	ಸಂಪರ್ಕದಲ್ಲಿದೆ
+Closing	ಮುಚ್ಚುತ್ತಿದೆ
+Show process	ಪ್ರಕ್ರಿಯೆ ತೋರಿಸಿ
+Cut it off	ಕಡಿತಗೊಳಿಸಿ
+# connection or port	# ಸಂಪರ್ಕ ಅಥವಾ ಪೋರ್ಟ್
+# connections and ports	# ಸಂಪರ್ಕಗಳು ಮತ್ತು ಪೋರ್ಟ್‌ಗಳು
+What it holds	ಬಳಸುತ್ತಿರುವುದು
+Yours	ನಿಮ್ಮದು
+Everything	ಎಲ್ಲವೂ
+Program	ಪ್ರೋಗ್ರಾಂ
+Looking at every app…	ಪ್ರತಿ ಆ್ಯಪ್ ಅನ್ನೂ ನೋಡಲಾಗುತ್ತಿದೆ…
+# thing is held	# ಐಟಂ ಬಳಕೆಯಲ್ಲಿದೆ
+# things are held	# ಐಟಂಗಳು ಬಳಕೆಯಲ್ಲಿವೆ
+drop a file here to ask about it alone	ಒಂದರ ಬಗ್ಗೆ ಮಾತ್ರ ತಿಳಿಯಲು ಫೈಲ್ ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ
+# process of Windows can only be seen as administrator	Windows ನ # ಪ್ರಕ್ರಿಯೆಯನ್ನು ಅಡ್ಮಿನ್ ಆಗಿ ಮಾತ್ರ ನೋಡಬಹುದು
+# processes of Windows can only be seen as administrator	Windows ನ # ಪ್ರಕ್ರಿಯೆಗಳನ್ನು ಅಡ್ಮಿನ್ ಆಗಿ ಮಾತ್ರ ನೋಡಬಹುದು
+No app holds anything of yours	ಯಾವ ಆ್ಯಪ್ ಕೂಡ ನಿಮ್ಮದೇನನ್ನೂ ಬಳಸುತ್ತಿಲ್ಲ
+Nobody has it open. Drop another file here.	ಇದನ್ನು ಯಾರೂ ತೆರೆದಿಲ್ಲ. ಇನ್ನೊಂದು ಫೈಲ್ ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ.
+On	ಆನ್
+Off	ಆಫ್
+For	ಯಾರಿಗೆ
+You	ನಿಮಗೆ
+All users	ಎಲ್ಲರಿಗೂ
+Switch off	ಆಫ್ ಮಾಡಿ
+Switch on	ಆನ್ ಮಾಡಿ
+# app starts with Windows	# ಆ್ಯಪ್ Windows ಜೊತೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ
+# apps start with Windows	# ಆ್ಯಪ್‌ಗಳು Windows ಜೊತೆ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ
+Service	ಸೇವೆ
+Starts	ಪ್ರಾರಂಭ
+Runs	ರನ್ ಆಗುತ್ತಿದೆ
+Changing	ಬದಲಾಗುತ್ತಿದೆ
+Automatic	ಸ್ವಯಂಚಾಲಿತ
+By hand	ಹಸ್ತಚಾಲಿತ
+Start	ಪ್ರಾರಂಭಿಸಿ
+# service	# ಸೇವೆ
+# services	# ಸೇವೆಗಳು
+Task	ಕಾರ್ಯ
+Next time	ಮುಂದಿನ ಬಾರಿ
+Last time	ಕಳೆದ ಬಾರಿ
+Went	ಫಲಿತಾಂಶ
+Well	ಯಶಸ್ವಿ
+Not well	ವಿಫಲ
+Run it now	ಈಗ ರನ್ ಮಾಡಿ
+# task starts by itself	# ಕಾರ್ಯ ತಾನಾಗಿಯೇ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ
+# tasks start by themselves	# ಕಾರ್ಯಗಳು ತಾವಾಗಿಯೇ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ
+Only an administrator can do that. Services has a button that restarts PixelR as one.	ಇದನ್ನು ಅಡ್ಮಿನ್ ಮಾತ್ರ ಮಾಡಬಹುದು. ಸೇವೆಗಳು ಪುಟದಲ್ಲಿ PixelR ಅನ್ನು ಅಡ್ಮಿನ್ ಆಗಿ ಮರುಪ್ರಾರಂಭಿಸುವ ಬಟನ್ ಇದೆ.
+Drive	ಡ್ರೈವ್
+Letters	ಅಕ್ಷರಗಳು
+Health	ಆರೋಗ್ಯ
+Warm	ತಾಪ
+# drive	# ಡ್ರೈವ್
+# drives	# ಡ್ರೈವ್‌ಗಳು
+# left	# ಉಳಿದಿದೆ
+The last # days	ಕಳೆದ # ದಿನ
+The last # days, counted since #	ಕಳೆದ # ದಿನ, # ರಿಂದ ಎಣಿಕೆ
+# only. Click the bar again for all # days	# ಮಾತ್ರ. ಎಲ್ಲಾ # ದಿನಗಳನ್ನು ನೋಡಲು ಬಾರ್ ಮೇಲೆ ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡಿ
+Processor time	ಪ್ರೊಸೆಸರ್ ಸಮಯ
+Processor time a day	ದಿನಕ್ಕೆ ಪ್ರೊಸೆಸರ್ ಸಮಯ
+Read and written	ಓದಿದ್ದು, ಬರೆದದ್ದು
+Read and written a day	ದಿನಕ್ಕೆ ಓದಿದ್ದು, ಬರೆದದ್ದು
+Network a day	ದಿನಕ್ಕೆ ನೆಟ್‌ವರ್ಕ್
+all apps	ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳು
+#: the whole processor was busy for an hour	#: ಇಡೀ ಪ್ರೊಸೆಸರ್ ಒಂದು ಗಂಟೆ ಕಾರ್ಯನಿರತವಾಗಿತ್ತು
+PixelR keeps counting in the background, from sign-in on.	ಸೈನ್ ಇನ್ ಆದಾಗಿನಿಂದ PixelR ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಎಣಿಸುತ್ತಲೇ ಇರುತ್ತದೆ.
+PixelR only counts while it is open, so days without it stay thin.	PixelR ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ಎಣಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಅದನ್ನು ತೆರೆಯದ ದಿನಗಳಲ್ಲಿ ಕಡಿಮೆ ಕಾಣುತ್ತದೆ.
+Keep counting in the background	ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಎಣಿಸುತ್ತಿರಿ
+Asking Windows…	Windows ಅನ್ನು ಕೇಳಲಾಗುತ್ತಿದೆ…
+Nothing was counted on this day	ಈ ದಿನ ಏನನ್ನೂ ಎಣಿಸಿಲ್ಲ
+Not known by app	ಯಾವ ಆ್ಯಪ್ ಎಂದು ತಿಳಿದಿಲ್ಲ
+Live	ಲೈವ್
+# hours	# ಗಂಟೆ
+# days	# ದಿನ
+# seconds	# ಸೆಕೆಂಡು
+now	ಈಗ
+today	ಇಂದು
+# ago	# ಹಿಂದೆ
+on average	ಸರಾಸರಿ
+% in use	% ಬಳಕೆಯಲ್ಲಿ
+% in use, each of # processors, # seconds	% ಬಳಕೆಯಲ್ಲಿ, # ಪ್ರೊಸೆಸರ್‌ಗಳಲ್ಲಿ ಪ್ರತಿಯೊಂದು, # ಸೆಕೆಂಡು
+% in use, the busiest card	% ಬಳಕೆಯಲ್ಲಿ, ಅತಿ ಹೆಚ್ಚು ಕಾರ್ಯನಿರತ ಕಾರ್ಡ್
+% of the time busy	ಕಾರ್ಯನಿರತವಾಗಿದ್ದ ಸಮಯದ %
+Together	ಒಟ್ಟಾಗಿ
+Each	ಪ್ರತ್ಯೇಕ
+Speed	ವೇಗ
+Threads	ಥ್ರೆಡ್‌ಗಳು
+Handles	ಹ್ಯಾಂಡಲ್‌ಗಳು
+On for	ಆನ್ ಇರುವ ಸಮಯ
+On for #	ಆನ್ ಆಗಿ #
+Thermals	ತಾಪಮಾನಗಳು
+Processor	ಪ್ರೊಸೆಸರ್
+Inside the PC, @	PC ಒಳಗೆ, @
+The PC's own sensor	PC ಯ ಸ್ವಂತ ಸೆನ್ಸರ್
+The PC's own sensor, on average	PC ಯ ಸ್ವಂತ ಸೆನ್ಸರ್, ಸರಾಸರಿ
+It is a part of the processor: as warm as that, with no sensor of its own to read.	ಇದು ಪ್ರೊಸೆಸರ್‌ನದೇ ಭಾಗ: ಅದರಷ್ಟೇ ಬಿಸಿ, ಓದಲು ಇದಕ್ಕೆ ತನ್ನದೇ ಸೆನ್ಸರ್ ಇಲ್ಲ.
+As the processor	ಪ್ರೊಸೆಸರ್‌ನಷ್ಟೇ
+Its hottest sensor	ಇದರ ಅತಿ ಬಿಸಿ ಸೆನ್ಸರ್
+Disk @, warmest spot	ಡಿಸ್ಕ್ @, ಅತಿ ಬಿಸಿ ಜಾಗ
+Disk #, warmest spot	ಡಿಸ್ಕ್ #, ಅತಿ ಬಿಸಿ ಜಾಗ
+Lowest and highest since this window opened	ಈ ವಿಂಡೋ ತೆರೆದಾಗಿನಿಂದ ಅತಿ ಕಡಿಮೆ ಮತ್ತು ಅತಿ ಹೆಚ್ಚು
+Warmest now	ಈಗ ಅತಿ ಬಿಸಿ
+Processor uses	ಪ್ರೊಸೆಸರ್ ಬಳಕೆ
+Its cores use	ಕೋರ್‌ಗಳ ಬಳಕೆ
+Slowed down by heat	ಬಿಸಿಯಿಂದ ನಿಧಾನವಾಗಿದೆ
+Sensor	ಸೆನ್ಸರ್
+Now	ಈಗ
+Highest	ಅತಿ ಹೆಚ್ಚು
+Limit	ಮಿತಿ
+Fine	ಸರಿಯಿದೆ
+Quite warm	ಸಾಕಷ್ಟು ಬಿಸಿ
+Too hot	ತುಂಬಾ ಬಿಸಿ
+Rests	ವಿಶ್ರಾಂತಿ
+at most	ಗರಿಷ್ಠ
+It rests. PixelR doesn't wake it only to ask how warm it is.	ಇದು ವಿಶ್ರಾಂತಿಯಲ್ಲಿದೆ. ಎಷ್ಟು ಬಿಸಿಯಿದೆ ಎಂದು ಕೇಳಲೆಂದೇ PixelR ಇದನ್ನು ಎಬ್ಬಿಸುವುದಿಲ್ಲ.
+This PC doesn't tell how warm it is.	ತಾನು ಎಷ್ಟು ಬಿಸಿಯಿದೆ ಎಂದು ಈ PC ತಿಳಿಸುವುದಿಲ್ಲ.
+Ending them…	ಕೊನೆಗೊಳ್ಳುತ್ತಿವೆ…
+They may be asking you something in their own windows.	ಅವು ತಮ್ಮದೇ ವಿಂಡೋಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಏನೋ ಕೇಳುತ್ತಿರಬಹುದು.
+Some are still running	ಕೆಲವು ಇನ್ನೂ ರನ್ ಆಗುತ್ತಿವೆ
+Forcing ends them at once. What isn't saved is lost.	ಬಲವಂತವಾಗಿ ನಿಲ್ಲಿಸಿದರೆ ತಕ್ಷಣ ಕೊನೆಗೊಳ್ಳುತ್ತವೆ. ಸೇವ್ ಮಾಡದಿರುವುದು ಕಳೆದುಹೋಗುತ್ತದೆ.
+They can't be ended	ಅವುಗಳನ್ನು ಕೊನೆಗೊಳಿಸಲಾಗದು
+End all	ಎಲ್ಲಾ ಕೊನೆಗೊಳಿಸಿ
+End with all they started	ಅವು ಆರಂಭಿಸಿದ್ದರ ಸಹಿತ ಕೊನೆಗೊಳಿಸಿ
+# of them can be ended	ಇವುಗಳಲ್ಲಿ # ಅನ್ನು ಕೊನೆಗೊಳಿಸಬಹುದು
+Choose all	ಎಲ್ಲಾ ಆಯ್ಕೆಮಾಡಿ
+and # more	ಮತ್ತು ಇನ್ನೂ #
+Move to %1	%1 ಗೆ ಸರಿಸಿ
+Copy to %1	%1 ಗೆ ನಕಲಿಸಿ
+See who holds it	ಯಾವುದು ಬಳಸುತ್ತಿದೆ ನೋಡಿ
+still asking about Windows' own services	Windows ನ ಸ್ವಂತ ಸೇವೆಗಳನ್ನು ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ
+there is too much in it to ask all of Windows' own services	ಇದರಲ್ಲಿ ತುಂಬಾ ಇರುವುದರಿಂದ Windows ನ ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ
+Temperature	ತಾಪಮಾನ
+Fan	ಫ್ಯಾನ್
+Power	ವಿದ್ಯುತ್
+Base speed	ಮೂಲ ವೇಗ
+Sockets	ಸಾಕೆಟ್‌ಗಳು
+Cores	ಕೋರ್‌ಗಳು
+Logical processors	ಲಾಜಿಕಲ್ ಪ್ರೊಸೆಸರ್‌ಗಳು
+Virtualization	ವರ್ಚುವಲೈಸೇಶನ್
+Available	ಲಭ್ಯ
+Committed	ಕಮಿಟ್ ಆಗಿದೆ
+Cached	ಕ್ಯಾಶ್ ಆಗಿದೆ
+Compressed	ಸಂಕುಚಿತ
+Paged pool	ಪೇಜ್ಡ್ ಪೂಲ್
+Non-paged pool	ನಾನ್-ಪೇಜ್ಡ್ ಪೂಲ್
+Programs  #	ಪ್ರೋಗ್ರಾಂಗಳು  #
+Modified  #	ಬದಲಾದದ್ದು  #
+Standby  #	ಸ್ಟ್ಯಾಂಡ್‌ಬೈ  #
+Free  #	ಖಾಲಿ  #
+Slots used	ಬಳಸಿದ ಸ್ಲಾಟ್‌ಗಳು
+Form factor	ಫಾರ್ಮ್ ಫ್ಯಾಕ್ಟರ್
+Modules	ಮಾಡ್ಯೂಲ್‌ಗಳು
+Made by	ತಯಾರಕರು
+Hardware keeps	ಹಾರ್ಡ್‌ವೇರ್‌ಗೆ ಮೀಸಲು
+Page file	ಪೇಜ್ ಫೈಲ್
+# of #	# / #
+Active time	ಸಕ್ರಿಯ ಸಮಯ
+Read speed	ಓದುವ ವೇಗ
+Write speed	ಬರೆಯುವ ವೇಗ
+Reads a second	ಸೆಕೆಂಡಿಗೆ ಓದು
+Writes a second	ಸೆಕೆಂಡಿಗೆ ಬರಹ
+Response time	ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯ
+Waiting	ಕಾಯುತ್ತಿದೆ
+Read and written a second	ಸೆಕೆಂಡಿಗೆ ಓದಿದ್ದು ಮತ್ತು ಬರೆದದ್ದು
+read	ಓದಿದ್ದು
+written	ಬರೆದದ್ದು
+Capacity	ಸಾಮರ್ಥ್ಯ
+Formatted	ಫಾರ್ಮ್ಯಾಟ್ ಆಗಿದೆ
+Free	ಖಾಲಿ
+System disk	ಸಿಸ್ಟಂ ಡಿಸ್ಕ್
+Model	ಮಾಡೆಲ್
+Yes	ಹೌದು
+No	ಇಲ್ಲ
+Not known	ತಿಳಿದಿಲ್ಲ
+Send	ಕಳುಹಿಸಿ
+Receive	ಸ್ವೀಕರಿಸಿ
+Sent so far	ಒಟ್ಟು ಕಳುಹಿಸಿದ್ದು
+Received so far	ಒಟ್ಟು ಸ್ವೀಕರಿಸಿದ್ದು
+Received and sent a second	ಸೆಕೆಂಡಿಗೆ ಸ್ವೀಕರಿಸಿದ್ದು ಮತ್ತು ಕಳುಹಿಸಿದ್ದು
+received	ಸ್ವೀಕರಿಸಿದ್ದು
+sent	ಕಳುಹಿಸಿದ್ದು
+Link speed	ಲಿಂಕ್ ವೇಗ
+Signal	ಸಿಗ್ನಲ್
+Gateway	ಗೇಟ್‌ವೇ
+Physical address	ಭೌತಿಕ ವಿಳಾಸ
+Driver	ಡ್ರೈವರ್
+Driver from	ಡ್ರೈವರ್ ದಿನಾಂಕ
+Place	ಸ್ಥಳ
+Own memory	ಸ್ವಂತ ಮೆಮೊರಿ
+Own memory in use	ಸ್ವಂತ ಮೆಮೊರಿ ಬಳಕೆ
+Borrowed memory	ಎರವಲು ಮೆಮೊರಿ
+Memory borrowed from the PC	PC ಯಿಂದ ಎರವಲು ಪಡೆದ ಮೆಮೊರಿ
+May borrow	ಎರವಲು ಮಿತಿ
+Memory speed	ಮೆಮೊರಿ ವೇಗ
+Video decode	ವೀಡಿಯೊ ಡಿಕೋಡ್
+Video encode	ವೀಡಿಯೊ ಎನ್‌ಕೋಡ್
+Video processing	ವೀಡಿಯೊ ಪ್ರೊಸೆಸಿಂಗ್
+Busiest on #	# ರಂದು ಅತಿ ಹೆಚ್ಚು ಬಳಕೆ
+Nobody counted then.	ಆಗ ಯಾರೂ ಎಣಿಸಿರಲಿಲ್ಲ.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	ಇನ್ನೂ ಏನನ್ನೂ ಎಣಿಸಿಲ್ಲ. PixelR ತೆರೆದಿರುವಾಗ ನಿಮಿಷಕ್ಕೊಮ್ಮೆ ಎಣಿಸುತ್ತದೆ; ಯಾವಾಗಲೂ ಎಣಿಸುವಂತೆ ಇತಿಹಾಸ ಪುಟದಲ್ಲಿ ಮಾಡಬಹುದು.
+Each can be turned off again, and Windows is as it was.	ಪ್ರತಿಯೊಂದನ್ನೂ ಮತ್ತೆ ಆಫ್ ಮಾಡಬಹುದು, ಆಗ Windows ಮೊದಲಿನಂತೆಯೇ ಇರುತ್ತದೆ.
+Open folders in PixelR	ಫೋಲ್ಡರ್‌ಗಳನ್ನು PixelR ನಲ್ಲಿ ತೆರೆಯಿರಿ
+Folders, drives and Win+E open here, not in File Explorer.	ಫೋಲ್ಡರ್‌ಗಳು, ಡ್ರೈವ್‌ಗಳು ಮತ್ತು Win+E ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಬದಲು ಇಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.
+Replace Task Manager	ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಬದಲು ಬಳಸಿ
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc ಕೂಡ, ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ. ಮೊದಲು Windows ನಿಮ್ಮನ್ನು ಕೇಳುತ್ತದೆ.
+The # days have no gaps, and an icon sits by the clock.	# ದಿನಗಳಲ್ಲಿ ಯಾವುದೂ ತಪ್ಪಿಹೋಗುವುದಿಲ್ಲ, ಮತ್ತು ಗಡಿಯಾರದ ಪಕ್ಕದಲ್ಲಿ ಒಂದು ಐಕಾನ್ ಇರುತ್ತದೆ.
+Open with the tabs from last time	ಕಳೆದ ಬಾರಿಯ ಟ್ಯಾಬ್‌ಗಳೊಂದಿಗೆ ತೆರೆಯಿರಿ
+Folders and both panes come back as you left them.	ಫೋಲ್ಡರ್‌ಗಳು ಮತ್ತು ಎರಡೂ ಪ್ಯಾನೆಲ್‌ಗಳು ನೀವು ಬಿಟ್ಟಂತೆಯೇ ಮರಳಿ ಬರುತ್ತವೆ.
+Language	ಭಾಷೆ
+Names of files and programs stay as they are.	ಫೈಲ್‌ಗಳ ಮತ್ತು ಪ್ರೋಗ್ರಾಂಗಳ ಹೆಸರುಗಳು ಇದ್ದಂತೆಯೇ ಇರುತ್ತವೆ.
+New file	ಹೊಸ ಫೈಲ್
+Redo	ಮತ್ತೆ ಮಾಡಿ
+Open in Terminal	ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ
+Pin to the sidebar	ಸೈಡ್‌ಬಾರ್‌ಗೆ ಪಿನ್ ಮಾಡಿ
+Take out of the sidebar	ಸೈಡ್‌ಬಾರ್‌ನಿಂದ ತೆಗೆಯಿರಿ
+Open in a new tab	ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ
+There is one with this name already.	ಈ ಹೆಸರಿನದು ಈಗಾಗಲೇ ಇದೆ.
+Pause	ವಿರಾಮ
+Go on	ಮುಂದುವರಿಸಿ
+Paused	ವಿರಾಮದಲ್ಲಿದೆ
+May be leaking	ಸೋರಿಕೆ ಇರಬಹುದು
+Columns	ಕಾಲಮ್‌ಗಳು
+Thread	ಥ್ರೆಡ್
+Begins in	ಎಲ್ಲಿ ಆರಂಭ
+Time	ಸಮಯ
+Module	ಮಾಡ್ಯೂಲ್
+Where	ಎಲ್ಲಿ
+Ready	ಸಿದ್ಧ
+Ended	ಮುಗಿದಿದೆ
+# threads	# ಥ್ರೆಡ್‌ಗಳು
+# thread	# ಥ್ರೆಡ್
+# modules	# ಮಾಡ್ಯೂಲ್‌ಗಳು
+# module	# ಮಾಡ್ಯೂಲ್
+One of the things this process does at the same time	ಈ ಪ್ರಕ್ರಿಯೆ ಏಕಕಾಲದಲ್ಲಿ ಮಾಡುವ ಕೆಲಸಗಳಲ್ಲಿ ಒಂದು
+Always for this app: whenever it starts it gets what is set here	ಈ ಆ್ಯಪ್‌ಗೆ ಯಾವಾಗಲೂ: ಅದು ಪ್ರಾರಂಭವಾದಾಗಲೆಲ್ಲಾ ಇಲ್ಲಿ ಹೊಂದಿಸಿದ್ದು ಅನ್ವಯಿಸುತ್ತದೆ
+Let go over a window to find its process	ವಿಂಡೋ ಮೇಲೆ ಬಿಡಿ, ಅದರ ಪ್ರಕ್ರಿಯೆ ಸಿಗುತ್ತದೆ
+Pull this onto a window to find its process	ಇದನ್ನು ವಿಂಡೋ ಮೇಲೆ ಎಳೆಯಿರಿ, ಅದರ ಪ್ರಕ್ರಿಯೆ ಸಿಗುತ್ತದೆ
+This window is of @	ಈ ವಿಂಡೋ ಇದರದ್ದು: @
+Start again	ಮರುಪ್ರಾರಂಭಿಸಿ
+Late	ತಡವಾಗಿ
+Its memory only grows: from # to # in ten minutes. It may be leaking.	ಇದರ ಮೆಮೊರಿ ಹೆಚ್ಚುತ್ತಲೇ ಇದೆ: ಹತ್ತು ನಿಮಿಷಗಳಲ್ಲಿ # ಇಂದ # ಗೆ. ಸೋರಿಕೆ ಇರಬಹುದು.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	ಇದು ತೆರೆಯುತ್ತಲೇ ಇದೆ: ಹತ್ತು ನಿಮಿಷಗಳಲ್ಲಿ # ರಿಂದ # ಹ್ಯಾಂಡಲ್‌ಗಳಿಗೆ. ಸೋರಿಕೆ ಇರಬಹುದು.
+Windows keeps this name for itself.	Windows ಈ ಹೆಸರನ್ನು ತನಗಾಗಿ ಕಾಯ್ದಿರಿಸಿದೆ.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	ಆಫ್ ಎಂದರೆ ಇದು ಎಂದಿಗೂ ಪ್ರಾರಂಭವಾಗುವುದಿಲ್ಲ, ಯಾವುದಕ್ಕಾದರೂ ಬೇಕಾದಾಗಲೂ ಸಹ. ಖಚಿತವಿದ್ದರೆ ಆಫ್ ಅನ್ನು ಇನ್ನೊಮ್ಮೆ ಒತ್ತಿ.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	ಈ ಆ್ಯಪ್‌ಗೆ ಯಾವಾಗಲೂ, PixelR ತೆರೆದಿರುವಾಗ. ಹಿನ್ನೆಲೆ ಎಣಿಕೆ (ಸೆಟ್ಟಿಂಗ್‌ಗಳು) ಆನ್ ಇದ್ದರೆ ಎಲ್ಲಾ ಸಮಯದಲ್ಲೂ
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	ಫೋಲ್ಡರ್‌ಗಳು, ಡ್ರೈವ್‌ಗಳು, ಈ PC, Win+E ಮತ್ತು ಟಾಸ್ಕ್‌ಬಾರ್‌ನಲ್ಲಿರುವ ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಐಕಾನ್.
+Pin to the taskbar	ಟಾಸ್ಕ್‌ಬಾರ್‌ಗೆ ಪಿನ್ ಮಾಡಿ
+Windows asks you once.	Windows ನಿಮ್ಮನ್ನು ಒಮ್ಮೆ ಕೇಳುತ್ತದೆ.
+It is there.	ಅದು ಅಲ್ಲಿದೆ.
+Welcome to PixelR	PixelR ಗೆ ಸ್ವಾಗತ
+Choose what it is to do. You can change all of it here later.	ಇದು ಏನು ಮಾಡಬೇಕು ಎಂದು ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಎಲ್ಲವನ್ನೂ ಇಲ್ಲಿಯೇ ಬದಲಿಸಬಹುದು.
+Done	ಮುಗಿಯಿತು
+A fast file explorer and task manager	ವೇಗದ ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಮತ್ತು ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್
+Opens a folder of 100,000 files at once	ಒಂದು ಲಕ್ಷ ಫೈಲ್‌ಗಳ ಫೋಲ್ಡರ್ ಅನ್ನು ತಕ್ಷಣ ತೆರೆಯುತ್ತದೆ
+Finds any file while you type	ನೀವು ಟೈಪ್ ಮಾಡುತ್ತಿರುವಾಗಲೇ ಯಾವುದೇ ಫೈಲ್ ಹುಡುಕುತ್ತದೆ
+Knows what every app used in the last 30 days	ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಪ್ರತಿ ಆ್ಯಪ್ ಏನು ಬಳಸಿತು ಎಂದು ತಿಳಿಸುತ್ತದೆ
+Installing…	ಇನ್‌ಸ್ಟಾಲ್ ಆಗುತ್ತಿದೆ…
+Install PixelR	PixelR ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ
+Update PixelR	PixelR ಅಪ್‌ಡೇಟ್ ಮಾಡಿ
+For you only, without an administrator. Windows can uninstall it like any app.	ನಿಮಗೆ ಮಾತ್ರ, ಅಡ್ಮಿನ್ ಬೇಕಿಲ್ಲ. ಬೇರೆ ಆ್ಯಪ್‌ಗಳಂತೆಯೇ Windows ಇದನ್ನು ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬಹುದು.
+Use it from this folder instead	ಬದಲಿಗೆ ಈ ಫೋಲ್ಡರ್‌ನಿಂದಲೇ ಬಳಸಿ
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	ಈ PixelR ಅನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿರಲಿಲ್ಲ. ಇದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಎರಡನ್ನೂ ಆಫ್ ಮಾಡಿ, ನಂತರ ಇದರ ಫೋಲ್ಡರ್ ಅಳಿಸಿ.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	ಈ PC ಯಿಂದ PixelR ತೆಗೆಯಬೇಕೆ? ಫೋಲ್ಡರ್‌ಗಳು ಮತ್ತು ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಮತ್ತೆ Windows ನ ಸ್ವಂತ ಪ್ರೋಗ್ರಾಂಗಳಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	ಇದು ಉಳಿಸಿಕೊಂಡಿರುವುದನ್ನೂ ಅಳಿಸಬೇಕೆ? ಅಂದರೆ 30 ದಿನಗಳ ಇತಿಹಾಸ, ಪಿನ್ ಮಾಡಿದ ಫೋಲ್ಡರ್‌ಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows ಇನ್ನೂ ತನ್ನ ಪ್ರೋಗ್ರಾಂಗಳ ಬದಲು PixelR ಅನ್ನು ತೆರೆಯುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಅದು ಉಳಿಯುತ್ತದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಮತ್ತು ಬದಲಾವಣೆಗೆ ಅನುಮತಿ ನೀಡಿ.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR ಇನ್ನೂ ಏನೋ ಮಾಡುತ್ತಿದೆ. ಅದು ಮುಗಿಯುವವರೆಗೆ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc ಕೂಡ, ಈ PC ಯ ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ.
+Windows asks for an administrator when you switch this. Everything else here works without one.	ಇದನ್ನು ಬದಲಿಸುವಾಗ Windows ಅಡ್ಮಿನ್ ಅನುಮತಿ ಕೇಳುತ್ತದೆ. ಇಲ್ಲಿ ಉಳಿದೆಲ್ಲವೂ ಅದಿಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.
+It leads to another PixelR now. Switch it on to have this one.	ಈಗ ಇದು ಇನ್ನೊಂದು PixelR ಅನ್ನು ತೆರೆಯುತ್ತದೆ. ಇದನ್ನೇ ಬಳಸಲು ಆನ್ ಮಾಡಿ.
+Another PixelR is still doing something. Wait until it is done, then try again.	ಇನ್ನೊಂದು PixelR ಇನ್ನೂ ಏನೋ ಮಾಡುತ್ತಿದೆ. ಅದು ಮುಗಿಯುವವರೆಗೆ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	ಕೊನೆಯ ಹಂತವನ್ನು ಪ್ರಾರಂಭಿಸಲು Windows ಬಿಡಲಿಲ್ಲ. ಎಲ್ಲವನ್ನೂ ಆಫ್ ಮಾಡಲಾಗಿದೆ, ಆದರೆ PixelR ಇನ್ನೂ ಇದೆ: ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Archives	ಆರ್ಕೈವ್‌ಗಳು
+Programs	ಪ್ರೋಗ್ರಾಂಗಳು
+Other files	ಇತರ ಫೈಲ್‌ಗಳು
+Changed	ಬದಲಾದದ್ದು
+Colour	ಬಣ್ಣ
+Red	ಕೆಂಪು
+Orange	ಕಿತ್ತಳೆ
+Yellow	ಹಳದಿ
+Green	ಹಸಿರು
+Blue	ನೀಲಿ
+Purple	ನೇರಳೆ
+No colour	ಬಣ್ಣವಿಲ್ಲ
+Day	ದಿನ
+Letter	ಅಕ್ಷರ
+Signs	ಚಿಹ್ನೆಗಳು
+List	ಪಟ್ಟಿ
+Show as	ಹೀಗೆ ತೋರಿಸಿ
+In groups by	ಇದರಂತೆ ಗುಂಪು ಮಾಡಿ
+Use for all folders	ಎಲ್ಲಾ ಫೋಲ್ಡರ್‌ಗಳಿಗೆ ಬಳಸಿ
+Each folder keeps its own.	ಪ್ರತಿ ಫೋಲ್ಡರ್ ತನ್ನದನ್ನು ನೆನಪಿಡುತ್ತದೆ.
+Empty	ಖಾಲಿ
+Over #	# ಗಿಂತ ಹೆಚ್ಚು
+Under #	# ಗಿಂತ ಕಡಿಮೆ
+# to #	# – #
+This year	ಈ ವರ್ಷ
+Over a year ago	ಒಂದು ವರ್ಷಕ್ಕೂ ಹಿಂದೆ
+It can be typed too: size:>50mb, date:2026-12, type:pdf	ಟೈಪ್ ಕೂಡ ಮಾಡಬಹುದು: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	ಇಲ್ಲಿ ಅಂತಹದ್ದು ಏನೂ ಇಲ್ಲ
+More than once	ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ
+Picture map	ಚಿತ್ರ ನಕ್ಷೆ
+# times the same, # each	ಒಂದೇ ರೀತಿಯ # ಫೈಲ್‌ಗಳು, ತಲಾ #
+Choose all but one of each	ಪ್ರತಿಯೊಂದರಲ್ಲಿ ಒಂದು ಬಿಟ್ಟು ಉಳಿದೆಲ್ಲಾ ಆಯ್ಕೆಮಾಡಿ
+# can be won back	# ಮರಳಿ ಪಡೆಯಬಹುದು
+Looking what takes the room here…	ಇಲ್ಲಿ ಯಾವುದು ಜಾಗ ತೆಗೆದುಕೊಂಡಿದೆ ಎಂದು ನೋಡಲಾಗುತ್ತಿದೆ…
+Looking for files that are here more than once…	ಇಲ್ಲಿ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ ಇರುವ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…
+There is nothing in here	ಇದರಲ್ಲಿ ಏನೂ ಇಲ್ಲ
+Nothing larger than # is here twice	# ಗಿಂತ ದೊಡ್ಡದು ಯಾವುದೂ ಇಲ್ಲಿ ಎರಡು ಬಾರಿ ಇಲ್ಲ
+What takes the room?	ಜಾಗ ತೆಗೆದುಕೊಂಡದ್ದು ಯಾವುದು?
+Find duplicates	ನಕಲು ಫೈಲ್ ಹುಡುಕಿ
+Look again	ಮತ್ತೆ ನೋಡಿ
+Show the folder	ಫೋಲ್ಡರ್ ತೋರಿಸಿ
+Measuring	ಅಳೆಯಲಾಗುತ್ತಿದೆ
+Comparing	ಹೋಲಿಸಲಾಗುತ್ತಿದೆ
+It was stopped.	ಇದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.
+Something else is still being done. Look again when it is.	ಬೇರೊಂದು ಕೆಲಸ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ನೋಡಿ.
+Delete from the archive	ಆರ್ಕೈವ್‌ನಿಂದ ಅಳಿಸಿ
+Unpack and free its room…	ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ ಜಾಗ ಉಳಿಸಿ…
+Unpack and use the archive up?	ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಆರ್ಕೈವ್ ಅನ್ನು ಅಳಿಸಬೇಕೆ?
+For when there is no room for the archive and its files.	ಆರ್ಕೈವ್ ಮತ್ತು ಅದರ ಫೈಲ್‌ಗಳು, ಎರಡಕ್ಕೂ ಜಾಗವಿಲ್ಲದಿದ್ದಾಗ.
+There isn't room for all of it beside the archive.	ಆರ್ಕೈವ್ ಜೊತೆಗೆ ಅದರಲ್ಲಿರುವ ಎಲ್ಲದಕ್ಕೂ ಜಾಗವಿಲ್ಲ.
+Each part of the archive is deleted as soon as its files are out.	ಆರ್ಕೈವ್‌ನ ಪ್ರತಿ ಭಾಗವನ್ನು ಅದರ ಫೈಲ್‌ಗಳು ಹೊರಬಂದ ತಕ್ಷಣ ಅಳಿಸಲಾಗುತ್ತದೆ.
+In the end only the files are left. This can't be undone.	ಕೊನೆಗೆ ಫೈಲ್‌ಗಳು ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ. ಇದನ್ನು ಹಿಂದಿನಂತೆ ಮಾಡಲಾಗದು.
+Changing @	ಬದಲಿಸಲಾಗುತ್ತಿದೆ: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	ZIP ಅನ್ನು ಮಾತ್ರ ಬದಲಿಸಬಹುದು. ಇದನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ಯಾಕ್ ಮಾಡಿ.
+This ZIP has a password. Unpack it, then pack it again.	ಈ ZIP ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಇದೆ. ಇದನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ಯಾಕ್ ಮಾಡಿ.
+One of these wasn't found in the archive, so nothing was changed.	ಇವುಗಳಲ್ಲಿ ಒಂದು ಆರ್ಕೈವ್‌ನಲ್ಲಿ ಸಿಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಏನನ್ನೂ ಬದಲಿಸಿಲ್ಲ.
+The changed archive wasn't right, so the old one stays.	ಬದಲಿಸಿದ ಆರ್ಕೈವ್ ಸರಿಯಾಗಿರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಹಳೆಯದೇ ಉಳಿಯುತ್ತದೆ.
+The archive stayed as it was.	ಆರ್ಕೈವ್ ಮೊದಲಿದ್ದಂತೆಯೇ ಇದೆ.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	ಜಾಗ ಉಳಿಸಲು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿದ್ದರಿಂದ ಈ ಆರ್ಕೈವ್‌ನ ಕೆಲವು ಭಾಗಗಳು ಈಗಾಗಲೇ ಹೊರಬಂದಿವೆ. ಉಳಿದದ್ದನ್ನು ಪೂರ್ತಿಯಾಗಿ ಮಾತ್ರ ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಬಹುದು.
+# file in it took the place of older ones. Undo brings those back.	ಇದರಲ್ಲಿನ # ಫೈಲ್ ಹಳೆಯದರ ಜಾಗಕ್ಕೆ ಬಂದಿದೆ. ಹಿಂದಿನಂತೆ ಮಾಡಿದರೆ ಹಳೆಯದು ಮರಳಿ ಬರುತ್ತದೆ.
+# files in it took the place of older ones. Undo brings those back.	ಇದರಲ್ಲಿನ # ಫೈಲ್‌ಗಳು ಹಳೆಯವುಗಳ ಜಾಗಕ್ಕೆ ಬಂದಿವೆ. ಹಿಂದಿನಂತೆ ಮಾಡಿದರೆ ಹಳೆಯವು ಮರಳಿ ಬರುತ್ತವೆ.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಕೆಲವು ಫೈಲ್‌ಗಳು ಒಂದೇ ಭಾಗವನ್ನು ಹಂಚಿಕೊಂಡಿವೆ.
+This archive can't be used up while it is unpacked: there are links in it.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರಲ್ಲಿ ಲಿಂಕ್‌ಗಳಿವೆ.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಸಾಮಾನ್ಯ ಅನ್‌ಪ್ಯಾಕ್‌ಗೆ ಮಾತ್ರ ಗೊತ್ತಿರುವ ರೀತಿಯಲ್ಲಿ ಇದನ್ನು ಪ್ಯಾಕ್ ಮಾಡಲಾಗಿದೆ.
+This archive can't be used up while it is unpacked: two of its files have the same name.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಎರಡು ಫೈಲ್‌ಗಳಿಗೆ ಒಂದೇ ಹೆಸರಿದೆ.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ತನ್ನ ಫೈಲ್‌ಗಳು ಎಲ್ಲಿವೆ ಎಂದು ಇದು ತಿಳಿಸುವುದಿಲ್ಲ.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದಕ್ಕೆ ಬೇರೆಲ್ಲೋ ಇನ್ನೊಂದು ಹೆಸರಿದೆ.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: Windows ಇದನ್ನು ವಿಶೇಷ ರೀತಿಯಲ್ಲಿ ಇರಿಸಿದೆ.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಡ್ರೈವ್ ಫೈಲ್‌ನ ಒಂದು ಭಾಗದ ಜಾಗವನ್ನು ಮರಳಿ ಕೊಡಲಾರದು.
+Stopped. What is out is in @. Unpack the archive again to go on.	ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಹೊರಬಂದಿರುವುದು @ ನಲ್ಲಿದೆ. ಮುಂದುವರಿಸಲು ಆರ್ಕೈವ್ ಅನ್ನು ಮತ್ತೆ ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ.
+Into a new window	ಹೊಸ ವಿಂಡೋಗೆ
+Close tab	ಟ್ಯಾಬ್ ಮುಚ್ಚಿ
+Close the others	ಉಳಿದವನ್ನು ಮುಚ್ಚಿ
+Only a folder can have a window of its own.	ಫೋಲ್ಡರ್‌ಗೆ ಮಾತ್ರ ತನ್ನದೇ ವಿಂಡೋ ಇರಬಹುದು.
+Filter	ಫಿಲ್ಟರ್
+View	ವೀಕ್ಷಣೆ
+Parts of it are out already. This unpacks the rest.	ಇದರ ಕೆಲವು ಭಾಗಗಳು ಈಗಾಗಲೇ ಹೊರಬಂದಿವೆ. ಇದು ಉಳಿದದ್ದನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತದೆ.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಏನೋ ಇದರಲ್ಲಿದೆ.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	ಈ ZIP ನಲ್ಲಿ ಇದರ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಏನೋ ಇದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಬದಲಿಸಲಾಗದು. ಇದನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ಯಾಕ್ ಮಾಡಿ.
+@ has changed since they were compared, so nothing was deleted. Look again first.	ಹೋಲಿಸಿದ ನಂತರ @ ಬದಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಮೊದಲು ಮತ್ತೆ ನೋಡಿ.
+Windows can't play this one. Open it to have its own program play it.	Windows ಇದನ್ನು ಪ್ಲೇ ಮಾಡಲಾರದು. ಇದರ ಸ್ವಂತ ಪ್ರೋಗ್ರಾಂನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು ಇದನ್ನು ತೆರೆಯಿರಿ.
+Play or pause	ಪ್ಲೇ ಅಥವಾ ವಿರಾಮ
+Sound on or off	ಧ್ವನಿ ಆನ್ ಅಥವಾ ಆಫ್
+This archive can't be used up while it is unpacked: the note on it is about another one.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಮೇಲಿನ ಟಿಪ್ಪಣಿ ಬೇರೊಂದರ ಬಗ್ಗೆ ಇದೆ.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	ಈ ಆರ್ಕೈವ್ ಅನ್ನು ಅನ್‌ಪ್ಯಾಕ್ ಮಾಡುತ್ತಾ ಅಳಿಸಲಾಗದು: ಇದರ ಒಂದು ಫೋಲ್ಡರ್ ಫೈಲ್ ಕೂಡ ಆಗಿದೆ.
+There is another @ in the new folder already.	ಹೊಸ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಇನ್ನೊಂದು @ ಇದೆ.
+Add a server or a cloud drive	ಸರ್ವರ್ ಅಥವಾ ಕ್ಲೌಡ್ ಡ್ರೈವ್ ಸೇರಿಸಿ
+Add	ಸೇರಿಸಿ
+Address	ವಿಳಾಸ
+Call it	ಹೆಸರಿಡಿ
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// ಅಥವಾ ftps:// ಮತ್ತು ಅದರ ವಿಳಾಸ. ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.
+Your browser opens to sign in. The drive comes through rclone, a free program:	ಸೈನ್ ಇನ್ ಮಾಡಲು ನಿಮ್ಮ ಬ್ರೌಸರ್ ತೆರೆಯುತ್ತದೆ. ಡ್ರೈವ್ rclone ಎಂಬ ಉಚಿತ ಪ್ರೋಗ್ರಾಂ ಮೂಲಕ ಬರುತ್ತದೆ:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	ಅದು ಈ PC ಯಲ್ಲಿ ಇಲ್ಲದಿದ್ದರೆ, Windows ನ ಸ್ವಂತ ಇನ್‌ಸ್ಟಾಲರ್ (winget) ಅದನ್ನು ತರುತ್ತದೆ, ಸುಮಾರು 25 MB.
+Who are you on this server?	ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ನೀವು ಯಾರು?
+Sign in	ಸೈನ್ ಇನ್
+FTP sends the password unprotected. With ftps:// it is safe.	FTP ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ರಕ್ಷಣೆಯಿಲ್ಲದೆ ಕಳುಹಿಸುತ್ತದೆ. ftps:// ಬಳಸಿದರೆ ಅದು ಸುರಕ್ಷಿತ.
+Windows keeps the password for you.	Windows ನಿಮಗಾಗಿ ಪಾಸ್‌ವರ್ಡ್ ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ.
+The server doesn't take these.	ಸರ್ವರ್ ಇವುಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ.
+The server wants to know who you are.	ನೀವು ಯಾರೆಂದು ಸರ್ವರ್‌ಗೆ ತಿಳಿಯಬೇಕಿದೆ.
+The server wants a name and a password.	ಸರ್ವರ್‌ಗೆ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬೇಕು.
+The server doesn't answer.	ಸರ್ವರ್ ಉತ್ತರಿಸುತ್ತಿಲ್ಲ.
+There is no server @.	@ ಎಂಬ ಸರ್ವರ್ ಇಲ್ಲ.
+A server has no Recycle Bin. This can't be undone.	ಸರ್ವರ್‌ನಲ್ಲಿ ರೀಸೈಕಲ್ ಬಿನ್ ಇರುವುದಿಲ್ಲ. ಇದನ್ನು ಹಿಂದಿನಂತೆ ಮಾಡಲಾಗದು.
+This name can't be used on the server.	ಈ ಹೆಸರನ್ನು ಸರ್ವರ್‌ನಲ್ಲಿ ಬಳಸಲಾಗದು.
+Type your name on that server.	ಆ ಸರ್ವರ್‌ನಲ್ಲಿರುವ ನಿಮ್ಮ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ.
+Type its address, like ftp://example.com	ಅದರ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ, ಉದಾ. ftp://example.com
+Give it a name of letters and numbers.	ಅಕ್ಷರಗಳು ಮತ್ತು ಅಂಕಿಗಳಿರುವ ಹೆಸರು ನೀಡಿ.
+This is a copy: what you change in it stays on this PC.	ಇದು ಒಂದು ನಕಲು: ಇದರಲ್ಲಿ ನೀವು ಬದಲಿಸುವುದು ಈ PC ಯಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.
+Copy it to a folder on this PC first.	ಮೊದಲು ಇದನ್ನು ಈ PC ಯ ಒಂದು ಫೋಲ್ಡರ್‌ಗೆ ನಕಲಿಸಿ.
+Fetching # file	# ಫೈಲ್ ತರಲಾಗುತ್ತಿದೆ
+Fetching # files	# ಫೈಲ್‌ಗಳನ್ನು ತರಲಾಗುತ್ತಿದೆ
+Fetching @	ತರಲಾಗುತ್ತಿದೆ: @
+Sending # file	# ಫೈಲ್ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ
+Sending # files	# ಫೈಲ್‌ಗಳನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ
+Asking the server	ಸರ್ವರ್ ಅನ್ನು ಕೇಳಲಾಗುತ್ತಿದೆ
+Adding the drive. Sign in in your browser	ಡ್ರೈವ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ
+rclone wasn't installed. It can be had from rclone.org.	rclone ಇನ್‌ಸ್ಟಾಲ್ ಆಗಲಿಲ್ಲ. ಅದನ್ನು rclone.org ನಿಂದ ಪಡೆಯಬಹುದು.
+Cloud drives come through rclone, and that isn't on this PC any more.	ಕ್ಲೌಡ್ ಡ್ರೈವ್‌ಗಳು rclone ಮೂಲಕ ಬರುತ್ತವೆ, ಆದರೆ ಅದು ಈಗ ಈ PC ಯಲ್ಲಿ ಇಲ್ಲ.
+Send to another device…	ಇನ್ನೊಂದು ಸಾಧನಕ್ಕೆ ಕಳುಹಿಸಿ…
+Get files from another device…	ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ…
+Send to another device	ಇನ್ನೊಂದು ಸಾಧನಕ್ಕೆ ಕಳುಹಿಸಿ
+Get files from another device	ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ
+Read this with the other device's camera,	ಇದನ್ನು ಇನ್ನೊಂದು ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ,
+or type the address in its browser.	ಅಥವಾ ಅದರ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಈ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ.
+Both have to be on the same network.	ಎರಡೂ ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಇರಬೇಕು.
+Nobody was here yet.	ಇಲ್ಲಿಗೆ ಇನ್ನೂ ಯಾರೂ ಬಂದಿಲ್ಲ.
+If Windows asks, let PixelR through.	Windows ಕೇಳಿದರೆ, PixelR ಗೆ ಅನುಮತಿ ನೀಡಿ.
+Whoever has this address can take these files	ಈ ವಿಳಾಸ ಇರುವ ಯಾರಾದರೂ ಈ ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಬಹುದು
+until you close this window.	ನೀವು ಈ ವಿಂಡೋ ಮುಚ್ಚುವವರೆಗೆ.
+Sent: @	ಕಳುಹಿಸಿದ್ದು: @
+Came: @	ಬಂದದ್ದು: @
+Close	ಮುಚ್ಚಿ
+Files for you	ನಿಮಗಾಗಿ ಫೈಲ್‌ಗಳು
+Send files to this PC	ಈ PC ಗೆ ಫೈಲ್‌ಗಳನ್ನು ಕಳುಹಿಸಿ
+Choose files	ಫೈಲ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ
+Get all of them as a ZIP	ಎಲ್ಲವನ್ನೂ ZIP ಆಗಿ ಪಡೆಯಿರಿ
+Sent	ಕಳುಹಿಸಲಾಗಿದೆ
+It didn't arrive	ಅದು ತಲುಪಲಿಲ್ಲ
+Show	ತೋರಿಸಿ
+Only a part of it came.	ಇದರ ಒಂದು ಭಾಗ ಮಾತ್ರ ಬಂದಿದೆ.
+@ wasn't sent whole: #	@ ಪೂರ್ತಿಯಾಗಿ ಕಳುಹಿಸಲಾಗಿಲ್ಲ: #
+There is a drive called @ already. Give it another name.	@ ಎಂಬ ಡ್ರೈವ್ ಈಗಾಗಲೇ ಇದೆ. ಬೇರೆ ಹೆಸರು ನೀಡಿ.
+The server says that every name is taken.	ಎಲ್ಲಾ ಹೆಸರುಗಳೂ ಬಳಕೆಯಲ್ಲಿವೆ ಎಂದು ಸರ್ವರ್ ಹೇಳುತ್ತಿದೆ.
+@ wasn't sent whole: it was changed meanwhile	@ ಪೂರ್ತಿಯಾಗಿ ಕಳುಹಿಸಲಾಗಿಲ್ಲ: ಅಷ್ಟರಲ್ಲಿ ಅದು ಬದಲಾಯಿತು
+Task Manager is always ready	ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಯಾವಾಗಲೂ ಸಿದ್ಧ
+It waits out of sight, so it opens at once even when the PC is stuck.	ಇದು ಕಾಣದಂತೆ ಕಾಯುತ್ತಿರುತ್ತದೆ, ಆದ್ದರಿಂದ PC ಹ್ಯಾಂಗ್ ಆದಾಗಲೂ ತಕ್ಷಣ ತೆರೆಯುತ್ತದೆ.
+Jan	ಜನ
+Feb	ಫೆಬ್ರ
+Mar	ಮಾರ್ಚ್
+Apr	ಏಪ್ರಿ
+May	ಮೇ
+Jun	ಜೂನ್
+Jul	ಜುಲೈ
+Aug	ಆಗ
+Sep	ಸೆಪ್ಟೆಂ
+Oct	ಅಕ್ಟೋ
+Nov	ನವೆಂ
+Dec	ಡಿಸೆಂ
+Get files with a code…	ಕೋಡ್‌ನಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ…
+Send to someone far away…	ದೂರದಲ್ಲಿರುವವರಿಗೆ ಕಳುಹಿಸಿ…
+Send to someone far away	ದೂರದಲ್ಲಿರುವವರಿಗೆ ಕಳುಹಿಸಿ
+Get files with a code	ಕೋಡ್‌ನಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ
+Get them	ಪಡೆಯಿರಿ
+A code has 16 letters and numbers.	ಕೋಡ್‌ನಲ್ಲಿ 16 ಅಕ್ಷರ ಮತ್ತು ಅಂಕೆಗಳಿರುತ್ತವೆ.
+Whoever sends them has this code. They come into this folder:	ಕಳುಹಿಸುವವರ ಬಳಿ ಈ ಕೋಡ್ ಇದೆ. ಫೈಲ್‌ಗಳು ಈ ಫೋಲ್ಡರ್‌ಗೆ ಬರುತ್ತವೆ:
+They type this code in their PixelR, under Get files with a code.	ಅವರು PixelR ನಲ್ಲಿ “ಕೋಡ್‌ನಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ” ಎಂಬಲ್ಲಿ ಇದನ್ನು ಬರೆಯಬೇಕು.
+Copy the code	ಕೋಡ್ ನಕಲಿಸಿ
+Hide	ಮರೆಮಾಡಿ
+Getting ready…	ಸಿದ್ಧವಾಗುತ್ತಿದೆ…
+Waiting for them	ಅವರಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ
+It begins	ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ
+The line is gone. It goes on by itself.	ಸಂಪರ್ಕ ಕಡಿತವಾಯಿತು. ಅದು ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ.
+They have everything.	ಅವರಿಗೆ ಎಲ್ಲವೂ ಸಿಕ್ಕಿದೆ.
+straight to their PC	ನೇರವಾಗಿ ಅವರ ಪಿಸಿಗೆ
+through a relay, so it is slower	ರಿಲೇ ಮೂಲಕ, ಹಾಗಾಗಿ ನಿಧಾನ
+through a relay	ರಿಲೇ ಮೂಲಕ
+the line is gone, it is tried again	ಸಂಪರ್ಕ ಕಡಿತವಾಯಿತು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ
+Keep PixelR open until they have it.	ಅವರಿಗೆ ಎಲ್ಲವೂ ಸಿಗುವವರೆಗೆ PixelR ತೆರೆದಿಡಿ.
+Whoever has the code can take these files.	ಕೋಡ್ ಇರುವ ಯಾರಾದರೂ ಈ ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಬಹುದು.
+Looking for the other PC	ಇನ್ನೊಂದು ಪಿಸಿಯನ್ನು ಹುಡುಕುತ್ತಿದೆ
+This PC isn't online.	ಈ ಪಿಸಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಇಲ್ಲ.
+Nobody offers files with this code now. Is PixelR still open there?	ಈ ಕೋಡ್‌ನಿಂದ ಈಗ ಯಾರೂ ಫೈಲ್ ಕೊಡುತ್ತಿಲ್ಲ. ಅಲ್ಲಿ PixelR ಇನ್ನೂ ತೆರೆದಿದೆಯೇ?
+The line to the other PC broke.	ಇನ್ನೊಂದು ಪಿಸಿಯೊಂದಿಗಿನ ಸಂಪರ್ಕ ಕಡಿತವಾಯಿತು.
+They stopped sending.	ಅವರು ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿದರು.
+This code isn't right.	ಈ ಕೋಡ್ ಸರಿಯಿಲ್ಲ.
+Too many are taking these files now. Try again later.	ಈಗ ತುಂಬಾ ಜನ ಈ ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯುತ್ತಿದ್ದಾರೆ. ನಂತರ ಪ್ರಯತ್ನಿಸಿ.
+The other PC sent something that isn't right.	ಇನ್ನೊಂದು ಪಿಸಿ ಸರಿಯಿಲ್ಲದ ಏನನ್ನೋ ಕಳುಹಿಸಿತು.
+@ was changed meanwhile, so it can't be sent.	@ ಈ ನಡುವೆ ಬದಲಾಗಿದೆ, ಹಾಗಾಗಿ ಕಳುಹಿಸಲಾಗದು.
+These are too many files for one time. Pack them first.	ಒಂದೇ ಬಾರಿಗೆ ಇವು ತುಂಬಾ ಹೆಚ್ಚು ಫೈಲ್‌ಗಳು. ಮೊದಲು ಪ್ಯಾಕ್ ಮಾಡಿ.
+# file	# ಫೈಲ್
+# files	# ಫೈಲ್‌ಗಳು

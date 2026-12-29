@@ -1,0 +1,15 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/Rover1218/PixelR/discussions/categories/q-a
+    about: How do I...? Questions and help from the community.
+  - name: Read the wiki
+    url: https://github.com/Rover1218/PixelR/wiki
+    about: How everything works, page by page.
+  - name: Report a security problem
+    url: https://github.com/Rover1218/PixelR/security/advisories/new
+    about: Please report security problems privately, not as an issue.

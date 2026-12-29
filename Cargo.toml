@@ -1,0 +1,74 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+[package]
+name = "pixelr"
+version = "0.1.0"
+authors = ["Rover1218"]
+description = "A fast file explorer and task manager for Windows 11 and 10, in one small program"
+license = "Apache-2.0"
+repository = "https://github.com/Rover1218/PixelR"
+readme = "README.md"
+edition = "2024"
+publish = false
+
+[dependencies]
+windows = { version = "0.101", features = [
+    "Foundation", "Foundation_Numerics", "System", "UI", "UI_Composition", "UI_Composition_Desktop",
+    "Foundation_Collections", "Graphics", "Graphics_DirectX", "Networking", "Networking_Connectivity",
+    "Wdk_System_SystemInformation", "Wdk_System_SystemServices",
+    "Win32_Foundation", "Win32_Security",
+    "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectWrite", "Win32_Graphics_Dwm", "Win32_Graphics_DXCore", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi", "Win32_Graphics_Imaging",
+    "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader",
+    "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Performance", "Win32_System_ProcessStatus", "Win32_System_Power", "Win32_System_Diagnostics_Etw", "Win32_System_RemoteDesktop", "UI_Shell", "Win32_Security_Cryptography", "Win32_Security_Credentials",
+    "Media", "Media_Core", "Media_Playback", "Storage", "Storage_Streams", "Win32_System_Services", "Win32_System_Registry",
+    "Win32_System_SystemInformation", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_System_Time",
+    "Win32_System_Variant", "Win32_System_WinRT", "Win32_System_WinRT_Composition",
+    "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Pipes", "Win32_System_JobObjects", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_TaskScheduler", "Win32_UI_Accessibility", "Win32_NetworkManagement_WNet", "Win32_Security_Authorization", "Win32_System_Search", "Win32_System_Search_Common", "Win32_Globalization", "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.101"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+# Archives: rarchive reads RAR, ZIP and 7z; the others write, and do the tar family.
+rarchive = "0.1.2"
+zip = { version = "9.10", default-features = false, features = ["deflate", "aes-crypto"] }
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["compress", "aes256"] }
+tar = { version = "0.4", default-features = false }
+flate2 = "1.2"
+bzip2 = "0.6"
+lzma-rust2 = "0.27"
+ruzstd = "0.9"
+# Looks through all file names at once.
+memchr = "2"
+# FTP and FTPS, with Windows' own encryption.
+suppaftp = { version = "13.1", features = ["native-tls"] }
+# A straight way to a PC far away, or through a relay; encrypted.
+iroh = { version = "1.7", default-features = false, features = ["portmapper", "tls-ring"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+blake3 = "1.8"
+# The code a phone's camera reads an address from.
+qrcodegen = "1.8"
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+# Less to write for every build while working on it.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+# Fast before small: large folders and archives are the point.
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Only thin wrappers around Windows: nothing to gain, and it takes minutes.
+[profile.release.package.windows]
+opt-level = 1

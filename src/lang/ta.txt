@@ -1,0 +1,668 @@
+Processes	செயல்முறைகள்
+Performance	செயல்திறன்
+History	வரலாறு
+Connections	இணைப்புகள்
+In use	பயன்பாட்டில்
+Startup	தொடக்கம்
+Services	சேவைகள்
+Scheduled	திட்டமிட்டவை
+Disks	டிஸ்குகள்
+Disk @	டிஸ்க் @
+Settings	அமைப்புகள்
+Files	கோப்புகள்
+Task Manager	பணி நிர்வாகி
+Home	முகப்பு
+Desktop	டெஸ்க்டாப்
+Downloads	பதிவிறக்கங்கள்
+Documents	ஆவணங்கள்
+Pictures	படங்கள்
+Videos	வீடியோக்கள்
+Music	இசை
+Network	நெட்வொர்க்
+Folders	கோப்புறைகள்
+Drives	டிரைவ்கள்
+New	புதியது
+Zip	ஜிப்
+Unzip	அன்ஜிப்
+Search	தேடு
+Name	பெயர்
+Modified	மாற்றியது
+Added	சேர்த்தது
+Size	அளவு
+Kind	வகை
+In	இடம்
+Folder	கோப்புறை
+File	கோப்பு
+@ file	@ கோப்பு
+Today	இன்று
+Yesterday	நேற்று
+Last # days	கடந்த # நாட்கள்
+Older	பழையவை
+This folder	இந்தக் கோப்புறை
+All drives	எல்லா டிரைவும்
+Open	திற
+Cut	வெட்டு
+Copy	நகலெடு
+Paste	ஒட்டு
+Undo	செயல்தவிர்
+Refresh	புதுப்பி
+Rename	மறுபெயரிடு
+Rename all…	எல்லாம் மறுபெயரிடு…
+Delete	நீக்கு
+New folder	புதிய கோப்புறை
+Select all	எல்லாம் தேர்ந்தெடு
+As a list	பட்டியலாக
+As pictures	படங்களாக
+Preview	முன்னோட்டம்
+Folder sizes	கோப்புறை அளவுகள்
+Without folder sizes	கோப்புறை அளவுகள் இன்றி
+Two panes	இரண்டு பலகங்கள்
+Compare two folders	இரு கோப்புறைகளை ஒப்பிடு
+Stop comparing	ஒப்பிடுவதை நிறுத்து
+Hide hidden files	மறைக்கப்பட்ட கோப்புகளை மறை
+Show hidden files	மறைக்கப்பட்ட கோப்புகளைக் காட்டு
+More options…	மேலும் விருப்பங்கள்…
+Pack as ZIP	ZIP ஆகச் சுருக்கு
+Pack as 7z	7z ஆகச் சுருக்கு
+Pack…	சுருக்கு…
+Pack	சுருக்கு
+Unpack	பிரித்தெடு
+Unpack here	இங்கே பிரித்தெடு
+Unpack this	இதைப் பிரித்தெடு
+Unpack all of it	முழுவதும் பிரித்தெடு
+Copy to the other pane	மறு பலகத்திற்கு நகலெடு
+Move to the other pane	மறு பலகத்திற்கு நகர்த்து
+Convert…	வடிவம் மாற்று…
+Convert	வடிவம் மாற்று
+What is using it?	இதை எது பயன்படுத்துகிறது?
+Copy path	பாதையை நகலெடு
+What fills it?	இதை நிரப்புவது எது?
+# item	# உருப்படி
+# items	# உருப்படிகள்
+# chosen	தேர்வு: #
+# chosen, #	தேர்வு: #, #
+# so far	இதுவரை #
+# used	# பயன்பாட்டில்
+# free	# காலி
+Stop	நிறுத்து
+Choose a file to see it here	இங்கே பார்க்க ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்
+Searching all drives…	எல்லா டிரைவ்களிலும் தேடுகிறது…
+Nothing is called @	@ என்ற பெயரில் எதுவும் இல்லை
+This folder is empty	இந்தக் கோப்புறை காலியாக உள்ளது
+Still reading your drives, only this once: # names so far	உங்கள் டிரைவ்களை இன்னும் படிக்கிறது, இந்த ஒருமுறை மட்டும்: இதுவரை # பெயர்கள்
+Not found yet. Still reading your drives, only this once: # names so far	இன்னும் கிடைக்கவில்லை. உங்கள் டிரைவ்களை இன்னும் படிக்கிறது, இந்த ஒருமுறை மட்டும்: இதுவரை # பெயர்கள்
+only here	இங்கு மட்டும்
+newer	புதியது
+older	பழையது
+different	வேறுபட்டது
+# only here	இங்கு மட்டும்: #
+# newer	புதியவை: #
+# older	பழையவை: #
+# different	வேறுபட்டவை: #
+Comparing…	ஒப்பிடுகிறது…
+Both have the same	இரண்டும் ஒரே மாதிரி உள்ளன
+Choose what is new here	இங்கே புதியதைத் தேர்ந்தெடு
+Open the folder to compare with in one of the two.	ஒப்பிட வேண்டிய கோப்புறையை இரண்டில் ஒன்றில் திறக்கவும்.
+Packing @	சுருக்குகிறது: @
+Unpacking @	பிரித்தெடுக்கிறது: @
+Copying # files	கோப்புகளை நகலெடுக்கிறது: #
+Deleting @	நீக்குகிறது: @
+Deleting # things	உருப்படிகளை நீக்குகிறது: #
+Converting # picture	# படத்தை மாற்றுகிறது
+Converting # pictures	# படங்களை மாற்றுகிறது
+One thing after the other: something else is still being done.	ஒன்றன்பின் ஒன்றாக: வேறொரு வேலை இன்னும் நடக்கிறது.
+Cancel	ரத்துசெய்
+Make it	உருவாக்கு
+New names	புதிய பெயர்கள்
+Delete for good?	நிரந்தரமாக நீக்கவா?
+It won't be in the Recycle Bin. This can't be undone.	இது மறுசுழற்சித் தொட்டியில் இருக்காது. இதைச் செயல்தவிர்க்க முடியாது.
+This archive needs a password	இந்தக் காப்பகத்திற்குக் கடவுச்சொல் தேவை
+Format	வடிவம்
+Longest side	நீளமான பக்கம்
+As it is	உள்ளபடியே
+# new picture beside the old one	பழையதன் அருகில் # புதிய படம்
+# new pictures beside the old ones	பழையவற்றின் அருகில் # புதிய படங்கள்
+Squeeze	சுருக்க அளவு
+Not at all	சுருக்காமல்
+Fast	வேகமாக
+Smallest	மிகச் சிறியது
+Password	கடவுச்சொல்
+None	இல்லை
+Parts of	பகுதி அளவு
+One piece	ஒரே பகுதி
+Passwords and parts go with ZIP and 7z.	கடவுச்சொல்லும் பகுதிகளும் ZIP, 7z ஆகியவற்றுக்கு மட்டுமே பொருந்தும்.
+# counts, ### with zeros, * is the old name, old > new replaces	# எண்ணும், ### பூஜ்ஜியங்களுடன், * பழைய பெயர், பழையது > புதியது மாற்றும்
+Type the password.	கடவுச்சொல்லை உள்ளிடவும்.
+It needs a name.	ஒரு பெயர் தேவை.
+A name can't have any of these: < > : " / \ | ? *	பெயரில் இவை இருக்கக் கூடாது: < > : " / \ | ? *
+A name can't end with a dot or a space.	பெயர் புள்ளியிலோ இடைவெளியிலோ முடியக் கூடாது.
+Type a name: # counts, * is the old name.	ஒரு பெயரை உள்ளிடவும்: # எண்ணும், * பழைய பெயர்.
+Type what is to be replaced before the arrow.	எதை மாற்ற வேண்டும் என்பதை அம்புக்குறிக்கு முன் உள்ளிடவும்.
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP கடவுச்சொல்லில் ஆங்கில எழுத்துகள், எண்கள், குறிகள் மட்டுமே இருக்கலாம். 7z எதையும் ஏற்கும்.
+This archive needs a password.	இந்தக் காப்பகத்திற்குக் கடவுச்சொல் தேவை.
+That isn't the password.	அது சரியான கடவுச்சொல் அல்ல.
+There isn't enough room on the drive.	டிரைவில் போதுமான இடம் இல்லை.
+Packing failed.	சுருக்க முடியவில்லை.
+This isn't an archive, or it is damaged.	இது காப்பகம் அல்ல, அல்லது சேதமடைந்துள்ளது.
+Windows has no menu for this.	இதற்கு Windows-இல் மெனு இல்லை.
+Windows doesn't know @.	Windows-க்கு @ தெரியாது.
+There is no @.	@ இல்லை.
+The preview needs a wider window.	முன்னோட்டத்திற்கு அகலமான சாளரம் தேவை.
+Windows can't work with a name that ends with a dot or a space. Rename it first.	புள்ளியிலோ இடைவெளியிலோ முடியும் பெயரை Windows கையாள முடியாது. முதலில் பெயரை மாற்றவும்.
+A name that ends with a dot or a space has to be renamed first.	புள்ளியிலோ இடைவெளியிலோ முடியும் பெயரை முதலில் மாற்ற வேண்டும்.
+A whole drive can't be deleted here.	முழு டிரைவையும் இங்கே நீக்க முடியாது.
+Apps	ஆப்ஸ்
+Tree	மர வடிவம்
+Background	பின்னணி
+Memory	நினைவகம்
+Read/write	படி/எழுது
+Measuring…	அளவிடுகிறது…
+# process	# செயல்முறை
+# processes	# செயல்முறைகள்
+on for #	இயங்கும் நேரம்: #
+Find an app or a PID	ஆப் அல்லது PID-ஐத் தேடு
+Find an app	ஆப்பைத் தேடு
+Find in this list	இந்தப் பட்டியலில் தேடு
+Run new task	புதிய பணியை இயக்கு
+Start Explorer	Explorer-ஐத் தொடங்கு
+Restart Explorer	Explorer-ஐ மீண்டும் தொடங்கு
+End task	பணியை முடி
+End process	செயல்முறையை முடி
+End at once	உடனே முடி
+End with all it started	இது தொடங்கியவற்றுடன் முடி
+Force	கட்டாயமாக முடி
+Force it	கட்டாயமாக முடி
+Leave it	விட்டுவிடு
+Show in folder	கோப்புறையில் காட்டு
+What it has open	இது திறந்துள்ளவை
+Ending @	முடிக்கிறது: @
+It may be asking you something in its own window.	அது தன் சாளரத்தில் உங்களிடம் ஏதோ கேட்டுக்கொண்டிருக்கலாம்.
+Forcing it ends it at once. What isn't saved is lost.	கட்டாயப்படுத்தினால் உடனே முடியும். சேமிக்காதவை இழக்கப்படும்.
+Windows didn't allow it.	Windows அனுமதிக்கவில்லை.
+Windows needs this to run, so it can't be ended.	Windows இயங்க இது தேவை, எனவே இதை முடிக்க முடியாது.
+It runs as administrator, so PixelR has to as well to end it.	இது நிர்வாகியாக இயங்குகிறது, எனவே இதை முடிக்க PixelR-உம் நிர்வாகியாக இயங்க வேண்டும்.
+@ is still running	@ இன்னும் இயங்குகிறது
+@ can't be ended	@-ஐ முடிக்க முடியாது
+Restart PixelR as administrator	PixelR-ஐ நிர்வாகியாக மீண்டும் தொடங்கு
+Priority	முன்னுரிமை
+Lowest	மிகக் குறைவு
+Low	குறைவு
+Normal	இயல்பு
+Raised	சற்று அதிகம்
+High	அதிகம்
+Efficiency mode	சிக்கனப் பயன்முறை
+Efficiency mode is on	சிக்கனப் பயன்முறை ஆன் செய்யப்பட்டுள்ளது
+Processors	பிராசசர்கள்
+All	அனைத்தும்
+# thing open	# உருப்படி திறந்துள்ளது
+# things open	# உருப்படிகள் திறந்துள்ளன
+Windows doesn't tell how it was started.	இது எப்படித் தொடங்கப்பட்டது என்று Windows சொல்லவில்லை.
+Windows lets only an administrator see what this process has open.	இந்தச் செயல்முறை எவற்றைத் திறந்துள்ளது என்பதை நிர்வாகி மட்டுமே பார்க்க Windows அனுமதிக்கிறது.
+Reading…	படிக்கிறது…
+Nothing here	இங்கே எதுவும் இல்லை
+Nothing here has @ in it	இங்கே எதிலும் @ இல்லை
+App	ஆப்
+Port	போர்ட்
+With	எதனுடன்
+State	நிலை
+Waits	காத்திருப்பு
+Connected	இணைந்துள்ளது
+Closing	மூடுகிறது
+Show process	செயல்முறையைக் காட்டு
+Cut it off	இணைப்பைத் துண்டி
+# connection or port	# இணைப்பு அல்லது போர்ட்
+# connections and ports	# இணைப்புகள் மற்றும் போர்ட்கள்
+What it holds	பயன்படுத்துவது
+Yours	உங்களுடையவை
+Everything	அனைத்தும்
+Program	நிரல்
+Looking at every app…	ஒவ்வொரு ஆப்பையும் பார்க்கிறது…
+# thing is held	# உருப்படி பயன்பாட்டில் உள்ளது
+# things are held	# உருப்படிகள் பயன்பாட்டில் உள்ளன
+drop a file here to ask about it alone	ஒரு கோப்பைப் பற்றி மட்டும் அறிய அதை இங்கே விடவும்
+# process of Windows can only be seen as administrator	Windows-இன் # செயல்முறையை நிர்வாகி மட்டுமே பார்க்க முடியும்
+# processes of Windows can only be seen as administrator	Windows-இன் # செயல்முறைகளை நிர்வாகி மட்டுமே பார்க்க முடியும்
+No app holds anything of yours	உங்களுடைய எதையும் எந்த ஆப்பும் பயன்படுத்தவில்லை
+Nobody has it open. Drop another file here.	இதை யாரும் திறக்கவில்லை. வேறொரு கோப்பை இங்கே விடவும்.
+On	ஆன்
+Off	ஆஃப்
+For	யாருக்கு
+You	உங்களுக்கு
+All users	அனைவருக்கும்
+Switch off	ஆஃப் செய்
+Switch on	ஆன் செய்
+# app starts with Windows	Windows உடன் # ஆப் தொடங்கும்
+# apps start with Windows	Windows உடன் # ஆப்ஸ் தொடங்கும்
+Service	சேவை
+Starts	தொடங்கும் முறை
+Runs	இயங்குகிறது
+Changing	மாறுகிறது
+Automatic	தானாக
+By hand	கைமுறை
+Start	தொடங்கு
+# service	# சேவை
+# services	# சேவைகள்
+Task	பணி
+Next time	அடுத்த முறை
+Last time	கடந்த முறை
+Went	முடிவு
+Well	சரி
+Not well	சரியில்லை
+Run it now	இப்போது இயக்கு
+# task starts by itself	# பணி தானாகத் தொடங்கும்
+# tasks start by themselves	# பணிகள் தானாகத் தொடங்கும்
+Only an administrator can do that. Services has a button that restarts PixelR as one.	இதை நிர்வாகி மட்டுமே செய்ய முடியும். PixelR-ஐ நிர்வாகியாக மீண்டும் தொடங்கும் பொத்தான் சேவைகள் பக்கத்தில் உள்ளது.
+Drive	டிரைவ்
+Letters	எழுத்துகள்
+Health	ஆரோக்கியம்
+Warm	வெப்பம்
+# drive	# டிரைவ்
+# drives	# டிரைவ்கள்
+# left	# மீதம்
+The last # days	கடந்த # நாட்கள்
+The last # days, counted since #	கடந்த # நாட்கள், # முதல் கணக்கிடப்பட்டது
+# only. Click the bar again for all # days	# மட்டும். எல்லா # நாட்களுக்கும் பட்டையை மீண்டும் கிளிக் செய்யவும்
+Processor time	பிராசசர் நேரம்
+Processor time a day	தினசரி பிராசசர் நேரம்
+Read and written	படித்தது, எழுதியது
+Read and written a day	தினசரி படித்தது, எழுதியது
+Network a day	தினசரி நெட்வொர்க்
+all apps	எல்லா ஆப்ஸும்
+#: the whole processor was busy for an hour	#: முழு பிராசசரும் ஒரு மணிநேரம் வேலையாக இருந்தது
+PixelR keeps counting in the background, from sign-in on.	நீங்கள் உள்நுழைந்தது முதல் PixelR பின்னணியில் தொடர்ந்து கணக்கிடும்.
+PixelR only counts while it is open, so days without it stay thin.	PixelR திறந்திருக்கும்போது மட்டுமே கணக்கிடும், எனவே அது இல்லாத நாட்களில் குறைவாகவே தெரியும்.
+Keep counting in the background	பின்னணியில் தொடர்ந்து கணக்கிடு
+Asking Windows…	Windows-இடம் கேட்கிறது…
+Nothing was counted on this day	இந்த நாளில் எதுவும் கணக்கிடப்படவில்லை
+Not known by app	எந்த ஆப் எனத் தெரியவில்லை
+Live	நேரடி
+# hours	# மணிநேரம்
+# days	# நாட்கள்
+# seconds	# வினாடிகள்
+now	இப்போது
+today	இன்று
+# ago	# முன்பு
+on average	சராசரியாக
+% in use	% பயன்பாட்டில்
+% in use, each of # processors, # seconds	% பயன்பாட்டில், # பிராசசர்களில் ஒவ்வொன்றும், # வினாடிகள்
+% in use, the busiest card	% பயன்பாட்டில், அதிக வேலையில் உள்ள கார்டு
+% of the time busy	வேலையாக இருந்த நேரம், %
+Together	ஒன்றாக
+Each	தனித்தனியாக
+Speed	வேகம்
+Threads	த்ரெட்கள்
+Handles	ஹேண்டில்கள்
+On for	இயங்கும் நேரம்
+On for #	இயங்கும் நேரம்: #
+Thermals	வெப்பநிலை
+Processor	பிராசசர்
+Inside the PC, @	PC-யின் உள்ளே, @
+The PC's own sensor	PC-யின் சொந்த சென்சார்
+The PC's own sensor, on average	PC-யின் சொந்த சென்சார், சராசரியாக
+It is a part of the processor: as warm as that, with no sensor of its own to read.	இது பிராசசரின் ஒரு பகுதி: அதன் அளவே வெப்பமாக இருக்கும், படிக்கத் தனி சென்சார் இல்லை.
+As the processor	பிராசசரைப் போல
+Its hottest sensor	இதன் மிக வெப்பமான சென்சார்
+Disk @, warmest spot	டிஸ்க் @, மிக வெப்பமான இடம்
+Disk #, warmest spot	டிஸ்க் #, மிக வெப்பமான இடம்
+Lowest and highest since this window opened	இந்தச் சாளரம் திறந்ததிலிருந்து குறைந்தபட்சமும் அதிகபட்சமும்
+Warmest now	இப்போதைய உச்சம்
+Processor uses	பிராசசர் மின் பயன்பாடு
+Its cores use	கோர்களின் மின் பயன்பாடு
+Slowed down by heat	வெப்பத்தால் வேகம் குறைந்தது
+Sensor	சென்சார்
+Now	இப்போது
+Highest	அதிகபட்சம்
+Limit	வரம்பு
+Fine	இயல்பு
+Quite warm	சற்று வெப்பம்
+Too hot	அதிக வெப்பம்
+Rests	ஓய்வில்
+at most	அதிகபட்சம்
+It rests. PixelR doesn't wake it only to ask how warm it is.	இது ஓய்வில் உள்ளது. வெப்பநிலையை அறிவதற்காக மட்டும் PixelR இதை எழுப்பாது.
+This PC doesn't tell how warm it is.	இந்த PC தன் வெப்பநிலையைத் தெரிவிப்பதில்லை.
+Ending them…	அவற்றை முடிக்கிறது…
+They may be asking you something in their own windows.	அவை தம் சாளரங்களில் உங்களிடம் ஏதோ கேட்டுக்கொண்டிருக்கலாம்.
+Some are still running	சில இன்னும் இயங்குகின்றன
+Forcing ends them at once. What isn't saved is lost.	கட்டாயப்படுத்தினால் அவை உடனே முடியும். சேமிக்காதவை இழக்கப்படும்.
+They can't be ended	அவற்றை முடிக்க முடியாது
+End all	எல்லாம் முடி
+End with all they started	இவை தொடங்கியவற்றுடன் முடி
+# of them can be ended	இவற்றில் முடிக்கக்கூடியவை: #
+Choose all	எல்லாம் தேர்ந்தெடு
+and # more	மேலும் #
+Move to %1	%1-க்கு நகர்த்து
+Copy to %1	%1-க்கு நகலெடு
+See who holds it	இதைப் பயன்படுத்துவது எது?
+still asking about Windows' own services	Windows-இன் சொந்தச் சேவைகளை இன்னும் சோதிக்கிறது
+there is too much in it to ask all of Windows' own services	இதில் மிக அதிகம் உள்ளதால் Windows-இன் சொந்தச் சேவைகள் அனைத்தையும் சோதிக்க முடியவில்லை
+Temperature	வெப்பநிலை
+Fan	விசிறி
+Power	மின் பயன்பாடு
+Base speed	அடிப்படை வேகம்
+Sockets	சாக்கெட்கள்
+Cores	கோர்கள்
+Logical processors	லாஜிக்கல் பிராசசர்கள்
+Virtualization	மெய்நிகராக்கம்
+Available	கிடைப்பது
+Committed	ஒதுக்கியது
+Cached	கேச்சில்
+Compressed	சுருக்கியது
+Paged pool	பேஜ்டு பூல்
+Non-paged pool	நான்-பேஜ்டு பூல்
+Programs  #	நிரல்கள்  #
+Modified  #	மாற்றியவை  #
+Standby  #	காத்திருப்பு  #
+Free  #	காலி  #
+Slots used	ஸ்லாட் பயன்பாடு
+Form factor	வடிவமைப்பு
+Modules	மாட்யூல்கள்
+Made by	தயாரிப்பாளர்
+Hardware keeps	வன்பொருளுக்கு ஒதுக்கியது
+Page file	பேஜ் கோப்பு
+# of #	# / #
+Active time	செயல்பட்ட நேரம்
+Read speed	படிக்கும் வேகம்
+Write speed	எழுதும் வேகம்
+Reads a second	படித்தல்/வினாடி
+Writes a second	எழுதுதல்/வினாடி
+Response time	பதில் நேரம்
+Waiting	காத்திருப்பவை
+Read and written a second	வினாடிக்குப் படித்தது, எழுதியது
+read	படித்தது
+written	எழுதியது
+Capacity	கொள்ளளவு
+Formatted	ஃபார்மேட் அளவு
+Free	காலி
+System disk	சிஸ்டம் டிஸ்க்
+Model	மாடல்
+Yes	ஆம்
+No	இல்லை
+Not known	தெரியவில்லை
+Send	அனுப்புதல்
+Receive	பெறுதல்
+Sent so far	இதுவரை அனுப்பியது
+Received so far	இதுவரை பெற்றது
+Received and sent a second	வினாடிக்குப் பெற்றது, அனுப்பியது
+received	பெற்றது
+sent	அனுப்பியது
+Link speed	இணைப்பு வேகம்
+Signal	சிக்னல்
+Gateway	கேட்வே
+Physical address	வன்பொருள் முகவரி
+Driver	டிரைவர்
+Driver from	டிரைவர் தேதி
+Place	இடம்
+Own memory	சொந்த நினைவகம்
+Own memory in use	சொந்த நினைவகப் பயன்பாடு
+Borrowed memory	கடன் பெற்ற நினைவகம்
+Memory borrowed from the PC	PC-யிடம் கடன் பெற்ற நினைவகம்
+May borrow	கடன் பெறக்கூடியது
+Memory speed	நினைவக வேகம்
+Video decode	வீடியோ டிகோட்
+Video encode	வீடியோ என்கோட்
+Video processing	வீடியோ செயலாக்கம்
+Busiest on #	அதிகப் பயன்பாடு: #
+Nobody counted then.	அப்போது யாரும் கணக்கிடவில்லை.
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	இன்னும் எதுவும் கணக்கிடப்படவில்லை. PixelR திறந்திருக்கும்போது நிமிடத்திற்கு ஒருமுறை கணக்கிடும்; வரலாறு பக்கத்தில் அதைத் தொடர்ந்து கணக்கிட வைக்கலாம்.
+Each can be turned off again, and Windows is as it was.	ஒவ்வொன்றையும் மீண்டும் ஆஃப் செய்யலாம், Windows முன்பு இருந்தபடியே ஆகிவிடும்.
+Open folders in PixelR	கோப்புறைகளை PixelR-இல் திற
+Folders, drives and Win+E open here, not in File Explorer.	கோப்புறைகள், டிரைவ்கள், Win+E ஆகியவை கோப்பு எக்ஸ்ப்ளோரருக்குப் பதிலாக இங்கே திறக்கும்.
+Replace Task Manager	பணி நிர்வாகிக்குப் பதிலாக
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc-உம், எல்லாப் பயனர்களுக்கும். Windows முதலில் உங்களிடம் கேட்கும்.
+The # days have no gaps, and an icon sits by the clock.	# நாட்களில் விடுபட்டவை இருக்காது, கடிகாரத்தின் அருகில் ஒரு ஐகான் இருக்கும்.
+Open with the tabs from last time	கடந்த முறை இருந்த தாவல்களுடன் திற
+Folders and both panes come back as you left them.	கோப்புறைகளும் இரு பலகங்களும் நீங்கள் விட்டபடியே திரும்ப வரும்.
+Language	மொழி
+Names of files and programs stay as they are.	கோப்புகள், நிரல்கள் ஆகியவற்றின் பெயர்கள் மாறாது.
+New file	புதிய கோப்பு
+Redo	மீண்டும் செய்
+Open in Terminal	டெர்மினலில் திற
+Pin to the sidebar	பக்கப்பட்டியில் பின் செய்
+Take out of the sidebar	பக்கப்பட்டியிலிருந்து அகற்று
+Open in a new tab	புதிய தாவலில் திற
+There is one with this name already.	இந்தப் பெயரில் ஏற்கெனவே ஒன்று உள்ளது.
+Pause	இடைநிறுத்து
+Go on	தொடர்
+Paused	இடைநிறுத்தம்
+May be leaking	கசிவு இருக்கலாம்
+Columns	நெடுவரிசைகள்
+Thread	த்ரெட்
+Begins in	தொடங்கும் இடம்
+Time	நேரம்
+Module	மாட்யூல்
+Where	எங்கே
+Ready	தயார்
+Ended	முடிந்தது
+# threads	# த்ரெட்கள்
+# thread	# த்ரெட்
+# modules	# மாட்யூல்கள்
+# module	# மாட்யூல்
+One of the things this process does at the same time	இந்தச் செயல்முறை ஒரே நேரத்தில் செய்யும் வேலைகளில் ஒன்று
+Always for this app: whenever it starts it gets what is set here	இந்த ஆப்புக்கு எப்போதும்: அது தொடங்கும்போதெல்லாம் இங்கே அமைத்தவை பொருந்தும்
+Let go over a window to find its process	ஒரு சாளரத்தின் மேல் விட்டால் அதன் செயல்முறை கிடைக்கும்
+Pull this onto a window to find its process	இதை ஒரு சாளரத்தின் மேல் இழுத்தால் அதன் செயல்முறை கிடைக்கும்
+This window is of @	இந்தச் சாளரம் @ உடையது
+Start again	மீண்டும் தொடங்கு
+Late	தாமதமாக
+Its memory only grows: from # to # in ten minutes. It may be leaking.	இதன் நினைவகம் கூடிக்கொண்டே போகிறது: பத்து நிமிடங்களில் #-இலிருந்து # ஆனது. கசிவு இருக்கலாம்.
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	இது மேலும் மேலும் திறக்கிறது: பத்து நிமிடங்களில் ஹேண்டில்கள் #-இலிருந்து # ஆகின. கசிவு இருக்கலாம்.
+Windows keeps this name for itself.	இந்தப் பெயரை Windows தனக்காக வைத்துள்ளது.
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	ஆஃப் என்றால், ஏதாவதொன்றுக்குத் தேவைப்பட்டாலும் இது ஒருபோதும் தொடங்காது. உறுதியாக இருந்தால் ஆஃப் என்பதை மீண்டும் அழுத்தவும்.
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	PixelR திறந்திருக்கும்போது இந்த ஆப்புக்கு எப்போதும். பின்னணியில் கணக்கிடுவது (அமைப்புகள்) ஆனில் இருந்தால் எந்த நேரத்திலும்
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	கோப்புறைகள், டிரைவ்கள், இந்த PC, Win+E மற்றும் பணிப்பட்டியில் உள்ள கோப்பு எக்ஸ்ப்ளோரர் ஐகான்.
+Pin to the taskbar	பணிப்பட்டியில் பின் செய்
+Windows asks you once.	Windows உங்களிடம் ஒருமுறை கேட்கும்.
+It is there.	ஏற்கெனவே உள்ளது.
+Welcome to PixelR	PixelR-க்கு வரவேற்கிறோம்
+Choose what it is to do. You can change all of it here later.	இது என்ன செய்ய வேண்டும் எனத் தேர்ந்தெடுக்கவும். பின்னர் எல்லாவற்றையும் இங்கேயே மாற்றலாம்.
+Done	முடிந்தது
+A fast file explorer and task manager	வேகமான கோப்பு எக்ஸ்ப்ளோரர் மற்றும் பணி நிர்வாகி
+Opens a folder of 100,000 files at once	1,00,000 கோப்புகள் உள்ள கோப்புறையை உடனே திறக்கும்
+Finds any file while you type	நீங்கள் தட்டச்சு செய்யும்போதே எந்தக் கோப்பையும் கண்டுபிடிக்கும்
+Knows what every app used in the last 30 days	கடந்த 30 நாட்களில் ஒவ்வொரு ஆப்பும் பயன்படுத்தியதை அறியும்
+Installing…	நிறுவுகிறது…
+Install PixelR	PixelR-ஐ நிறுவு
+Update PixelR	PixelR-ஐப் புதுப்பி
+For you only, without an administrator. Windows can uninstall it like any app.	உங்களுக்கு மட்டும், நிர்வாகி தேவையில்லை. மற்ற ஆப்ஸைப் போலவே Windows-இல் இதை நிறுவல்நீக்கலாம்.
+Use it from this folder instead	பதிலாக இந்தக் கோப்புறையிலிருந்தே பயன்படுத்து
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	இந்த PixelR நிறுவப்படவே இல்லை. இதன் அமைப்புகளில் இரண்டையும் ஆஃப் செய்து, பிறகு இதன் கோப்புறையை நீக்கவும்.
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	இந்த PC-யிலிருந்து PixelR-ஐ அகற்றவா? கோப்புறைகளும் பணி நிர்வாகியும் மீண்டும் Windows-இன் சொந்த நிரல்களில் திறக்கும்.
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	இது சேமித்து வைத்தவற்றையும் நீக்கவா? 30 நாட்களின் வரலாறு, பின் செய்த கோப்புறைகள், அமைப்புகள் ஆகியவை அவை.
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows இன்னும் தன் சொந்த நிரல்களுக்குப் பதிலாக PixelR-ஐத் திறக்கிறது, எனவே இது அகற்றப்படவில்லை. மீண்டும் முயன்று, மாற்றத்தை அனுமதிக்கவும்.
+PixelR is still doing something. Wait until it is done, then try again.	PixelR இன்னும் ஏதோ செய்துகொண்டிருக்கிறது. அது முடியும் வரை காத்திருந்து, மீண்டும் முயலவும்.
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc-உம், இந்த PC-யின் எல்லாப் பயனர்களுக்கும்.
+Windows asks for an administrator when you switch this. Everything else here works without one.	இதை மாற்றும்போது Windows நிர்வாகியின் அனுமதியைக் கேட்கும். இங்குள்ள மற்ற அனைத்தும் அது இல்லாமலே செயல்படும்.
+It leads to another PixelR now. Switch it on to have this one.	இது இப்போது வேறொரு PixelR-ஐத் திறக்கிறது. இதையே பயன்படுத்த, ஆன் செய்யவும்.
+Another PixelR is still doing something. Wait until it is done, then try again.	வேறொரு PixelR இன்னும் ஏதோ செய்துகொண்டிருக்கிறது. அது முடியும் வரை காத்திருந்து, மீண்டும் முயலவும்.
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	கடைசிப் படியைத் தொடங்க Windows அனுமதிக்கவில்லை. எல்லாம் ஆஃப் செய்யப்பட்டது, ஆனால் PixelR இன்னும் உள்ளது: மீண்டும் முயலவும்.
+Archives	காப்பகங்கள்
+Programs	நிரல்கள்
+Other files	பிற கோப்புகள்
+Changed	மாற்றியது
+Colour	நிறம்
+Red	சிவப்பு
+Orange	ஆரஞ்சு
+Yellow	மஞ்சள்
+Green	பச்சை
+Blue	நீலம்
+Purple	ஊதா
+No colour	நிறம் இல்லை
+Day	நாள்
+Letter	எழுத்து
+Signs	குறிகள்
+List	பட்டியல்
+Show as	காட்டும் விதம்
+In groups by	இதன்படி குழுவாக்கு
+Use for all folders	எல்லாக் கோப்புறைகளுக்கும்
+Each folder keeps its own.	ஒவ்வொரு கோப்புறையும் தன்னுடையதை நினைவில் வைக்கும்.
+Empty	காலி
+Over #	#-க்கு மேல்
+Under #	#-க்குக் கீழ்
+# to #	# முதல் # வரை
+This year	இந்த ஆண்டு
+Over a year ago	ஓராண்டுக்கு முன்
+It can be typed too: size:>50mb, date:2026-12, type:pdf	தட்டச்சு செய்யவும் முடியும்: size:>50mb, date:2026-12, type:pdf
+Nothing here is like that	இங்கே அப்படி எதுவும் இல்லை
+More than once	ஒன்றுக்கு மேல் உள்ளவை
+Picture map	பட வரைபடம்
+# times the same, # each	ஒரே மாதிரி # கோப்புகள், ஒவ்வொன்றும் #
+Choose all but one of each	ஒவ்வொன்றிலும் ஒன்றை விட்டு மற்றவற்றைத் தேர்ந்தெடு
+# can be won back	# திரும்பப் பெறலாம்
+Looking what takes the room here…	இங்கே இடத்தை எடுப்பது எது எனப் பார்க்கிறது…
+Looking for files that are here more than once…	இங்கே ஒன்றுக்கு மேல் உள்ள கோப்புகளைத் தேடுகிறது…
+There is nothing in here	இதில் எதுவும் இல்லை
+Nothing larger than # is here twice	#-ஐ விடப் பெரிய எதுவும் இங்கே இருமுறை இல்லை
+What takes the room?	இடத்தை எடுப்பது எது?
+Find duplicates	நகல்களைக் கண்டுபிடி
+Look again	மீண்டும் பார்
+Show the folder	கோப்புறையைக் காட்டு
+Measuring	அளவிடுகிறது
+Comparing	ஒப்பிடுகிறது
+It was stopped.	நிறுத்தப்பட்டது.
+Something else is still being done. Look again when it is.	வேறொரு வேலை இன்னும் நடக்கிறது. அது முடிந்ததும் மீண்டும் பார்க்கவும்.
+Delete from the archive	காப்பகத்திலிருந்து நீக்கு
+Unpack and free its room…	பிரித்தெடுத்து இடத்தை விடுவி…
+Unpack and use the archive up?	பிரித்தெடுக்கும்போதே காப்பகத்தை அழிக்கவா?
+For when there is no room for the archive and its files.	காப்பகம், அதன் கோப்புகள் இரண்டிற்கும் இடம் இல்லாதபோது பயன்படும்.
+There isn't room for all of it beside the archive.	காப்பகத்துடன் சேர்த்து அனைத்திற்கும் இடம் இல்லை.
+Each part of the archive is deleted as soon as its files are out.	காப்பகத்தின் ஒவ்வொரு பகுதியும் அதன் கோப்புகள் வெளியே வந்ததும் நீக்கப்படும்.
+In the end only the files are left. This can't be undone.	இறுதியில் கோப்புகள் மட்டுமே இருக்கும். இதைச் செயல்தவிர்க்க முடியாது.
+Changing @	மாற்றுகிறது: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	ZIP-ஐ மட்டுமே மாற்ற முடியும். இதைப் பிரித்தெடுத்து, மீண்டும் சுருக்கவும்.
+This ZIP has a password. Unpack it, then pack it again.	இந்த ZIP-க்குக் கடவுச்சொல் உள்ளது. இதைப் பிரித்தெடுத்து, மீண்டும் சுருக்கவும்.
+One of these wasn't found in the archive, so nothing was changed.	இவற்றில் ஒன்று காப்பகத்தில் கிடைக்கவில்லை, எனவே எதுவும் மாற்றப்படவில்லை.
+The changed archive wasn't right, so the old one stays.	மாற்றிய காப்பகம் சரியாக இல்லை, எனவே பழையதே இருக்கும்.
+The archive stayed as it was.	காப்பகம் முன்பு இருந்தபடியே உள்ளது.
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	இடத்தை விடுவிக்கப் பிரித்தெடுத்ததால், இந்தக் காப்பகத்தின் சில பகுதிகள் ஏற்கெனவே வெளியே உள்ளன. மீதம் முழுவதையும் சேர்த்து மட்டுமே பிரித்தெடுக்க முடியும்.
+# file in it took the place of older ones. Undo brings those back.	இதில் # கோப்பு பழையவற்றின் இடத்தைப் பிடித்தது. செயல்தவிர்த்தால் அவை திரும்ப வரும்.
+# files in it took the place of older ones. Undo brings those back.	இதில் # கோப்புகள் பழையவற்றின் இடத்தைப் பிடித்தன. செயல்தவிர்த்தால் அவை திரும்ப வரும்.
+This archive can't be used up while it is unpacked: some of its files share a part of it.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் சில கோப்புகள் ஒரே பகுதியைப் பகிர்கின்றன.
+This archive can't be used up while it is unpacked: there are links in it.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதில் லிங்குகள் உள்ளன.
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: வழக்கமான பிரித்தெடுத்தலுக்கு மட்டுமே தெரிந்த முறையில் இது சுருக்கப்பட்டுள்ளது.
+This archive can't be used up while it is unpacked: two of its files have the same name.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் இரண்டு கோப்புகளுக்கு ஒரே பெயர் உள்ளது.
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் கோப்புகள் எங்கே உள்ளன என்று இது சொல்லவில்லை.
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதற்கு வேறோர் இடத்தில் இரண்டாவது பெயர் உள்ளது.
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: Windows இதை ஒரு சிறப்பு முறையில் வைத்துள்ளது.
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் டிரைவால் ஒரு கோப்பின் பகுதியைத் திரும்பத் தர முடியாது.
+Stopped. What is out is in @. Unpack the archive again to go on.	நிறுத்தப்பட்டது. வெளியே வந்தவை @-இல் உள்ளன. தொடர, காப்பகத்தை மீண்டும் பிரித்தெடுக்கவும்.
+Into a new window	புதிய சாளரத்திற்கு
+Close tab	தாவலை மூடு
+Close the others	மற்றவற்றை மூடு
+Only a folder can have a window of its own.	கோப்புறைக்கு மட்டுமே தனிச் சாளரம் இருக்க முடியும்.
+Filter	வடிகட்டு
+View	காட்சி
+Parts of it are out already. This unpacks the rest.	இதன் சில பகுதிகள் ஏற்கெனவே வெளியே உள்ளன. இது மீதத்தைப் பிரித்தெடுக்கும்.
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் பட்டியலில் இல்லாத ஒன்று இதில் உள்ளது.
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	இந்த ZIP-இல் அதன் பட்டியலில் இல்லாத ஒன்று உள்ளது, எனவே இதை மாற்ற முடியாது. இதைப் பிரித்தெடுத்து, மீண்டும் சுருக்கவும்.
+@ has changed since they were compared, so nothing was deleted. Look again first.	ஒப்பிட்ட பிறகு @ மாறியுள்ளது, எனவே எதுவும் நீக்கப்படவில்லை. முதலில் மீண்டும் பார்க்கவும்.
+Windows can't play this one. Open it to have its own program play it.	Windows-ஆல் இதை இயக்க முடியாது. இதன் சொந்த நிரலில் இயக்க, இதைத் திறக்கவும்.
+Play or pause	இயக்கு/இடைநிறுத்து
+Sound on or off	ஒலி ஆன்/ஆஃப்
+This archive can't be used up while it is unpacked: the note on it is about another one.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதிலுள்ள குறிப்பு வேறொரு காப்பகத்தைப் பற்றியது.
+This archive can't be used up while it is unpacked: one of its folders is a file too.	பிரித்தெடுக்கும்போதே இந்தக் காப்பகத்தை அழிக்க முடியாது: இதன் கோப்புறைகளில் ஒன்று கோப்பாகவும் உள்ளது.
+There is another @ in the new folder already.	புதிய கோப்புறையில் ஏற்கெனவே வேறொரு @ உள்ளது.
+Add a server or a cloud drive	சர்வர் அல்லது கிளவுடு டிரைவைச் சேர்
+Add	சேர்
+Address	முகவரி
+Call it	இதன் பெயர்
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// அல்லது ftps:// மற்றும் அதன் முகவரி. தேவைப்பட்டால் உங்களிடம் பெயர் கேட்கப்படும்.
+Your browser opens to sign in. The drive comes through rclone, a free program:	உள்நுழைய உங்கள் உலாவி திறக்கும். rclone என்ற இலவச நிரல் வழியாக டிரைவ் வரும்:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	அது இந்த PC-யில் இல்லையெனில், Windows-இன் சொந்த நிறுவி (winget) அதைக் கொண்டுவரும், சுமார் 25 MB.
+Who are you on this server?	இந்த சர்வரில் நீங்கள் யார்?
+Sign in	உள்நுழை
+FTP sends the password unprotected. With ftps:// it is safe.	FTP கடவுச்சொல்லைப் பாதுகாப்பின்றி அனுப்பும். ftps:// உடன் அது பாதுகாப்பாக இருக்கும்.
+Windows keeps the password for you.	Windows உங்களுக்காகக் கடவுச்சொல்லை வைத்திருக்கும்.
+The server doesn't take these.	சர்வர் இவற்றை ஏற்கவில்லை.
+The server wants to know who you are.	நீங்கள் யார் என்று சர்வர் அறிய விரும்புகிறது.
+The server wants a name and a password.	சர்வருக்கு ஒரு பெயரும் கடவுச்சொல்லும் தேவை.
+The server doesn't answer.	சர்வர் பதிலளிக்கவில்லை.
+There is no server @.	@ என்ற சர்வர் இல்லை.
+A server has no Recycle Bin. This can't be undone.	சர்வரில் மறுசுழற்சித் தொட்டி இல்லை. இதைச் செயல்தவிர்க்க முடியாது.
+This name can't be used on the server.	இந்தப் பெயரை சர்வரில் பயன்படுத்த முடியாது.
+Type your name on that server.	அந்த சர்வரில் உள்ள உங்கள் பெயரை உள்ளிடவும்.
+Type its address, like ftp://example.com	அதன் முகவரியை உள்ளிடவும், எ.கா. ftp://example.com
+Give it a name of letters and numbers.	எழுத்துகளும் எண்களும் கொண்ட பெயரைக் கொடுக்கவும்.
+This is a copy: what you change in it stays on this PC.	இது ஒரு நகல்: இதில் நீங்கள் மாற்றுவது இந்த PC-யிலேயே இருக்கும்.
+Copy it to a folder on this PC first.	முதலில் இதை இந்த PC-யில் உள்ள ஒரு கோப்புறைக்கு நகலெடுக்கவும்.
+Fetching # file	# கோப்பைக் கொண்டுவருகிறது
+Fetching # files	# கோப்புகளைக் கொண்டுவருகிறது
+Fetching @	கொண்டுவருகிறது: @
+Sending # file	# கோப்பை அனுப்புகிறது
+Sending # files	# கோப்புகளை அனுப்புகிறது
+Asking the server	சர்வரிடம் கேட்கிறது
+Adding the drive. Sign in in your browser	டிரைவைச் சேர்க்கிறது. உங்கள் உலாவியில் உள்நுழையவும்
+rclone wasn't installed. It can be had from rclone.org.	rclone நிறுவப்படவில்லை. அதை rclone.org-இல் பெறலாம்.
+Cloud drives come through rclone, and that isn't on this PC any more.	கிளவுடு டிரைவ்கள் rclone வழியாக வருகின்றன, ஆனால் அது இப்போது இந்த PC-யில் இல்லை.
+Send to another device…	வேறு சாதனத்திற்கு அனுப்பு…
+Get files from another device…	வேறு சாதனத்திலிருந்து கோப்புகளைப் பெறு…
+Send to another device	வேறு சாதனத்திற்கு அனுப்பு
+Get files from another device	வேறு சாதனத்திலிருந்து கோப்புகளைப் பெறு
+Read this with the other device's camera,	மற்ற சாதனத்தின் கேமராவால் இதை ஸ்கேன் செய்யவும்,
+or type the address in its browser.	அல்லது அதன் உலாவியில் முகவரியை உள்ளிடவும்.
+Both have to be on the same network.	இரண்டும் ஒரே நெட்வொர்க்கில் இருக்க வேண்டும்.
+Nobody was here yet.	இன்னும் யாரும் வரவில்லை.
+If Windows asks, let PixelR through.	Windows கேட்டால், PixelR-ஐ அனுமதிக்கவும்.
+Whoever has this address can take these files	இந்த முகவரி உள்ளவர்கள் இந்தக் கோப்புகளை எடுக்கலாம்,
+until you close this window.	நீங்கள் இந்தச் சாளரத்தை மூடும் வரை.
+Sent: @	அனுப்பியது: @
+Came: @	வந்தது: @
+Close	மூடு
+Files for you	உங்களுக்கான கோப்புகள்
+Send files to this PC	இந்த PC-க்குக் கோப்புகளை அனுப்பு
+Choose files	கோப்புகளைத் தேர்ந்தெடு
+Get all of them as a ZIP	அனைத்தையும் ZIP ஆகப் பெறு
+Sent	அனுப்பியது
+It didn't arrive	வந்து சேரவில்லை
+Show	காட்டு
+Only a part of it came.	அதன் ஒரு பகுதி மட்டுமே வந்தது.
+@ wasn't sent whole: #	@ முழுமையாக அனுப்பப்படவில்லை: #
+There is a drive called @ already. Give it another name.	@ என்ற டிரைவ் ஏற்கெனவே உள்ளது. வேறு பெயர் கொடுக்கவும்.
+The server says that every name is taken.	எல்லாப் பெயர்களும் ஏற்கெனவே எடுக்கப்பட்டுவிட்டன என்று சர்வர் சொல்கிறது.
+@ wasn't sent whole: it was changed meanwhile	@ முழுமையாக அனுப்பப்படவில்லை: இடையில் அது மாற்றப்பட்டது
+Task Manager is always ready	பணி நிர்வாகி எப்போதும் தயார்
+It waits out of sight, so it opens at once even when the PC is stuck.	அது பின்னணியில் காத்திருக்கும், எனவே PC சிக்கிக்கொண்டாலும் உடனே திறக்கும்.
+Jan	ஜன
+Feb	பிப்
+Mar	மார்
+Apr	ஏப்
+May	மே
+Jun	ஜூன்
+Jul	ஜூலை
+Aug	ஆக
+Sep	செப்
+Oct	அக்
+Nov	நவ
+Dec	டிச
+Get files with a code…	குறியீட்டால் கோப்புகள் பெறு…
+Send to someone far away…	தொலைவில் உள்ளவருக்கு அனுப்பு…
+Send to someone far away	தொலைவில் உள்ளவருக்கு அனுப்பு
+Get files with a code	குறியீட்டால் கோப்புகள் பெறு
+Get them	பெறு
+A code has 16 letters and numbers.	குறியீட்டில் 16 எழுத்துகளும் எண்களும் இருக்கும்.
+Whoever sends them has this code. They come into this folder:	அனுப்புபவரிடம் இந்தக் குறியீடு இருக்கும். கோப்புகள் இந்தக் கோப்புறைக்கு வரும்:
+They type this code in their PixelR, under Get files with a code.	அவர் PixelR-இல் “குறியீட்டால் கோப்புகள் பெறு” என்பதில் இதை இடுவார்.
+Copy the code	குறியீட்டை நகலெடு
+Hide	மறை
+Getting ready…	தயாராகிறது…
+Waiting for them	அவருக்காகக் காத்திருக்கிறது
+It begins	தொடங்குகிறது
+The line is gone. It goes on by itself.	இணைப்பு துண்டித்தது. தானாகவே மீண்டும் தொடரும்.
+They have everything.	அவருக்கு எல்லாம் கிடைத்துவிட்டது.
+straight to their PC	நேராக அவரது பிசிக்கு
+through a relay, so it is slower	ரிலே வழியாக, அதனால் மெதுவாக
+through a relay	ரிலே வழியாக
+the line is gone, it is tried again	இணைப்பு துண்டித்தது, மீண்டும் முயல்கிறது
+Keep PixelR open until they have it.	அவருக்கு எல்லாம் கிடைக்கும் வரை PixelR-ஐத் திறந்து வைக்கவும்.
+Whoever has the code can take these files.	குறியீடு உள்ள எவரும் இந்தக் கோப்புகளைப் பெறலாம்.
+Looking for the other PC	மற்ற பிசியைத் தேடுகிறது
+This PC isn't online.	இந்தப் பிசி ஆன்லைனில் இல்லை.
+Nobody offers files with this code now. Is PixelR still open there?	இந்தக் குறியீட்டில் இப்போது யாரும் கோப்புகள் தரவில்லை. அங்கே PixelR இன்னும் திறந்துள்ளதா?
+The line to the other PC broke.	மற்ற பிசியுடனான இணைப்பு துண்டித்தது.
+They stopped sending.	அவர் அனுப்புவதை நிறுத்திவிட்டார்.
+This code isn't right.	இந்தக் குறியீடு சரியில்லை.
+Too many are taking these files now. Try again later.	இப்போது பலர் இந்தக் கோப்புகளைப் பெறுகிறார்கள். பிறகு முயலவும்.
+The other PC sent something that isn't right.	மற்ற பிசி சரியில்லாத ஒன்றை அனுப்பியது.
+@ was changed meanwhile, so it can't be sent.	@ இதற்கிடையில் மாறிவிட்டது, அதனால் அனுப்ப முடியாது.
+These are too many files for one time. Pack them first.	ஒரே முறைக்கு இவை மிக அதிகக் கோப்புகள். முதலில் சுருக்கவும்.
+# file	# கோப்பு
+# files	# கோப்புகள்

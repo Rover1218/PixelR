@@ -1,0 +1,1681 @@
+// PixelR, https://github.com/Rover1218/PixelR
+// Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+// Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+//! Draws the explorer: tabs, the way to the folder, what can be done, and
+//! the files.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
+
+use super::away::Pace;
+use super::archive::{self, KINDS, Kind, LEVELS, Level, Plan, Progress};
+use super::compare::Mark;
+use super::eat;
+use super::convert::{self, FORMATS, Format, Into, SIDES};
+use super::folder::{By, ending};
+use super::kinds::Genre;
+use super::map;
+use super::query;
+use super::styles::Group;
+use super::tags::Tag;
+use super::peek::Peek;
+use super::view::{Asked, Cmd, Files, Panel, Place, ROW_H, TILE_H, TILE_W};
+use crate::layout::RectF;
+use crate::render::play::Playing;
+use crate::taskmgr::draw::{Icons, PICTURE, app_icon};
+use crate::taskmgr::words;
+use crate::ui::charts::sheet;
+use crate::ui::controls::{self, BLACK, BUTTON_H, Bar, Look, Pointer, R_CARD, R_CONTROL, button, card, chosen_bar, faint, hairline, ink, line_fill, is_light, scrollbar, segments, WHITE};
+use crate::ui::painter::{Align, Painter, TextStyle};
+
+/// Something in the explorer that can be clicked.
+#[derive(Clone, PartialEq, Debug)]
+pub enum FileHit {
+    Row(usize),
+    /// The empty room in a row, from where a box can be drawn. It lies over the
+    /// row, and for all else that is what is meant.
+    Beside(usize),
+    /// The box before a file: chooses it as well, or no longer.
+    Tick(usize),
+    TickAll,
+    /// Beside the rows.
+    Blank,
+    Crumb(Place),
+    Tab(usize),
+    Cmd(Cmd),
+    Sort(By),
+    Everywhere(bool),
+    Search,
+    /// The way here, beside the names in it.
+    Address,
+    Answer,
+    CancelAsk,
+    StopJob,
+    /// What goes on below the list: shows more of it, where there is more.
+    Job,
+    CloseMenu,
+    Scroll(Bar),
+    Kind(Kind),
+    Level(Level),
+    Split(Option<u64>),
+    Format(Format),
+    Side(Option<u32>),
+    /// What takes the room on this drive.
+    Fills(PathBuf),
+    /// The box for the password, or the one for the name.
+    Box(bool),
+    /// Opens or closes what lies below the search or the buttons.
+    Panel(Panel),
+    /// Beside what is in it, and beside the panel.
+    PanelRoom,
+    ClosePanel,
+    /// Writes this part into the search, or takes it out.
+    Only(&'static str, Option<&'static str>),
+    /// Which kind of cloud drive is to be added; none: a server.
+    Cloud(Option<usize>),
+    Group(Group),
+    Grid(bool),
+    StyleForAll,
+}
+
+pub type Hits = Vec<(RectF, FileHit)>;
+
+/// Packing, unpacking or copying that goes on.
+#[derive(Clone)]
+pub struct Job {
+    pub title: String,
+    pub progress: Arc<Progress>,
+    /// Files are copied: closing the window waits for them.
+    pub copies: bool,
+    pub since: std::time::Instant,
+}
+
+impl Job {
+    /// It takes long enough to be shown: most are done before one could read it.
+    fn is_slow(&self) -> bool {
+        self.since.elapsed() > std::time::Duration::from_millis(250)
+    }
+}
+
+/// What the window knows beside the explorer itself.
+pub struct Around<'a> {
+    pub icons: &'a Icons,
+    pub ptr: &'a Pointer,
+    pub focused: bool,
+    pub typed: &'a crate::ui::field::Field,
+    /// The address, while it is typed into.
+    pub address: Option<&'a crate::ui::field::Field>,
+    pub job: Option<&'a Job>,
+    pub trouble: Option<&'a str>,
+    pub menu: Option<(f32, f32)>,
+    /// These are waiting to be moved.
+    pub cut: &'a [PathBuf],
+    /// What a dragged file would be dropped on.
+    pub drop: Option<RectF>,
+    /// There is another pane beside this one.
+    pub two: bool,
+    /// The user's folders and the drives.
+    pub places: &'a [Shortcut],
+}
+
+const TAB_H: f32 = 32.0;
+const BAR_Y: f32 = 54.0;
+const CMD_Y: f32 = 96.0;
+const HEAD_Y: f32 = 136.0;
+pub const LIST_Y: f32 = 164.0;
+const FOOT_H: f32 = 34.0;
+/// The room for the boxes before the files.
+const TICK_W: f32 = 26.0;
+const TICK: f32 = 16.0;
+
+/// The box before a file.
+fn tick(p: &mut Painter, ptr: &Pointer, r: RectF, on: bool) {
+    controls::tick(p, r, on, ptr.look(around(r)));
+}
+
+/// Where a box can be hit: a little beside it too.
+fn around(r: RectF) -> RectF {
+    RectF { x: r.x - 6.0, y: r.y - 6.0, w: r.w + 12.0, h: r.h + 12.0 }
+}
+
+/// Whether a row shows its box: under the pointer, and on all once there are
+/// several, so it can be seen how to add one more.
+fn shows_tick(f: &Files, on: bool, look: Look) -> bool {
+    on || look != Look::Idle || f.tab().picked.len() > 1
+}
+
+/// How many pictures go beside each other.
+pub fn in_line(r: RectF) -> usize {
+    ((r.w / TILE_W) as usize).max(1)
+}
+
+/// Where the rows go.
+pub fn list_rect(c: RectF) -> RectF {
+    RectF { y: LIST_Y, h: (c.h - LIST_Y - FOOT_H).max(0.0), ..c }
+}
+
+/// A place's name: ours for those we named, and a folder's as it is.
+fn place_name(p: &mut Painter, place: &Place, title: &str, r: RectF, st: &TextStyle) {
+    let ours = *place == Place::Home || place.takes_long() || place.path().is_some_and(|p| p == std::path::Path::new(super::far::NETWORK));
+    if ours { p.text(title, r, st) } else { p.name(title, r, st) }
+}
+
+/// The same for a line of the sidebar, or a tile of Home.
+fn shortcut_name(p: &mut Painter, s: &Shortcut, r: RectF, st: &TextStyle) {
+    const OURS: [char; 7] = ['\u{E8FC}', '\u{E896}', '\u{E8A5}', '\u{E91B}', '\u{E8B2}', '\u{E8D6}', '\u{E968}'];
+    if OURS.contains(&s.glyph) { p.text(&s.name, r, st) } else { p.name(&s.name, r, st) }
+}
+
+fn glyph_button(p: &mut Painter, ptr: &Pointer, r: RectF, glyph: char, works: bool) {
+    p.round_rect(r, R_CONTROL, line_fill(false, if works { ptr.look(r) } else { Look::Idle }));
+    p.icon(glyph, r, 14.0, if works { ink() } else { faint(0x50) });
+}
+
+/// The menu for what is chosen.
+pub fn offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
+    if f.on_server().is_some() {
+        let n = f.tab().picked.len();
+        let mut all = vec![];
+        if n == 0 {
+            return vec![(Cmd::NewFolder, "New folder"), (Cmd::Paste, "Paste"), (Cmd::Refresh, "Refresh"), (Cmd::SelectAll, "Select all"), (Cmd::CopyPath, "Copy path")];
+        }
+        all.push((Cmd::Open, "Open"));
+        all.push((Cmd::Copy, "Copy"));
+        all.extend(two.then_some((Cmd::CopyOver, "Copy to the other pane")));
+        all.extend((n == 1).then_some((Cmd::Rename, "Rename")));
+        all.extend([(Cmd::CopyPath, "Copy path"), (Cmd::Delete, "Delete")]);
+        return all;
+    }
+    let chosen = f.chosen();
+    let archive = matches!(&chosen[..], [one] if archive::has_files_inside(one));
+    let mut all = Vec::new();
+    if let Place::Far(_) = f.tab().place {
+        let put = f.tab().place.target().is_some();
+        if f.tab().picked.is_empty() {
+            all.extend(put.then_some([(Cmd::NewFolder, "New folder"), (Cmd::Paste, "Paste")]).into_iter().flatten());
+            all.extend([(Cmd::Refresh, "Refresh"), (Cmd::SelectAll, "Select all"), (Cmd::TwoPanes, "Two panes")]);
+        } else {
+            all.push((Cmd::Open, "Open"));
+            if put {
+                all.push((Cmd::Copy, "Copy"));
+                all.extend(two.then_some((Cmd::CopyOver, "Copy to the other pane")));
+                all.push((Cmd::Delete, "Delete"));
+            }
+            all.push((Cmd::More, "More options…"));
+        }
+        return all;
+    }
+    if let Place::Inside { .. } = f.tab().place {
+        let none = f.tab().picked.is_empty();
+        all.push((Cmd::Unpack, if none { "Unpack all of it" } else { "Unpack this" }));
+        if f.open_zip().is_some() {
+            all.push(if none { (Cmd::Paste, "Paste") } else { (Cmd::Recycle, "Delete from the archive") });
+            all.push((Cmd::Undo, "Undo"));
+        }
+    } else if f.tab().place.takes_long() && chosen.is_empty() {
+        all.extend([(Cmd::Refresh, "Look again"), (Cmd::Up, "Show the folder")]);
+    } else if chosen.is_empty() {
+        all.extend([(Cmd::NewFolder, "New folder"), (Cmd::NewFile, "New file"), (Cmd::Paste, "Paste"), (Cmd::Undo, "Undo")]);
+        all.extend(f.can_redo().then_some((Cmd::Redo, "Redo")));
+        all.extend([(Cmd::SelectAll, "Select all"), (Cmd::Grid, if f.is_grid() { "As a list" } else { "As pictures" }), (Cmd::Preview, "Preview"), (Cmd::Sizes, if f.sized { "Without folder sizes" } else { "Folder sizes" }), (Cmd::TwoPanes, "Two panes"), (Cmd::Compare, if f.marks.is_some() { "Stop comparing" } else { "Compare two folders" })]);
+        all.push((Cmd::Hidden, if f.hidden { "Hide hidden files" } else { "Show hidden files" }));
+        if let Some(dir) = f.tab().place.folder() {
+            all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
+            all.extend(super::same::may_look(dir).then_some((Cmd::Doubles, "Find duplicates")));
+            all.extend([(Cmd::Share, "Get files from another device…"), (Cmd::GetAway, "Get files with a code…")]);
+            all.push((Cmd::More, "More options…"));
+        }
+    } else {
+        all.push((Cmd::Open, "Open"));
+        if archive {
+            all.push((Cmd::Unpack, "Unpack here"));
+            all.extend(chosen.first().is_some_and(|c| eat::may_try(c)).then_some((Cmd::UnpackFree, "Unpack and free its room…")));
+        }
+        all.extend([(Cmd::Cut, "Cut"), (Cmd::Copy, "Copy"), (Cmd::Pack(Kind::Zip), "Pack as ZIP"), (Cmd::Pack(Kind::SevenZ), "Pack as 7z"), (Cmd::PackWith, "Pack…")]);
+        if two {
+            all.extend([(Cmd::CopyOver, "Copy to the other pane"), (Cmd::MoveOver, "Move to the other pane")]);
+        }
+        all.push((Cmd::Rename, if chosen.len() > 1 { "Rename all…" } else { "Rename" }));
+        if chosen.iter().all(|c| convert::is_picture(c)) {
+            all.push((Cmd::Convert, "Convert…"));
+        }
+        if chosen.len() == 1 {
+            all.push((Cmd::WhoHolds, "What is using it?"));
+        }
+        if let Some(dir) = f.meant_folder() {
+            all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(&dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
+            all.extend(super::same::may_look(&dir).then_some((Cmd::Doubles, "Find duplicates")));
+        }
+        all.extend([(Cmd::Share, "Send to another device…"), (Cmd::SendAway, "Send to someone far away…"), (Cmd::CopyPath, "Copy path"), (Cmd::Recycle, "Delete"), (Cmd::More, "More options…")]);
+    }
+    all
+}
+
+/// The key under which a file's icon is kept: programs have one of their own,
+/// the rest shares one for each kind.
+pub fn icon_key(path: Option<PathBuf>, name: &str, is_dir: bool) -> String {
+    let end = ending(name).to_lowercase();
+    match (is_dir, end.as_str(), path) {
+        (true, ..) => "*folder".into(),
+        (_, "exe" | "lnk" | "ico" | "url", Some(path)) => path.display().to_string(),
+        _ => format!("*.{end}"),
+    }
+}
+
+/// The columns: name first, then as many as fit. `scattered`: the rows lie in
+/// many folders.
+fn columns(w: f32, scattered: bool, downloads: bool) -> Vec<(Option<By>, &'static str, f32)> {
+    if scattered {
+        let rest: &[(Option<By>, &str, f32)] = if w > 640.0 { &[(Some(By::Recent), "Changed", 140.0), (Some(By::Size), "Size", 90.0)] } else if w > 440.0 { &[(Some(By::Size), "Size", 90.0)] } else { &[] };
+        let left = w - rest.iter().map(|c| c.2).sum::<f32>();
+        return [(Some(By::Best), "Name", left * 0.46), (None, "In", left * 0.54)].into_iter().chain(rest.iter().copied()).collect();
+    }
+    let mut left = w - 220.0;
+    let rest: Vec<_> = [if downloads { (Some(By::Recent), "Added", 140.0) } else { (Some(By::Modified), "Modified", 140.0) }, (Some(By::Size), "Size", 90.0), (Some(By::Kind), "Kind", 100.0)]
+        .into_iter()
+        .take_while(|c| {
+            left -= c.2;
+            left >= 0.0
+        })
+        .collect();
+    let name = w - rest.iter().map(|c| c.2).sum::<f32>();
+    [(Some(By::Name), "Name", name)].into_iter().chain(rest).collect()
+}
+
+pub fn draw(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    draw_tabs(f, p, c, a, hits);
+    draw_way(f, p, c, a, hits);
+    draw_commands(f, p, c, a, hits);
+    let area = list_rect(c);
+    hits.push((area, FileHit::Blank));
+    if f.is_home() {
+        draw_home(f, p, home_rect(c), a, hits);
+    } else {
+        draw_rows(f, p, area, a, hits);
+    }
+    if let Some(b) = f.band() {
+        p.push_clip(area);
+        let b = RectF { x: area.x + b.x, y: area.y + b.y - f.tab().scroll, ..b };
+        p.round_rect(b, 2.0, p.theme.accent.at(0x24));
+        p.round_rect_stroke(b, 2.0, 1.0, p.theme.accent.at(0xC0));
+        p.pop_clip();
+    }
+    draw_foot(f, p, RectF { y: c.h - FOOT_H, h: FOOT_H, ..c }, a, hits);
+    if let Some(r) = a.drop {
+        // Here they would go.
+        p.round_rect(r, R_CARD, p.theme.accent.at(if r.h > TILE_H { 0x12 } else { 0x38 }));
+        p.round_rect_stroke(r.inset(1.0), R_CARD, 2.0, p.theme.accent);
+    }
+    if let Some(panel) = f.panel {
+        draw_panel(f, panel, p, c, a, hits);
+    }
+    if let Some(at) = a.menu {
+        draw_menu(f, p, c, at, a, hits);
+    }
+    if f.ask.is_some() {
+        draw_ask(f, p, c, a, hits);
+    }
+}
+
+fn draw_tabs(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    let w = ((c.w - 44.0) / f.tabs.len() as f32).min(190.0);
+    for (i, t) in f.tabs.iter().enumerate() {
+        let r = RectF { x: c.x + i as f32 * w, y: 14.0, w: w - 4.0, h: TAB_H };
+        let on = i == f.at;
+        p.round_rect(r, R_CONTROL, line_fill(on, a.ptr.look(r)));
+        hits.push((r, FileHit::Tab(i)));
+        let st = TextStyle { size: 12.5, weight: if on { 600 } else { 400 }, color: if on { ink() } else { faint(0xC0) }, ..TextStyle::default() };
+        app_icon(p, a.icons, Some("*folder"), RectF { x: r.x + 9.0, y: r.y + 8.0, w: 16.0, h: 16.0 });
+        place_name(p, &t.place, &t.place.title(), RectF { x: r.x + 31.0, w: r.w - 58.0, ..r }, &st);
+        if on && f.tabs.len() > 1 {
+            let x = RectF { x: r.right() - 26.0, y: r.y + 5.0, w: 22.0, h: 22.0 };
+            glyph_button(p, a.ptr, x, '\u{E711}', true);
+            hits.push((x, FileHit::Cmd(Cmd::CloseTab)));
+        }
+    }
+    let add = RectF { x: c.x + f.tabs.len() as f32 * w + 2.0, y: 14.0, w: 32.0, h: TAB_H };
+    glyph_button(p, a.ptr, add, '\u{E710}', true);
+    hits.push((add, FileHit::Cmd(Cmd::NewTab)));
+}
+
+/// Back, forward, up, the way here, and the search.
+fn draw_way(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    let mut x = c.x;
+    for (glyph, cmd) in [('\u{E72B}', Cmd::Back), ('\u{E72A}', Cmd::Forward), ('\u{E74A}', Cmd::Up), ('\u{E72C}', Cmd::Refresh)] {
+        let r = RectF { x, y: BAR_Y, w: 32.0, h: 34.0 };
+        glyph_button(p, a.ptr, r, glyph, true);
+        hits.push((r, FileHit::Cmd(cmd)));
+        x += 34.0;
+    }
+    let search_w = (c.w * 0.34).min(260.0);
+    let way = RectF { x: x + 4.0, y: BAR_Y, w: (c.right() - search_w - 8.0 - x - 4.0).max(60.0), h: 34.0 };
+    p.round_rect(way, R_CONTROL, faint(0x0B));
+    p.round_rect_stroke(way, R_CONTROL, 1.0, faint(0x12));
+    if let Some(typed) = a.address {
+        p.round_rect(RectF { x: way.x + 1.0, y: way.bottom() - 2.0, w: way.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+        typed.draw(p, RectF { x: way.x + 10.0, w: way.w - 20.0, ..way }, "", true);
+        hits.push((way, FileHit::Address));
+        return draw_search(p, c, search_w, f, a, hits);
+    }
+    // Beside the names it can be typed into.
+    hits.push((way, FileHit::Address));
+    // The end of the way matters most: the beginning is left out first.
+    let crumbs = f.tab().place.crumbs();
+    let st = |last: bool| TextStyle { size: 13.0, weight: if last { 600 } else { 400 }, color: if last { ink() } else { faint(0xC0) }, ..TextStyle::default() };
+    let widths: Vec<f32> = crumbs.iter().enumerate().map(|(i, (t, _))| p.text_width(t, &st(i + 1 == crumbs.len())).max(p.name_width(t, &st(i + 1 == crumbs.len()))).ceil() + 26.0).collect();
+    let mut first = crumbs.len() - 1;
+    let mut used = widths[first].min(way.w - 12.0);
+    while first > 0 && used + widths[first - 1] <= way.w - 12.0 {
+        first -= 1;
+        used += widths[first];
+    }
+    let mut x = way.x + 4.0;
+    for i in first..crumbs.len() {
+        let r = RectF { x, y: way.y + 3.0, w: widths[i].min(way.right() - x - 4.0), h: way.h - 6.0 };
+        p.round_rect(RectF { w: r.w - 12.0, ..r }, R_CONTROL, line_fill(false, a.ptr.look(RectF { w: r.w - 12.0, ..r })));
+        place_name(p, &crumbs[i].1, &crumbs[i].0, RectF { x: r.x + 6.0, w: r.w - 20.0, ..r }, &st(i + 1 == crumbs.len()));
+        if i + 1 < crumbs.len() {
+            p.icon('\u{E76C}', RectF { x: r.right() - 13.0, w: 10.0, ..r }, 8.0, faint(0x90));
+        }
+        hits.push((RectF { w: r.w - 12.0, ..r }, FileHit::Crumb(crumbs[i].1.clone())));
+        x += r.w;
+    }
+    draw_search(p, c, search_w, f, a, hits);
+}
+
+fn draw_search(p: &mut Painter, c: RectF, search_w: f32, f: &Files, a: &Around, hits: &mut Hits) {
+    let s = RectF { x: c.right() - search_w, y: BAR_Y, w: search_w, h: 34.0 };
+    p.round_rect(s, R_CONTROL, faint(if a.focused { 0x08 } else { 0x0F }));
+    p.round_rect_stroke(s, R_CONTROL, 1.0, faint(0x14));
+    if a.focused && f.ask.is_none() {
+        p.round_rect(RectF { x: s.x + 1.0, y: s.bottom() - 2.0, w: s.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+    }
+    p.icon('\u{E721}', RectF { x: s.x + 6.0, w: 24.0, ..s }, 13.0, faint(0xA8));
+    a.typed.draw(p, RectF { x: s.x + 34.0, w: s.w - 74.0, ..s }, "Search", a.focused && f.ask.is_none());
+    hits.push((s, FileHit::Search));
+    // What a file has to be, beside its name.
+    let more = RectF { x: s.right() - 34.0, y: s.y + 3.0, w: 31.0, h: s.h - 6.0 };
+    let asks = [query::TYPE, query::SIZE, query::DATE, query::TAG].iter().any(|k| query::value(&f.typed, k).is_some());
+    p.round_rect(more, R_CONTROL, line_fill(f.panel == Some(Panel::Sieve), a.ptr.look(more)));
+    p.icon('\u{E71C}', more, 13.0, if asks { p.theme.accent } else { faint(0xC0) });
+    hits.push((more, FileHit::Panel(Panel::Sieve)));
+}
+
+/// The colour a file was given.
+pub fn tag_colour(t: Tag) -> crate::config::Rgba {
+    use crate::config::Rgba;
+    match t {
+        Tag::Red => Rgba(0xE5, 0x48, 0x4D, 0xFF),
+        Tag::Orange => Rgba(0xF0, 0x8C, 0x2E, 0xFF),
+        Tag::Yellow => Rgba(0xE3, 0xB9, 0x1F, 0xFF),
+        Tag::Green => Rgba(0x3F, 0xA9, 0x5C, 0xFF),
+        Tag::Blue => Rgba(0x3B, 0x82, 0xE0, 0xFF),
+        Tag::Purple => Rgba(0x95, 0x5F, 0xD6, 0xFF),
+    }
+}
+
+/// What the panel below the search offers: a part of the search, and its
+/// values as they are typed, with their words.
+const SIEVE: [(&str, &str, &[(&str, &str)]); 3] = [
+    ("Kind", query::TYPE, &[("folders", "Folders"), ("pictures", "Pictures"), ("videos", "Videos"), ("music", "Music"), ("documents", "Documents"), ("archives", "Archives"), ("programs", "Programs")]),
+    ("Size", query::SIZE, &[("empty", "Empty"), ("<1mb", "Under 1 MB"), (">10mb", "Over 10 MB"), (">100mb", "Over 100 MB"), (">1gb", "Over 1 GB")]),
+    ("Changed", query::DATE, &[("today", "Today"), ("yesterday", "Yesterday"), ("week", "Last 7 days"), ("month", "Last 30 days"), ("year", "This year"), ("old", "Over a year ago")]),
+];
+
+const PANEL_W: f32 = 420.0;
+const CHIP_H: f32 = 28.0;
+
+/// Small buttons in lines, each with whether it is on. Answers with where the
+/// next thing below them goes.
+fn chips(p: &mut Painter, a: &Around, at: RectF, all: &[(&str, bool, FileHit)], hits: &mut Hits) -> f32 {
+    let st = TextStyle { size: 12.5, align: Align::Center, ..TextStyle::default() };
+    let (mut x, mut y) = (at.x, at.y);
+    for (words, on, hit) in all {
+        let w = p.text_width(words, &st).ceil() + 22.0;
+        if x + w > at.right() && x > at.x {
+            (x, y) = (at.x, y + CHIP_H + 6.0);
+        }
+        let r = RectF { x, y, w, h: CHIP_H };
+        p.round_rect(r, CHIP_H / 2.0, if *on { p.theme.accent.at(0x38) } else { line_fill(false, a.ptr.look(r)) });
+        p.round_rect_stroke(r, CHIP_H / 2.0, 1.0, if *on { p.theme.accent } else { faint(0x28) });
+        p.text(words, r, &TextStyle { color: if *on { ink() } else { faint(0xD0) }, ..st });
+        hits.push((r, hit.clone()));
+        x += w + 6.0;
+    }
+    y + CHIP_H
+}
+
+/// What lies open below the search or the buttons, over everything else.
+fn draw_panel(f: &Files, panel: Panel, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    let (h, top): (f32, f32) = match panel {
+        Panel::Sieve => (386.0, BAR_Y + 38.0),
+        Panel::Style => (190.0, CMD_Y + BUTTON_H + 6.0),
+    };
+    let w = PANEL_W.min(c.w - 8.0);
+    let r = RectF { x: c.right() - w, y: top, w, h: h.min(c.h - top - 8.0) };
+    // A click beside it closes it, and does nothing else.
+    hits.push((RectF { x: 0.0, y: 0.0, w: c.right() + 2000.0, h: c.h }, FileHit::ClosePanel));
+    hits.push((r, FileHit::PanelRoom));
+    p.over();
+    sheet(p, r, R_CARD);
+    let inner = r.inset(16.0);
+    let title = |p: &mut Painter, words: &str, y: f32| p.text(words, RectF { y, h: 20.0, ..inner }, &TextStyle { size: 12.0, weight: 600, color: faint(0xA8), ..TextStyle::default() });
+    let mut y = inner.y - 4.0;
+    p.push_clip(r);
+    match panel {
+        Panel::Sieve => {
+            for (words, key, all) in SIEVE {
+                title(p, words, y);
+                let now = query::value(&f.typed, key);
+                let line: Vec<_> = all.iter().map(|(value, words)| (*words, now == Some(value), FileHit::Only(key, (now != Some(value)).then_some(*value)))).collect();
+                y = chips(p, a, RectF { y: y + 22.0, ..inner }, &line, hits) + 10.0;
+            }
+            title(p, "Colour", y);
+            let now = query::value(&f.typed, query::TAG);
+            dots(p, a, inner.x, y + 22.0, now.and_then(Tag::named), |t| FileHit::Only(query::TAG, (now != Some(t.key())).then_some(t.key())), hits);
+            y += 60.0;
+            p.text("It can be typed too: size:>50mb, date:2026-12, type:pdf", RectF { y, h: 18.0, ..inner }, &TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() });
+        }
+        Panel::Style => {
+            let style = f.style();
+            title(p, "Show as", y);
+            y = chips(p, a, RectF { y: y + 22.0, ..inner }, &[("List", !style.grid, FileHit::Grid(false)), ("Pictures", style.grid, FileHit::Grid(true))], hits) + 10.0;
+            title(p, "In groups by", y);
+            let line: Vec<_> = Group::ALL.iter().map(|(g, words)| (*words, style.group == *g, FileHit::Group(*g))).collect();
+            y = chips(p, a, RectF { y: y + 22.0, ..inner }, &line, hits) + 12.0;
+            let b = button(p, a.ptr, inner.right(), y + BUTTON_H / 2.0, "Use for all folders", false);
+            hits.push((b, FileHit::StyleForAll));
+            p.text("Each folder keeps its own.", RectF { y, h: BUTTON_H, w: (b.x - inner.x - 8.0).max(0.0), ..inner }, &TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() });
+        }
+    }
+    p.pop_clip();
+}
+
+const DOT: f32 = 16.0;
+const DOT_ROOM: f32 = 30.0;
+
+/// The colours in a line, with a ring around the one that is on.
+fn dots(p: &mut Painter, a: &Around, x: f32, y: f32, on: Option<Tag>, hit: impl Fn(Tag) -> FileHit, hits: &mut Hits) {
+    for (i, t) in Tag::ALL.into_iter().enumerate() {
+        let r = RectF { x: x + i as f32 * DOT_ROOM, y, w: DOT_ROOM, h: DOT_ROOM };
+        let dot = RectF { x: r.x + (DOT_ROOM - DOT) / 2.0, y: r.y + (DOT_ROOM - DOT) / 2.0, w: DOT, h: DOT };
+        if on == Some(t) || a.ptr.look(r) != Look::Idle {
+            p.round_rect_stroke(dot.inset(-3.5), DOT, 1.5, if on == Some(t) { ink() } else { faint(0x60) });
+        }
+        p.round_rect(dot, DOT / 2.0, tag_colour(t));
+        hits.push((r, hit(t)));
+    }
+}
+
+fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    let chosen = f.chosen();
+    let any = !chosen.is_empty();
+    let here = f.tab().place.target().is_some();
+    let far = !f.chosen_far().is_empty() && here;
+    let in_zip = f.open_zip().is_some();
+    let there = f.on_server().is_some();
+    let some = there && !f.tab().picked.is_empty();
+    let archive = matches!(f.tab().place, Place::Inside { .. }) || matches!(&chosen[..], [one] if archive::is_archive(one));
+    let mut all = vec![
+        ('\u{E8F4}', "New", Cmd::NewFolder, here || there),
+        ('\u{E7C3}', "", Cmd::NewFile, here && f.tab().place.folder().is_some()),
+        ('\u{E8C6}', "", Cmd::Cut, any),
+        ('\u{E8C8}', "", Cmd::Copy, any || far || some),
+        ('\u{E77F}', "", Cmd::Paste, here || in_zip || there),
+        ('\u{E8AC}', "", Cmd::Rename, any || (there && f.tab().picked.len() == 1)),
+        ('\u{E74D}', "", Cmd::Recycle, any || far || some || (in_zip && !f.tab().picked.is_empty())),
+        ('\u{E7B8}', "Zip", Cmd::Pack(Kind::Zip), any),
+        // What isn't chosen yet is asked for.
+        ('\u{E724}', "Send", Cmd::SendAway, any || (!there && !in_zip && !far)),
+    ];
+    if archive {
+        all.push(('\u{E8B7}', "Unzip", Cmd::Unpack, true));
+    }
+    let st = TextStyle { size: 13.0, ..TextStyle::default() };
+    let mut x = c.x;
+    for (glyph, label, cmd, works) in all {
+        let w = if label.is_empty() { 34.0 } else { 34.0 + p.text_width(label, &st).ceil() + 10.0 };
+        let r = RectF { x, y: CMD_Y, w, h: BUTTON_H };
+        p.round_rect(r, R_CONTROL, line_fill(false, if works { a.ptr.look(r) } else { Look::Idle }));
+        let colour = if works { ink() } else { faint(0x50) };
+        p.icon(glyph, RectF { w: 34.0, ..r }, 15.0, if works && matches!(cmd, Cmd::Unpack | Cmd::Pack(_) | Cmd::SendAway) { p.theme.accent } else { colour });
+        p.text(label, RectF { x: r.x + 32.0, w: (w - 34.0).max(0.0), ..r }, &TextStyle { color: colour, ..st });
+        if works {
+            hits.push((r, FileHit::Cmd(cmd)));
+        }
+        x += w + 2.0;
+    }
+    // At the right: how it is shown, or where is searched.
+    if f.typed.trim().is_empty() {
+        let mut right = c.right();
+        let shows = FileHit::Panel(Panel::Style);
+        let all = [('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), false), ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview), ('\u{F168}', shows, f.panel == Some(Panel::Style)), ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid()), ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized), ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false)];
+        for (glyph, hit, on) in all {
+            let r = RectF { x: right - 32.0, y: CMD_Y, w: 32.0, h: BUTTON_H };
+            if r.x < x + 4.0 {
+                break;
+            }
+            p.round_rect(r, R_CONTROL, line_fill(on, a.ptr.look(r)));
+            p.icon(glyph, r, 15.0, if on { p.theme.accent } else { ink() });
+            hits.push((r, hit));
+            right -= 34.0;
+        }
+    } else {
+        let at = segments(p, a.ptr, c.right(), CMD_Y + BUTTON_H / 2.0, &["This folder", "All drives"], usize::from(f.everywhere));
+        hits.extend(at.into_iter().zip([false, true]).map(|(r, all)| (r, FileHit::Everywhere(all))));
+    }
+}
+
+/// A tile of the Home page, and the room between two.
+const FOLDER_TILE: (f32, f32) = (176.0, 60.0);
+const DRIVE_TILE: (f32, f32) = (250.0, 100.0);
+const TILE_GAP: f32 = 10.0;
+const SECTION_H: f32 = 34.0;
+
+/// Where Home's tiles go in `w`, and how high they are together.
+fn home_places(w: f32, all: &[Shortcut]) -> (Vec<RectF>, f32) {
+    let mut places = vec![RectF::default(); all.len()];
+    let mut y = 0.0;
+    for (drives, (least, h)) in [(false, FOLDER_TILE), (true, DRIVE_TILE)] {
+        let these: Vec<usize> = (0..all.len()).filter(|i| all[*i].drive.is_some() == drives).collect();
+        if these.is_empty() {
+            continue;
+        }
+        y += SECTION_H;
+        let columns = (((w + TILE_GAP) / (least + TILE_GAP)) as usize).max(1);
+        let tile = (w + TILE_GAP) / columns as f32 - TILE_GAP;
+        for (n, i) in these.iter().enumerate() {
+            places[*i] = RectF { x: (n % columns) as f32 * (tile + TILE_GAP), y: y + (n / columns) as f32 * (h + TILE_GAP), w: tile, h };
+        }
+        y += these.len().div_ceil(columns) as f32 * (h + TILE_GAP) + 6.0;
+    }
+    (places, y)
+}
+
+pub fn home_h(w: f32, all: &[Shortcut]) -> f32 {
+    home_places(w, all).1
+}
+
+/// Where Home's tiles are seen: there are no columns above them.
+pub fn home_rect(c: RectF) -> RectF {
+    RectF { y: HEAD_Y, h: (c.h - HEAD_Y - FOOT_H).max(0.0), ..list_rect(c) }
+}
+
+/// The user's folders and all drives, one click away.
+fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
+    let (places, all) = home_places(area.w, a.places);
+    let scroll = f.tab().scroll;
+    p.push_clip(area);
+    for (drives, title) in [(false, "Folders"), (true, "Drives")] {
+        if let Some(first) = a.places.iter().zip(&places).find(|(s, _)| s.drive.is_some() == drives).map(|(_, r)| r.y) {
+            p.text(title, RectF { y: area.y + first - SECTION_H - scroll, h: SECTION_H - 6.0, ..area }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        }
+    }
+    // Right of the first title.
+    let add = TextStyle { size: 12.5, color: p.theme.accent, align: Align::Center, ..TextStyle::default() };
+    let w = p.text_width("Add a server or a cloud drive", &add).ceil() + 18.0;
+    let b = RectF { x: area.right() - w - 8.0, y: area.y - scroll, w, h: 26.0 };
+    p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
+    p.text("Add a server or a cloud drive", b, &add);
+    hits.push((b.clipped(area), FileHit::Cmd(Cmd::Connect)));
+    // Beside it, where there is room for them.
+    let mut left = b.x;
+    for (words, cmd) in [("Get files with a code…", Cmd::GetAway), ("Send to someone far away…", Cmd::SendAway)] {
+        let w = p.text_width(words, &add).ceil() + 18.0;
+        let b = RectF { x: left - w - 6.0, w, ..b };
+        if b.x < area.x + 100.0 {
+            break;
+        }
+        p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
+        p.text(words, b, &add);
+        hits.push((b.clipped(area), FileHit::Cmd(cmd)));
+        left = b.x;
+    }
+    let mut fills = Vec::new();
+    for (s, at) in a.places.iter().zip(&places) {
+        let r = RectF { x: area.x + at.x, y: area.y + at.y - scroll, ..*at };
+        if r.bottom() < area.y || r.y > area.bottom() {
+            continue;
+        }
+        card(p, r);
+        p.round_rect(r, R_CARD, line_fill(false, a.ptr.look(r)));
+        let icon = RectF { x: r.x + 14.0, w: 32.0, h: 32.0, y: r.y + if s.drive.is_some() { 11.0 } else { (r.h - 32.0) / 2.0 } };
+        place_icon(p, a.icons, s, icon, p.theme.accent);
+        let words = RectF { x: r.x + 58.0, w: r.w - 72.0, ..r };
+        let name = TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() };
+        match &s.drive {
+            None => shortcut_name(p, s, words, &name),
+            Some(d) => {
+                let small = TextStyle { size: 12.0, color: faint(0xB0), ..TextStyle::default() };
+                let right = TextStyle { align: Align::Right, ..small };
+                p.name(&format!("{} ({})", d.label, s.name), RectF { y: r.y + 9.0, h: 19.0, w: words.w - 42.0, ..words }, &name);
+                p.text(&words::percent((d.full() * 100.0).round()), RectF { y: r.y + 9.0, h: 19.0, ..words }, &TextStyle { size: 13.0, weight: 600, ..right });
+                p.text(&format!("{}{}", words::size(d.all), if d.system.is_empty() { String::new() } else { format!("  ·  {}", d.system) }), RectF { y: r.y + 27.0, h: 17.0, ..words }, &small);
+                let ask = TextStyle { size: 12.0, color: p.theme.accent, align: Align::Center, ..TextStyle::default() };
+                let w = p.text_width("What fills it?", &ask).ceil() + 14.0;
+                let b = RectF { x: words.right() + 7.0 - w, y: r.y + 26.0, w, h: 20.0 };
+                p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
+                p.text("What fills it?", b, &ask);
+                fills.push((b.clipped(area), FileHit::Fills(s.path.clone())));
+                let whole = RectF { x: r.x + 14.0, w: r.w - 28.0, ..r };
+                draw_full(p, RectF { y: r.y + 54.0, h: 8.0, ..whole }, d.full());
+                p.text(&format!("{} used", words::size(d.used())), RectF { y: r.y + 69.0, h: 18.0, ..whole }, &small);
+                p.text(&format!("{} free", words::size(d.free)), RectF { y: r.y + 69.0, h: 18.0, ..whole }, &TextStyle { weight: 600, color: ink(), ..right });
+            }
+        }
+        hits.push((r.clipped(area), FileHit::Crumb(Place::of(s.path.clone(), &s.name))));
+        // Over the tile it is on.
+        hits.append(&mut fills);
+    }
+    p.pop_clip();
+    hits.extend(scrollbar(p, a.ptr, area, scroll, all).map(|(r, bar)| (r, FileHit::Scroll(bar))));
+}
+
+/// The icon Windows itself has for a folder or drive; ours until it is there.
+fn place_icon(p: &mut Painter, icons: &Icons, s: &Shortcut, r: RectF, colour: crate::config::Rgba) {
+    match icons.get(&s.path.display().to_string()) {
+        Some(bmp) => p.image(&bmp, r),
+        None => p.icon(s.glyph, r, r.h * 0.75, colour),
+    }
+}
+
+/// How full a drive is; red when there is hardly any room.
+fn draw_full(p: &mut Painter, bar: RectF, full: f32) {
+    p.round_rect(bar, bar.h / 2.0, faint(0x20));
+    p.round_rect(RectF { w: bar.w * full.clamp(0.02, 1.0), ..bar }, bar.h / 2.0, if full > 0.9 { crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF) } else { p.theme.accent });
+}
+
+/// The colour of a kind of file in the map: hues that also those tell apart who
+/// see red and green alike, as far as that goes with seven; names and the tip
+/// say the rest.
+fn genre_colour(g: Genre) -> crate::config::Rgba {
+    use crate::config::Rgba;
+    let (dark, light) = match g {
+        Genre::Picture => (Rgba(0x33, 0x8C, 0xED, 0xFF), Rgba(0x25, 0x7D, 0xE0, 0xFF)),
+        Genre::Video => (Rgba(0xE7, 0x66, 0x24, 0xFF), Rgba(0xF4, 0x72, 0x30, 0xFF)),
+        Genre::Music => (Rgba(0x00, 0xA8, 0x88, 0xFF), Rgba(0x00, 0xB8, 0x94, 0xFF)),
+        Genre::Document => (Rgba(0xD2, 0x8E, 0x05, 0xFF), Rgba(0xF2, 0xA6, 0x00, 0xFF)),
+        Genre::Archive => (Rgba(0xE2, 0x4D, 0x8B, 0xFF), Rgba(0xEE, 0x7F, 0xAC, 0xFF)),
+        Genre::Program => (Rgba(0x98, 0x87, 0xEF, 0xFF), Rgba(0x6A, 0x4C, 0xE2, 0xFF)),
+        Genre::Folder | Genre::Other => (Rgba(0x8C, 0x8C, 0x8C, 0xFF), Rgba(0x8C, 0x8C, 0x8C, 0xFF)),
+    };
+    if is_light() { light } else { dark }
+}
+
+/// The map: each file and folder as large as what is in it.
+fn draw_map(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
+    let list = &f.tab().list;
+    // What the colours mean, above it: pointed at, only that kind is lit.
+    let st = TextStyle { size: 12.0, color: faint(0xD0), ..TextStyle::default() };
+    let (mut x, mut lit) = (area.x, None);
+    for g in Genre::ALL.into_iter().filter(|g| *g != Genre::Folder) {
+        let w = p.text_width(g.words(), &st).ceil() + 26.0;
+        let r = RectF { x, y: HEAD_Y, w, h: 24.0 };
+        if r.right() > area.right() {
+            break;
+        }
+        if a.ptr.look(r) != Look::Idle {
+            lit = Some(g);
+            p.round_rect(r, R_CONTROL, line_fill(false, Look::Hover));
+        }
+        p.round_rect(RectF { x: x + 6.0, y: r.y + 7.0, w: 10.0, h: 10.0 }, 3.0, genre_colour(g));
+        p.text(g.words(), RectF { x: x + 21.0, w: w - 22.0, ..r }, &st);
+        x += w + 4.0;
+    }
+    let rows: std::collections::HashMap<u32, usize> = f.tab().shown.iter().enumerate().map(|(row, i)| (*i, row)).collect();
+    let mut over = None;
+    for t in map::tiles(list, RectF { w: area.w + 2.0, h: area.h + 2.0, ..area }) {
+        let e = &list.entries[t.entry as usize];
+        let (name, genre) = (list.name(e), Genre::of(list.name(e), e.is_dir()));
+        let row = rows.get(&t.entry).copied();
+        let on = row.is_some_and(|r| f.is_picked(r));
+        let look = a.ptr.look(t.r);
+        // What isn't searched for, or isn't of the kind pointed at, steps back.
+        let dim = row.is_none() || lit.is_some_and(|l| l != genre && !e.is_dir());
+        let round = 3.0f32.min(t.r.w / 4.0).min(t.r.h / 4.0);
+        if e.is_dir() {
+            p.round_rect(t.r, round, faint(if on { 0x30 } else { 0x12 }));
+        } else {
+            p.round_rect(t.r, round, genre_colour(genre).at(if dim { 0x28 } else { 0xA8 }));
+        }
+        if t.titled || (!e.is_dir() && t.r.w > 44.0 && t.r.h > 20.0) {
+            let st = TextStyle { size: 11.5, weight: if e.is_dir() { 600 } else { 400 }, color: if dim { faint(0x70) } else { ink() }, ..TextStyle::default() };
+            p.name(name, RectF { x: t.r.x + 5.0, y: t.r.y + 1.0, w: t.r.w - 8.0, h: 17.0 }, &st);
+            if !e.is_dir() && t.r.h > 38.0 {
+                p.text(&words::size(e.size), RectF { x: t.r.x + 5.0, y: t.r.y + 17.0, w: t.r.w - 8.0, h: 16.0 }, &TextStyle { size: 11.0, color: faint(if dim { 0x60 } else { 0xD8 }), ..st });
+            }
+        }
+        if on {
+            p.round_rect_stroke(t.r, round, 2.0, p.theme.accent);
+        }
+        if let Some(row) = row {
+            hits.push((t.r, FileHit::Row(row)));
+            if look != Look::Idle {
+                over = Some((t.r, name.to_string(), e.size));
+            }
+        }
+    }
+    // The innermost one under the pointer says what it is.
+    let (Some((r, name, size)), Some(at)) = (over, a.ptr.at) else { return };
+    p.round_rect_stroke(r, 3.0, 1.5, ink());
+    let all = list.entries.first().map_or(1, |e| e.size.max(1));
+    let share = format!("{} · {}", words::size(size), words::percent((size as f64 * 100.0 / all as f64) as f32));
+    let (big, small) = (TextStyle { size: 13.0, weight: 600, color: ink(), ..TextStyle::default() }, TextStyle { size: 12.0, color: faint(0xC0), ..TextStyle::default() });
+    let w = (p.name_width(&name, &big).max(p.text_width(&share, &small)).ceil() + 24.0).min(360.0);
+    let tip = RectF { x: (at.0 + 14.0).min(area.right() - w), y: if at.1 + 66.0 > area.bottom() { at.1 - 58.0 } else { at.1 + 18.0 }, w, h: 46.0 };
+    p.over();
+    sheet(p, tip, 6.0);
+    p.name(&name, RectF { x: tip.x + 12.0, y: tip.y + 4.0, w: w - 22.0, h: 20.0 }, &big);
+    p.text(&share, RectF { x: tip.x + 12.0, y: tip.y + 23.0, w: w - 22.0, h: 18.0 }, &small);
+}
+
+fn draw_rows(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
+    let everywhere = f.shows_found();
+    let is_map = matches!(f.tab().place, Place::Map(_)) && !everywhere;
+    if is_map && f.tab().list.entries.len() > 1 && !f.tab().list.above.is_empty() {
+        return draw_map(f, p, area, a, hits);
+    }
+    let scattered = f.is_scattered() || f.tab().place.takes_long();
+    let sort = f.sort();
+    let downloads = sort.by == By::Recent;
+    let cols = columns(area.w, scattered, downloads || f.is_downloads(&f.tab().place));
+    let mut x = area.x;
+    // A map that isn't there yet has no columns either.
+    for &(by, title, w) in cols.iter().filter(|_| !is_map) {
+        let r = RectF { x, y: HEAD_Y, w, h: 26.0 };
+        let on = by == Some(sort.by) && sort.by != By::Best;
+        p.round_rect(r, R_CONTROL, line_fill(false, if by.is_some() { a.ptr.look(r) } else { Look::Idle }));
+        let words = if on { format!("{title} {}", if sort.down { "↓" } else { "↑" }) } else { title.to_string() };
+        let st = TextStyle { size: 12.0, weight: if on { 600 } else { 400 }, color: if on { p.theme.accent } else { faint(0xA8) }, align: if by == Some(By::Size) { Align::Right } else { Align::Left } };
+        let lead = if x > area.x { 8.0 } else { 8.0 + TICK_W };
+        p.text(&words, RectF { x: r.x + lead, w: r.w - lead - 8.0, ..r }, &st);
+        // What stands in groups of its own has one order only.
+        if let Some(by) = by.filter(|_| everywhere || !f.tab().place.takes_long()) {
+            hits.push((r, FileHit::Sort(by)));
+        }
+        x += w;
+    }
+    if f.count() > 0 {
+        let all = RectF { x: area.x + 10.0, y: HEAD_Y + (26.0 - TICK) / 2.0, w: TICK, h: TICK };
+        tick(p, a.ptr, all, f.all_picked());
+        hits.push((around(all), FileHit::TickAll));
+    }
+    hairline(p, area.x, area.y - 2.0, area.w);
+    let n = f.rows();
+    if n == 0 {
+        let t = f.tab();
+        let words = match (&t.trouble, t.reading, everywhere, f.typed.trim().is_empty()) {
+            (Some(why), ..) => why.clone(),
+            (_, true, false, _) if is_map => "Looking what takes the room here…".into(),
+            (_, true, false, _) if f.tab().place.takes_long() => "Looking for files that are here more than once…".into(),
+            (_, false, false, true) if is_map => "There is nothing in here".into(),
+            (_, false, false, true) if f.tab().place.takes_long() => "Nothing larger than 0.1 MB is here twice".into(),
+            (_, true, false, _) => String::new(),
+            (.., true, _) if f.found.is_none() => "Searching all drives…".into(),
+            (.., true, false) if let Some(n) = f.reading => format!("Not found yet. {}", still_reading(n)),
+            (.., false) if [query::TYPE, query::SIZE, query::DATE, query::TAG].iter().any(|k| query::value(&f.typed, k).is_some()) => "Nothing here is like that".into(),
+            (.., false) => format!("Nothing is called “{}”", f.typed.trim()),
+            _ => "This folder is empty".into(),
+        };
+        return p.text(&words, RectF { h: 90.0f32.min(area.h), ..area }, &TextStyle { size: 14.0, color: faint(0xA8), align: Align::Center, ..TextStyle::default() });
+    }
+    let scroll = f.tab().scroll;
+    if f.is_grid() {
+        return draw_grid(f, p, area, a, hits);
+    }
+    let measured = f.measured();
+    p.push_clip(area);
+    let first = (scroll / ROW_H) as usize;
+    for row in first..(first + (area.h / ROW_H) as usize + 2).min(n) {
+        let r = RectF { y: area.y + row as f32 * ROW_H - scroll, h: ROW_H, ..area };
+        if let Some(words) = f.heading(row) {
+            p.text(words, RectF { x: r.x + 10.0, y: r.y + 3.0, ..r }, &TextStyle { size: 12.5, weight: 600, color: p.theme.accent, ..TextStyle::default() });
+            continue;
+        }
+        let inner = RectF { y: r.y + 1.0, h: r.h - 2.0, ..r };
+        let on = f.is_picked(row);
+        p.round_rect(inner, R_CONTROL, line_fill(on, a.ptr.look(inner)));
+        if on {
+            chosen_bar(p, inner);
+        }
+        hits.push((inner.clipped(area), FileHit::Row(row)));
+        let (name, path, is_dir, more): (String, Option<PathBuf>, bool, Vec<String>) = {
+            let (Some((name, e)), path) = (f.drawn(row), f.path_of(row)) else { continue };
+            let size = match (e.is_dir(), measured) {
+                (true, None) => String::new(),
+                (true, Some(_)) if !e.measured => if e.is_link() { String::new() } else { "…".into() },
+                _ => words::size(e.size),
+            };
+            if let Some((_, most, _)) = measured.filter(|m| m.1 > 0 && e.measured)
+                && let Some(at) = cols.iter().position(|c| c.0 == Some(By::Size))
+            {
+                // How much of the largest it is.
+                let x = r.x + cols[..at].iter().map(|c| c.2).sum::<f32>();
+                let room = RectF { x: x + 4.0, y: r.y + 4.0, w: cols[at].2 - 8.0, h: r.h - 8.0 };
+                let w = room.w * (e.size as f64 / most as f64) as f32;
+                p.round_rect(RectF { x: room.right() - w, w, ..room }, 2.0, p.theme.accent.at(0x38));
+            }
+            let kind = if e.is_dir() { "Folder".into() } else { let end = ending(name).to_uppercase(); if end.is_empty() { "File".into() } else { format!("{end} file") } };
+            let when = |by| words::when(if by == By::Recent { e.recent() } else { e.modified });
+            let more = cols[1..].iter().map(|c| match c.0 {
+                Some(By::Size) => size.clone(),
+                Some(By::Kind) => kind.clone(),
+                Some(by) => when(by),
+                None => path.as_ref().and_then(|p| p.parent()).map(|p| p.display().to_string()).unwrap_or_default(),
+            });
+            (name.to_string(), path.clone(), e.is_dir(), more.collect())
+        };
+        // What is the same on both sides steps back.
+        let mark = f.mark(&name);
+        // What was cut looks as if it were half gone.
+        let dim = path.as_ref().is_some_and(|p| a.cut.contains(p)) || mark == Some(Mark::Same);
+        app_icon(p, a.icons, Some(&icon_key(path, &name, is_dir)), RectF { x: r.x + 10.0 + TICK_W, y: r.y + 6.0, w: 18.0, h: 18.0 });
+        let name_x = r.x + 36.0 + TICK_W;
+        let mut name_w = cols[0].2 - 42.0 - TICK_W;
+        if let Some(m) = mark.filter(|m| *m != Mark::Same) {
+            let st = TextStyle { size: 11.5, weight: 600, color: mark_colour(m, p.theme.accent), align: Align::Right };
+            let w = p.text_width(m.words(), &st).ceil() + 6.0;
+            p.text(m.words(), RectF { x: name_x + name_w - w - 6.0, w, ..r }, &st);
+            name_w -= w + 14.0;
+        }
+        let st = TextStyle { size: 13.0, color: if dim { faint(0x70) } else { ink() }, ..TextStyle::default() };
+        if let Some(t) = f.tag_of(row) {
+            // Right behind the name, as far as there is room.
+            name_w -= 18.0;
+            let x = name_x + p.name_width(&name, &st).min(name_w) + 7.0;
+            p.round_rect(RectF { x, y: r.y + (r.h - 9.0) / 2.0, w: 9.0, h: 9.0 }, 4.5, tag_colour(t));
+        }
+        p.name(&name, RectF { x: name_x, w: name_w, ..r }, &st);
+        // From its icon to the end of its name it is the file; the rest is room.
+        let end = name_x + p.name_width(&name, &st).min(name_w) + 8.0;
+        hits.push((RectF { x: end, w: (inner.right() - end).max(0.0), ..inner }.clipped(area), FileHit::Beside(row)));
+        if shows_tick(f, on, a.ptr.look(inner)) {
+            tick(p, a.ptr, RectF { x: r.x + 10.0, y: r.y + (r.h - TICK) / 2.0, w: TICK, h: TICK }, on);
+        }
+        hits.push((RectF { w: TICK_W + 6.0, ..inner }.clipped(area), FileHit::Tick(row)));
+        let mut x = r.x + cols[0].2;
+        for ((by, _, w), text) in cols[1..].iter().zip(&more) {
+            let align = if *by == Some(By::Size) { Align::Right } else { Align::Left };
+            p.text(text, RectF { x: x + 8.0, w: w - 16.0, ..r }, &TextStyle { size: 12.5, color: faint(if dim { 0x60 } else { 0xB0 }), align, ..TextStyle::default() });
+            x += w;
+        }
+    }
+    p.pop_clip();
+    hits.extend(scrollbar(p, a.ptr, area, scroll, n as f32 * ROW_H).map(|(r, bar)| (r, FileHit::Scroll(bar))));
+}
+
+fn mark_colour(m: Mark, accent: crate::config::Rgba) -> crate::config::Rgba {
+    use crate::taskmgr::{draw::colour, view::Metric};
+    match m {
+        Mark::Only => colour(Metric::Gpu),
+        Mark::Newer => accent,
+        Mark::Older => colour(Metric::Disk),
+        Mark::Differs => colour(Metric::Memory),
+        Mark::Same | Mark::Looking => faint(0x90),
+    }
+}
+
+/// The files as pictures with their names.
+fn draw_grid(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
+    let per_line = in_line(area);
+    let w = area.w / per_line as f32;
+    let (n, scroll) = (f.rows(), f.tab().scroll);
+    p.push_clip(area);
+    let first = (scroll / TILE_H) as usize * per_line;
+    let last = first + ((area.h / TILE_H) as usize + 2) * per_line;
+    for row in first..last.min(n) {
+        let Some((name, e)) = f.drawn(row) else { continue };
+        let r = RectF { x: area.x + (row % per_line) as f32 * w, y: area.y + (row / per_line) as f32 * TILE_H - scroll, w, h: TILE_H };
+        let tile = r.inset(3.0);
+        let on = f.is_picked(row);
+        p.round_rect(tile, 6.0, line_fill(on, a.ptr.look(tile)));
+        if on {
+            p.round_rect_stroke(tile, 6.0, 1.5, p.theme.accent);
+        }
+        hits.push((tile.clipped(area), FileHit::Row(row)));
+        let path = f.path_of(row);
+        let at = RectF { x: tile.x + 8.0, y: tile.y + 8.0, w: tile.w - 16.0, h: tile.h - 42.0 };
+        match path.as_ref().and_then(|path| a.icons.get(&format!("{PICTURE}{}", path.display()))) {
+            Some(bmp) => p.picture(&bmp, at),
+            None => app_icon(p, a.icons, Some(&icon_key(path, name, e.is_dir())), RectF { x: at.x + (at.w - 40.0) / 2.0, y: at.y + (at.h - 40.0) / 2.0, w: 40.0, h: 40.0 }),
+        }
+        p.name(name, RectF { x: tile.x + 6.0, y: tile.bottom() - 28.0, w: tile.w - 12.0, h: 20.0 }, &TextStyle { size: 12.0, color: ink(), align: Align::Center, ..TextStyle::default() });
+        if let Some(t) = f.tag_of(row) {
+            let dot = RectF { x: tile.right() - 19.0, y: tile.y + 9.0, w: 11.0, h: 11.0 };
+            p.round_rect(dot, 5.5, tag_colour(t));
+            p.round_rect_stroke(dot, 5.5, 1.5, WHITE.at(0xD0));
+        }
+        // Left and right of the picture there is room to begin a box.
+        for x in [tile.x, tile.right() - TICK_W] {
+            hits.push((RectF { x, w: TICK_W, ..tile }.clipped(area), FileHit::Beside(row)));
+        }
+        let corner = RectF { x: tile.x + 6.0, y: tile.y + 6.0, w: TICK, h: TICK };
+        if shows_tick(f, on, a.ptr.look(tile)) {
+            tick(p, a.ptr, corner, on);
+        }
+        hits.push((around(corner).clipped(area), FileHit::Tick(row)));
+    }
+    p.pop_clip();
+    hits.extend(scrollbar(p, a.ptr, area, scroll, n.div_ceil(per_line) as f32 * TILE_H).map(|(r, bar)| (r, FileHit::Scroll(bar))));
+}
+
+/// How large the picture of what is dragged is at most, and where in it the
+/// pointer is: just below it.
+pub const DRAGGED: (f32, f32) = (300.0, 72.0);
+pub const DRAGGED_AT: (f32, f32) = (22.0, 66.0);
+
+/// What is dragged: the first file with its icon, and how many there are.
+pub fn draw_dragged(p: &mut Painter, icons: &Icons, first: &std::path::Path, is_dir: bool, n: usize) {
+    const CARD: RectF = RectF { x: 6.0, y: 10.0, w: 0.0, h: 44.0 };
+    let name = first.file_name().map_or_else(|| first.display().to_string(), |n| n.to_string_lossy().into_owned());
+    let st = TextStyle { size: 13.0, weight: 600, color: ink(), ..TextStyle::default() };
+    let small = TextStyle { size: 11.5, weight: 400, color: faint(0xB0), ..st };
+    let more = if n > 1 { format!("and {} more", words::many(n - 1)) } else { String::new() };
+    let w = (p.name_width(&name, &st).max(p.text_width(&more, &small)).ceil() + 1.0).min(DRAGGED.0 - 84.0);
+    let card = RectF { w: w + 64.0, ..CARD };
+    let (fill, edge) = if is_light() { (WHITE, BLACK.at(0x24)) } else { (crate::config::Rgba(0x2E, 0x2E, 0x2E, 0xFF), WHITE.at(0x2C)) };
+    // Several lie on each other, two of them seen from behind.
+    for back in (1..n.min(3)).rev() {
+        let by = back as f32 * 4.0;
+        let r = RectF { x: card.x + by, y: card.y + by, ..card };
+        p.round_rect(r, 8.0, fill.at(0xE6));
+        p.round_rect_stroke(r, 8.0, 1.0, edge);
+    }
+    p.round_rect(card, 8.0, fill.at(0xF4));
+    p.round_rect_stroke(card, 8.0, 1.0, edge);
+    let icon = RectF { x: card.x + 10.0, y: card.y + 7.0, w: 30.0, h: 30.0 };
+    match icons.get_ready(&format!("{PICTURE}{}", first.display())) {
+        Some(picture) => p.picture(&picture, icon),
+        None => app_icon(p, icons, Some(&icon_key(Some(first.to_path_buf()), &name, is_dir)), icon),
+    }
+    let line = RectF { x: icon.right() + 10.0, w, ..card };
+    if more.is_empty() {
+        return p.name(&name, line, &st);
+    }
+    p.name(&name, RectF { y: card.y + 5.0, h: 18.0, ..line }, &st);
+    p.text(&more, RectF { y: card.y + 22.0, h: 16.0, ..line }, &small);
+    // How many, at the corner.
+    let count = if n > 999 { "999+".into() } else { n.to_string() };
+    let bold = TextStyle { size: 11.5, weight: 700, color: if is_light() { WHITE } else { BLACK }, align: Align::Center };
+    let badge_w = (p.text_width(&count, &bold).ceil() + 12.0).max(20.0);
+    let badge = RectF { x: card.right() - badge_w * 0.6, y: card.y - 9.0, w: badge_w, h: 20.0 };
+    p.round_rect(badge, 10.0, p.theme.accent);
+    p.text(&count, badge, &bold);
+}
+
+/// What is offered to another device, while its window is open.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Shared {
+    pub url: String,
+    /// The same as a code for a camera: which squares are dark.
+    pub code: Vec<Vec<bool>>,
+    pub files: usize,
+    /// What has happened, the latest last.
+    pub news: Vec<String>,
+}
+
+/// The window for another device, over everything. Answers with its button.
+pub fn draw_shared(s: &Shared, p: &mut Painter, c: RectF, ptr: &Pointer) -> RectF {
+    const QR: f32 = 232.0;
+    let w = 560.0f32.min(c.w - 16.0);
+    let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - 340.0) * 0.4).max(12.0), w, h: 340.0 };
+    p.over();
+    sheet(p, r, R_CARD);
+    p.text(if s.files > 0 { "Send to another device" } else { "Get files from another device" }, RectF { x: r.x + 24.0, y: r.y + 16.0, w: r.w - 48.0, h: 26.0 }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
+    // Dark on white in both themes, with the room around it that cameras need.
+    let back = RectF { x: r.x + 24.0, y: r.y + 54.0, w: QR, h: QR };
+    p.round_rect(back, 8.0, WHITE);
+    let n = s.code.len().max(1) as f32;
+    let one = ((QR - 24.0) / n).floor().max(1.0);
+    let from = (back.x + (QR - one * n) / 2.0, back.y + (QR - one * n) / 2.0);
+    for (y, row) in s.code.iter().enumerate() {
+        // Squares beside each other are one: no lines show between them.
+        let mut x = 0;
+        while x < row.len() {
+            let run = row[x..].iter().take_while(|d| **d == row[x]).count();
+            if row[x] {
+                p.round_rect(RectF { x: from.0 + x as f32 * one, y: from.1 + y as f32 * one, w: run as f32 * one, h: one }, 0.0, BLACK);
+            }
+            x += run;
+        }
+    }
+    let t = RectF { x: back.right() + 22.0, w: r.right() - back.right() - 46.0, ..back };
+    let small = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
+    let lines = ["Read this with the other device's camera,", "or type the address in its browser.", "Both have to be on the same network."];
+    for (i, line) in lines.iter().enumerate() {
+        p.text(line, RectF { y: t.y + i as f32 * 19.0, h: 18.0, ..t }, &small);
+    }
+    // In two lines: the key is long.
+    let (host, key) = s.url.trim_end_matches('/').rsplit_once('/').unwrap_or((&s.url, ""));
+    let st = TextStyle { size: 12.5, weight: 600, color: ink(), ..TextStyle::default() };
+    p.name(&format!("{host}/"), RectF { y: t.y + 66.0, h: 18.0, ..t }, &st);
+    p.name(key, RectF { y: t.y + 84.0, h: 18.0, ..t }, &TextStyle { size: 11.0, ..st });
+    let mut y = t.y + 114.0;
+    let last: Vec<&String> = s.news.iter().rev().take(3).collect();
+    if last.is_empty() {
+        p.text("Nobody was here yet.", RectF { y, h: 18.0, ..t }, &small);
+        // The first time Windows' firewall asks.
+        p.text("If Windows asks, let PixelR through.", RectF { y: y + 19.0, h: 18.0, ..t }, &small);
+        y += 19.0;
+    }
+    for line in last.iter().rev() {
+        p.text(line, RectF { y, h: 18.0, ..t }, &TextStyle { color: ink(), ..small });
+        y += 19.0;
+    }
+    p.text("Whoever has this address can take these files", RectF { y: back.bottom() - 38.0, h: 17.0, ..t }, &TextStyle { size: 11.5, color: faint(0x90), ..small });
+    p.text("until you close this window.", RectF { y: back.bottom() - 21.0, h: 17.0, ..t }, &TextStyle { size: 11.5, color: faint(0x90), ..small });
+    button(p, ptr, r.right() - 24.0, r.bottom() - 28.0, "Close", false)
+}
+
+/// How far the sending to somebody far away is.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Step {
+    Begins,
+    Waits,
+    Goes { straight: bool },
+    Gone,
+    Arrived,
+    Trouble(String),
+}
+
+/// What is offered to somebody far away.
+#[derive(Clone)]
+pub struct Sending {
+    pub code: String,
+    pub files: usize,
+    pub progress: Arc<Progress>,
+    pub step: Step,
+    pub pace: Pace,
+    /// It goes on while one does something else: then it is seen below the list.
+    pub hidden: bool,
+    pub since: std::time::Instant,
+}
+
+impl Sending {
+    pub fn job(&self) -> Job {
+        let what = words::count(self.files, "file", "files");
+        let title = match (&self.step, self.pace.speed()) {
+            (Step::Goes { .. }, Some(speed)) => format!("Sending {what} · {}", words::rate(speed)),
+            (Step::Arrived, _) => "They have everything.".into(),
+            _ => format!("Sending {what}"),
+        };
+        Job { title, progress: self.progress.clone(), copies: false, since: self.since }
+    }
+
+    /// What goes on, and what there is to know about it.
+    fn lines(&self) -> (String, String) {
+        let total = self.progress.total.load(Ordering::Relaxed);
+        let done = self.progress.done.load(Ordering::Relaxed).min(total);
+        let first = match &self.step {
+            Step::Begins => "Getting ready…".into(),
+            Step::Waits => "Waiting for them".into(),
+            Step::Goes { .. } => match (self.pace.speed(), self.pace.left(total)) {
+                (Some(speed), Some(left)) => format!("{} · {} left", words::rate(speed), words::duration(left.max(60))),
+                _ => "It begins".into(),
+            },
+            Step::Gone => "The line is gone. It goes on by itself.".into(),
+            Step::Arrived => "They have everything.".into(),
+            Step::Trouble(why) => why.clone(),
+        };
+        let second = match &self.step {
+            Step::Goes { straight: true } => format!("{} of {} · straight to their PC", words::size(done), words::size(total)),
+            Step::Goes { straight: false } => format!("{} of {} · through a relay, so it is slower", words::size(done), words::size(total)),
+            Step::Gone => format!("{} of {}", words::size(done), words::size(total)),
+            _ => format!("{} · {}", words::count(self.files, "file", "files"), words::size(total)),
+        };
+        (first, second)
+    }
+}
+
+/// The window for somebody far away. Answers with its buttons: for the code,
+/// to go on out of sight, and to end it.
+pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [RectF; 3] {
+    let w = 500.0f32.min(c.w - 16.0);
+    let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - 316.0) * 0.4).max(12.0), w, h: 316.0 };
+    p.over();
+    sheet(p, r, R_CARD);
+    let t = RectF { x: r.x + 24.0, w: r.w - 48.0, ..r };
+    let small = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
+    p.text("Send to someone far away", RectF { y: r.y + 16.0, h: 26.0, ..t }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
+    p.text_fit("They type this code in their PixelR, under Get files with a code.", RectF { y: r.y + 44.0, h: 18.0, ..t }, &small);
+    let b = RectF { y: r.y + 72.0, h: 54.0, ..t };
+    p.round_rect(b, R_CARD, faint(0x0E));
+    p.name(&s.code, b, &TextStyle { size: 25.0, weight: 600, color: ink(), align: Align::Center });
+    let copy = button(p, ptr, t.right(), b.bottom() + 24.0, "Copy the code", false);
+    let (first, second) = s.lines();
+    let y = b.bottom() + 48.0;
+    let bad = matches!(s.step, Step::Trouble(_));
+    p.text(&first, RectF { y, h: 22.0, ..t }, &TextStyle { size: 14.5, weight: 600, color: if bad { WRONG } else { ink() }, ..TextStyle::default() });
+    let bar = RectF { y: y + 27.0, h: 5.0, ..t };
+    p.round_rect(bar, 2.5, faint(0x20));
+    if matches!(s.step, Step::Goes { .. } | Step::Gone | Step::Arrived) {
+        p.round_rect(RectF { w: (bar.w * s.progress.part()).max(5.0), ..bar }, 2.5, p.theme.accent);
+    }
+    p.text_fit(&second, RectF { y: y + 36.0, h: 18.0, ..t }, &small);
+    let faintly = TextStyle { size: 11.5, color: faint(0x90), ..small };
+    let end = button(p, ptr, t.right(), r.bottom() - 28.0, if s.step == Step::Arrived { "Close" } else { "Stop" }, false);
+    let hide = button(p, ptr, end.x - 8.0, r.bottom() - 28.0, "Hide", false);
+    p.text_fit("Keep PixelR open until they have it.", RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &faintly);
+    p.text_fit("Whoever has the code can take these files.", RectF { y: r.bottom() - 67.0, h: 17.0, ..t }, &faintly);
+    [copy, hide, end]
+}
+
+/// What can be pressed in the preview.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum PeekHit {
+    Play,
+    Mute,
+    /// The line of its length.
+    Seek(RectF),
+}
+
+/// The room in the preview's card.
+fn peek_room(r: RectF) -> RectF {
+    RectF { y: 14.0, h: r.h - 28.0, ..r }.inset(14.0)
+}
+
+/// Where a film is shown in the preview, and what it is played with below.
+pub fn screen(r: RectF, peek: &Peek) -> (RectF, RectF) {
+    const BELOW: f32 = 58.0;
+    let inner = peek_room(r);
+    let y = inner.y + 34.0 + 17.0 * peek.facts.len() as f32;
+    let h = (inner.bottom() - y - BELOW).clamp(0.0, inner.w * 0.75);
+    (RectF { y, h, ..inner }, RectF { y: y + h + 8.0, h: BELOW - 8.0, ..inner })
+}
+
+/// "3:07", "1:02:45".
+fn clock(seconds: f32) -> String {
+    let s = seconds.max(0.0) as u64;
+    if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) }
+}
+
+fn draw_player(p: &mut Painter, r: RectF, peek: &Peek, playing: Option<Playing>, picture: Option<&ID2D1Bitmap1>, ptr: &Pointer, hits: &mut Vec<(RectF, PeekHit)>) {
+    let (screen, below) = screen(r, peek);
+    // While it plays, the film lies over this.
+    if let Some(bmp) = picture {
+        p.picture(bmp, screen);
+    } else {
+        p.round_rect(screen, R_CONTROL, faint(0x0C));
+        p.icon(if Genre::of(&peek.name, false) == Genre::Video { '\u{E8B2}' } else { '\u{E8D6}' }, screen, 44.0, faint(0x70));
+    }
+    let now = playing.unwrap_or_default();
+    let play = RectF { w: 36.0, h: 36.0, ..below };
+    p.round_rect(play, 18.0, p.theme.accent.at(match ptr.look(play) { Look::Idle => 0xFF, Look::Hover => 0xE0, Look::Pressed => 0xA8 }));
+    p.icon(if now.on { '\u{E769}' } else { '\u{E768}' }, play, 15.0, if is_light() { WHITE } else { BLACK });
+    hits.push((play, PeekHit::Play));
+    let mute = RectF { x: below.right() - 32.0, y: below.y + 2.0, w: 32.0, h: 32.0 };
+    p.round_rect(mute, R_CONTROL, line_fill(false, ptr.look(mute)));
+    p.icon(if now.muted { '\u{E74F}' } else { '\u{E767}' }, mute, 14.0, if playing.is_some() { ink() } else { faint(0x60) });
+    if playing.is_some() {
+        hits.push((mute, PeekHit::Mute));
+    }
+    let line = RectF { x: play.right() + 12.0, y: below.y, w: mute.x - play.right() - 20.0, h: 26.0 };
+    let bar = RectF { y: line.y + 11.0, h: 4.0, ..line };
+    let part = if now.all > 0.0 { (now.at / now.all).clamp(0.0, 1.0) } else { 0.0 };
+    p.round_rect(bar, 2.0, faint(0x28));
+    p.round_rect(RectF { w: bar.w * part, ..bar }, 2.0, p.theme.accent);
+    if now.all > 0.0 {
+        let x = bar.x + bar.w * part;
+        p.round_rect(RectF { x: x - 5.0, y: bar.y - 3.0, w: 10.0, h: 10.0 }, 5.0, p.theme.accent);
+        hits.push((line, PeekHit::Seek(line)));
+        let st = TextStyle { size: 11.5, color: faint(0xA8), ..TextStyle::default() };
+        let times = RectF { y: line.y + 22.0, h: 16.0, ..line };
+        p.text(&clock(now.at), times, &st);
+        p.text(&clock(now.all), times, &TextStyle { align: Align::Right, ..st });
+    }
+}
+
+/// What is chosen, seen from inside.
+pub fn draw_peek(p: &mut Painter, r: RectF, peek: Option<&Peek>, picture: Option<&ID2D1Bitmap1>, playing: Option<Playing>, ptr: &Pointer, hits: &mut Vec<(RectF, PeekHit)>) {
+    let whole = r;
+    card(p, RectF { y: 14.0, h: r.h - 28.0, ..r });
+    let inner = peek_room(r);
+    let small = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    let Some(peek) = peek else {
+        return p.text("Choose a file to see it here", RectF { h: 60.0, ..inner }, &TextStyle { align: Align::Center, ..small });
+    };
+    p.name(&peek.name, RectF { h: 22.0, ..inner }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+    let mut y = inner.y + 24.0;
+    for fact in &peek.facts {
+        p.text(fact, RectF { y, h: 17.0, ..inner }, &small);
+        y += 17.0;
+    }
+    if peek.plays {
+        return draw_player(p, whole, peek, playing, picture, ptr, hits);
+    }
+    y += 10.0;
+    let rest = RectF { y, h: (inner.bottom() - y).max(0.0), ..inner };
+    if let Some(bmp) = picture {
+        return p.picture(bmp, RectF { h: rest.h.min(rest.w * 1.4), ..rest });
+    }
+    const LINE_H: f32 = 15.0;
+    p.push_clip(rest);
+    for (i, line) in peek.lines.iter().take((rest.h / LINE_H) as usize + 1).enumerate() {
+        p.code(line, RectF { y: rest.y + i as f32 * LINE_H, h: LINE_H, ..rest }, &TextStyle { size: 11.5, color: faint(0xD0), ..TextStyle::default() });
+    }
+    p.pop_clip();
+}
+
+/// How many there are and how many are chosen, or how far a job is.
+fn draw_foot(f: &Files, p: &mut Painter, r: RectF, a: &Around, hits: &mut Hits) {
+    let small = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    let mut right = r.right();
+    if let Some(job) = a.job.filter(|j| j.is_slow()) {
+        let b = button(p, a.ptr, r.right(), r.y + r.h / 2.0 - 1.0, "Stop", false);
+        hits.push((b, FileHit::StopJob));
+        let bar = RectF { x: b.x - 172.0, y: r.y + r.h / 2.0 - 3.0, w: 160.0, h: 4.0 };
+        p.round_rect(bar, 2.0, faint(0x20));
+        p.round_rect(RectF { w: (bar.w * job.progress.part()).max(4.0), ..bar }, 2.0, p.theme.accent);
+        p.text(&job.title, RectF { x: bar.x - 260.0, w: 250.0, ..r }, &TextStyle { align: Align::Right, ..small });
+        hits.push((RectF { x: bar.x - 260.0, w: 250.0 + bar.w + 10.0, ..r }, FileHit::Job));
+        right = bar.x - 260.0;
+    }
+    let (n, chosen) = (f.count(), f.tab().picked.len());
+    let size: u64 = if chosen == 0 { 0 } else { (0..f.rows()).filter(|r| f.is_picked(*r)).filter_map(|r| f.entry(r)).map(|(_, e)| e.size).sum() };
+    if matches!(f.tab().place, Place::Same(_)) && !f.shows_found() && !f.tab().list.heads.is_empty() && chosen == 0 {
+        let b = button(p, a.ptr, right, r.y + r.h / 2.0 - 1.0, "Choose all but one of each", false);
+        hits.push((b, FileHit::Cmd(Cmd::PickDoubles)));
+        right = b.x;
+    }
+    let mut words = if f.is_home() { String::new() } else { words::count(n, "item", "items") };
+    if chosen > 0 {
+        words = format!("{words} · {chosen} chosen{}", if size > 0 { format!(", {}", words::size(size)) } else { String::new() });
+    }
+    if let Some((all, _, more)) = f.measured().filter(|_| chosen == 0) {
+        words = format!("{words} · {}{}", words::size(all), if more { " so far" } else { "" });
+    }
+    if matches!(f.tab().place, Place::Same(_)) && !f.shows_found() && chosen == 0 && !f.tab().list.heads.is_empty() {
+        words = format!("{words} · {} can be won back", words::size(super::same::waste(&f.tab().list)));
+    }
+    if let Some(n) = f.reading.filter(|_| f.shows_found()) {
+        words = format!("{words} · {}", still_reading(n));
+    }
+    if let Some(marks) = f.marks.as_ref().filter(|_| chosen == 0) {
+        let n = |m: Mark| marks.values().filter(|v| **v == m).count();
+        let all = [Mark::Only, Mark::Newer, Mark::Older, Mark::Differs].map(|m| (n(m), m.words())).into_iter().filter(|(n, _)| *n > 0).map(|(n, w)| format!("{n} {w}")).collect::<Vec<_>>();
+        words = if n(Mark::Looking) > 0 { "Comparing…".into() } else if all.is_empty() { "Both have the same".into() } else { all.join(" · ") };
+        if marks.values().any(|m| m.is_news()) {
+            let b = button(p, a.ptr, right, r.y + r.h / 2.0 - 1.0, "Choose what is new here", false);
+            hits.push((b, FileHit::Cmd(Cmd::PickNews)));
+            right = b.x;
+        }
+    }
+    let words = a.trouble.map_or(words, str::to_string);
+    p.text(&words, RectF { x: r.x + 6.0, w: (right - r.x - 12.0).max(0.0), ..r }, &small);
+}
+
+/// Said while the drives are read for the first time.
+fn still_reading(names: usize) -> String {
+    format!("Still reading your drives, only this once: {} names so far", words::many(names))
+}
+
+fn draw_menu(f: &Files, p: &mut Painter, c: RectF, at: (f32, f32), a: &Around, hits: &mut Hits) {
+    const DOTS_H: f32 = 36.0;
+    hits.push((RectF { x: 0.0, y: 0.0, w: c.right() + 100.0, h: c.h }, FileHit::CloseMenu));
+    let all = offers(f, a.two);
+    // Files on a drive can have a colour.
+    let chosen = f.chosen();
+    let colours = if chosen.is_empty() || matches!(f.tab().place, Place::Inside { .. }) && !f.is_scattered() { 0.0 } else { DOTS_H };
+    // In a low window the lines move closer: all of them are to be seen.
+    let item_h = ((c.h - 24.0 - colours) / all.len().max(1) as f32).min(31.0);
+    let (w, h) = (226.0, all.len() as f32 * item_h + 8.0 + colours);
+    let r = RectF { x: at.0.min(c.right() - w).max(8.0), y: at.1.min(c.h - h - 8.0).max(8.0), w, h };
+    p.over();
+    sheet(p, r, 8.0);
+    if colours > 0.0 {
+        let on = (0..f.rows()).find(|r| f.is_picked(*r)).and_then(|r| f.tag_of(r));
+        dots(p, a, r.x + 10.0, r.y + h - DOTS_H + 1.0, on, |t| FileHit::Cmd(Cmd::Tag((on != Some(t)).then_some(t))), hits);
+        hairline(p, r.x + 8.0, r.y + h - colours - 2.0, r.w - 16.0);
+    }
+    for (i, (cmd, label)) in all.into_iter().enumerate() {
+        let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + i as f32 * item_h, w: r.w - 8.0, h: item_h };
+        p.round_rect(row, R_CONTROL, line_fill(false, a.ptr.look(row)));
+        p.text_fit(label, RectF { x: row.x + 12.0, w: row.w - 20.0, ..row }, &TextStyle { size: 13.0, color: ink(), ..TextStyle::default() });
+        hits.push((row, FileHit::Cmd(cmd)));
+    }
+}
+
+/// A question in the middle, over everything else.
+fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
+    let Some(ask) = &f.ask else { return };
+    hits.push((RectF { x: 0.0, y: 0.0, w: c.right() + 100.0, h: c.h }, FileHit::CloseMenu));
+    let (title, yes) = match &ask.what {
+        Asked::Rename(_) => ("Rename", "Rename"),
+        Asked::NewFolder(_) => ("New folder", "Make it"),
+        Asked::NewFile(_) => ("New file", "Make it"),
+        Asked::Password { .. } => ("This archive needs a password", "Unpack"),
+        Asked::Pack { .. } => ("Pack", "Pack"),
+        Asked::RenameMany(_) => ("New names", "Rename"),
+        Asked::Delete(_) => ("Delete for good?", "Delete"),
+        Asked::Convert(_) => ("Convert", "Convert"),
+        Asked::Free(_) => ("Unpack and use the archive up?", "Unpack"),
+        Asked::SignIn(_) => ("Who are you on this server?", "Sign in"),
+        Asked::ServerFolder(_) => ("New folder", "Make it"),
+        Asked::ServerRename(..) => ("Rename", "Rename"),
+        Asked::ServerDelete(..) => ("Delete for good?", "Delete"),
+        Asked::Connect(_) => ("Add a server or a cloud drive", "Add"),
+        Asked::Code(_) => ("Get files with a code", "Get them"),
+    };
+    let (w, more) = match (&ask.what, &ask.plan) {
+        (_, Some(_)) => (520.0, 208.0),
+        (Asked::RenameMany(_), _) => (460.0, 124.0),
+        (Asked::Convert(_), _) => (500.0, 62.0),
+        (Asked::Free(_), _) => (470.0, 34.0),
+        (Asked::SignIn(_), _) => (420.0, 86.0),
+        (Asked::Connect(_), _) => (500.0, 126.0),
+        (Asked::Code(_), _) => (440.0, 26.0),
+        _ => (400.0, 0.0),
+    };
+    let w = f32::min(w, c.w - 16.0);
+    let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - 168.0 - more) * 0.4).max(20.0), w, h: 168.0 + more };
+    p.over();
+    sheet(p, r, 8.0);
+    p.text(title, RectF { x: r.x + 20.0, y: r.y + 16.0, w: r.w - 40.0, h: 24.0 }, &TextStyle { size: 16.0, weight: 600, color: ink(), ..TextStyle::default() });
+    let b = RectF { x: r.x + 20.0, y: r.y + 52.0, w: r.w - 40.0, h: 34.0 };
+    let cy = r.bottom() - 32.0;
+    let no = button(p, a.ptr, r.right() - 20.0, cy, "Cancel", false);
+    let ok = button(p, a.ptr, no.x - 8.0, cy, yes, matches!(ask.what, Asked::Delete(_) | Asked::ServerDelete(..)));
+    hits.push((no, FileHit::CancelAsk));
+    hits.push((ok, FileHit::Answer));
+    if let Asked::Delete(files) = &ask.what {
+        let what = match &files[..] {
+            [one] => format!("“{}”", one.file_name().unwrap_or(one.as_os_str()).to_string_lossy()),
+            all => words::count(all.len(), "item", "items"),
+        };
+        p.text(&what, RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        return p.text("It won't be in the Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
+    }
+    if let Asked::ServerDelete(_, names) = &ask.what {
+        let what = if let [(one, _)] = &names[..] { format!("“{one}”") } else { words::count(names.len(), "item", "items") };
+        p.text(&what, RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        return p.text("A server has no Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
+    }
+    p.round_rect_stroke(ok, R_CONTROL, 1.5, p.theme.accent);
+    if let Asked::SignIn(spot) = &ask.what {
+        return draw_sign_in(p, b, ask, spot, hits);
+    }
+    if let Asked::Connect(kind) = &ask.what {
+        return draw_connect(p, b, ask, *kind, a, hits);
+    }
+    if let Asked::Free(archive) = &ask.what {
+        let line = |p: &mut Painter, n: f32, words: &str| p.text(words, RectF { y: b.y + n * 21.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB8), ..TextStyle::default() });
+        p.name(&archive.file_name().unwrap_or(archive.as_os_str()).to_string_lossy(), RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        line(p, 1.0, ask.trouble.as_deref().unwrap_or("For when there is no room for the archive and its files."));
+        line(p, 2.0, "Each part of the archive is deleted as soon as its files are out.");
+        return line(p, 3.0, "In the end only the files are left. This can't be undone.");
+    }
+    if let (Asked::Convert(files), Some(into)) = (&ask.what, ask.into) {
+        return draw_into(p, b, files.len(), into, a, hits);
+    }
+    p.round_rect(b, R_CONTROL, faint(0x0B));
+    p.round_rect_stroke(b, R_CONTROL, 1.0, faint(0x20));
+    if !ask.in_secret {
+        p.round_rect(RectF { x: b.x + 1.0, y: b.bottom() - 2.0, w: b.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+    }
+    hits.push((b, FileHit::Box(false)));
+    let secret = matches!(ask.what, Asked::Password { .. });
+    let shown = if secret { ask.field.hidden() } else { ask.field.clone() };
+    let hint = if matches!(ask.what, Asked::Code(_)) { "XXXX-XXXX-XXXX-XXXX" } else { "" };
+    shown.draw(p, RectF { x: b.x + 10.0, w: b.w - 20.0, ..b }, hint, !ask.in_secret);
+    if let Asked::Code(dir) = &ask.what
+        && ask.trouble.is_none()
+    {
+        let st = TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() };
+        p.text_fit("Whoever sends them has this code. They come into this folder:", RectF { y: b.bottom() + 8.0, h: 18.0, ..b }, &st);
+        p.name(&dir.display().to_string(), RectF { y: b.bottom() + 26.0, h: 18.0, ..b }, &TextStyle { color: faint(0xE0), ..st });
+    }
+    if let Some(plan) = &ask.plan {
+        draw_plan(p, RectF { x: b.x, y: b.bottom() + 22.0, w: b.w, h: more }, ask, plan, a, hits);
+    }
+    if let Asked::RenameMany(files) = &ask.what {
+        draw_new_names(f, p, RectF { x: b.x, y: b.bottom() + 24.0, w: b.w, h: more }, files, &ask.field.text);
+    }
+    if let Some(why) = &ask.trouble {
+        p.text(why, RectF { x: b.x, y: b.bottom() + 4.0, w: b.w, h: 18.0 }, &TextStyle { size: 12.0, color: crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF), ..TextStyle::default() });
+    }
+}
+
+/// A box to type into, with what goes in it before it.
+fn typed_box(p: &mut Painter, r: RectF, label: &str, typed: &crate::ui::field::Field, hint: &str, focused: bool) -> RectF {
+    p.text(label, RectF { w: 84.0, ..r }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+    let b = RectF { x: r.x + 90.0, w: r.w - 90.0, ..r };
+    p.round_rect(b, R_CONTROL, faint(0x0B));
+    p.round_rect_stroke(b, R_CONTROL, 1.0, faint(0x20));
+    if focused {
+        p.round_rect(RectF { x: b.x + 1.0, y: b.bottom() - 2.0, w: b.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+    }
+    typed.draw(p, RectF { x: b.x + 10.0, w: b.w - 20.0, ..b }, hint, focused);
+    b
+}
+
+const WRONG: crate::config::Rgba = crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF);
+
+fn draw_sign_in(p: &mut Painter, b: RectF, ask: &super::view::Ask, spot: &super::server::Spot, hits: &mut Hits) {
+    p.name(&spot.server.host, RectF { y: b.y - 6.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xC0), ..TextStyle::default() });
+    let name = RectF { y: b.y + 22.0, ..b };
+    hits.push((typed_box(p, name, "Name", &ask.field, "", !ask.in_secret), FileHit::Box(false)));
+    let word = RectF { y: name.bottom() + 8.0, ..b };
+    hits.push((typed_box(p, word, "Password", &ask.secret.hidden(), "", ask.in_secret), FileHit::Box(true)));
+    let plain = spot.server.kind == super::server::Kind::Ftp;
+    let (words, color) = match &ask.trouble {
+        Some(why) => (why.as_str(), WRONG),
+        None if plain => ("FTP sends the password unprotected. With ftps:// it is safe.", faint(0x98)),
+        None => ("Windows keeps the password for you.", faint(0x98)),
+    };
+    p.text(words, RectF { y: word.bottom() + 6.0, h: 18.0, ..b }, &TextStyle { size: 12.0, color, ..TextStyle::default() });
+}
+
+fn draw_connect(p: &mut Painter, b: RectF, ask: &super::view::Ask, kind: Option<usize>, a: &Around, hits: &mut Hits) {
+    let all: Vec<_> = std::iter::once(("FTP", kind.is_none(), FileHit::Cloud(None))).chain(super::server::CLOUDS.iter().enumerate().map(|(i, c)| (c.1, kind == Some(i), FileHit::Cloud(Some(i))))).collect();
+    let y = chips(p, a, RectF { y: b.y - 2.0, ..b }, &all, hits) + 12.0;
+    let typed = RectF { y, ..b };
+    let (label, hint) = if kind.is_none() { ("Address", "ftp://example.com") } else { ("Call it", "") };
+    hits.push((typed_box(p, typed, label, &ask.field, hint, true), FileHit::Box(false)));
+    let lines: [&str; 2] = match (&ask.trouble, kind) {
+        (Some(why), _) => [why, ""],
+        (_, None) => ["ftp:// or ftps:// and its address. You are asked for a name if it wants one.", ""],
+        (_, Some(_)) => ["Your browser opens to sign in. The drive comes through rclone, a free program:", "if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB."],
+    };
+    for (i, line) in lines.iter().enumerate() {
+        p.text(line, RectF { y: typed.bottom() + 8.0 + i as f32 * 18.0, h: 18.0, ..b }, &TextStyle { size: 12.0, color: if ask.trouble.is_some() { WRONG } else { faint(0x98) }, ..TextStyle::default() });
+    }
+}
+
+/// What pictures are to become, and how large at most.
+fn draw_into(p: &mut Painter, b: RectF, n: usize, into: Into, a: &Around, hits: &mut Hits) {
+    const LINE: f32 = 46.0;
+    let label = |p: &mut Painter, y: f32, words: &str| p.text(words, RectF { y, w: 110.0, h: 34.0, ..b }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+    label(p, b.y, "Format");
+    let at = segments(p, a.ptr, b.right(), b.y + 17.0, &FORMATS.map(|f| f.1), FORMATS.iter().position(|f| f.0 == into.format).unwrap_or(0));
+    hits.extend(at.into_iter().zip(FORMATS).map(|(r, (f, _))| (r, FileHit::Format(f))));
+    label(p, b.y + LINE, "Longest side");
+    let at = segments(p, a.ptr, b.right(), b.y + LINE + 17.0, &SIDES.map(|s| s.1), SIDES.iter().position(|s| s.0 == into.side).unwrap_or(0));
+    hits.extend(at.into_iter().zip(SIDES).map(|(r, (s, _))| (r, FileHit::Side(s))));
+    let words = format!("{} beside the old {}", words::count(n, "new picture", "new pictures"), if n == 1 { "one" } else { "ones" });
+    p.text(&words, RectF { y: b.y + 2.0 * LINE + 2.0, h: 20.0, ..b }, &TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() });
+}
+
+/// How to pack: the format, how hard, a password, and parts.
+fn draw_plan(p: &mut Painter, r: RectF, ask: &super::view::Ask, plan: &Plan, a: &Around, hits: &mut Hits) {
+    const LINE: f32 = 46.0;
+    let label = |p: &mut Painter, y: f32, words: &str| p.text(words, RectF { y: y + 8.0, w: 80.0, h: 18.0, ..r }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+    label(p, r.y, "Format");
+    let chosen = KINDS.iter().position(|(k, _)| *k == plan.kind).unwrap_or(0);
+    let at = segments(p, a.ptr, r.right(), r.y + 17.0, &KINDS.map(|k| k.1), chosen);
+    hits.extend(at.into_iter().zip(KINDS).map(|(r, (k, _))| (r, FileHit::Kind(k))));
+    label(p, r.y + LINE, "Squeeze");
+    let chosen = LEVELS.iter().position(|(l, _)| *l == plan.level).unwrap_or(0);
+    let at = segments(p, a.ptr, r.right(), r.y + LINE + 17.0, &LEVELS.map(|l| l.1), chosen);
+    hits.extend(at.into_iter().zip(LEVELS).map(|(r, (l, _))| (r, FileHit::Level(l))));
+    if !plan.kind.is_full() {
+        return p.text("Passwords and parts go with ZIP and 7z.", RectF { y: r.y + 2.0 * LINE + 8.0, h: 18.0, ..r }, &TextStyle { size: 12.5, color: faint(0x90), ..TextStyle::default() });
+    }
+    label(p, r.y + 2.0 * LINE, "Password");
+    let b = RectF { x: r.x + 90.0, y: r.y + 2.0 * LINE, w: r.w - 90.0, h: 34.0 };
+    p.round_rect(b, R_CONTROL, faint(0x0B));
+    p.round_rect_stroke(b, R_CONTROL, 1.0, faint(0x20));
+    if ask.in_secret {
+        p.round_rect(RectF { x: b.x + 1.0, y: b.bottom() - 2.0, w: b.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+    }
+    ask.secret.hidden().draw(p, RectF { x: b.x + 10.0, w: b.w - 20.0, ..b }, "None", ask.in_secret);
+    hits.push((b, FileHit::Box(true)));
+    label(p, r.y + 3.0 * LINE, "Parts of");
+    const MB: u64 = 1 << 20;
+    let sizes = [(None, "One piece"), (Some(25 * MB), "25 MB"), (Some(100 * MB), "100 MB"), (Some(700 * MB), "700 MB"), (Some(4000 * MB), "4 GB")];
+    let chosen = sizes.iter().position(|(s, _)| *s == plan.split).unwrap_or(0);
+    let at = segments(p, a.ptr, r.right(), r.y + 3.0 * LINE + 17.0, &sizes.map(|s| s.1), chosen);
+    hits.extend(at.into_iter().zip(sizes).map(|(r, (s, _))| (r, FileHit::Split(s))));
+}
+
+/// The first few new names, so one sees what the pattern does.
+fn draw_new_names(f: &Files, p: &mut Painter, r: RectF, files: &[PathBuf], pattern: &str) {
+    let small = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    p.text("# counts, ### with zeros, * is the old name, old > new replaces", RectF { h: 17.0, ..r }, &small);
+    let Ok(names) = f.names_for(files, pattern) else { return };
+    for (i, (old, new)) in files.iter().zip(&names).take(4).enumerate() {
+        let row = RectF { y: r.y + 24.0 + i as f32 * 19.0, h: 18.0, ..r };
+        p.name(&old.file_name().unwrap_or_default().to_string_lossy(), RectF { w: r.w * 0.46, ..row }, &small);
+        p.icon('\u{E72A}', RectF { x: r.x + r.w * 0.46, w: 20.0, ..row }, 10.0, faint(0x80));
+        p.name(new, RectF { x: r.x + r.w * 0.46 + 24.0, w: r.w * 0.54 - 24.0, ..row }, &TextStyle { color: ink(), ..small });
+    }
+}
+
+/// A place in the sidebar.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Shortcut {
+    pub name: String,
+    pub path: PathBuf,
+    pub glyph: char,
+    pub drive: Option<Drive>,
+    /// The user put it there.
+    pub pinned: bool,
+}
+
+/// What Windows tells about a drive.
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct Drive {
+    /// The name the user gave it.
+    pub label: String,
+    /// "NTFS"
+    pub system: String,
+    pub free: u64,
+    pub all: u64,
+}
+
+impl Drive {
+    pub fn used(&self) -> u64 {
+        self.all.saturating_sub(self.free)
+    }
+
+    /// 0..=1
+    pub fn full(&self) -> f32 {
+        if self.all > 0 { (self.used() as f64 / self.all as f64) as f32 } else { 0.0 }
+    }
+}
+
+fn height_of(s: &Shortcut) -> f32 {
+    if s.drive.is_some() { 44.0 } else { 34.0 }
+}
+
+/// Those that fit into `h`: folders are left out from the end first, as the
+/// drives lead everywhere.
+fn fitting(all: &[Shortcut], h: f32) -> Vec<&Shortcut> {
+    let mut kept: Vec<&Shortcut> = all.iter().collect();
+    while kept.iter().map(|s| height_of(s)).sum::<f32>() > h {
+        let folder = kept.iter().rposition(|s| s.drive.is_none());
+        match folder.or_else(|| kept.len().checked_sub(1)) {
+            Some(i) => drop(kept.remove(i)),
+            None => break,
+        }
+    }
+    kept
+}
+
+/// The folders and drives in the sidebar, from `top` down as far as they fit;
+/// without their names where there is only room for icons.
+pub fn draw_shortcuts(all: &[Shortcut], at: Option<&std::path::Path>, p: &mut Painter, r: RectF, (ptr, icons): (&Pointer, &Icons), wide: bool) -> Vec<(RectF, PathBuf)> {
+    let mut y = r.y;
+    let mut hits = Vec::new();
+    for s in fitting(all, r.h) {
+        let h = height_of(s);
+        let row = RectF { y, h: h - 2.0, ..r };
+        let on = at == Some(s.path.as_path());
+        p.round_rect(row, R_CONTROL, line_fill(on, ptr.look(row)));
+        if on {
+            chosen_bar(p, row);
+        }
+        let words = RectF { h: h.min(34.0) - 2.0, ..row };
+        let colour = if on { p.theme.accent } else { faint(0xB8) };
+        hits.push((row, s.path.clone()));
+        y += h;
+        if !wide && s.drive.is_some() {
+            p.name(&s.name, words, &TextStyle { size: 13.0, weight: 600, color: colour, align: Align::Center });
+            continue;
+        }
+        place_icon(p, icons, s, RectF { x: row.x + 11.0, y: words.y + (words.h - 18.0) / 2.0, w: 18.0, h: 18.0 }, colour);
+        if !wide {
+            continue;
+        }
+        shortcut_name(p, s, RectF { x: row.x + 42.0, w: row.w - 48.0, ..words }, &TextStyle { size: 13.5, weight: if on { 600 } else { 400 }, color: ink(), ..TextStyle::default() });
+        if let Some(d) = &s.drive {
+            p.text(&format!("{} free", words::size(d.free)), RectF { x: row.x + 80.0, w: row.w - 88.0, ..words }, &TextStyle { size: 11.0, color: faint(0x90), align: Align::Right, ..TextStyle::default() });
+            draw_full(p, RectF { x: row.x + 42.0, y: row.y + 33.0, w: row.w - 50.0, h: 3.0 }, d.full());
+        }
+    }
+    hits
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drives_stay_when_there_is_little_room() {
+        let s = |name: &str, drive: bool| Shortcut { name: name.into(), path: name.into(), glyph: ' ', drive: drive.then(Drive::default), pinned: false };
+        let all = [s("Home", false), s("Desktop", false), s("Music", false), s("C:", true), s("E:", true)];
+        let names = |h| fitting(&all, h).iter().map(|s| s.name.as_str()).collect::<Vec<_>>();
+        assert_eq!(names(500.0).len(), 5);
+        assert_eq!(names(160.0), ["Home", "Desktop", "C:", "E:"]);
+        assert_eq!(names(130.0), ["Home", "C:", "E:"]);
+        assert_eq!((names(50.0), names(0.0).len()), (vec!["C:"], 0));
+    }
+
+    #[test]
+    fn a_drive_says_how_much_of_it_is_used() {
+        let d = Drive { free: 25 << 30, all: 100 << 30, ..Drive::default() };
+        assert_eq!((d.used(), d.full()), (75 << 30, 0.75));
+        assert_eq!(Drive::default().full(), 0.0, "one without a disk in it");
+        assert_eq!(Drive { free: 9, all: 5, ..Drive::default() }.used(), 0);
+    }
+
+    #[test]
+    fn homes_tiles_fill_the_width_and_never_lie_over_each_other() {
+        let s = |drive: bool| Shortcut { name: String::new(), path: "x".into(), glyph: ' ', drive: drive.then(Drive::default), pinned: false };
+        let all: Vec<Shortcut> = (0..7).map(|_| s(false)).chain((0..4).map(|_| s(true))).collect();
+        for w in [150.0, 555.0, 824.0, 1700.0] {
+            let (places, h) = home_places(w, &all);
+            assert!(places.iter().all(|r| r.x >= 0.0 && r.right() <= w + 0.5 && r.bottom() <= h && r.w > 100.0), "{w}");
+            for (i, a) in places.iter().enumerate() {
+                assert!(places[i + 1..].iter().all(|b| { let c = a.clipped(*b); c.w * c.h < 0.5 }), "{w}");
+            }
+        }
+        assert_eq!(home_h(500.0, &[]), 0.0);
+    }
+
+    #[test]
+    fn the_menu_offers_what_fits() {
+        let mut f = Files::new(r"C:\Work".into());
+        let (id, place) = (f.tab().id, f.tab().place.clone());
+        f.read(id, &place, Ok(super::super::view::tests::listing(&["a.txt", "b.zip"])));
+        let has = |f: &Files, two, cmd| offers(f, two).iter().any(|o| o.0 == cmd);
+        assert!(has(&f, false, Cmd::Paste) && !has(&f, false, Cmd::Recycle));
+        f.pick(0, false, false);
+        assert!(has(&f, true, Cmd::MoveOver) && !has(&f, false, Cmd::MoveOver) && !has(&f, false, Cmd::Unpack));
+        f.pick(1, false, false);
+        assert!(has(&f, false, Cmd::Unpack));
+    }
+}

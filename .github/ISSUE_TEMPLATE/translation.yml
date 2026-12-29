@@ -1,0 +1,27 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+name: Translation
+description: A word that is wrong or sounds odd in your language.
+labels: [translation, good first issue]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The translations weren't checked by native speakers yet. Thank you for helping!
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: What is wrong, and what should it say?
+      description: One per line.
+      placeholder: |
+        "..." should be "..."
+    validations:
+      required: true

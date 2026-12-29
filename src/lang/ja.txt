@@ -1,0 +1,668 @@
+Processes	プロセス
+Performance	パフォーマンス
+History	履歴
+Connections	接続
+In use	使用中
+Startup	スタートアップ
+Services	サービス
+Scheduled	スケジュール
+Disks	ディスク
+Disk @	ディスク @
+Settings	設定
+Files	ファイル
+Task Manager	タスク マネージャー
+Home	ホーム
+Desktop	デスクトップ
+Downloads	ダウンロード
+Documents	ドキュメント
+Pictures	ピクチャ
+Videos	ビデオ
+Music	ミュージック
+Network	ネットワーク
+Folders	フォルダー
+Drives	ドライブ
+New	新規作成
+Zip	圧縮
+Unzip	展開
+Search	検索
+Name	名前
+Modified	更新日時
+Added	追加日時
+Size	サイズ
+Kind	種類
+In	場所
+Folder	フォルダー
+File	ファイル
+@ file	@ ファイル
+Today	今日
+Yesterday	昨日
+Last # days	過去 # 日間
+Older	それより前
+This folder	このフォルダー
+All drives	すべてのドライブ
+Open	開く
+Cut	切り取り
+Copy	コピー
+Paste	貼り付け
+Undo	元に戻す
+Refresh	最新の情報に更新
+Rename	名前の変更
+Rename all…	一括で名前を変更…
+Delete	削除
+New folder	新しいフォルダー
+Select all	すべて選択
+As a list	リスト表示
+As pictures	画像表示
+Preview	プレビュー
+Folder sizes	フォルダーのサイズを表示
+Without folder sizes	フォルダーのサイズを非表示
+Two panes	2 画面表示
+Compare two folders	2 つのフォルダーを比較
+Stop comparing	比較を終了
+Hide hidden files	隠しファイルを非表示
+Show hidden files	隠しファイルを表示
+More options…	その他のオプション…
+Pack as ZIP	ZIP に圧縮
+Pack as 7z	7z に圧縮
+Pack…	圧縮…
+Pack	圧縮
+Unpack	展開
+Unpack here	ここに展開
+Unpack this	これを展開
+Unpack all of it	すべて展開
+Copy to the other pane	もう一方の画面にコピー
+Move to the other pane	もう一方の画面に移動
+Convert…	変換…
+Convert	変換
+What is using it?	使用中のアプリを調べる
+Copy path	パスのコピー
+What fills it?	容量の内訳
+# item	# 個の項目
+# items	# 個の項目
+# chosen	# 個を選択
+# chosen, #	# 個を選択、#
+# so far	これまでに #
+# used	# 使用
+# free	# 空き
+Stop	停止
+Choose a file to see it here	ファイルを選択すると、ここに表示されます
+Searching all drives…	すべてのドライブを検索しています…
+Nothing is called @	@ という名前の項目はありません
+This folder is empty	このフォルダーは空です
+Still reading your drives, only this once: # names so far	ドライブを読み取っています (初回のみ): これまでに # 件
+Not found yet. Still reading your drives, only this once: # names so far	まだ見つかりません。ドライブを読み取っています (初回のみ): これまでに # 件
+only here	ここのみ
+newer	新しい
+older	古い
+different	相違
+# only here	ここのみ #
+# newer	新しい #
+# older	古い #
+# different	相違 #
+Comparing…	比較しています…
+Both have the same	両方とも同じ内容です
+Choose what is new here	こちらの新しいものを選択
+Open the folder to compare with in one of the two.	どちらか一方で、比較するフォルダーを開いてください。
+Packing @	圧縮中: @
+Unpacking @	展開中: @
+Copying # files	# 個のファイルをコピー中
+Deleting @	削除中: @
+Deleting # things	# 個の項目を削除中
+Converting # picture	# 枚の画像を変換中
+Converting # pictures	# 枚の画像を変換中
+One thing after the other: something else is still being done.	一度に 1 つずつ行います。別の処理がまだ実行中です。
+Cancel	キャンセル
+Make it	作成
+New names	新しい名前
+Delete for good?	完全に削除しますか?
+It won't be in the Recycle Bin. This can't be undone.	ごみ箱には入りません。この操作は元に戻せません。
+This archive needs a password	このアーカイブにはパスワードが必要です
+Format	形式
+Longest side	長辺
+As it is	元のまま
+# new picture beside the old one	元の画像と同じ場所に新しい画像を # 枚作成
+# new pictures beside the old ones	元の画像と同じ場所に新しい画像を # 枚作成
+Squeeze	圧縮レベル
+Not at all	無圧縮
+Fast	高速
+Smallest	最小サイズ
+Password	パスワード
+None	なし
+Parts of	分割サイズ
+One piece	分割しない
+Passwords and parts go with ZIP and 7z.	パスワードと分割は ZIP と 7z で使えます。
+# counts, ### with zeros, * is the old name, old > new replaces	# は連番、### は 0 埋めの連番、* は元の名前、旧 > 新 で置き換え
+Type the password.	パスワードを入力してください。
+It needs a name.	名前が必要です。
+A name can't have any of these: < > : " / \ | ? *	名前に次の文字は使えません: < > : " / \ | ? *
+A name can't end with a dot or a space.	名前の末尾にドットやスペースは使えません。
+Type a name: # counts, * is the old name.	名前を入力してください。# は連番、* は元の名前です。
+Type what is to be replaced before the arrow.	矢印の前に、置き換える文字を入力してください。
+A ZIP's password can only have English letters, numbers and signs. 7z takes any.	ZIP のパスワードに使えるのは半角の英字、数字、記号だけです。7z ではどの文字も使えます。
+This archive needs a password.	このアーカイブにはパスワードが必要です。
+That isn't the password.	パスワードが違います。
+There isn't enough room on the drive.	ドライブの空き容量が足りません。
+Packing failed.	圧縮できませんでした。
+This isn't an archive, or it is damaged.	アーカイブではないか、壊れています。
+Windows has no menu for this.	これに対する Windows のメニューはありません。
+Windows doesn't know @.	Windows は @ を認識できません。
+There is no @.	@ が見つかりません。
+The preview needs a wider window.	プレビューするにはウィンドウを広げてください。
+Windows can't work with a name that ends with a dot or a space. Rename it first.	名前の末尾がドットやスペースのものは Windows で扱えません。先に名前を変更してください。
+A name that ends with a dot or a space has to be renamed first.	名前の末尾がドットやスペースのものは、先に名前を変更する必要があります。
+A whole drive can't be deleted here.	ドライブ全体をここで削除することはできません。
+Apps	アプリ
+Tree	ツリー
+Background	バックグラウンド
+Memory	メモリ
+Read/write	読み書き
+Measuring…	測定しています…
+# process	# 個のプロセス
+# processes	# 個のプロセス
+on for #	起動から #
+Find an app or a PID	アプリまたは PID を検索
+Find an app	アプリを検索
+Find in this list	この一覧を検索
+Run new task	新しいタスクを実行
+Start Explorer	Explorer を起動
+Restart Explorer	Explorer を再起動
+End task	タスクの終了
+End process	プロセスの終了
+End at once	今すぐ終了
+End with all it started	プロセス ツリーの終了
+Force	強制終了
+Force it	強制終了する
+Leave it	そのままにする
+Show in folder	フォルダーに表示
+What it has open	開いているもの
+Ending @	終了中: @
+It may be asking you something in its own window.	アプリのウィンドウで確認を求められている可能性があります。
+Forcing it ends it at once. What isn't saved is lost.	強制すると今すぐ終了します。保存していない内容は失われます。
+Windows didn't allow it.	Windows に許可されませんでした。
+Windows needs this to run, so it can't be ended.	Windows の実行に必要なため、終了できません。
+It runs as administrator, so PixelR has to as well to end it.	管理者として実行されているため、終了するには PixelR も管理者として実行する必要があります。
+@ is still running	@ はまだ実行中です
+@ can't be ended	@ を終了できません
+Restart PixelR as administrator	PixelR を管理者として再起動
+Priority	優先度
+Lowest	低
+Low	通常以下
+Normal	通常
+Raised	通常以上
+High	高
+Efficiency mode	効率モード
+Efficiency mode is on	効率モードがオンです
+Processors	プロセッサ
+All	すべて
+# thing open	開いている項目 #
+# things open	開いている項目 #
+Windows doesn't tell how it was started.	起動方法は Windows から取得できません。
+Windows lets only an administrator see what this process has open.	このプロセスが開いているものは、管理者だけが確認できます。
+Reading…	読み取っています…
+Nothing here	何もありません
+Nothing here has @ in it	@ を含むものはありません
+App	アプリ
+Port	ポート
+With	接続先
+State	状態
+Waits	待機中
+Connected	接続済み
+Closing	切断中
+Show process	プロセスを表示
+Cut it off	切断する
+# connection or port	# 個の接続とポート
+# connections and ports	# 個の接続とポート
+What it holds	使用しているもの
+Yours	自分のもの
+Everything	すべて
+Program	プログラム
+Looking at every app…	すべてのアプリを調べています…
+# thing is held	使用中の項目 #
+# things are held	使用中の項目 #
+drop a file here to ask about it alone	ファイルをここにドロップすると、それだけを調べます
+# process of Windows can only be seen as administrator	Windows の # 個のプロセスは管理者だけが確認できます
+# processes of Windows can only be seen as administrator	Windows の # 個のプロセスは管理者だけが確認できます
+No app holds anything of yours	あなたのファイルを使用中のアプリはありません
+Nobody has it open. Drop another file here.	どのアプリも開いていません。別のファイルをここにドロップしてください。
+On	オン
+Off	オフ
+For	対象
+You	自分
+All users	すべてのユーザー
+Switch off	オフにする
+Switch on	オンにする
+# app starts with Windows	Windows と同時に起動するアプリ #
+# apps start with Windows	Windows と同時に起動するアプリ #
+Service	サービス
+Starts	開始方法
+Runs	実行中
+Changing	変更中
+Automatic	自動
+By hand	手動
+Start	開始
+# service	# 個のサービス
+# services	# 個のサービス
+Task	タスク
+Next time	次回の実行
+Last time	前回の実行
+Went	結果
+Well	成功
+Not well	失敗
+Run it now	今すぐ実行
+# task starts by itself	自動で開始するタスク #
+# tasks start by themselves	自動で開始するタスク #
+Only an administrator can do that. Services has a button that restarts PixelR as one.	この操作は管理者だけが行えます。サービス ページのボタンで、PixelR を管理者として再起動できます。
+Drive	ドライブ
+Letters	文字
+Health	正常性
+Warm	温度
+# drive	# 台のドライブ
+# drives	# 台のドライブ
+# left	残り #
+The last # days	過去 # 日間
+The last # days, counted since #	過去 # 日間 (# から集計)
+# only. Click the bar again for all # days	# のみ。バーをもう一度クリックすると # 日間すべてを表示
+Processor time	CPU 時間
+Processor time a day	1 日ごとの CPU 時間
+Read and written	読み書き
+Read and written a day	1 日ごとの読み書き
+Network a day	1 日ごとのネットワーク
+all apps	すべてのアプリ
+#: the whole processor was busy for an hour	#: プロセッサ全体が 1 時間フル稼働した場合に相当
+PixelR keeps counting in the background, from sign-in on.	PixelR はサインイン後、バックグラウンドで集計を続けます。
+PixelR only counts while it is open, so days without it stay thin.	PixelR は開いている間だけ集計するため、開いていない日は少なく表示されます。
+Keep counting in the background	バックグラウンドで集計を続ける
+Asking Windows…	Windows に問い合わせています…
+Nothing was counted on this day	この日は集計されていません
+Not known by app	アプリ不明
+Live	ライブ
+# hours	# 時間
+# days	# 日間
+# seconds	# 秒
+now	現在
+today	今日
+# ago	# 前
+on average	平均
+% in use	使用率 (%)
+% in use, each of # processors, # seconds	使用率 (%)、# 個のプロセッサごと、# 秒間
+% in use, the busiest card	使用率 (%)、最も負荷の高いカード
+% of the time busy	アクティブな時間 (%)
+Together	全体
+Each	個別
+Speed	速度
+Threads	スレッド
+Handles	ハンドル
+On for	稼働時間
+On for #	稼働時間 #
+Thermals	温度
+Processor	プロセッサ
+Inside the PC, @	PC 内部、@
+The PC's own sensor	PC 本体のセンサー
+The PC's own sensor, on average	PC 本体のセンサー、平均
+It is a part of the processor: as warm as that, with no sensor of its own to read.	プロセッサの一部なので温度は同じで、読み取れる専用センサーはありません。
+As the processor	プロセッサと同じ
+Its hottest sensor	最も高温のセンサー
+Disk @, warmest spot	ディスク @、最も高温の箇所
+Disk #, warmest spot	ディスク #、最も高温の箇所
+Lowest and highest since this window opened	このウィンドウを開いてからの最低と最高
+Warmest now	現在最も高温
+Processor uses	プロセッサの電力
+Its cores use	コアの電力
+Slowed down by heat	熱による速度低下
+Sensor	センサー
+Now	現在
+Highest	最高
+Limit	上限
+Fine	正常
+Quite warm	やや高温
+Too hot	高温すぎ
+Rests	休止中
+at most	最大
+It rests. PixelR doesn't wake it only to ask how warm it is.	休止中です。PixelR は温度を調べるためだけに起こすことはしません。
+This PC doesn't tell how warm it is.	この PC では温度を取得できません。
+Ending them…	終了しています…
+They may be asking you something in their own windows.	アプリのウィンドウで確認を求められている可能性があります。
+Some are still running	まだ実行中のものがあります
+Forcing ends them at once. What isn't saved is lost.	強制すると今すぐ終了します。保存していない内容は失われます。
+They can't be ended	終了できません
+End all	すべて終了
+End with all they started	プロセス ツリーをすべて終了
+# of them can be ended	このうち # 個を終了できます
+Choose all	すべて選択
+and # more	他 # 個
+Move to %1	%1 へ移動
+Copy to %1	%1 へコピー
+See who holds it	使用中のアプリを表示
+still asking about Windows' own services	Windows 自身のサービスを確認中
+there is too much in it to ask all of Windows' own services	項目が多すぎるため、Windows 自身のサービスはすべて確認できません
+Temperature	温度
+Fan	ファン
+Power	電力
+Base speed	基本速度
+Sockets	ソケット
+Cores	コア
+Logical processors	論理プロセッサ数
+Virtualization	仮想化
+Available	利用可能
+Committed	コミット済み
+Cached	キャッシュ済み
+Compressed	圧縮
+Paged pool	ページ プール
+Non-paged pool	非ページ プール
+Programs  #	プログラム  #
+Modified  #	変更済み  #
+Standby  #	スタンバイ  #
+Free  #	空き  #
+Slots used	スロットの使用
+Form factor	フォーム ファクター
+Modules	モジュール
+Made by	製造元
+Hardware keeps	ハードウェア予約済み
+Page file	ページ ファイル
+# of #	# / #
+Active time	アクティブな時間
+Read speed	読み取り速度
+Write speed	書き込み速度
+Reads a second	読み取り回数/秒
+Writes a second	書き込み回数/秒
+Response time	応答時間
+Waiting	待機中
+Read and written a second	1 秒あたりの読み書き
+read	読み取り
+written	書き込み
+Capacity	容量
+Formatted	フォーマット済み
+Free	空き
+System disk	システム ディスク
+Model	モデル
+Yes	はい
+No	いいえ
+Not known	不明
+Send	送信
+Receive	受信
+Sent so far	送信の合計
+Received so far	受信の合計
+Received and sent a second	1 秒あたりの受信と送信
+received	受信
+sent	送信
+Link speed	リンク速度
+Signal	信号
+Gateway	ゲートウェイ
+Physical address	物理アドレス
+Driver	ドライバー
+Driver from	ドライバーの日付
+Place	場所
+Own memory	専用メモリ
+Own memory in use	専用メモリの使用量
+Borrowed memory	共有メモリ
+Memory borrowed from the PC	PC と共有しているメモリ
+May borrow	共有の上限
+Memory speed	メモリの速度
+Video decode	ビデオ デコード
+Video encode	ビデオ エンコード
+Video processing	ビデオ処理
+Busiest on #	ピーク: #
+Nobody counted then.	このときは集計されていません。
+Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting.	まだ集計がありません。PixelR は開いている間、1 分ごとに集計します。履歴ページで、集計を続けるように設定できます。
+Each can be turned off again, and Windows is as it was.	どれもオフに戻せば、Windows は元の状態になります。
+Open folders in PixelR	フォルダーを PixelR で開く
+Folders, drives and Win+E open here, not in File Explorer.	フォルダー、ドライブ、Win+E を、エクスプローラーではなくここで開きます。
+Replace Task Manager	タスク マネージャーを置き換える
+Ctrl+Shift+Esc too, for all users. Windows asks you first.	Ctrl+Shift+Esc も対象で、すべてのユーザーに適用されます。最初に Windows の確認があります。
+The # days have no gaps, and an icon sits by the clock.	# 日間の記録が途切れず、時計の横にアイコンが表示されます。
+Open with the tabs from last time	前回のタブを開く
+Folders and both panes come back as you left them.	フォルダーと 2 つの画面が、閉じたときの状態に戻ります。
+Language	言語
+Names of files and programs stay as they are.	ファイルとプログラムの名前はそのままです。
+New file	新しいファイル
+Redo	やり直し
+Open in Terminal	ターミナルで開く
+Pin to the sidebar	サイドバーにピン留めする
+Take out of the sidebar	サイドバーから外す
+Open in a new tab	新しいタブで開く
+There is one with this name already.	この名前のものは既にあります。
+Pause	一時停止
+Go on	再開
+Paused	一時停止中
+May be leaking	リークの可能性
+Columns	列
+Thread	スレッド
+Begins in	開始位置
+Time	時間
+Module	モジュール
+Where	場所
+Ready	準備完了
+Ended	終了済み
+# threads	# 個のスレッド
+# thread	# 個のスレッド
+# modules	# 個のモジュール
+# module	# 個のモジュール
+One of the things this process does at the same time	このプロセスが同時に行っている処理の 1 つ
+Always for this app: whenever it starts it gets what is set here	このアプリに常に適用: 起動するたびに、ここでの設定が使われます
+Let go over a window to find its process	ウィンドウの上で離すと、そのプロセスを表示します
+Pull this onto a window to find its process	これをウィンドウまでドラッグすると、そのプロセスを表示します
+This window is of @	これは @ のウィンドウです
+Start again	再起動
+Late	遅延
+Its memory only grows: from # to # in ten minutes. It may be leaking.	メモリが増え続けています: 10 分間で # から # に。リークしている可能性があります。
+It opens more and more: from # to # handles in ten minutes. It may be leaking.	開くものが増え続けています: 10 分間でハンドルが # から # に。リークしている可能性があります。
+Windows keeps this name for itself.	この名前は Windows が予約しています。
+Off means it never starts, also when something needs it. Press Off once more if you are sure.	オフにすると、必要とされるときも含めて一切開始されません。よろしければ、もう一度オフを押してください。
+Always for this app, while PixelR is open. With counting in the background (Settings) at any time	PixelR が開いている間、このアプリに常に適用されます。バックグラウンドでの集計 (設定) がオンなら、いつでも適用されます
+Folders, drives, This PC, Win+E and File Explorer's taskbar icon.	フォルダー、ドライブ、PC、Win+E、タスク バーのエクスプローラーのアイコンが対象です。
+Pin to the taskbar	タスク バーにピン留めする
+Windows asks you once.	Windows の確認が 1 回あります。
+It is there.	追加済みです。
+Welcome to PixelR	PixelR へようこそ
+Choose what it is to do. You can change all of it here later.	PixelR で行うことを選んでください。後からここですべて変更できます。
+Done	完了
+A fast file explorer and task manager	高速なファイル エクスプローラーとタスク マネージャー
+Opens a folder of 100,000 files at once	100,000 個のファイルがあるフォルダーもすぐに開く
+Finds any file while you type	入力と同時にどんなファイルも見つける
+Knows what every app used in the last 30 days	過去 30 日間の各アプリの使用量がわかる
+Installing…	インストールしています…
+Install PixelR	PixelR をインストール
+Update PixelR	PixelR を更新
+For you only, without an administrator. Windows can uninstall it like any app.	このユーザーだけにインストールされ、管理者は必要ありません。ほかのアプリと同じように Windows からアンインストールできます。
+Use it from this folder instead	インストールせずにこのフォルダーから使う
+This PixelR was never installed. Switch both off in its Settings, then delete its folder.	この PixelR はインストールされていません。設定で両方をオフにしてから、フォルダーを削除してください。
+Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.	この PC から PixelR を削除しますか? フォルダーとタスク マネージャーは、再び Windows 標準のプログラムで開きます。
+Delete what it has kept too? That is the history of 30 days, pinned folders and settings.	保存されたデータも削除しますか? 30 日間の履歴、ピン留めしたフォルダー、設定が含まれます。
+Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.	Windows がまだ標準のプログラムの代わりに PixelR を開くため、削除しませんでした。もう一度実行し、変更を許可してください。
+PixelR is still doing something. Wait until it is done, then try again.	PixelR はまだ処理中です。終わるまで待ってから、もう一度お試しください。
+Ctrl+Shift+Esc too, for all users of this PC.	Ctrl+Shift+Esc も対象で、この PC のすべてのユーザーに適用されます。
+Windows asks for an administrator when you switch this. Everything else here works without one.	これを切り替えるときは、Windows が管理者の許可を求めます。ここにあるほかの項目には必要ありません。
+It leads to another PixelR now. Switch it on to have this one.	現在は別の PixelR が開きます。こちらを使うにはオンにしてください。
+Another PixelR is still doing something. Wait until it is done, then try again.	別の PixelR がまだ処理中です。終わるまで待ってから、もう一度お試しください。
+Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.	最後の手順を Windows で開始できませんでした。すべてオフになりましたが、PixelR はまだ残っています。もう一度お試しください。
+Archives	アーカイブ
+Programs	プログラム
+Other files	その他のファイル
+Changed	更新日
+Colour	色
+Red	赤
+Orange	オレンジ
+Yellow	黄
+Green	緑
+Blue	青
+Purple	紫
+No colour	色なし
+Day	日付
+Letter	頭文字
+Signs	記号
+List	リスト
+Show as	表示形式
+In groups by	グループ化
+Use for all folders	すべてのフォルダーに適用
+Each folder keeps its own.	フォルダーごとに記憶されます。
+Empty	空
+Over #	# 超
+Under #	# 未満
+# to #	# ～ #
+This year	今年
+Over a year ago	1 年以上前
+It can be typed too: size:>50mb, date:2026-12, type:pdf	入力もできます: size:>50mb、date:2026-12、type:pdf
+Nothing here is like that	条件に合うものはありません
+More than once	重複ファイル
+Picture map	容量マップ
+# times the same, # each	同じものが # 個、各 #
+Choose all but one of each	1 つずつ残してすべて選択
+# can be won back	# を解放できます
+Looking what takes the room here…	容量を使っているものを調べています…
+Looking for files that are here more than once…	重複しているファイルを探しています…
+There is nothing in here	中には何もありません
+Nothing larger than # is here twice	# より大きい重複ファイルはありません
+What takes the room?	容量を使っているのは?
+Find duplicates	重複ファイルを検索
+Look again	再スキャン
+Show the folder	フォルダーを表示
+Measuring	測定中
+Comparing	比較中
+It was stopped.	停止しました。
+Something else is still being done. Look again when it is.	別の処理がまだ実行中です。終わったら再スキャンしてください。
+Delete from the archive	アーカイブから削除
+Unpack and free its room…	容量を空けながら展開…
+Unpack and use the archive up?	アーカイブを消しながら展開しますか?
+For when there is no room for the archive and its files.	アーカイブと中のファイルの両方を置く空き容量がないときに使います。
+There isn't room for all of it beside the archive.	アーカイブを残したまますべてを展開する空き容量がありません。
+Each part of the archive is deleted as soon as its files are out.	アーカイブは、ファイルを取り出した部分からすぐに削除されます。
+In the end only the files are left. This can't be undone.	最後にはファイルだけが残ります。この操作は元に戻せません。
+Changing @	変更中: @
+Only a ZIP can be changed. Unpack this one, then pack it again.	変更できるのは ZIP だけです。これを展開してから、もう一度圧縮してください。
+This ZIP has a password. Unpack it, then pack it again.	この ZIP にはパスワードがあります。展開してから、もう一度圧縮してください。
+One of these wasn't found in the archive, so nothing was changed.	アーカイブ内に見つからないものがあったため、何も変更しませんでした。
+The changed archive wasn't right, so the old one stays.	変更後のアーカイブに問題があったため、元のアーカイブを残しました。
+The archive stayed as it was.	アーカイブは元のままです。
+Parts of this archive are out already, because it was unpacked to free its room. Only all of the rest can be unpacked.	容量を空けながら展開したため、このアーカイブの一部は既に取り出されています。残りをすべて展開することだけができます。
+# file in it took the place of older ones. Undo brings those back.	中の # 個のファイルが古いものと置き換わりました。元に戻す操作で復元できます。
+# files in it took the place of older ones. Undo brings those back.	中の # 個のファイルが古いものと置き換わりました。元に戻す操作で復元できます。
+This archive can't be used up while it is unpacked: some of its files share a part of it.	このアーカイブは容量を空けながら展開できません: 一部のファイルが同じ部分を共有しています。
+This archive can't be used up while it is unpacked: there are links in it.	このアーカイブは容量を空けながら展開できません: リンクが含まれています。
+This archive can't be used up while it is unpacked: it was packed in a way only the usual unpacking knows.	このアーカイブは容量を空けながら展開できません: 通常の展開でしか扱えない方法で圧縮されています。
+This archive can't be used up while it is unpacked: two of its files have the same name.	このアーカイブは容量を空けながら展開できません: 同じ名前のファイルが 2 つあります。
+This archive can't be used up while it is unpacked: it doesn't say where its files are.	このアーカイブは容量を空けながら展開できません: ファイルの位置が記録されていません。
+This archive can't be used up while it is unpacked: it has a second name somewhere else.	このアーカイブは容量を空けながら展開できません: 別の場所にもう 1 つの名前があります。
+This archive can't be used up while it is unpacked: Windows keeps it in a special way.	このアーカイブは容量を空けながら展開できません: Windows が特別な方法で保存しています。
+This archive can't be used up while it is unpacked: its drive can't give back a part of a file.	このアーカイブは容量を空けながら展開できません: このドライブではファイルの一部だけを解放できません。
+Stopped. What is out is in @. Unpack the archive again to go on.	停止しました。取り出したものは @ にあります。続けるには、アーカイブをもう一度展開してください。
+Into a new window	新しいウィンドウに移動
+Close tab	タブを閉じる
+Close the others	他のタブを閉じる
+Only a folder can have a window of its own.	別のウィンドウで開けるのはフォルダーだけです。
+Filter	フィルター
+View	表示
+Parts of it are out already. This unpacks the rest.	一部は既に取り出されています。残りを展開します。
+This archive can't be used up while it is unpacked: there is something in it that isn't in its list.	このアーカイブは容量を空けながら展開できません: 一覧にないものが含まれています。
+There is something in this ZIP that isn't in its list, so it can't be changed. Unpack it, then pack it again.	この ZIP には一覧にないものが含まれているため、変更できません。展開してから、もう一度圧縮してください。
+@ has changed since they were compared, so nothing was deleted. Look again first.	比較した後に @ が変更されたため、何も削除しませんでした。先に再スキャンしてください。
+Windows can't play this one. Open it to have its own program play it.	Windows ではこれを再生できません。開くと、対応するプログラムで再生されます。
+Play or pause	再生/一時停止
+Sound on or off	音のオン/オフ
+This archive can't be used up while it is unpacked: the note on it is about another one.	このアーカイブは容量を空けながら展開できません: 付いている記録が別のアーカイブのものです。
+This archive can't be used up while it is unpacked: one of its folders is a file too.	このアーカイブは容量を空けながら展開できません: フォルダーの 1 つがファイルとしても登録されています。
+There is another @ in the new folder already.	新しいフォルダーには既に別の @ があります。
+Add a server or a cloud drive	サーバーかクラウド ドライブを追加
+Add	追加
+Address	アドレス
+Call it	表示名
+ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// または ftps:// で始まるアドレスです。必要な場合はユーザー名の入力を求められます。
+Your browser opens to sign in. The drive comes through rclone, a free program:	サインインのためにブラウザーが開きます。ドライブへの接続には無料のプログラム rclone を使います:
+if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	この PC にない場合は、Windows 標準のインストーラー (winget) が取得します (約 25 MB)。
+Who are you on this server?	このサーバーでのユーザー名は?
+Sign in	サインイン
+FTP sends the password unprotected. With ftps:// it is safe.	FTP ではパスワードが保護されずに送信されます。ftps:// なら安全です。
+Windows keeps the password for you.	パスワードは Windows が保管します。
+The server doesn't take these.	サーバーがこのユーザー名とパスワードを受け付けません。
+The server wants to know who you are.	サーバーがユーザー名を求めています。
+The server wants a name and a password.	サーバーがユーザー名とパスワードを求めています。
+The server doesn't answer.	サーバーが応答しません。
+There is no server @.	サーバー @ はありません。
+A server has no Recycle Bin. This can't be undone.	サーバーにはごみ箱がありません。この操作は元に戻せません。
+This name can't be used on the server.	この名前はサーバーでは使えません。
+Type your name on that server.	そのサーバーでのユーザー名を入力してください。
+Type its address, like ftp://example.com	アドレスを入力してください (例: ftp://example.com)
+Give it a name of letters and numbers.	文字と数字で名前を付けてください。
+This is a copy: what you change in it stays on this PC.	これはコピーです。変更した内容はこの PC にだけ残ります。
+Copy it to a folder on this PC first.	先にこの PC のフォルダーにコピーしてください。
+Fetching # file	# 個のファイルを取得中
+Fetching # files	# 個のファイルを取得中
+Fetching @	取得中: @
+Sending # file	# 個のファイルを送信中
+Sending # files	# 個のファイルを送信中
+Asking the server	サーバーに問い合わせ中
+Adding the drive. Sign in in your browser	ドライブを追加しています。ブラウザーでサインインしてください
+rclone wasn't installed. It can be had from rclone.org.	rclone をインストールできませんでした。rclone.org から入手できます。
+Cloud drives come through rclone, and that isn't on this PC any more.	クラウド ドライブには rclone が必要ですが、この PC にはもうありません。
+Send to another device…	別のデバイスに送信…
+Get files from another device…	別のデバイスから受信…
+Send to another device	別のデバイスに送信
+Get files from another device	別のデバイスからファイルを受信
+Read this with the other device's camera,	別のデバイスのカメラでこれを読み取るか、
+or type the address in its browser.	そのブラウザーにアドレスを入力してください。
+Both have to be on the same network.	両方が同じネットワークに接続している必要があります。
+Nobody was here yet.	まだ誰もアクセスしていません。
+If Windows asks, let PixelR through.	Windows の確認が表示されたら、PixelR を許可してください。
+Whoever has this address can take these files	このアドレスを知っている人は誰でも、
+until you close this window.	このウィンドウを閉じるまでこれらのファイルを取得できます。
+Sent: @	送信済み: @
+Came: @	受信済み: @
+Close	閉じる
+Files for you	あなた宛てのファイル
+Send files to this PC	この PC にファイルを送信
+Choose files	ファイルを選択
+Get all of them as a ZIP	すべてを ZIP で取得
+Sent	送信済み
+It didn't arrive	届きませんでした
+Show	表示
+Only a part of it came.	一部しか届きませんでした。
+@ wasn't sent whole: #	@ は一部しか送信されませんでした: #
+There is a drive called @ already. Give it another name.	@ という名前のドライブは既にあります。別の名前を付けてください。
+The server says that every name is taken.	サーバーによると、どの名前も既に使われています。
+@ wasn't sent whole: it was changed meanwhile	@ は一部しか送信されませんでした: 途中で変更されました
+Task Manager is always ready	タスク マネージャーを常に待機
+It waits out of sight, so it opens at once even when the PC is stuck.	見えないところで待機するので、PC が固まったときでもすぐに開きます。
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+Get files with a code…	コードでファイルを受け取る…
+Send to someone far away…	離れた相手に送る…
+Send to someone far away	離れた相手に送る
+Get files with a code	コードでファイルを受け取る
+Get them	受け取る
+A code has 16 letters and numbers.	コードは 16 文字の英数字です。
+Whoever sends them has this code. They come into this folder:	送る人がこのコードを持っています。ファイルはこのフォルダーに入ります:
+They type this code in their PixelR, under Get files with a code.	相手は自分の PixelR の「コードでファイルを受け取る」にこのコードを入力します。
+Copy the code	コードをコピー
+Hide	隠す
+Getting ready…	準備中…
+Waiting for them	相手を待っています
+It begins	開始します
+The line is gone. It goes on by itself.	接続が切れました。自動的に再開します。
+They have everything.	相手はすべて受け取りました。
+straight to their PC	相手の PC へ直接
+through a relay, so it is slower	中継経由のため低速
+through a relay	中継経由
+the line is gone, it is tried again	接続が切れました、再試行中
+Keep PixelR open until they have it.	相手が受け取り終えるまで PixelR を開いておいてください。
+Whoever has the code can take these files.	コードを知っている人は誰でもこれらのファイルを受け取れます。
+Looking for the other PC	相手の PC を探しています
+This PC isn't online.	この PC はオンラインではありません。
+Nobody offers files with this code now. Is PixelR still open there?	今このコードでファイルを送っている人はいません。相手の PixelR はまだ開いていますか?
+The line to the other PC broke.	相手の PC との接続が切れました。
+They stopped sending.	相手が送信を中止しました。
+This code isn't right.	このコードは正しくありません。
+Too many are taking these files now. Try again later.	今は受け取っている人が多すぎます。後でもう一度お試しください。
+The other PC sent something that isn't right.	相手の PC から正しくないデータが届きました。
+@ was changed meanwhile, so it can't be sent.	@ が途中で変更されたため、送信できません。
+These are too many files for one time. Pack them first.	一度に送るにはファイルが多すぎます。先に圧縮してください。
+# file	# 個のファイル
+# files	# 個のファイル

@@ -1,0 +1,73 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+name: Bug report
+description: Something in PixelR doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! PixelR is being built right now, so this helps a lot.
+        Please check the [open issues](https://github.com/Rover1218/PixelR/issues) first, in case it's there already.
+        Before you add screenshots, hide anything personal in them (names, files, networks).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Files (the explorer)
+        - Task Manager
+        - Sending files
+        - Archives (ZIP, 7z, RAR...)
+        - Installing or uninstalling
+        - A translation
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be seen again?
+      description: The steps, one per line.
+      placeholder: |
+        1. Open PixelR Files
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: lost
+    attributes:
+      label: Was a file lost or damaged?
+      options:
+        - label: Yes. This is looked at before everything else.
+  - type: input
+    id: version
+    attributes:
+      label: PixelR version
+      description: The release you downloaded, or the commit you built.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R, type winver and press Enter.
+      placeholder: "Windows 11 24H2, build 26100"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots, or anything that helps.
