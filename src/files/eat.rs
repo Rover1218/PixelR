@@ -403,9 +403,22 @@ fn is_same(from: &mut impl io::Read, there: &Path, progress: &Progress) -> io::R
     }
 }
 
+/// Whether a link lies on the way from `root` to `to`: it could lead anywhere.
+/// PixelR makes none itself, so one that is there was put there by somebody.
+fn leads_away(root: &Path, to: &Path) -> bool {
+    let mut at = root.to_path_buf();
+    to.components().any(|c| {
+        at.push(c);
+        std::fs::symlink_metadata(super::folder::long(&at)).is_ok_and(|m| m.is_symlink())
+    })
+}
+
 /// One file, whole and on the disk itself; its sum was compared.
 fn take_out<R: io::Read + io::Seek>(zip: &mut zip::ZipArchive<R>, o: &One, root: &Path, password: Option<&str>, zone: Option<&[u8]>, progress: &Progress) -> Done<()> {
     let to = super::folder::long(&root.join(&o.to));
+    if leads_away(root, Path::new(&o.to)) {
+        return Err(Fail::Escapes);
+    }
     if o.is_dir {
         return Ok(std::fs::create_dir_all(&to)?);
     }
@@ -490,6 +503,17 @@ mod tests {
 
     fn room_of(file: &Path) -> u64 {
         u64::from(unsafe { GetCompressedFileSizeW(&HSTRING::from(file), None) })
+    }
+
+    #[test]
+    fn nothing_goes_through_a_link_in_the_folder() {
+        let dir = TestDir::new("eat link");
+        let (root, outside) = (dir.0.join("a"), dir.0.join("outside"));
+        std::fs::create_dir_all(root.join("fine")).unwrap();
+        std::fs::create_dir(&outside).unwrap();
+        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(root.join("in")).arg(&outside).stdout(std::process::Stdio::null()).status().unwrap().success());
+        assert!(leads_away(&root, Path::new("in/x.txt")) && leads_away(&root, Path::new("in")));
+        assert!(!leads_away(&root, Path::new("fine/x.txt")) && !leads_away(&root, Path::new("new/deep/x.txt")));
     }
 
     #[test]
