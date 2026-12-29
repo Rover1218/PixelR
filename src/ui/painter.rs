@@ -427,6 +427,21 @@ pub mod shot {
         }
     }
 
+    /// The same for the film: at another size, into another folder, and with
+    /// what `ready` makes on the same device.
+    #[allow(clippy::too_many_arguments)]
+    pub fn take_at<T>(dir: &std::path::Path, name: &str, (w, h): (f32, f32), scale: f32, theme: &Theme, back: Rgba, ready: impl FnOnce(&ID2D1Device) -> T, f: impl FnOnce(&mut Painter, &T)) {
+        let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
+        let device = device();
+        let with = ready(&device);
+        let px = to_pixels(&device, &dwrite, &TextCache::default(), theme, (w, h), scale, |p| {
+            p.round_rect(RectF { x: 0.0, y: 0.0, w: w + 1.0, h: h + 1.0 }, 0.0, back);
+            f(p, &with);
+        })
+        .unwrap();
+        std::fs::write(dir.join(format!("{name}-{}x{}.raw", px.w, px.h)), px.bgra).unwrap();
+    }
+
     /// Draws `w` by `h` DIP on `back`.
     pub fn take(name: &str, w: f32, h: f32, theme: &Theme, back: Rgba, f: impl FnOnce(&mut Painter)) {
         let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();

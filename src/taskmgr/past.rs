@@ -218,6 +218,32 @@ pub mod tests {
         v
     }
 
+    /// Thirty days of somebody who plays in the evening.
+    pub fn month() -> PastView {
+        const DAY_MS: i64 = 86_400_000;
+        let apps = [("Browser", 1.9, 6.0), ("Game", 2.6, 11.0), ("Photo editor", 0.9, 9.0), ("Music", 0.35, 0.8), ("Mail", 0.12, 0.3), ("File sync", 0.2, 14.0)];
+        let mut so_far = [(0.0f64, 0.0f64); 6];
+        let mut ledger = Ledger::default();
+        for day in 0..30i64 {
+            for (i, (sum, (_, hours, gb))) in so_far.iter_mut().zip(apps).enumerate() {
+                let busy = 0.35 + 0.65 * ((day * 7 + i as i64 * 5) as f64 * 1.7).sin().abs() + if day % 7 > 4 { 0.7 } else { 0.0 };
+                sum.0 += hours * busy;
+                sum.1 += gb * busy;
+            }
+            let counts = so_far.iter().zip(apps).enumerate().map(|(i, (sum, (name, ..)))| Counts {
+                key: format!(r"c:\apps\{}.exe", name.to_lowercase()),
+                name: name.to_string(),
+                procs: vec![(ProcId { pid: i as u32 + 1, create_time: 0 }, Counted { cpu_100ns: (sum.0 * 3.6e10) as u64, io_bytes: (sum.1 * 1.07e9) as u64 })],
+            });
+            ledger = ledger.looked(&Look { now_ms: NOON - (29 - day) * DAY_MS, apps: counts.collect(), ..Look::default() });
+        }
+        let mut v = PastView::default();
+        v.set_ledger(ledger);
+        let gib = 1u64 << 30;
+        v.set_net(Past { apps: apps.iter().zip([70, 120, 6, 9, 2, 44]).map(|((name, ..), n)| AppNet { id: format!(r"c:\apps\{}.exe", name.to_lowercase()), name: name.to_string(), bytes: n * gib }).collect(), days: (0..DAYS as u64).map(|d| (4 + (d * 5) % 9) * gib).collect() });
+        v
+    }
+
     fn names(v: &PastView, typed: &str) -> Vec<String> {
         v.shown(typed).iter().map(|r| r.name.clone()).collect()
     }

@@ -7,7 +7,7 @@
 
 use windows::Win32::Foundation::SIZE;
 use windows::Win32::Graphics::Direct2D::Common::{D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT};
-use windows::Win32::Graphics::Direct2D::{D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, ID2D1Bitmap1};
+use windows::Win32::Graphics::Direct2D::{ID2D1Device, D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, ID2D1Bitmap1};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Gdi::{DeleteObject, HPALETTE};
 use windows::Win32::Graphics::Imaging::{
@@ -97,8 +97,12 @@ fn premultiplied(bgra: Vec<u8>) -> Vec<u8> {
 
 /// Hands pixels to Direct2D: any surface of the device can draw them.
 pub fn upload(dev: &RenderDevice, px: &Pixels) -> Result<ID2D1Bitmap1> {
+    upload_to(&dev.d2d, px)
+}
+
+pub fn upload_to(d2d: &ID2D1Device, px: &Pixels) -> Result<ID2D1Bitmap1> {
     unsafe {
-        let ctx = dev.d2d.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
+        let ctx = d2d.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
         let props = D2D1_BITMAP_PROPERTIES1 {
             pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
             dpiX: 96.0,

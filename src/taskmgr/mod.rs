@@ -11,6 +11,8 @@ pub mod counter;
 pub mod details;
 pub mod disks;
 pub mod draw;
+#[cfg(test)]
+mod film;
 pub mod ending;
 pub mod endtask;
 pub mod heat;
