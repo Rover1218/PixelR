@@ -109,7 +109,7 @@ pub fn may_wait() -> bool {
 }
 
 /// Whether Windows has asked for this program to be an administrator.
-fn is_raised() -> windows::core::Result<bool> {
+pub fn is_raised() -> windows::core::Result<bool> {
     // SAFETY: the token is closed, and the answer has the size that is told.
     unsafe {
         let mut token = HANDLE::default();
@@ -128,6 +128,11 @@ pub fn show() -> bool {
     if let Ok(exe) = std::env::current_exe() {
         send_away_old(&exe);
     }
+    show_any()
+}
+
+/// The same, whichever version it is.
+pub fn show_any() -> bool {
     let Some(hwnd) = waiting().filter(|w| !unsafe { IsHungAppWindow(*w) }.as_bool()) else { return false };
     unsafe {
         let mut pid = 0;

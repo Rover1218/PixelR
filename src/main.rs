@@ -19,6 +19,7 @@ mod ready;
 mod render;
 mod setup;
 mod shell;
+mod stand_in;
 mod start;
 mod taskmgr;
 mod ui;
@@ -60,7 +61,13 @@ fn main() {
 }
 
 fn run() -> Result<()> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == stand_in::STAND_IN) {
+        if stand_in::leads_on() {
+            return Ok(());
+        }
+        args = vec![start::TASKS.into()];
+    }
     if args.first().is_some_and(|a| a == autostart::COUNT) {
         return background::run();
     }
@@ -122,8 +129,11 @@ fn run() -> Result<()> {
     let alone = matches!(begin, Begin::Alone(_));
     let _one = if fresh.is_none() && !alone {
         let Some(one) = first(role, &begin)? else { return Ok(()) };
-        autostart::repoint();
-        defaults::repoint();
+        // The copy that stands in for Task Manager isn't the user's own one.
+        if !std::env::current_exe().is_ok_and(|exe| stand_in::is_it(&exe)) {
+            autostart::repoint();
+            defaults::repoint();
+        }
         Some(one)
     } else {
         None

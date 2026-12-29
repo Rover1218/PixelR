@@ -440,7 +440,8 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
         let want = ((START.0 * scale) as i32, (START.1 * scale) as i32);
         if known {
-            let mut r = in_the_middle(screen.rcWork, want);
+            // Tests see the same window on every screen.
+            let mut r = if cfg!(test) { RECT { left: 0, top: 0, right: want.0, bottom: want.1 } } else { in_the_middle(screen.rcWork, want) };
             if let Begin::Alone(_) = start.begin {
                 // Its tab is where the mouse has let go of it.
                 let (w, h) = (r.right - r.left, r.bottom - r.top);

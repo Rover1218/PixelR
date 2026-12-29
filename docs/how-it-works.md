@@ -113,6 +113,9 @@ does what, and on the traps that were already found.
   readings (`Win::rest`: no sampler, no counter, no drawing) and is shown with `WM_SHOW`; SC_CLOSE rests, a posted
   WM_CLOSE really closes. The counter sees to it that one waits. One started as administrator never waits, and a hidden
   one of another version is sent away. `live_stuck` measures it: 12 busy programs on one core, 0.03 s instead of 15 s.
+- **In Task Manager's place** (`stand_in.rs`): Windows starts it for everybody, and may do so as administrator. So the
+  registry names a copy in Program Files, where nobody else can write; it only leads on to the user's own PixelR
+  (`HKCU\Software\PixelR`), never with more rights than the desktop has. Never register a program in a folder of the user's there.
 - **Installing** (`setup.rs`): the program puts itself into the user's programs, and takes itself off;
   `--settle` sees to the taskbar's icon after a sign-in. Two copies are told apart by path (`defaults::same`).
 - **Redo**: what is new clears it (`begins`, in both panes); an undo answers with how to do it again.

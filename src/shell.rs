@@ -393,7 +393,8 @@ pub fn terminal(dir: &std::path::Path) -> std::io::Result<()> {
     let started = wt.map(|wt| std::process::Command::new(wt).args(["-d", "."]).current_dir(dir).spawn());
     match started {
         Some(Ok(_)) => Ok(()),
-        _ => std::process::Command::new("powershell.exe").current_dir(dir).creation_flags(CREATE_NEW_CONSOLE).spawn().map(drop),
+        // By its whole path: a file of that name beside us is somebody else's.
+        _ => std::process::Command::new(PathBuf::from(crate::taskmgr::sys::windows_dir()).join(r"System32\WindowsPowerShell\v1.0\powershell.exe")).current_dir(dir).creation_flags(CREATE_NEW_CONSOLE).spawn().map(drop),
     }
 }
 

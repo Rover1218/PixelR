@@ -897,10 +897,10 @@ mod tests {
 
     #[test]
     fn windows_own_processes_have_a_path_too() {
-        // No one may open this one, not even to ask its name.
+        // Only an administrator may open this one, even to ask its name.
         let all = ProcReader::default().read();
         let one = all.iter().find(|p| p.image.eq_ignore_ascii_case("csrss.exe")).expect("every Windows has it");
-        assert_eq!(exe_path(one.id.pid), None);
+        assert!(crate::shell::is_admin() || exe_path(one.id.pid).is_none());
         let (path, _) = Known::default().proc(one.id);
         assert!(path.as_deref().is_some_and(|p| p.eq_ignore_ascii_case(&format!(r"{}\System32\csrss.exe", windows_dir()))), "{path:?}");
         assert_eq!(Known::default().proc(ProcId { pid: 4, create_time: 0 }).0, None, "System is no file");

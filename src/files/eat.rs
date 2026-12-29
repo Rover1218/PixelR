@@ -317,7 +317,9 @@ pub fn unpack(archive: &Path, dir: &Path, password: Option<&str>, progress: &Pro
     book.set_len(before.as_ref().map_or(0, |b| b.len))?;
     book.seek(io::SeekFrom::End(0))?;
     let root = match before {
-        Some(b) if b.id != 0 && journal::id_of(&b.root) == Some(b.id) => b.root,
+        // The number of a drive's own folder is no secret, so one that says that
+        // isn't ours; neither is a link that leads elsewhere.
+        Some(b) if b.id != 0 && b.root.parent().is_some() && std::fs::symlink_metadata(super::folder::long(&b.root)).is_ok_and(|m| m.is_dir() && !m.is_symlink()) && journal::id_of(&b.root) == Some(b.id) => b.root,
         _ => {
             let root = archive::unused(dir, &archive::stem(archive), "");
             std::fs::create_dir(&root)?;

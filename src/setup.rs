@@ -282,6 +282,7 @@ fn take_off(exe: &Path, all: bool) -> Result<(), &'static str> {
         return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.");
     }
     autostart::leave(exe);
+    defaults::forget_own_program(exe);
     // The last file is taken away by a copy elsewhere.
     let copy = std::env::temp_dir().join(format!("pixelr-gone-{}.exe", std::process::id()));
     std::fs::copy(exe, &copy).map_err(|_| "There is no room for the last step. Nothing was deleted.")?;

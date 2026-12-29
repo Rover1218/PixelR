@@ -356,7 +356,10 @@ fn get_rclone(progress: &Progress) -> Done<PathBuf> {
     if let Some(exe) = rclone() {
         return Ok(exe);
     }
-    let mut winget = Command::new("winget");
+    // By its whole path, for the same reason as everywhere.
+    let at = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join(r"Microsoft\WindowsApps\winget.exe")).filter(|p| std::fs::symlink_metadata(p).is_ok());
+    let Some(at) = at else { return Err(Fail::Other("rclone wasn't installed. It can be had from rclone.org.".into())) };
+    let mut winget = Command::new(at);
     winget.args(["install", "--id", "Rclone.Rclone", "--exact", "--scope", "user", "--silent", "--accept-source-agreements", "--accept-package-agreements"]);
     match run_until(winget, progress) {
         Err(Fail::Stopped) => return Err(Fail::Stopped),

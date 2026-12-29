@@ -346,7 +346,11 @@ fn take(shop: &Shop, from: &mut impl Read, name: &str, length: Option<u64>) -> i
         return Err(e);
     }
     // Windows is to know that it isn't from here.
-    let _ = archive::note(&half, archive::FROM_ELSEWHERE);
+    if let Err(e) = archive::note(&half, archive::FROM_ELSEWHERE) {
+        // Without the note Windows wouldn't warn of a program.
+        let _ = std::fs::remove_file(&half);
+        return Err(e);
+    }
     let (stem, end) = name.rfind('.').filter(|i| *i > 0).map_or((&name[..], ""), |i| name.split_at(i));
     let to = archive::unused(&shop.inbox, stem, end);
     Ok(if archive::renamed(&half, &to, archive::PATIENCE) { to } else { half })

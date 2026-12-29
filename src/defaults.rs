@@ -23,7 +23,8 @@ use windows::Win32::System::Threading::{CreateEventW, EVENT_MODIFY_STATE, GetExi
 use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify, SHELLEXECUTEINFOW, ShellExecuteExW};
 use windows::core::{HSTRING, PCWSTR, Result, w};
 
-use crate::start::{self, FILES, TASKS};
+use crate::stand_in;
+use crate::start::{self, FILES};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum What {
@@ -275,6 +276,36 @@ pub fn program(command: &str) -> &Path {
     Path::new(command.split('"').nth(1).unwrap_or_default())
 }
 
+/// What belongs to this user alone.
+fn own() -> Keys {
+    Keys { root: HKEY_CURRENT_USER, base: "Software".into() }
+}
+
+const OWN: &str = "PixelR";
+const PROGRAM: &str = "Program";
+
+/// Which PixelR is this user's: the one that stands in for Task Manager, for
+/// everybody, leads on to it.
+pub fn own_program() -> Option<PathBuf> {
+    own().read(OWN, PROGRAM).filter(|p| !p.is_empty()).map(PathBuf::from)
+}
+
+fn note_own_program(exe: &Path) {
+    if own_program().is_some_and(|p| same(&p, exe)) || stand_in::is_it(exe) {
+        return;
+    }
+    if let Err(e) = own().write(OWN, PROGRAM, &exe.display().to_string()) {
+        crate::log::debug(&format!("Task Manager may lead to another PixelR: {e}"));
+    }
+}
+
+/// This program goes: nothing is to lead to it.
+pub fn forget_own_program(exe: &Path) {
+    if own_program().is_some_and(|p| same(&p, exe)) {
+        let _ = own().forget(OWN, PROGRAM);
+    }
+}
+
 /// The PixelR that comes in Task Manager's place, also when it is gone.
 fn task_program(at: &Keys) -> Option<PathBuf> {
     at.read(TASK_MANAGER, INSTEAD).filter(|_| at.is_ours(TASK_MANAGER, INSTEAD)).map(|c| program(&c).to_path_buf())
@@ -287,13 +318,15 @@ fn tasks_on(at: &Keys, exe: &Path) -> bool {
 
 /// What leads to `exe`, or to a PixelR that is no longer there: nothing would
 /// come of that any more when `exe` goes.
-fn depends(folders: &Keys, tasks: &Keys, exe: &Path) -> Defaults {
-    let leads = |p: &PathBuf| same(p, exe) || !p.exists();
-    Defaults { folders: folder_programs(folders).iter().any(leads), tasks: task_program(tasks).iter().any(leads), tasks_astray: false }
+fn depends(folders: &Keys, tasks: &Keys, own: Option<&Path>, exe: &Path) -> Defaults {
+    let leads = |p: &Path| same(p, exe) || !p.exists();
+    // The one in Program Files leads on to the user's own.
+    let task_leads = |p: &PathBuf| if stand_in::is_it(p) { own.is_none_or(leads) } else { leads(p) };
+    Defaults { folders: folder_programs(folders).iter().any(|p| leads(p)), tasks: task_program(tasks).iter().any(task_leads), tasks_astray: false }
 }
 
 pub fn depends_on(exe: &Path) -> Defaults {
-    depends(&classes(), &stand_ins(), exe)
+    depends(&classes(), &stand_ins(), own_program().as_deref(), exe)
 }
 
 /// Folders that opened in another copy of PixelR open in this one from now on.
@@ -309,7 +342,7 @@ fn set_tasks(at: &Keys, exe: &Path, on: bool) -> std::result::Result<(), String>
     if at.read(TASK_MANAGER, INSTEAD).is_some() {
         return Err(TAKEN.into());
     }
-    at.put(TASK_MANAGER, INSTEAD, &format!("\"{}\" {}", exe.display(), TASKS)).map_err(|e| {
+    at.put(TASK_MANAGER, INSTEAD, &format!("\"{}\" {}", exe.display(), stand_in::STAND_IN)).map_err(|e| {
         let _ = at.take_back(TASK_MANAGER, INSTEAD);
         e.message()
     })
@@ -410,13 +443,19 @@ fn tell_to_leave(leave: PCWSTR) {
 pub fn now() -> Defaults {
     let exe = std::env::current_exe().unwrap_or_default();
     let tasks = task_program(&stand_ins());
-    let here = tasks.as_ref().is_some_and(|p| same(p, &exe));
+    // One from before leads to the user's folders directly: it is to be switched
+    // on once more, and is safe then.
+    let here = tasks.as_ref().is_some_and(|p| stand_in::is_it(p)) && own_program().is_some_and(|p| same(&p, &exe));
     Defaults { folders: folders_on(&classes(), &exe), tasks: here, tasks_astray: tasks.is_some() && !here }
 }
 
 /// When the program was moved.
 pub fn repoint() {
     if let Ok(exe) = std::env::current_exe() {
+        // Unless another copy that is still there has that place.
+        if own_program().is_none_or(|p| !p.exists()) {
+            note_own_program(&exe);
+        }
         follow(&classes(), &exe);
         // Also for those who switched it on in a version before.
         let here = folders_on(&classes(), &exe);
@@ -444,8 +483,23 @@ pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
             unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
             Ok(())
         }
-        What::Tasks if crate::shell::is_admin() => set_tasks(&stand_ins(), &exe, on),
-        What::Tasks => as_admin(&exe, on),
+        What::Tasks if crate::shell::is_admin() => {
+            if !on {
+                set_tasks(&stand_ins(), &exe, false)?;
+                stand_in::take_away();
+                return Ok(());
+            }
+            note_own_program(&exe);
+            let copy = stand_in::put(&exe).map_err(|e| e.to_string())?;
+            set_tasks(&stand_ins(), &copy, true)
+        }
+        What::Tasks => {
+            // The administrator may be somebody else: this is the user's to say.
+            if on {
+                note_own_program(&exe);
+            }
+            as_admin(&exe, on)
+        }
     }
 }
 
@@ -663,7 +717,7 @@ mod tests {
         assert!(!tasks_on(&t.0, &here));
         set_tasks(&t.0, &exe, true).unwrap();
         assert!(tasks_on(&t.0, &here));
-        assert_eq!(t.0.read(TASK_MANAGER, INSTEAD), Some(format!("\"{}\" --tasks", exe.display())));
+        assert_eq!(t.0.read(TASK_MANAGER, INSTEAD), Some(format!("\"{}\" --stand-in", exe.display())));
         set_tasks(&t.0, Path::new(EXE), false).unwrap();
         assert_eq!((tasks_on(&t.0, &here), t.0.read(TASK_MANAGER, INSTEAD), t.0.read(TASK_MANAGER, "Theirs").as_deref()), (false, None, Some("stays")));
         t.0.write(TASK_MANAGER, INSTEAD, "other.exe").unwrap();
@@ -691,7 +745,7 @@ mod tests {
         // Any other program that is there.
         let other = PathBuf::from(r"C:\Windows\explorer.exe");
         let of = |exe: &Path| {
-            let d = depends(&f.0, &t.0, exe);
+            let d = depends(&f.0, &t.0, None, exe);
             (d.folders, d.tasks)
         };
         assert_eq!(of(&here), (false, false));
