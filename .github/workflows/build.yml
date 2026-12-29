@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: mkdir C:\pixelr-tests
+      - run: mkdir -Force C:\pixelr-tests
       - name: Build the tests
         run: cargo test --no-run --locked
       - name: Run them
