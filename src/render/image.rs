@@ -5,7 +5,7 @@
 //! Programs' icons: read from the shell as pixels (on any COM thread), then
 //! handed to Direct2D on the UI thread.
 
-use windows::Win32::Foundation::SIZE;
+use windows::Win32::Foundation::{E_OUTOFMEMORY, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::{D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT};
 use windows::Win32::Graphics::Direct2D::{ID2D1Device, D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, ID2D1Bitmap1};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -83,7 +83,10 @@ pub fn decoded(from: &IStream) -> Result<Pixels> {
         conv.Initialize(&first, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeMedianCut)?;
         let (mut w, mut h) = (0u32, 0u32);
         conv.GetSize(&mut w, &mut h)?;
-        let mut bgra = vec![0u8; (w * h * 4) as usize];
+        // More than any screen shows isn't worth its memory.
+        const MOST: usize = 256 << 20;
+        let bytes = (w as usize).checked_mul(h as usize).and_then(|n| n.checked_mul(4)).filter(|n| *n <= MOST).ok_or(E_OUTOFMEMORY)?;
+        let mut bgra = vec![0u8; bytes];
         conv.CopyPixels(std::ptr::null(), w * 4, &mut bgra)?;
         Ok(Pixels { w, h, bgra })
     }

@@ -6,7 +6,7 @@
 //! holds, startup apps and services. What was read becomes rows here, with
 //! what can be done about each.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
@@ -22,6 +22,18 @@ use super::table::{Cell, Col, Row, Table};
 use super::tasks::Task;
 use super::view::Page;
 use super::words;
+use crate::signed::Signed;
+
+/// Who has signed which program, by its path.
+pub type Signers = HashMap<String, Signed>;
+
+/// The same in a column: only the name, or that there is none.
+fn publisher(who: &Signed) -> String {
+    match who {
+        Signed::By(name) => crate::lang::named(name),
+        other => other.words(),
+    }
+}
 
 /// What a button on such a page does.
 #[derive(Clone, PartialEq, Debug)]
@@ -62,7 +74,7 @@ const SOCKETS: &[Col] = &[col("App", 0.0, false), col("Port", 70.0, true), col("
 const HOLDERS: &[Col] = &[col("App", 0.0, false), col("PID", 80.0, true), col("Files", 80.0, true)];
 const ALL_HELD: &[Col] = &[col("App", 210.0, false), col("What it holds", 0.0, false), col("Kind", 84.0, false)];
 const HELD: &[Col] = &[col("What it has open", 0.0, false), col("Kind", 110.0, false)];
-const STARTUP: &[Col] = &[col("Name", 0.0, false), col("State", 80.0, false), col("For", 110.0, false)];
+const STARTUP: &[Col] = &[col("Name", 0.0, false), col("Publisher", 220.0, false), col("State", 80.0, false), col("For", 110.0, false)];
 const THREADS: &[Col] = &[col("Thread", 90.0, false), col("Begins in", 0.0, false), col("State", 90.0, false), col("Time", 100.0, true), col("Priority", 80.0, true)];
 const MODULES: &[Col] = &[col("Module", 220.0, false), col("Where", 0.0, false)];
 const SERVICES: &[Col] = &[col("Service", 0.0, false), col("State", 90.0, false), col("Starts", 100.0, false), col("PID", 80.0, true)];
@@ -363,7 +375,7 @@ impl Pages {
         self.modules.set(rows.collect());
     }
 
-    pub fn set_startup(&mut self, all: &[Entry]) {
+    pub fn set_startup(&mut self, all: &[Entry], signers: &Signers) {
         let rows = all.iter().map(|e| {
             let program = startup::program_of(&e.command);
             let can = e.place.is_mine() || self.admin;
@@ -372,12 +384,24 @@ impl Pages {
             Row {
                 key: format!("{:?} {}", e.place, e.name),
                 icon: Some(program.clone()),
-                cells: vec![Cell::text(e.name.trim_end_matches(".lnk")), Cell::text(if e.on { "On" } else { "Off" }), Cell::text(if e.place.is_mine() { "You" } else { "All users" })],
+                cells: vec![Cell::text(e.name.trim_end_matches(".lnk")), Cell::text(signers.get(&program).map(publisher).unwrap_or_default()), Cell::text(if e.on { "On" } else { "Off" }), Cell::text(if e.place.is_mine() { "You" } else { "All users" })],
                 about: e.command.clone(),
                 acts: vec![first, ("Show in folder", Act::Show(program), false)],
             }
         });
         let rows = rows.collect();
+        self.startup.set(rows);
+    }
+
+    /// Who stands for the programs that start by themselves is known by now.
+    pub fn name_publishers(&mut self, signers: &Signers) {
+        let mut rows = std::mem::take(&mut self.startup.rows);
+        for row in &mut rows {
+            if let (Some(who), Some(cell)) = (row.icon.as_ref().and_then(|p| signers.get(p)), row.cells.get_mut(1)) {
+                *cell = Cell::text(publisher(who));
+            }
+        }
+        // It may be in the order of these.
         self.startup.set(rows);
     }
 
@@ -623,12 +647,28 @@ mod tests {
         let entry = |place, name: &str, on| Entry { place, name: name.into(), command: r#""C:\x.exe" -q"#.into(), on };
         let all = [entry(Place::Mine, "Chat", true), entry(Place::All, "Driver", false)];
         let mut p = Pages::new(false);
-        p.set_startup(&all);
+        p.set_startup(&all, &Signers::new());
         assert_eq!(acts(&p.startup, "Mine Chat")[0], Act::Startup { place: Place::Mine, name: "Chat".into(), on: false });
         assert_eq!(acts(&p.startup, "All Driver")[0], Act::Elevate);
         let mut p = Pages::new(true);
-        p.set_startup(&all);
+        p.set_startup(&all, &Signers::new());
         assert_eq!(acts(&p.startup, "All Driver")[0], Act::Startup { place: Place::All, name: "Driver".into(), on: true });
+    }
+
+    #[test]
+    fn who_stands_for_a_program_is_filled_in_when_it_is_known() {
+        let entry = |name: &str, file: &str| Entry { place: Place::Mine, name: name.into(), command: format!(r#""C:\{file}.exe" -q"#), on: true };
+        let all = [entry("Chat", "chat"), entry("Odd", "odd"), entry("New", "new")];
+        let mut p = Pages::new(false);
+        p.set_startup(&all, &Signers::new());
+        let shown = |p: &Pages, name: &str| crate::lang::tr(&p.startup.rows.iter().find(|r| r.cells[0].text == name).unwrap().cells[1].text).into_owned();
+        assert_eq!(shown(&p, "Chat"), "");
+        let known = Signers::from([(r"C:\chat.exe".into(), Signed::By("Chat Ltd".into())), (r"C:\odd.exe".into(), Signed::Not)]);
+        p.name_publishers(&known);
+        assert_eq!((shown(&p, "Chat"), shown(&p, "Odd"), shown(&p, "New")), ("Chat Ltd".into(), "Not signed".into(), String::new()));
+        // Read again they are there at once.
+        p.set_startup(&all, &known);
+        assert_eq!(shown(&p, "Chat"), "Chat Ltd");
     }
 
     #[test]

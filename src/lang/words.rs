@@ -720,6 +720,11 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("PixelR is gone", "PixelR আর নেই", "PixelR हट गया"),
     ("What it has kept is still there, for the next time.", "যা জমা রেখেছিল তা পরের বারের জন্য রয়ে গেছে।", "जो उसने सहेजा था वह अगली बार के लिए रखा है।"),
     ("Something still uses PixelR's file, so it is still there. Try again in a moment.", "কিছু একটা এখনও PixelR-এর ফাইল ব্যবহার করছে, তাই সেটি রয়ে গেছে। একটু পরে আবার চেষ্টা করুন।", "कुछ अब भी PixelR की फ़ाइल इस्तेमाल कर रहा है, इसलिए वह अभी है। थोड़ी देर में फिर कोशिश करें।"),
+    // Who has signed a program.
+    ("Signed by @", "স্বাক্ষর করেছে @", "हस्ताक्षर: @"),
+    ("Not signed", "স্বাক্ষর নেই", "हस्ताक्षर नहीं है"),
+    ("The signature isn't valid", "স্বাক্ষরটি বৈধ নয়", "हस्ताक्षर मान्य नहीं है"),
+    ("Publisher", "প্রকাশক", "प्रकाशक"),
 ];
 
 /// The months as dates here write them.

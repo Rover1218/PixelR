@@ -694,3 +694,7 @@ Keep it	Kalsın
 PixelR is gone	PixelR kaldırıldı
 What it has kept is still there, for the next time.	Sakladıkları bir dahaki sefer için hâlâ duruyor.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	Bir şey hâlâ PixelR'ın dosyasını kullanıyor, bu yüzden dosya duruyor. Birazdan yeniden deneyin.
+Signed by @	İmzalayan: @
+Not signed	İmzasız
+The signature isn't valid	İmza geçerli değil
+Publisher	Yayımcı

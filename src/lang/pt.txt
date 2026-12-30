@@ -694,3 +694,7 @@ Keep it	Manter
 PixelR is gone	O PixelR foi removido
 What it has kept is still there, for the next time.	O que ele guardou ainda está lá, para a próxima vez.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	Algo ainda usa o arquivo do PixelR, por isso ele continua lá. Tente de novo daqui a pouco.
+Signed by @	Assinado por @
+Not signed	Sem assinatura
+The signature isn't valid	A assinatura não é válida
+Publisher	Editor

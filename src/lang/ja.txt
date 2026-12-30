@@ -694,3 +694,7 @@ Keep it	残す
 PixelR is gone	PixelR を削除しました
 What it has kept is still there, for the next time.	保存した内容は次回のために残っています。
 Something still uses PixelR's file, so it is still there. Try again in a moment.	PixelR のファイルがまだ使われているため、残っています。少し待ってもう一度お試しください。
+Signed by @	署名: @
+Not signed	署名なし
+The signature isn't valid	署名が無効です
+Publisher	発行元

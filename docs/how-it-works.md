@@ -37,6 +37,8 @@ does what, and on the traps that were already found.
   only one that is busy is asked. One figure an hour is kept in `Load::heat`.
 - **Preview** (`peek.rs`): code gets its colours from `code.rs` (a small reader of our own, pure), the pages of a PDF are drawn by
   Windows (`render/pdf.rs`), one at a time, and the file isn't held. The wheel over it scrolls lines or turns pages.
+- **Who has signed a program** (`signed.rs`): Windows' own check, in the file or in a catalog, without the internet. Shown in the
+  bar of a chosen app, in the Startup list and in the preview; asked on a thread, once for each program.
 - **Hints** (`hints.rs`): what a button without words is for, 450 ms after the pointer rests. A new symbol needs a line there.
 - **Right click in lists**: `open_row_menu` offers what the bar below offers, and keeps the acts it was opened with.
 - **Choosing several**: files by `Files::pick` and by a box (`Band`; it begins on

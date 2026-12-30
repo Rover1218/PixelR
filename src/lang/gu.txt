@@ -694,3 +694,7 @@ Keep it	રહેવા દો
 PixelR is gone	PixelR ગયું
 What it has kept is still there, for the next time.	તેણે સાચવેલું આગલી વખત માટે હજી છે.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	કંઈક હજી PixelR ની ફાઇલ વાપરે છે, તેથી તે હજી છે. થોડી વારમાં ફરી પ્રયાસ કરો.
+Signed by @	સહી કરનાર @
+Not signed	સહી નથી
+The signature isn't valid	સહી માન્ય નથી
+Publisher	પ્રકાશક

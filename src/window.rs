@@ -177,6 +177,8 @@ enum News {
     Details(ProcId, Details, Option<Vec<String>>, Vec<Socket>),
     /// Its threads; and its libraries, when they were asked for too.
     Inside(ProcId, Vec<Thread>, Option<Vec<Module>>),
+    /// Who has signed the program with this path.
+    Signed(String, crate::signed::Signed),
     Startup(Vec<startup::Entry>),
     Services(Vec<Service>),
     Tasks(Vec<Task>),
@@ -312,6 +314,7 @@ struct Win {
     news: Receiver<News>,
     post: Post,
     asked_network: bool,
+    asked_signers: HashSet<String>,
     /// Ends the search for who holds a file, when another one is asked about.
     looking: Arc<AtomicBool>,
     /// The drives are being asked how warm they are.
@@ -749,6 +752,7 @@ impl Win {
             news,
             post,
             asked_network: false,
+            asked_signers: HashSet::new(),
             looking: Arc::default(),
             asks_drives: Arc::default(),
             changing: 0,
@@ -2649,7 +2653,8 @@ impl Win {
                 News::Inside(id, threads, modules) => self.view.pages.set_inside(id, threads, modules),
                 News::Details(id, details, files, sockets) => self.view.pages.set_details(id, details, files, &sockets),
                 News::Tasks(all) => self.view.pages.set_tasks(all),
-                News::Startup(all) => self.view.pages.set_startup(&all),
+                News::Startup(all) => self.view.set_startup(&all),
+                News::Signed(program, who) => self.view.signed(program, who),
                 News::Listing(id, place, list) => {
                     if let Some(other) = self.view.other.as_mut().filter(|o| o.tabs.iter().any(|t| t.id == id)) {
                         other.read(id, &place, list);
@@ -2898,9 +2903,26 @@ impl Win {
         self.content.SetSize(Vector2 { x: w, y: h })
     }
 
+    /// Who stands for the programs that show: each is read once, one after the other.
+    fn ask_signers(&mut self) {
+        let mut all = self.view.unknown_signers();
+        all.retain(|p| self.asked_signers.insert(p.clone()));
+        if all.is_empty() || cfg!(test) {
+            return;
+        }
+        let post = self.post.clone();
+        shell::aside("signers", move || {
+            for program in all {
+                let who = crate::signed::of(std::path::Path::new(&program));
+                post.send(News::Signed(program, who));
+            }
+        });
+    }
+
     fn redraw(&mut self) {
         self.keep_styles();
         self.look();
+        self.ask_signers();
         self.place_film();
         controls::set_light(self.light);
         let theme = Theme { text: ink(), subtext: faint(0x9E), accent: controls::window_accent(ACCENT) };

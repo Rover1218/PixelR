@@ -694,3 +694,7 @@ Keep it	ਰਹਿਣ ਦਿਓ
 PixelR is gone	PixelR ਚਲਾ ਗਿਆ
 What it has kept is still there, for the next time.	ਜੋ ਇਸ ਨੇ ਸਾਂਭਿਆ ਸੀ ਉਹ ਅਗਲੀ ਵਾਰ ਲਈ ਪਿਆ ਹੈ।
 Something still uses PixelR's file, so it is still there. Try again in a moment.	ਕੋਈ ਚੀਜ਼ ਹਾਲੇ PixelR ਦੀ ਫਾਈਲ ਵਰਤ ਰਹੀ ਹੈ, ਇਸ ਲਈ ਉਹ ਹਾਲੇ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
+Signed by @	ਦਸਤਖ਼ਤ: @
+Not signed	ਦਸਤਖ਼ਤ ਨਹੀਂ ਹਨ
+The signature isn't valid	ਦਸਤਖ਼ਤ ਸਹੀ ਨਹੀਂ ਹਨ
+Publisher	ਪ੍ਰਕਾਸ਼ਕ

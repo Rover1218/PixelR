@@ -14,13 +14,14 @@ use super::ending::{Ending, Target};
 use super::heat::Heat;
 use super::history::History;
 use crate::setup::Stage;
+use crate::signed::Signed;
 use super::leaks::Leaks;
 use super::list::{self, Column, Line, Pick, Sort};
 use super::pages::Inside;
 use super::rules::{Rule, Rules};
 use super::services;
 use super::details::{Details, Priority};
-use super::pages::{Act, Pages};
+use super::pages::{Act, Pages, Signers};
 use super::about::About;
 use super::parts::{self, Part};
 use super::past::{By, PastView};
@@ -382,6 +383,8 @@ pub struct View {
     /// All languages are shown, to choose one.
     pub langs: bool,
     pub leaks: Leaks,
+    /// Who has signed the programs that were looked at.
+    signers: Signers,
     pub rules: Rules,
     /// It is only just here: whether to install it, or what it is to do.
     pub welcome: Option<Stage>,
@@ -493,6 +496,7 @@ impl View {
             columns: Column::USUAL.to_vec(),
             langs: false,
             leaks: Leaks::default(),
+            signers: Signers::new(),
             rules: Rules::default(),
             aim: None,
             welcome: None,
@@ -716,6 +720,39 @@ impl View {
         self.picked = None;
         self.also.clear();
         (self.menu, self.ending, self.scroll) = (None, None, 0.0);
+    }
+
+    /// The programs that show now and of which it isn't known who has signed them.
+    pub fn unknown_signers(&self) -> Vec<String> {
+        let mut all: Vec<String> = match self.page {
+            Page::Processes => self.picked.as_ref().and_then(|p| self.app_of(p)).and_then(|a| a.path.clone()).into_iter().collect(),
+            Page::Startup => self.pages.startup.rows.iter().filter_map(|r| r.icon.clone()).collect(),
+            _ => Vec::new(),
+        };
+        all.retain(|p| !self.signers.contains_key(p));
+        all.sort();
+        all.dedup();
+        all
+    }
+
+    /// Who has signed a program is known by now.
+    pub fn signed(&mut self, program: String, who: Signed) {
+        self.signers.insert(program, who);
+        self.pages.name_publishers(&self.signers);
+    }
+
+    pub fn set_startup(&mut self, all: &[super::startup::Entry]) {
+        self.pages.set_startup(all, &self.signers);
+    }
+
+    /// What the bar says about an app that is chosen: who stands for it, and where
+    /// it lies.
+    pub(super) fn about_app(&self, app: &AppRow) -> String {
+        let Some(path) = &app.path else { return String::new() };
+        match self.signers.get(path).map(Signed::words).filter(|w| !w.is_empty()) {
+            Some(who) => format!("{who} · {path}"),
+            None => path.clone(),
+        }
     }
 
     /// What went over the network in the last second. None: nobody listens any
@@ -2598,24 +2635,44 @@ pub mod tests {
     }
 
     #[test]
+    fn who_has_signed_a_program_is_asked_once_and_then_said() {
+        use super::super::startup::{Entry, Place as Starts};
+        let mut v = view();
+        assert!(v.unknown_signers().is_empty(), "nothing is chosen");
+        v.click(Hit::Row(pick("notes")));
+        let path = r"C:\Apps\Notes.exe".to_string();
+        assert_eq!(v.unknown_signers(), [path.clone()]);
+        let notes = |v: &View| v.about_app(v.apps().iter().find(|a| a.path.as_deref() == Some(r"C:\Apps\Notes.exe")).unwrap());
+        assert_eq!(notes(&v), path);
+        v.signed(path.clone(), Signed::By("Notes Ltd".into()));
+        assert!(v.unknown_signers().is_empty());
+        assert_eq!(crate::lang::tr(&notes(&v)), format!("Signed by Notes Ltd · {path}"));
+        v.signed(path.clone(), Signed::Unknown);
+        assert_eq!(notes(&v), path, "nothing is said where nothing is known");
+        v.click(Hit::Page(Page::Startup));
+        v.set_startup(&[Entry { place: Starts::Mine, name: "Chat".into(), command: r"C:\Chat.exe".into(), on: true }, Entry { place: Starts::Mine, name: "Notes".into(), command: path, on: true }]);
+        assert_eq!(v.unknown_signers(), [r"C:\Chat.exe"]);
+    }
+
+    #[test]
     fn a_right_click_in_a_list_offers_what_can_be_done_with_its_rows() {
         use super::super::startup::{Entry, Place as Starts};
         let entry = |name: &str, on| Entry { place: Starts::Mine, name: name.into(), command: r#""C:\Apps\x.exe" -q"#.into(), on };
         let (chat, sync) = ("Mine Chat".to_string(), "Mine Sync".to_string());
         let mut v = view();
         v.click(Hit::Page(Page::Startup));
-        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)]);
+        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)], &Default::default());
         let labels = |v: &View| v.menu.as_ref().map(|m| m.items.iter().map(|i| i.1).collect::<Vec<_>>());
         v.right_click(Some(Hit::TableRow(chat.clone())), (300.0, 200.0));
         assert_eq!(labels(&v), Some(vec!["Switch off", "Show in folder", "Copy path"]));
         assert!(v.pages.startup.is_picked(&chat));
         // Read again meanwhile, and it is off by now: the menu does what it says.
-        v.pages.set_startup(&[entry("Chat", false), entry("Sync", true), entry("Old", false)]);
+        v.pages.set_startup(&[entry("Chat", false), entry("Sync", true), entry("Old", false)], &Default::default());
         assert_eq!((v.click(Hit::Menu(MenuItem::Act(0))), v.menu.is_some()), (Want::Startup { place: Starts::Mine, name: "Chat".into(), on: false }, false));
         v.right_click(Some(Hit::TableRow(chat.clone())), (300.0, 200.0));
         assert_eq!((labels(&v).unwrap()[0], v.click(Hit::Menu(MenuItem::Act(2)))), ("Switch on", Want::Copy(r"C:\Apps\x.exe".into())));
         // On one of several it is about all of them; on another only about that one.
-        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)]);
+        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)], &Default::default());
         v.click(Hit::TableRow(chat.clone()));
         v.mods = (true, false);
         v.click(Hit::TableRow(sync.clone()));

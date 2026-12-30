@@ -14,6 +14,7 @@ use super::folder::ending;
 use super::kinds::Genre;
 use crate::render::image::{Pixels, thumbnail};
 use crate::render::pdf;
+use crate::signed;
 use crate::taskmgr::words;
 
 /// Lines and letters that are shown at most.
@@ -64,6 +65,9 @@ pub fn look(path: &Path) -> (Peek, Option<Pixels>) {
         return (peek, None);
     }
     let picture = || thumbnail(&path.display().to_string(), PICTURE_PX).ok();
+    if signed::is_program(&peek.name) {
+        peek.facts.extend(Some(signed::of(path).words()).filter(|w| !w.is_empty()));
+    }
     // What is surely no text isn't read for it.
     if peek.plays {
         return (peek, picture());
@@ -133,6 +137,13 @@ mod tests {
         assert_eq!(as_text(&[0xFF, 0xFE, b'h', 0, b'i', 0], true).as_deref(), Some("hi"));
         assert_eq!(as_text(b"caf\xE9", true).as_deref(), Some("café"));
         assert_eq!((as_text(&[1, 2, 0, 4], true), as_text(&[0x89, 0x01, 0x02], true), as_text(&[], true)), (None, None, None));
+    }
+
+    #[test]
+    fn a_program_says_who_has_signed_it() {
+        let notepad = Path::new(&crate::taskmgr::sys::windows_dir()).join(r"System32\notepad.exe");
+        assert!(look(&notepad).0.facts.iter().any(|f| f.starts_with("Signed by") && f.contains("Microsoft")));
+        assert!(look(&std::env::current_exe().unwrap()).0.facts.contains(&"Not signed".to_string()));
     }
 
     #[test]

@@ -694,3 +694,7 @@ Keep it	Conservarlo
 PixelR is gone	PixelR ya no está
 What it has kept is still there, for the next time.	Lo que guardó sigue ahí, para la próxima vez.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	Algo usa todavía el archivo de PixelR, por eso sigue ahí. Inténtelo de nuevo en un momento.
+Signed by @	Firmado por @
+Not signed	Sin firma
+The signature isn't valid	La firma no es válida
+Publisher	Editor

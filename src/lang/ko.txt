@@ -694,3 +694,7 @@ Keep it	그대로 두기
 PixelR is gone	PixelR이 제거되었습니다
 What it has kept is still there, for the next time.	저장해 둔 것은 다음을 위해 남아 있습니다.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	아직 무언가가 PixelR 파일을 사용하고 있어 파일이 남아 있습니다. 잠시 후 다시 시도하세요.
+Signed by @	서명: @
+Not signed	서명 없음
+The signature isn't valid	서명이 올바르지 않습니다
+Publisher	게시자

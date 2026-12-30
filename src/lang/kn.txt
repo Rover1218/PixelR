@@ -694,3 +694,7 @@ Keep it	ಇರಲಿ
 PixelR is gone	PixelR ಹೋಗಿದೆ
 What it has kept is still there, for the next time.	ಅದು ಉಳಿಸಿದ್ದು ಮುಂದಿನ ಬಾರಿಗಾಗಿ ಇನ್ನೂ ಇದೆ.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	ಏನೋ ಇನ್ನೂ PixelR ಫೈಲ್ ಬಳಸುತ್ತಿದೆ, ಹಾಗಾಗಿ ಅದು ಇನ್ನೂ ಇದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Signed by @	ಸಹಿ ಮಾಡಿದವರು @
+Not signed	ಸಹಿ ಇಲ್ಲ
+The signature isn't valid	ಸಹಿ ಮಾನ್ಯವಾಗಿಲ್ಲ
+Publisher	ಪ್ರಕಾಶಕರು

@@ -20,6 +20,7 @@ mod ready;
 mod render;
 mod setup;
 mod shell;
+mod signed;
 mod stand_in;
 mod start;
 mod taskmgr;

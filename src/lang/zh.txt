@@ -694,3 +694,7 @@ Keep it	保留
 PixelR is gone	PixelR 已删除
 What it has kept is still there, for the next time.	它保存的内容仍在，供下次使用。
 Something still uses PixelR's file, so it is still there. Try again in a moment.	仍有程序在使用 PixelR 的文件，所以它还在。请稍后再试。
+Signed by @	签名者：@
+Not signed	未签名
+The signature isn't valid	签名无效
+Publisher	发布者

@@ -694,3 +694,7 @@ Keep it	ఉంచండి
 PixelR is gone	PixelR పోయింది
 What it has kept is still there, for the next time.	అది దాచినది తర్వాతి సారి కోసం ఇంకా ఉంది.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	ఏదో ఇంకా PixelR ఫైల్‌ను వాడుతోంది, అందుకే అది ఇంకా ఉంది. కాసేపట్లో మళ్లీ ప్రయత్నించండి.
+Signed by @	సంతకం: @
+Not signed	సంతకం లేదు
+The signature isn't valid	సంతకం చెల్లదు
+Publisher	ప్రచురణకర్త

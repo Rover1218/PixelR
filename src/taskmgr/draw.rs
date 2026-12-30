@@ -523,7 +523,7 @@ impl View {
                 let names = all.iter().filter_map(|p| self.app_of(p)).map(|a| named(&a.name)).collect::<Vec<_>>().join(", ");
                 (format!("{} chosen", all.len()), if can < all.len() { format!("{can} of them can be ended · {names}") } else { names })
             }
-            None => (self.title_of(pick, app), self.why_not(pick).map(str::to_string).or_else(|| self.leaks.of_app(app).map(Leak::words)).or_else(|| app.path.clone()).unwrap_or_default()),
+            None => (self.title_of(pick, app), self.why_not(pick).map(str::to_string).or_else(|| self.leaks.of_app(app).map(Leak::words)).unwrap_or_else(|| self.about_app(app))),
         };
         let buttons: &[(&str, bool, Hit)] = match step.as_ref().map(|s| s.0) {
             Some(Step::Closing { .. }) => &[("Force it", true, Hit::Force)],

@@ -694,3 +694,7 @@ Keep it	இருக்கட்டும்
 PixelR is gone	PixelR போய்விட்டது
 What it has kept is still there, for the next time.	அது சேமித்தது அடுத்த முறைக்காக இன்னும் உள்ளது.
 Something still uses PixelR's file, so it is still there. Try again in a moment.	ஏதோ ஒன்று இன்னும் PixelR கோப்பைப் பயன்படுத்துகிறது, அதனால் அது இன்னும் உள்ளது. சிறிது நேரத்தில் மீண்டும் முயலுங்கள்.
+Signed by @	கையொப்பம்: @
+Not signed	கையொப்பம் இல்லை
+The signature isn't valid	கையொப்பம் செல்லாது
+Publisher	வெளியீட்டாளர்

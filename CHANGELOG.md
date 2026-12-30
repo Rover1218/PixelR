@@ -8,6 +8,7 @@
 - A right click works in every list of the task manager.
 - Files that somebody sends can go into any folder, which shows its free room.
 - A window of its own for uninstalling.
+- Who has signed a program: at a chosen app, in the Startup list and in the preview.
 - The preview shows PDFs page by page, and code with colours and line numbers.
 - A cloud drive that was uninstalled is no longer shown.
 
