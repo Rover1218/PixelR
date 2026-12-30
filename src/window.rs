@@ -63,7 +63,7 @@ use crate::files::pick::{Answer, Mode, Pick, Request};
 use crate::files::pick_draw::PickHit;
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
-use crate::files::unfinished::{Book, Note};
+use crate::files::unfinished::{self, Book, Note};
 use crate::files::{eat, map, same, share, styles, tags};
 use crate::files::view::{self as explorer, Cmd, Files, Place, Reach};
 use crate::files::watch::Watch;
@@ -2090,7 +2090,10 @@ impl Win {
                     s.act(&id, act);
                 }
             }
-            Want::GetAway(code, dir) => self.get_away(move |book, progress, tell| away::fetch(book, &code, &dir, progress, tell)),
+            Want::GetAway(code, dir) => match unfinished::begun_before(&self.view.cut_off, &code, &dir).map(|n| n.id) {
+                Some(id) => self.go_on(id),
+                None => self.get_away(move |book, progress, tell| away::fetch(book, &code, &dir, progress, tell)),
+            },
             Want::SignIn(spot, word) => {
                 if let Err(e) = server::keep_password(&spot.server, Some(&word)) {
                     self.view.file_trouble = Some(format!("Windows didn't keep the password: {}", e.message()));
@@ -2677,6 +2680,7 @@ impl Win {
         let post = self.post.clone();
         self.offers += 1;
         let (which, count) = (self.offers, files.len());
+        let was = was.or_else(|| unfinished::sent_before(&self.view.cut_off, &files).cloned());
         let tell = move |n| post.send(News::Away(which, n));
         let offer = match &was {
             Some(note) => away::offer_again(&self.book, note, tell),

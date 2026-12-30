@@ -1138,7 +1138,7 @@ pub mod tests {
         }
     }
 
-    /// With an archive chosen there is one more button, and undo was gone for it.
+    /// With an archive chosen there was one more button, and undo was gone for it.
     #[test]
     fn every_button_is_there_in_a_window_of_the_usual_size() {
         use crate::files::draw::FileHit;
@@ -1150,13 +1150,19 @@ pub mod tests {
             let _ = v.files.go(crate::files::view::Place::Folder(r"C:\Work".into()));
             let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
             v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
-            v.files.pick(1, false, false);
-            let hits = picture(&format!("buttons-{w}"), &v, false);
-            let all = [Cmd::NewFolder, Cmd::NewFile, Cmd::Cut, Cmd::Copy, Cmd::Paste, Cmd::Rename, Cmd::Recycle, Cmd::Pack(crate::files::archive::Kind::Zip), Cmd::Send, Cmd::Get, Cmd::Unpack, Cmd::Undo, Cmd::Sizes, Cmd::Grid, Cmd::Preview, Cmd::TwoPanes];
-            for c in all {
-                assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(c))), "{w}: {c:?}");
+            let zip = Cmd::Pack(crate::files::archive::Kind::Zip);
+            // An archive is unpacked and not packed once more; and the other way round.
+            for (row, has, hasnt) in [(1, Cmd::Unpack, zip), (0, zip, Cmd::Unpack)] {
+                v.files.pick(row, false, false);
+                let hits = picture(&format!("buttons-{w}-{row}"), &v, false);
+                let there = |c: Cmd| hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(c)));
+                for c in [has, Cmd::NewFolder, Cmd::NewFile, Cmd::Cut, Cmd::Copy, Cmd::Paste, Cmd::Rename, Cmd::Recycle, Cmd::Send, Cmd::Get, Cmd::Undo, Cmd::Sizes, Cmd::Grid, Cmd::Preview, Cmd::TwoPanes] {
+                    assert!(there(c), "{w}: {c:?}");
+                }
+                assert!(!there(hasnt) && hits.iter().any(|h| h.1 == Hit::File(FileHit::Panel(Panel::Style))), "{w}");
+                let offers: Vec<Cmd> = crate::files::draw::offers(&v.files, false).into_iter().map(|o| o.0).collect();
+                assert_eq!((offers.contains(&zip), offers.contains(&Cmd::Unpack), offers.contains(&Cmd::PackWith)), (row == 0, row == 1, true));
             }
-            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Panel(Panel::Style))), "{w}");
         }
     }
 

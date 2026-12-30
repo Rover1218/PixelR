@@ -104,6 +104,17 @@ impl Note {
     }
 }
 
+/// The one that is meant when the same files are sent once more after it was cut off:
+/// so they get the code they had.
+pub fn sent_before<'a>(all: &'a [Note], files: &[PathBuf]) -> Option<&'a Note> {
+    all.iter().find(|n| n.sends && n.files == files)
+}
+
+/// The same for a code that is typed once more, for the same folder.
+pub fn begun_before<'a>(all: &'a [Note], code: &Code, into: &Path) -> Option<&'a Note> {
+    all.iter().find(|n| !n.sends && n.into == into && n.code().as_ref() == Some(code))
+}
+
 /// Where the notes are kept.
 #[derive(Clone, Debug)]
 pub struct Book(PathBuf);
@@ -307,6 +318,18 @@ mod tests {
         assert_eq!(book.all().len(), 1, "one that is forgotten doesn't come back");
         book.forget(got.id);
         assert!(book.all().is_empty() && !book.has_some() && std::fs::read_dir(dir.0.join("data")).unwrap().count() == 0, "nothing is left");
+    }
+
+    #[test]
+    fn the_same_once_more_means_the_one_that_was_cut_off() {
+        let dir = TestDir::new("unfinished habit");
+        let (code, other) = (Code::read(CODE).unwrap(), Code::read("0123-4567-89AB-CDEF").unwrap());
+        let files: Vec<PathBuf> = vec![r"C:\Game".into(), r"C:\a.txt".into()];
+        let all = [Note::to_send(&code, &files).unwrap(), Note::to_get(&code, &dir.0, &dir.0, &["Game".into()], 9).unwrap()];
+        assert_eq!(sent_before(&all, &files).map(|n| n.id), Some(all[0].id));
+        assert!(sent_before(&all, &files[..1]).is_none() && sent_before(&all[1..], &files).is_none());
+        assert_eq!(begun_before(&all, &code, &dir.0).map(|n| n.id), Some(all[1].id));
+        assert!(begun_before(&all, &other, &dir.0).is_none() && begun_before(&all, &code, Path::new(r"D:\")).is_none() && begun_before(&all[..1], &code, &dir.0).is_none());
     }
 
     #[test]

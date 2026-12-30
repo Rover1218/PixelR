@@ -260,7 +260,12 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
             all.push((Cmd::Unpack, "Unpack here"));
             all.extend(chosen.first().is_some_and(|c| eat::may_try(c)).then_some((Cmd::UnpackFree, "Unpack and free its room…")));
         }
-        all.extend([(Cmd::Cut, "Cut"), (Cmd::Copy, "Copy"), (Cmd::Pack(Kind::Zip), "Pack as ZIP"), (Cmd::Pack(Kind::SevenZ), "Pack as 7z"), (Cmd::PackWith, "Pack…")]);
+        all.extend([(Cmd::Cut, "Cut"), (Cmd::Copy, "Copy")]);
+        // A ZIP in a ZIP helps nobody; with a password, or in parts, it may.
+        if !matches!(&chosen[..], [one] if archive::is_archive(one)) {
+            all.extend([(Cmd::Pack(Kind::Zip), "Pack as ZIP"), (Cmd::Pack(Kind::SevenZ), "Pack as 7z")]);
+        }
+        all.push((Cmd::PackWith, "Pack…"));
         if two {
             all.extend([(Cmd::CopyOver, "Copy to the other pane"), (Cmd::MoveOver, "Move to the other pane")]);
         }
@@ -599,7 +604,8 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         ('\u{E896}', "Get", Cmd::Get, !there),
     ];
     if archive {
-        all.push(('\u{E8B7}', "Unzip", Cmd::Unpack, true));
+        // In place of packing: a ZIP in a ZIP helps nobody.
+        all.iter_mut().filter(|x| x.2 == Cmd::Pack(Kind::Zip)).for_each(|x| *x = ('\u{E8B7}', "Unzip", Cmd::Unpack, true));
     }
     all.retain(|x| f.pick.is_none() || !is_out_of_place(x.2));
     let st = TextStyle { size: 13.0, ..TextStyle::default() };
