@@ -151,7 +151,7 @@ impl View {
     fn focused(&self) -> Option<Hit> {
         if self.page == Page::Files {
             if let Some(ask) = &self.files.ask {
-                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::Sync { .. } | crate::files::view::Asked::Replace(_) | crate::files::view::Asked::ServerDelete(..));
+                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::Sync { .. } | crate::files::view::Asked::Replace(_) | crate::files::view::Asked::Trust { .. } | crate::files::view::Asked::ServerDelete(..));
                 return Some(Hit::File(if typed { FileHit::Box(ask.in_secret) } else { FileHit::Answer }));
             }
             if self.address.is_some() {

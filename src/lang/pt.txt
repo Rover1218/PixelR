@@ -565,7 +565,7 @@ Add a server or a cloud drive	Adicionar um servidor ou uma unidade na nuvem
 Add	Adicionar
 Address	Endereço
 Call it	Nome
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// ou ftps:// e o endereço. Um nome será pedido se for necessário.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// ou sftp:// e o endereço. Um nome será pedido se for necessário.
 Your browser opens to sign in. The drive comes through rclone, a free program:	O navegador abre para você entrar. A unidade funciona por meio do rclone, um programa gratuito:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	se ele não estiver neste PC, o instalador do próprio Windows (winget) o baixa, cerca de 25 MB.
 Who are you on this server?	Quem é você neste servidor?
@@ -580,7 +580,7 @@ There is no server @.	Não existe o servidor @.
 A server has no Recycle Bin. This can't be undone.	Um servidor não tem Lixeira. Isso não pode ser desfeito.
 This name can't be used on the server.	Este nome não pode ser usado no servidor.
 Type your name on that server.	Digite seu nome nesse servidor.
-Type its address, like ftp://example.com	Digite o endereço, por exemplo ftp://example.com
+Type its address, like sftp://example.com	Digite o endereço, por exemplo sftp://example.com
 Give it a name of letters and numbers.	Dê um nome com letras e números.
 This is a copy: what you change in it stays on this PC.	Isto é uma cópia: o que você mudar nela fica neste PC.
 Copy it to a folder on this PC first.	Copie primeiro para uma pasta neste PC.
@@ -791,3 +791,17 @@ The folder for it isn't there.	A pasta dele não existe.
 There is a folder with this name.	Existe uma pasta com este nome.
 There is nothing called @ here	Não há nada chamado @ aqui
 @ is a file	@ é um arquivo
+Is this the right server?	Este é o servidor certo?
+Connect	Conectar
+You haven't been on this server before. It shows this key:	Você nunca esteve neste servidor. Ele mostra esta chave:
+If somebody gave you its key, compare them.	Se alguém lhe deu a chave dele, compare.
+PixelR remembers it, and says so when it is another one later.	O PixelR a lembra e avisa se depois for outra.
+You haven't been on this server before.	Você nunca esteve neste servidor.
+This server was never seen before. Open it first.	Este servidor ainda não é conhecido. Abra-o primeiro.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Este servidor mostra outra chave que antes: pode haver alguém no meio. Se souber por quê, tire-o da barra lateral e adicione de novo.
+It isn't there any more.	Não está mais lá.
+The server doesn't allow that.	O servidor não permite isso.
+This server has no files to show: SFTP is off there.	Este servidor não tem arquivos para mostrar: o SFTP está desligado lá.
+That is a shortcut. Choose the file it leads to.	É um atalho. Escolha o arquivo ao qual ele leva.
+Start PixelR without an administrator's rights for that.	Inicie o PixelR sem direitos de administrador para isso.
+This PC or this PixelR can't do that.	Este PC ou este PixelR não consegue fazer isso.

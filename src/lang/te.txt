@@ -565,7 +565,7 @@ Add a server or a cloud drive	సర్వర్ లేదా క్లౌడ్
 Add	జోడించు
 Address	చిరునామా
 Call it	దీని పేరు
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// లేదా ftps://, దాని చిరునామా. అవసరమైతే మిమ్మల్ని పేరు అడుగుతుంది.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// లేదా sftp://, దాని చిరునామా. అవసరమైతే మిమ్మల్ని పేరు అడుగుతుంది.
 Your browser opens to sign in. The drive comes through rclone, a free program:	సైన్ ఇన్ కోసం మీ బ్రౌజర్ తెరుచుకుంటుంది. rclone అనే ఉచిత ప్రోగ్రామ్ ద్వారా డ్రైవ్ వస్తుంది:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	అది ఈ PCలో లేకపోతే, Windows సొంత ఇన్‌స్టాలర్ (winget) దాన్ని తెస్తుంది, సుమారు 25 MB.
 Who are you on this server?	ఈ సర్వర్‌లో మీరు ఎవరు?
@@ -580,7 +580,7 @@ There is no server @.	@ అనే సర్వర్ లేదు.
 A server has no Recycle Bin. This can't be undone.	సర్వర్‌కు రీసైకిల్ బిన్ ఉండదు. ఈ చర్యను రద్దు చేయలేరు.
 This name can't be used on the server.	ఈ పేరును సర్వర్‌లో వాడలేరు.
 Type your name on that server.	ఆ సర్వర్‌లో మీ పేరును టైప్ చేయండి.
-Type its address, like ftp://example.com	దాని చిరునామాను టైప్ చేయండి, ఉదా. ftp://example.com
+Type its address, like sftp://example.com	దాని చిరునామాను టైప్ చేయండి, ఉదా. sftp://example.com
 Give it a name of letters and numbers.	అక్షరాలు, అంకెలతో ఒక పేరు ఇవ్వండి.
 This is a copy: what you change in it stays on this PC.	ఇది ఒక కాపీ: ఇందులో మీరు మార్చేది ఈ PCలోనే ఉంటుంది.
 Copy it to a folder on this PC first.	ముందు దీన్ని ఈ PCలోని ఒక ఫోల్డర్‌కు కాపీ చేయండి.
@@ -791,3 +791,17 @@ The folder for it isn't there.	దాని ఫోల్డర్ లేదు.
 There is a folder with this name.	ఈ పేరుతో ఫోల్డర్ ఉంది.
 There is nothing called @ here	ఇక్కడ @ పేరుతో ఏమీ లేదు
 @ is a file	@ ఒక ఫైల్
+Is this the right server?	ఇది సరైన సర్వరేనా?
+Connect	కనెక్ట్ చేయండి
+You haven't been on this server before. It shows this key:	మీరు ముందు ఈ సర్వర్‌కు రాలేదు. ఇది ఈ కీ చూపిస్తోంది:
+If somebody gave you its key, compare them.	ఎవరైనా దాని కీ మీకు ఇచ్చి ఉంటే పోల్చండి.
+PixelR remembers it, and says so when it is another one later.	PixelR దాన్ని గుర్తుంచుకుని, తర్వాత మారితే చెబుతుంది.
+You haven't been on this server before.	మీరు ముందు ఈ సర్వర్‌కు రాలేదు.
+This server was never seen before. Open it first.	ఈ సర్వర్ ముందు చూడలేదు. ముందు దాన్ని తెరవండి.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	ఈ సర్వర్ మునుపటి కంటే వేరే కీ చూపిస్తోంది: మధ్యలో ఎవరైనా ఉండవచ్చు. కారణం తెలిస్తే సైడ్‌బార్ నుండి తీసి మళ్లీ చేర్చండి.
+It isn't there any more.	అది ఇప్పుడు అక్కడ లేదు.
+The server doesn't allow that.	సర్వర్ దానికి అనుమతించదు.
+This server has no files to show: SFTP is off there.	ఈ సర్వర్‌లో చూపడానికి ఫైల్‌లు లేవు: అక్కడ SFTP ఆఫ్‌లో ఉంది.
+That is a shortcut. Choose the file it leads to.	అది షార్ట్‌కట్. అది వెళ్లే ఫైల్ ఎంచుకోండి.
+Start PixelR without an administrator's rights for that.	దానికి అడ్మినిస్ట్రేటర్ హక్కులు లేకుండా PixelR ప్రారంభించండి.
+This PC or this PixelR can't do that.	ఈ PC లేదా ఈ PixelR అది చేయలేదు.

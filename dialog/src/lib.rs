@@ -19,12 +19,12 @@ pub mod proto;
 #[cfg_attr(test, allow(dead_code))]
 mod ipc;
 
-/// One line to `data/dialog.log` beside this library (kept small): which app asked, whether PixelR answered, and how the app read
+/// One line to `dialog.log` beside this library (kept small): which app asked, whether PixelR answered, and how the app read
 /// the result. Never a path. For finding out why an app doesn't work.
 #[cfg(windows)]
 pub(crate) fn log(line: &str) {
     use std::io::Write;
-    let Some(path) = ipc::own_dir().map(|d| d.join("data").join("dialog.log")) else { return };
+    let Some(path) = ipc::own_dir().map(|d| d.join("dialog.log")) else { return };
     if std::fs::metadata(&path).is_ok_and(|m| m.len() > 64 << 10) {
         let _ = std::fs::remove_file(&path);
     }
@@ -52,7 +52,7 @@ mod com {
     use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyDescriptionList, IPropertyStore};
     use windows::Win32::UI::Shell::*;
     use windows::Win32::System::Ole::IOleWindow;
-    use windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+    use windows::Win32::UI::WindowsAndMessaging::{GA_ROOT, GetAncestor, SetForegroundWindow};
     use windows::core::{GUID, HRESULT, IUnknown, Interface, PCWSTR, PWSTR, Ref, Result, implement, w};
     use windows_core::{BOOL as WBOOL, IUnknownImpl as _};
 
@@ -440,9 +440,11 @@ mod com {
                 let front = unsafe { GetForegroundWindow() } == owner;
                 crate::log(&format!("show: {:?}, owner {:?} of process {pid}, owner in front: {front}", req.mode, owner.0));
             }
+            // (the whole window: an app may name only a part of it)
+            let front = if has_owner { unsafe { GetAncestor(owner, GA_ROOT) } } else { owner };
             if has_owner {
                 unsafe {
-                    let _ = EnableWindow(owner, false);
+                    let _ = EnableWindow(front, false);
                 }
             }
             // Windows' dialog tells its event sinks that its first folder is in place (OnFolderChange) as it opens. Firefox's input
@@ -469,8 +471,8 @@ mod com {
             let answer = crate::ipc::pick(&req, owner);
             if has_owner {
                 unsafe {
-                    let _ = EnableWindow(owner, true);
-                    let _ = SetForegroundWindow(owner);
+                    let _ = EnableWindow(front, true);
+                    let _ = SetForegroundWindow(front);
                 }
             }
             let Some(resp) = answer else {

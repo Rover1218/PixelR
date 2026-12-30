@@ -133,6 +133,10 @@ fn glob(p: &str, s: &str) -> bool {
     p[i..].iter().all(|c| *c == '*')
 }
 
+fn is_shortcut(p: &Path) -> bool {
+    p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"))
+}
+
 /// "*.jpg;*.jpeg" begins with "jpg".
 fn first_end(spec: &str) -> Option<&str> {
     spec.split(';').map(str::trim).find_map(|p| p.strip_prefix("*.").filter(|e| !e.is_empty() && !e.contains(['*', '?'])))
@@ -163,7 +167,8 @@ impl Pick {
 
     /// Whether something in a folder is shown.
     pub fn shows(&self, name: &str, is_dir: bool) -> bool {
-        is_dir || (self.ask.mode != Mode::Folder && (self.spec().is_empty() || is_like(self.spec(), name)))
+        // A shortcut may lead to a folder, or to such a file.
+        is_dir || (self.ask.mode == Mode::Open && is_shortcut(Path::new(name))) || (self.ask.mode != Mode::Folder && (self.spec().is_empty() || is_like(self.spec(), name)))
     }
 
     /// What the window is called.
@@ -191,14 +196,18 @@ impl Pick {
         (ours.into(), false)
     }
 
+    /// What of these can be the answer.
+    fn fit<'a>(&self, chosen: &'a [(PathBuf, bool)]) -> impl Iterator<Item = &'a PathBuf> {
+        let (only_folders, folders) = (self.ask.mode == Mode::Folder, !self.ask.folder_label.is_empty());
+        chosen.iter().filter(move |(_, is_dir)| if only_folders { *is_dir } else { !is_dir || folders }).map(|c| &c.0)
+    }
+
     /// Something was chosen in the list: the name says what.
     pub fn follow(&mut self, here: Option<&Path>, chosen: &[(PathBuf, bool)]) {
-        let folders = self.ask.mode == Mode::Folder || !self.ask.folder_label.is_empty();
-        let all: Vec<String> = chosen
-            .iter()
-            .filter(|(_, is_dir)| if self.ask.mode == Mode::Folder { *is_dir } else { !is_dir || folders })
+        let all: Vec<String> = self
+            .fit(chosen)
             // What was found lies elsewhere.
-            .map(|(p, _)| if p.parent() == here { p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().into_owned() } else { p.display().to_string() })
+            .map(|p| if p.parent() == here { p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().into_owned() } else { p.display().to_string() })
             .collect();
         match &all[..] {
             [] => return,
@@ -232,9 +241,13 @@ impl Pick {
 
     /// What the button does now. `here`: the folder that is shown; `look` says
     /// what lies somewhere: nothing, a file or (true) a folder; `is_known`:
-    /// whether Windows knows files that end like this.
-    pub fn decide(&self, here: Option<&Path>, chosen: &[(PathBuf, bool)], look: impl Fn(&Path) -> Option<bool>, is_known: impl Fn(&str) -> bool) -> Outcome {
-        let names = names_in(&self.name.text);
+    /// whether Windows knows files that end like this; `leads_to`: where a
+    /// shortcut leads.
+    pub fn decide(&self, here: Option<&Path>, chosen: &[(PathBuf, bool)], look: impl Fn(&Path) -> Option<bool>, is_known: impl Fn(&str) -> bool, leads_to: impl Fn(&Path) -> Option<PathBuf>) -> Outcome {
+        // What was clicked is meant itself, however it is called: "a." isn't "a",
+        // and of very many the box holds only some.
+        let clicked: Vec<PathBuf> = if self.follows { self.fit(chosen).cloned().collect() } else { Vec::new() };
+        let names = if clicked.is_empty() { names_in(&self.name.text) } else { clicked.iter().map(|p| p.display().to_string()).collect() };
         let trouble = |why: String| Outcome::Trouble(why);
         let takes_folders = self.ask.mode == Mode::Folder || !self.ask.folder_label.is_empty();
         if names.is_empty() {
@@ -246,8 +259,9 @@ impl Pick {
                 _ => Outcome::Nothing,
             };
         }
-        let mut whole = Vec::new();
-        for n in &names {
+        let was_clicked = !clicked.is_empty();
+        let mut whole = clicked;
+        for n in names.iter().filter(|_| !was_clicked) {
             let p = Path::new(n);
             whole.push(match here {
                 _ if p.is_absolute() => p.to_path_buf(),
@@ -258,6 +272,14 @@ impl Pick {
         }
         if self.ask.mode == Mode::Save {
             return self.save_as(&whole, look, is_known);
+        }
+        // A shortcut stands for what it leads to.
+        for w in &mut whole {
+            if is_shortcut(w)
+                && let Some(to) = leads_to(w).filter(|to| look(to).is_some())
+            {
+                *w = to;
+            }
         }
         if let [one] = &whole[..]
             && look(one) == Some(true)
@@ -301,6 +323,8 @@ impl Pick {
         let file = self.with_end(one, is_known);
         match look(&file) {
             Some(true) => Outcome::Trouble("There is a folder with this name.".into()),
+            // Written over it would lead nowhere any more.
+            Some(false) if is_shortcut(&file) => Outcome::Trouble("That is a shortcut. Choose the file it leads to.".into()),
             Some(false) if self.ask.overwrite_prompt => Outcome::Replaces(file),
             _ => Outcome::Answer(vec![file]),
         }
@@ -339,7 +363,15 @@ mod tests {
     fn look(p: &Path) -> Option<bool> {
         match p.to_str()? {
             r"C:\Work" | r"C:\Work\in" | r"C:\" => Some(true),
-            r"C:\Work\a.txt" | r"C:\Work\b.md" | r"C:\Work\in\deep.txt" | r"C:\Work\picture.png" => Some(false),
+            r"C:\Work\a.txt" | r"C:\Work\b.md" | r"C:\Work\in\deep.txt" | r"C:\Work\picture.png" | r"C:\Work\report." | r"C:\Work\to in.lnk" | r"C:\Work\to a.lnk" => Some(false),
+            _ => None,
+        }
+    }
+
+    fn leads(p: &Path) -> Option<PathBuf> {
+        match p.file_name()?.to_str()? {
+            "to in.lnk" => Some(r"C:\Work\in".into()),
+            "to a.lnk" => Some(r"C:\Work\a.txt".into()),
             _ => None,
         }
     }
@@ -347,7 +379,7 @@ mod tests {
     fn press(p: &Pick, name: &str) -> Outcome {
         let mut p = p.clone();
         p.name.set(name);
-        p.decide(Some(Path::new(r"C:\Work")), &[], look, |e| ["png", "txt", "log"].contains(&e))
+        p.decide(Some(Path::new(r"C:\Work")), &[], look, |e| ["png", "txt", "log", "lnk"].contains(&e), leads)
     }
 
     fn answer(paths: &[&str]) -> Outcome {
@@ -400,8 +432,8 @@ mod tests {
         let many = pick(Mode::Open, |r| r.multi = true);
         assert_eq!(press(&many, r#""a.txt" "b.md""#), answer(&[r"C:\Work\a.txt", r"C:\Work\b.md"]));
         // On Home nothing lies anywhere, but a whole path is one.
-        assert!(matches!(Pick { name: Field::holding("a.txt", 99), ..p.clone() }.decide(None, &[], look, |_| true), Outcome::Trouble(_)));
-        assert_eq!(Pick { name: Field::holding(r"C:\Work\a.txt", 99), ..p }.decide(None, &[], look, |_| true), answer(&[r"C:\Work\a.txt"]));
+        assert!(matches!(Pick { name: Field::holding("a.txt", 99), ..p.clone() }.decide(None, &[], look, |_| true, leads), Outcome::Trouble(_)));
+        assert_eq!(Pick { name: Field::holding(r"C:\Work\a.txt", 99), ..p }.decide(None, &[], look, |_| true, leads), answer(&[r"C:\Work\a.txt"]));
     }
 
     #[test]
@@ -429,7 +461,7 @@ mod tests {
     #[test]
     fn a_folder_is_the_one_that_is_chosen_or_the_one_that_is_open() {
         let p = pick(Mode::Folder, |_| ());
-        let at = |chosen: &[(PathBuf, bool)], here: Option<&Path>| p.decide(here, chosen, look, |_| true);
+        let at = |chosen: &[(PathBuf, bool)], here: Option<&Path>| p.decide(here, chosen, look, |_| true, leads);
         assert_eq!(at(&[], Some(Path::new(r"C:\Work"))), answer(&[r"C:\Work"]));
         assert_eq!(at(&[(r"C:\Work\in".into(), true)], Some(Path::new(r"C:\Work"))), answer(&[r"C:\Work\in"]));
         assert!(matches!(at(&[], None), Outcome::Trouble(_)));
@@ -438,6 +470,35 @@ mod tests {
         // Some programs take a project's folder where one opens a file.
         let both = pick(Mode::Open, |r| r.folder_label = "Select Folder".into());
         assert_eq!((press(&both, "in"), press(&both, "a.txt")), (answer(&[r"C:\Work\in"]), answer(&[r"C:\Work\a.txt"])));
+    }
+
+    #[test]
+    fn what_was_clicked_is_what_is_given() {
+        let here = Some(Path::new(r"C:\Work"));
+        let given = |p: &Pick, chosen: &[(PathBuf, bool)]| p.decide(here, chosen, look, |_| true, leads);
+        // Read as text this would be "report", which is another file.
+        let mut p = pick(Mode::Open, |r| r.multi = true);
+        let odd = [(PathBuf::from(r"C:\Work\report."), false)];
+        p.follow(here, &odd);
+        assert_eq!(given(&p, &odd), answer(&[r"C:\Work\report."]));
+        // More than the box can hold: all of them all the same.
+        let many: Vec<(PathBuf, bool)> = (0..5000).map(|i| (PathBuf::from(format!(r"C:\Work\photo number {i:06}.txt")), false)).collect();
+        p.follow(here, &many);
+        let all = p.decide(here, &many, |_| Some(false), |_| true, leads);
+        assert!(matches!(all, Outcome::Answer(a) if a.len() == 5000));
+        // Typed over: then the text counts.
+        p.name.clear();
+        p.insert("a.txt");
+        assert_eq!(given(&p, &many), answer(&[r"C:\Work\a.txt"]));
+    }
+
+    #[test]
+    fn a_shortcut_stands_for_what_it_leads_to() {
+        let p = pick(Mode::Open, |_| ());
+        assert!(p.shows("to in.lnk", false) && !pick(Mode::Save, |_| ()).shows("to in.lnk", false));
+        assert_eq!((press(&p, "to in.lnk"), press(&p, "to a.lnk")), (Outcome::Go(r"C:\Work\in".into()), answer(&[r"C:\Work\a.txt"])));
+        let all = pick(Mode::Save, |r| r.filter_index = 2);
+        assert!(matches!(press(&all, "to a.lnk"), Outcome::Trouble(_)), "it isn't written over");
     }
 
     #[test]

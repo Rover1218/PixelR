@@ -565,7 +565,7 @@ Add a server or a cloud drive	Sunucu veya bulut sürücüsü ekle
 Add	Ekle
 Address	Adres
 Call it	Adı
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// veya ftps:// ve adresi. Gerekirse sizden bir ad istenir.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// veya sftp:// ve adresi. Gerekirse sizden bir ad istenir.
 Your browser opens to sign in. The drive comes through rclone, a free program:	Oturum açmanız için tarayıcınız açılır. Sürücü, ücretsiz bir program olan rclone ile gelir:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	bu bilgisayarda yoksa Windows'un kendi yükleyicisi (winget) onu indirir, yaklaşık 25 MB.
 Who are you on this server?	Bu sunucuda kimsiniz?
@@ -580,7 +580,7 @@ There is no server @.	@ adında bir sunucu yok.
 A server has no Recycle Bin. This can't be undone.	Sunucuda Geri Dönüşüm Kutusu yoktur. Bu işlem geri alınamaz.
 This name can't be used on the server.	Bu ad sunucuda kullanılamaz.
 Type your name on that server.	O sunucudaki adınızı yazın.
-Type its address, like ftp://example.com	Adresini yazın, örneğin ftp://example.com
+Type its address, like sftp://example.com	Adresini yazın, örneğin sftp://example.com
 Give it a name of letters and numbers.	Harf ve rakamlardan oluşan bir ad verin.
 This is a copy: what you change in it stays on this PC.	Bu bir kopyadır: içinde değiştirdikleriniz bu bilgisayarda kalır.
 Copy it to a folder on this PC first.	Önce bunu bu bilgisayardaki bir klasöre kopyalayın.
@@ -791,3 +791,17 @@ The folder for it isn't there.	Bunun klasörü yok.
 There is a folder with this name.	Bu adda bir klasör var.
 There is nothing called @ here	Burada @ adında bir şey yok
 @ is a file	@ bir dosya
+Is this the right server?	Doğru sunucu bu mu?
+Connect	Bağlan
+You haven't been on this server before. It shows this key:	Bu sunucuya daha önce gelmediniz. Gösterdiği anahtar:
+If somebody gave you its key, compare them.	Biri size anahtarını verdiyse karşılaştırın.
+PixelR remembers it, and says so when it is another one later.	PixelR onu hatırlar ve sonra değişirse söyler.
+You haven't been on this server before.	Bu sunucuya daha önce gelmediniz.
+This server was never seen before. Open it first.	Bu sunucu daha önce görülmedi. Önce onu açın.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Bu sunucu eskisinden başka bir anahtar gösteriyor: arada biri olabilir. Nedenini biliyorsanız kenar çubuğundan çıkarıp yeniden ekleyin.
+It isn't there any more.	Artık orada değil.
+The server doesn't allow that.	Sunucu buna izin vermiyor.
+This server has no files to show: SFTP is off there.	Bu sunucunun gösterecek dosyası yok: orada SFTP kapalı.
+That is a shortcut. Choose the file it leads to.	Bu bir kısayol. Götürdüğü dosyayı seçin.
+Start PixelR without an administrator's rights for that.	Bunun için PixelR'ı yönetici hakları olmadan başlatın.
+This PC or this PixelR can't do that.	Bu bilgisayar ya da bu PixelR bunu yapamaz.

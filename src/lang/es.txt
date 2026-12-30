@@ -565,7 +565,7 @@ Add a server or a cloud drive	Agregar un servidor o una unidad en la nube
 Add	Agregar
 Address	Dirección
 Call it	Nombre
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// o ftps:// y su dirección. Se le pedirá un nombre si hace falta.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// o sftp:// y su dirección. Se le pedirá un nombre si hace falta.
 Your browser opens to sign in. The drive comes through rclone, a free program:	Se abre el navegador para iniciar sesión. La unidad funciona a través de rclone, un programa gratuito:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	si no está en este equipo, lo descarga el instalador de Windows (winget), unos 25 MB.
 Who are you on this server?	¿Quién es usted en este servidor?
@@ -580,7 +580,7 @@ There is no server @.	No existe el servidor @.
 A server has no Recycle Bin. This can't be undone.	Un servidor no tiene Papelera de reciclaje. Esto no se puede deshacer.
 This name can't be used on the server.	Este nombre no se puede usar en el servidor.
 Type your name on that server.	Escriba su nombre en ese servidor.
-Type its address, like ftp://example.com	Escriba su dirección, por ejemplo ftp://example.com
+Type its address, like sftp://example.com	Escriba su dirección, por ejemplo sftp://example.com
 Give it a name of letters and numbers.	Póngale un nombre con letras y números.
 This is a copy: what you change in it stays on this PC.	Esto es una copia: lo que cambie en ella se queda en este equipo.
 Copy it to a folder on this PC first.	Cópielo primero a una carpeta de este equipo.
@@ -791,3 +791,17 @@ The folder for it isn't there.	Su carpeta no está.
 There is a folder with this name.	Hay una carpeta con este nombre.
 There is nothing called @ here	Aquí no hay nada llamado @
 @ is a file	@ es un archivo
+Is this the right server?	¿Es este el servidor correcto?
+Connect	Conectar
+You haven't been on this server before. It shows this key:	No ha estado antes en este servidor. Muestra esta clave:
+If somebody gave you its key, compare them.	Si alguien le dio su clave, compárelas.
+PixelR remembers it, and says so when it is another one later.	PixelR la recuerda y avisa si más tarde es otra.
+You haven't been on this server before.	No ha estado antes en este servidor.
+This server was never seen before. Open it first.	Este servidor no se conoce aún. Ábralo primero.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Este servidor muestra otra clave que antes: puede haber alguien en medio. Si sabe por qué, quítelo de la barra lateral y añádalo de nuevo.
+It isn't there any more.	Ya no está allí.
+The server doesn't allow that.	El servidor no lo permite.
+This server has no files to show: SFTP is off there.	Este servidor no muestra archivos: SFTP está desactivado.
+That is a shortcut. Choose the file it leads to.	Es un acceso directo. Elija el archivo al que lleva.
+Start PixelR without an administrator's rights for that.	Inicie PixelR sin derechos de administrador para eso.
+This PC or this PixelR can't do that.	Este PC o este PixelR no puede hacerlo.

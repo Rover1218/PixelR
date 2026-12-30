@@ -12,9 +12,9 @@ use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use windows::Win32::Foundation::{CloseHandle, HANDLE};
-use windows::Win32::System::Pipes::GetNamedPipeServerProcessId;
-use windows::Win32::System::Threading::{INFINITE, OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_TIMEOUT};
+use windows::Win32::System::Pipes::{GetNamedPipeServerProcessId, PeekNamedPipe};
+use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
 
 use super::pick::{Answer, PIPE, Request};
 use crate::kept;
@@ -66,8 +66,11 @@ impl Asker {
         }
     }
 
-    /// Calls `gone` when the program has ended: nobody waits for an answer then.
+    /// Calls `gone` when the program has ended, or has let go of its end of the
+    /// pipe: nobody waits for an answer then.
     pub fn watch(&self, gone: impl FnOnce() + Send + 'static) {
+        const LOOKS_MS: u32 = 500;
+        let Ok(pipe) = self.pipe.try_clone() else { return };
         let mut pid = 0;
         // SAFETY: plain calls; the handle is closed at the end.
         let process = unsafe { GetNamedPipeServerProcessId(HANDLE(self.pipe.as_raw_handle()), &mut pid).and_then(|()| OpenProcess(PROCESS_SYNCHRONIZE, false, pid)) };
@@ -75,7 +78,7 @@ impl Asker {
         let process = process.0 as usize;
         crate::shell::aside("asker", move || unsafe {
             let process = HANDLE(process as *mut _);
-            WaitForSingleObject(process, INFINITE);
+            while WaitForSingleObject(process, LOOKS_MS) == WAIT_TIMEOUT && PeekNamedPipe(HANDLE(pipe.as_raw_handle()), None, 0, None, None, None).is_ok() {}
             let _ = CloseHandle(process);
             gone();
         });
@@ -118,7 +121,7 @@ pub fn keep_folder(app: &str, folder: &Path) {
 /// The programs that get Windows' own window: a name in each line. The library
 /// reads this inside of those programs.
 pub fn windows_apps() -> PathBuf {
-    kept::data_dir().join("dialog-apps.txt")
+    crate::pickers::home().join(crate::pickers::APPS)
 }
 
 pub fn give_windows(app: &str) -> io::Result<()> {

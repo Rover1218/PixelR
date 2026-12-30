@@ -565,7 +565,7 @@ Add a server or a cloud drive	சர்வர் அல்லது கிளவ
 Add	சேர்
 Address	முகவரி
 Call it	இதன் பெயர்
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// அல்லது ftps:// மற்றும் அதன் முகவரி. தேவைப்பட்டால் உங்களிடம் பெயர் கேட்கப்படும்.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// அல்லது sftp:// மற்றும் அதன் முகவரி. தேவைப்பட்டால் உங்களிடம் பெயர் கேட்கப்படும்.
 Your browser opens to sign in. The drive comes through rclone, a free program:	உள்நுழைய உங்கள் உலாவி திறக்கும். rclone என்ற இலவச நிரல் வழியாக டிரைவ் வரும்:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	அது இந்த PC-யில் இல்லையெனில், Windows-இன் சொந்த நிறுவி (winget) அதைக் கொண்டுவரும், சுமார் 25 MB.
 Who are you on this server?	இந்த சர்வரில் நீங்கள் யார்?
@@ -580,7 +580,7 @@ There is no server @.	@ என்ற சர்வர் இல்லை.
 A server has no Recycle Bin. This can't be undone.	சர்வரில் மறுசுழற்சித் தொட்டி இல்லை. இதைச் செயல்தவிர்க்க முடியாது.
 This name can't be used on the server.	இந்தப் பெயரை சர்வரில் பயன்படுத்த முடியாது.
 Type your name on that server.	அந்த சர்வரில் உள்ள உங்கள் பெயரை உள்ளிடவும்.
-Type its address, like ftp://example.com	அதன் முகவரியை உள்ளிடவும், எ.கா. ftp://example.com
+Type its address, like sftp://example.com	அதன் முகவரியை உள்ளிடவும், எ.கா. sftp://example.com
 Give it a name of letters and numbers.	எழுத்துகளும் எண்களும் கொண்ட பெயரைக் கொடுக்கவும்.
 This is a copy: what you change in it stays on this PC.	இது ஒரு நகல்: இதில் நீங்கள் மாற்றுவது இந்த PC-யிலேயே இருக்கும்.
 Copy it to a folder on this PC first.	முதலில் இதை இந்த PC-யில் உள்ள ஒரு கோப்புறைக்கு நகலெடுக்கவும்.
@@ -791,3 +791,17 @@ The folder for it isn't there.	அதற்கான கோப்புறை �
 There is a folder with this name.	இந்தப் பெயரில் கோப்புறை உள்ளது.
 There is nothing called @ here	இங்கே @ என்று எதுவும் இல்லை
 @ is a file	@ ஒரு கோப்பு
+Is this the right server?	இது சரியான சேவையகமா?
+Connect	இணை
+You haven't been on this server before. It shows this key:	இந்தச் சேவையகத்துக்கு நீங்கள் முன்பு வந்ததில்லை. அது காட்டும் திறவுகோல்:
+If somebody gave you its key, compare them.	யாராவது அதன் திறவுகோலைத் தந்திருந்தால் ஒப்பிடவும்.
+PixelR remembers it, and says so when it is another one later.	PixelR அதை நினைவில் வைத்து, பின்னர் மாறினால் சொல்லும்.
+You haven't been on this server before.	இந்தச் சேவையகத்துக்கு நீங்கள் முன்பு வந்ததில்லை.
+This server was never seen before. Open it first.	இந்தச் சேவையகம் முன்பு பார்த்ததில்லை. முதலில் அதைத் திறக்கவும்.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	இந்தச் சேவையகம் முன்பை விட வேறு திறவுகோலைக் காட்டுகிறது: இடையில் யாரோ இருக்கலாம். காரணம் தெரிந்தால் பக்கப்பட்டியிலிருந்து நீக்கி மீண்டும் சேர்க்கவும்.
+It isn't there any more.	அது இப்போது அங்கே இல்லை.
+The server doesn't allow that.	சேவையகம் அதை அனுமதிக்கவில்லை.
+This server has no files to show: SFTP is off there.	இந்தச் சேவையகத்தில் காட்டக் கோப்புகள் இல்லை: அங்கே SFTP முடக்கம்.
+That is a shortcut. Choose the file it leads to.	அது குறுக்குவழி. அது செல்லும் கோப்பைத் தேர்வுசெய்க.
+Start PixelR without an administrator's rights for that.	அதற்கு நிர்வாகி உரிமை இல்லாமல் PixelR-ஐத் தொடங்கவும்.
+This PC or this PixelR can't do that.	இந்த PC அல்லது இந்த PixelR அதைச் செய்ய முடியாது.

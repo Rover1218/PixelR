@@ -447,6 +447,7 @@ pub fn see_to_the_icon() -> bool {
 /// Ends at once when it is told to.
 pub fn settle(longest: std::time::Duration) {
     const EVERY: std::time::Duration = std::time::Duration::from_secs(2);
+    crate::pickers::look_after();
     settle_with(longest, EVERY, LEAVE, SESSIONS, || {
         see_to_the_icon();
     });
@@ -579,7 +580,10 @@ pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
             unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
             Ok(())
         }
-        What::Pickers => crate::pickers::switch(on),
+        What::Pickers => {
+            crate::pickers::forget_apps();
+            crate::pickers::switch(on)
+        }
         _ => {
             // The administrator may be somebody else, so it is said here.
             if on && what != What::Network {

@@ -116,7 +116,7 @@ pub fn class(role: Role) -> PCWSTR {
 /// it could show something in.
 const INSTALLS: PCWSTR = w!("PixelRInstallWindow");
 /// The one that chooses a file for another program: it is nobody's explorer.
-const PICKS: PCWSTR = w!("PixelRPickWindow");
+pub const PICKS: PCWSTR = w!("PixelRPickWindow");
 /// A second start asks the first one to come forward.
 pub const WM_SHOW: u32 = WM_APP + 1;
 /// Something waits in `Win::news`.
@@ -204,6 +204,8 @@ enum News {
     /// With how far it was, when that was shown.
     /// The server this tab is on wants a name and a password; whether it had some.
     WhoIsThere(u64, Arc<Spot>, bool),
+    /// It was never seen before, and shows this key.
+    NewServer(u64, Arc<Spot>, String),
     Served(Errand, std::result::Result<Vec<PathBuf>, server::Fail>, Arc<Progress>, bool),
     /// A cloud drive was added, or why not.
     Cloud(std::result::Result<Spot, String>, Arc<Progress>),
@@ -506,7 +508,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         }
         let light = crate::render::apps_are_light();
         glass(hwnd, light);
-        if let Some(owner) = picks.as_ref().map(|ask| HWND(ask.owner as *mut c_void)).filter(|o| !o.is_invalid() && IsWindow(Some(*o)).as_bool()) {
+        if let Some(owner) = picks.as_ref().map(|ask| HWND(ask.owner as *mut c_void)).filter(|o| !o.is_invalid() && IsWindow(Some(*o)).as_bool()).map(|o| GetAncestor(o, GA_ROOT)).filter(|o| !o.is_invalid()) {
             // It stays above the window that has asked, and goes with it.
             SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, owner.0 as isize);
         }
@@ -1350,9 +1352,10 @@ impl Win {
                     }
                     // While an address is typed, the letters are about that.
                     _ if self.view.address.is_some() => None,
-                    b'C' if self.view.search.chosen => None,
+                    b'C' if self.view.search.chosen || (self.view.types_text() && !self.view.searching) => None,
                     b'C' => Some(Cmd::Copy),
-                    b'X' | b'V' if self.view.searching => None,
+                    b'X' | b'V' if self.view.types_text() => None,
+                    b'A' | b'Z' | b'Y' if self.view.types_text() && !self.view.searching => None,
                     b'X' => Some(Cmd::Cut),
                     b'V' => Some(Cmd::Paste),
                     b'A' if self.view.searching && !self.view.search.text.is_empty() => None,
@@ -1380,7 +1383,7 @@ impl Win {
                     VK_TAB => (n + 1) % all,
                     VIRTUAL_KEY(n @ 0x31..=0x39) => usize::from(n - 0x31).min(all - 1),
                     VIRTUAL_KEY(0x46) => {
-                        self.view.searching = true;
+                        self.view.begin_search();
                         self.redraw();
                         return Some(LRESULT(0));
                     }
@@ -1435,12 +1438,12 @@ impl Win {
         // In the explorer these are about files, and were handled as keys.
         let files = self.view.page == Page::Files && self.view.files.ask.is_none() && self.view.address.is_none();
         let want = match unit {
-            CTRL_A if files && !self.view.searching => return,
+            CTRL_A if files && !self.view.types_text() => return,
             CTRL_A => {
                 self.view.choose_all();
                 Want::Nothing
             }
-            CTRL_V if files && !self.view.searching => return,
+            CTRL_V if files && !self.view.types_text() => return,
             // A file copied in Explorer, or its path, on the page that asks for one.
             CTRL_V if self.view.page == Page::InUse => {
                 if let Some(path) = shell::file_on_clipboard(self.hwnd) {
@@ -1454,6 +1457,7 @@ impl Win {
             },
             BACKSPACE => self.view.delete(false),
             CTRL_BACKSPACE => self.view.delete(true),
+            0x20 if self.view.types_text() && !self.view.searching => self.view.insert(" "),
             0x20 if files && self.view.search.text.is_empty() => self.view.file_cmd(Cmd::Preview),
             // A space starts no search, but may be part of an answer.
             0x20 if self.view.search.text.is_empty() && self.view.files.ask.is_none() && self.view.address.is_none() => return,
@@ -1854,6 +1858,7 @@ impl Win {
                 let place = Place::Server(spot.clone());
                 match list {
                     Err(server::Fail::SignIn { wrong }) => post.send(News::WhoIsThere(id, spot, wrong)),
+                    Err(server::Fail::NewKey(key)) => post.send(News::NewServer(id, spot, key)),
                     other => post.send(News::Listing(id, place, other.map_err(|e| e.words()))),
                 }
             }),
@@ -2013,6 +2018,13 @@ impl Win {
             Want::SignIn(spot, word) => {
                 if let Err(e) = server::keep_password(&spot.server, Some(&word)) {
                     self.view.file_trouble = Some(format!("Windows didn't keep the password: {}", e.message()));
+                }
+                let want = self.view.led(Ok(Leads::Server(Box::new(spot), None)));
+                self.carry_out(want);
+            }
+            Want::Trust(spot, key) => {
+                if let Err(e) = server::trust(&spot.server, Some(&key)) {
+                    self.view.file_trouble = Some(format!("The server isn't remembered: {e}"));
                 }
                 let want = self.view.led(Ok(Leads::Server(Box::new(spot), None)));
                 self.carry_out(want);
@@ -2944,6 +2956,13 @@ impl Win {
                     // Whoever has gone on, or is asked something already, isn't asked.
                     if f.tab().id == id && f.tab().place == Place::Server(spot.clone()) && f.ask.is_none() {
                         f.ask_who(&spot, wrong);
+                    }
+                }
+                News::NewServer(id, spot, key) => {
+                    self.view.looked(id, &Place::Server(spot.clone()), Err("You haven't been on this server before.".into()));
+                    let f = &mut self.view.files;
+                    if f.tab().id == id && f.tab().place == Place::Server(spot.clone()) && f.ask.is_none() {
+                        f.ask_trust(&spot, key);
                     }
                 }
                 News::Served(task, done, progress, right) => {

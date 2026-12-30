@@ -565,7 +565,7 @@ Add a server or a cloud drive	ಸರ್ವರ್ ಅಥವಾ ಕ್ಲೌಡ್
 Add	ಸೇರಿಸಿ
 Address	ವಿಳಾಸ
 Call it	ಹೆಸರಿಡಿ
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// ಅಥವಾ ftps:// ಮತ್ತು ಅದರ ವಿಳಾಸ. ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// ಅಥವಾ sftp:// ಮತ್ತು ಅದರ ವಿಳಾಸ. ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.
 Your browser opens to sign in. The drive comes through rclone, a free program:	ಸೈನ್ ಇನ್ ಮಾಡಲು ನಿಮ್ಮ ಬ್ರೌಸರ್ ತೆರೆಯುತ್ತದೆ. ಡ್ರೈವ್ rclone ಎಂಬ ಉಚಿತ ಪ್ರೋಗ್ರಾಂ ಮೂಲಕ ಬರುತ್ತದೆ:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	ಅದು ಈ PC ಯಲ್ಲಿ ಇಲ್ಲದಿದ್ದರೆ, Windows ನ ಸ್ವಂತ ಇನ್‌ಸ್ಟಾಲರ್ (winget) ಅದನ್ನು ತರುತ್ತದೆ, ಸುಮಾರು 25 MB.
 Who are you on this server?	ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ನೀವು ಯಾರು?
@@ -580,7 +580,7 @@ There is no server @.	@ ಎಂಬ ಸರ್ವರ್ ಇಲ್ಲ.
 A server has no Recycle Bin. This can't be undone.	ಸರ್ವರ್‌ನಲ್ಲಿ ರೀಸೈಕಲ್ ಬಿನ್ ಇರುವುದಿಲ್ಲ. ಇದನ್ನು ಹಿಂದಿನಂತೆ ಮಾಡಲಾಗದು.
 This name can't be used on the server.	ಈ ಹೆಸರನ್ನು ಸರ್ವರ್‌ನಲ್ಲಿ ಬಳಸಲಾಗದು.
 Type your name on that server.	ಆ ಸರ್ವರ್‌ನಲ್ಲಿರುವ ನಿಮ್ಮ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ.
-Type its address, like ftp://example.com	ಅದರ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ, ಉದಾ. ftp://example.com
+Type its address, like sftp://example.com	ಅದರ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ, ಉದಾ. sftp://example.com
 Give it a name of letters and numbers.	ಅಕ್ಷರಗಳು ಮತ್ತು ಅಂಕಿಗಳಿರುವ ಹೆಸರು ನೀಡಿ.
 This is a copy: what you change in it stays on this PC.	ಇದು ಒಂದು ನಕಲು: ಇದರಲ್ಲಿ ನೀವು ಬದಲಿಸುವುದು ಈ PC ಯಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.
 Copy it to a folder on this PC first.	ಮೊದಲು ಇದನ್ನು ಈ PC ಯ ಒಂದು ಫೋಲ್ಡರ್‌ಗೆ ನಕಲಿಸಿ.
@@ -791,3 +791,17 @@ The folder for it isn't there.	ಅದರ ಫೋಲ್ಡರ್ ಇಲ್ಲ.
 There is a folder with this name.	ಈ ಹೆಸರಿನ ಫೋಲ್ಡರ್ ಇದೆ.
 There is nothing called @ here	ಇಲ್ಲಿ @ ಹೆಸರಿನದು ಏನೂ ಇಲ್ಲ
 @ is a file	@ ಒಂದು ಫೈಲ್
+Is this the right server?	ಇದು ಸರಿಯಾದ ಸರ್ವರ್ ಆಗಿದೆಯೇ?
+Connect	ಸಂಪರ್ಕಿಸಿ
+You haven't been on this server before. It shows this key:	ನೀವು ಮೊದಲು ಈ ಸರ್ವರ್‌ಗೆ ಬಂದಿಲ್ಲ. ಇದು ಈ ಕೀ ತೋರಿಸುತ್ತದೆ:
+If somebody gave you its key, compare them.	ಯಾರಾದರೂ ಅದರ ಕೀ ಕೊಟ್ಟಿದ್ದರೆ ಹೋಲಿಸಿ.
+PixelR remembers it, and says so when it is another one later.	PixelR ಅದನ್ನು ನೆನಪಿಡುತ್ತದೆ, ನಂತರ ಬದಲಾದರೆ ಹೇಳುತ್ತದೆ.
+You haven't been on this server before.	ನೀವು ಮೊದಲು ಈ ಸರ್ವರ್‌ಗೆ ಬಂದಿಲ್ಲ.
+This server was never seen before. Open it first.	ಈ ಸರ್ವರ್ ಮೊದಲು ನೋಡಿಲ್ಲ. ಮೊದಲು ಅದನ್ನು ತೆರೆಯಿರಿ.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	ಈ ಸರ್ವರ್ ಮೊದಲಿಗಿಂತ ಬೇರೆ ಕೀ ತೋರಿಸುತ್ತಿದೆ: ನಡುವೆ ಯಾರಾದರೂ ಇರಬಹುದು. ಕಾರಣ ಗೊತ್ತಿದ್ದರೆ ಸೈಡ್‌ಬಾರ್‌ನಿಂದ ತೆಗೆದು ಮತ್ತೆ ಸೇರಿಸಿ.
+It isn't there any more.	ಅದು ಈಗ ಅಲ್ಲಿಲ್ಲ.
+The server doesn't allow that.	ಸರ್ವರ್ ಅದಕ್ಕೆ ಅನುಮತಿಸುವುದಿಲ್ಲ.
+This server has no files to show: SFTP is off there.	ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ತೋರಿಸಲು ಫೈಲ್‌ಗಳಿಲ್ಲ: ಅಲ್ಲಿ SFTP ಆಫ್ ಆಗಿದೆ.
+That is a shortcut. Choose the file it leads to.	ಅದು ಶಾರ್ಟ್‌ಕಟ್. ಅದು ಹೋಗುವ ಫೈಲ್ ಆರಿಸಿ.
+Start PixelR without an administrator's rights for that.	ಅದಕ್ಕಾಗಿ ನಿರ್ವಾಹಕ ಹಕ್ಕಿಲ್ಲದೆ PixelR ಪ್ರಾರಂಭಿಸಿ.
+This PC or this PixelR can't do that.	ಈ PC ಅಥವಾ ಈ PixelR ಅದನ್ನು ಮಾಡಲಾರದು.

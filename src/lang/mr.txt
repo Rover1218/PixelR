@@ -565,7 +565,7 @@ Add a server or a cloud drive	सर्व्हर किंवा क्ला
 Add	जोडा
 Address	पत्ता
 Call it	नाव द्या
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// किंवा ftps:// आणि त्याचा पत्ता. नाव हवे असल्यास तुम्हाला विचारले जाईल.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// किंवा sftp:// आणि त्याचा पत्ता. नाव हवे असल्यास तुम्हाला विचारले जाईल.
 Your browser opens to sign in. The drive comes through rclone, a free program:	साइन इन करण्यासाठी तुमचा ब्राउझर उघडतो. ड्राइव्ह rclone या मोफत प्रोग्रामद्वारे येतो:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	तो या पीसीवर नसेल तर Windows चा स्वतःचा इंस्टॉलर (winget) तो आणतो, सुमारे 25 MB.
 Who are you on this server?	या सर्व्हरवर तुम्ही कोण आहात?
@@ -580,7 +580,7 @@ There is no server @.	@ नावाचा सर्व्हर नाही.
 A server has no Recycle Bin. This can't be undone.	सर्व्हरवर रीसायकल बिन नसतो. हे पूर्ववत करता येणार नाही.
 This name can't be used on the server.	हे नाव सर्व्हरवर वापरता येत नाही.
 Type your name on that server.	त्या सर्व्हरवरील तुमचे नाव टाइप करा.
-Type its address, like ftp://example.com	त्याचा पत्ता टाइप करा, जसे ftp://example.com
+Type its address, like sftp://example.com	त्याचा पत्ता टाइप करा, जसे sftp://example.com
 Give it a name of letters and numbers.	त्याला अक्षरे आणि अंकांचे नाव द्या.
 This is a copy: what you change in it stays on this PC.	ही एक प्रत आहे: यात तुम्ही केलेले बदल याच पीसीवर राहतात.
 Copy it to a folder on this PC first.	आधी ते या पीसीवरील फोल्डरमध्ये कॉपी करा.
@@ -791,3 +791,17 @@ The folder for it isn't there.	त्याचा फोल्डर नाह�
 There is a folder with this name.	या नावाचा फोल्डर आहे.
 There is nothing called @ here	इथे @ नावाचे काही नाही
 @ is a file	@ ही फाइल आहे
+Is this the right server?	हा योग्य सर्व्हर आहे का?
+Connect	जोडा
+You haven't been on this server before. It shows this key:	तुम्ही आधी या सर्व्हरवर आला नाहीत. तो ही की दाखवतो:
+If somebody gave you its key, compare them.	कोणी तुम्हाला त्याची की दिली असेल तर तुलना करा.
+PixelR remembers it, and says so when it is another one later.	PixelR ती लक्षात ठेवते, आणि नंतर बदलल्यास सांगते.
+You haven't been on this server before.	तुम्ही आधी या सर्व्हरवर आला नाहीत.
+This server was never seen before. Open it first.	हा सर्व्हर आधी पाहिलेला नाही. आधी तो उघडा.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	हा सर्व्हर आधीपेक्षा वेगळी की दाखवतो: मध्ये कोणी असू शकते. कारण माहीत असेल तर तो साइडबारमधून काढून पुन्हा जोडा.
+It isn't there any more.	ते आता तिथे नाही.
+The server doesn't allow that.	सर्व्हर त्याची परवानगी देत नाही.
+This server has no files to show: SFTP is off there.	या सर्व्हरवर दाखवायला फाइल्स नाहीत: तिथे SFTP बंद आहे.
+That is a shortcut. Choose the file it leads to.	तो शॉर्टकट आहे. तो ज्या फाइलकडे जातो ती निवडा.
+Start PixelR without an administrator's rights for that.	त्यासाठी PixelR प्रशासक अधिकारांशिवाय सुरू करा.
+This PC or this PixelR can't do that.	हा PC किंवा हे PixelR ते करू शकत नाही.

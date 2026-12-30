@@ -4,17 +4,20 @@
 
 //! PixelR's window where other programs open or save a file. Windows makes that
 //! window from two classes that any user may lead elsewhere for themselves: to
-//! our library (the folder `dialog`), which this program carries and puts beside
-//! itself. Nothing runs for it in the background: the library is loaded into the
+//! our library (the folder `dialog`), which this program carries and puts into a
+//! place of its own (`home`). Nothing runs for it in the background: the library is loaded into the
 //! program that asks, starts `pixelr --pick`, and shows Windows' own window
 //! whenever that doesn't answer. Programs of 32 bits and those that run as
 //! administrator keep Windows' own.
 
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::SystemInformation::IMAGE_FILE_MACHINE;
+use windows::Win32::System::Threading::{GetCurrentProcess, IsWow64Process2};
 use windows::Win32::UI::Shell::{FileOpenDialog, IFileOpenDialog};
 use windows::core::HSTRING;
 
@@ -29,30 +32,52 @@ const MODEL: &str = "ThreadingModel";
 pub const CHECK: &str = "--pick-check";
 const BEGINS: &str = "pixelr-dialog-";
 const ENDS: &str = ".dll";
+/// Says which program the library starts.
+const PROGRAM: &str = "program.txt";
+/// The programs that get Windows' own window: a name in each line.
+pub const APPS: &str = "dialog-apps.txt";
 
 fn key(class: &str) -> String {
     format!(r"CLSID\{class}\InProcServer32")
 }
 
-/// Whether this build has it.
+/// Where the library lies, for this user. Not beside the program: programs have
+/// to be able to load it when PixelR's folder is gone, and show Windows' own
+/// window then. With no library there they could open no file at all.
+pub fn home() -> PathBuf {
+    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_default().join(r"PixelR\dialog")
+}
+
+/// Whether this build has it, and this PC can use it: on one with an ARM
+/// processor programs of both kinds run, and look in the same place.
 pub fn is_here() -> bool {
-    !LIBRARY.is_empty()
+    const X64: u16 = 0x8664;
+    static HERE: OnceLock<bool> = OnceLock::new();
+    *HERE.get_or_init(|| {
+        let (mut own, mut pc) = (IMAGE_FILE_MACHINE::default(), IMAGE_FILE_MACHINE::default());
+        let known = unsafe { IsWow64Process2(GetCurrentProcess(), &mut own, Some(&mut pc)) }.is_ok();
+        !LIBRARY.is_empty() && known && pc.0 == X64
+    })
 }
 
-/// The library both classes lead to, if that is ours.
-fn library_of(at: &Keys) -> Option<PathBuf> {
-    let [open, save] = CLASSES.map(|c| at.read(&key(c), "").filter(|_| at.is_ours(&key(c), "")));
-    Some(PathBuf::from(open?)).filter(|l| save.is_some_and(|s| same(Path::new(&s), l)))
+/// The library each of the two classes leads to, where that is ours.
+fn libraries_of(at: &Keys) -> [Option<PathBuf>; 2] {
+    CLASSES.map(|c| at.read(&key(c), "").filter(|_| at.is_ours(&key(c), "")).map(PathBuf::from))
 }
 
-/// Whether files are chosen in the PixelR in this folder.
-fn leads_to(at: &Keys, dir: &Path) -> bool {
-    library_of(at).is_some_and(|l| l.parent().is_some_and(|d| same(d, dir)))
+/// The program that a library starts.
+fn program_of(library: &Path) -> Option<PathBuf> {
+    std::fs::read_to_string(library.with_file_name(PROGRAM)).ok().map(|t| PathBuf::from(t.trim()))
 }
 
-/// The same for the program at `exe`.
+/// Whether files are chosen in the PixelR at `exe`; also where only one of the
+/// two windows is ours still.
+fn leads_to(at: &Keys, exe: &Path) -> bool {
+    libraries_of(at).iter().flatten().any(|l| program_of(l).is_some_and(|p| same(&p, exe)))
+}
+
 pub fn is_on(exe: &Path) -> bool {
-    exe.parent().is_some_and(|dir| leads_to(&classes(), dir))
+    leads_to(&classes(), exe)
 }
 
 fn lead(at: &Keys, library: &Path) -> windows::core::Result<()> {
@@ -86,18 +111,29 @@ fn name_of(library: &[u8]) -> String {
     format!("{BEGINS}{sum}{ENDS}")
 }
 
-/// Puts it into `dir`, and takes older ones away that nobody uses any more.
-fn put(dir: &Path, library: &[u8]) -> io::Result<PathBuf> {
+/// Writes a file whole, and then gives it its name.
+fn write(to: &Path, bytes: &[u8]) -> io::Result<()> {
+    let new = to.with_extension("new");
+    let mut f = std::fs::File::create(&new)?;
+    io::Write::write_all(&mut f, bytes)?;
+    f.sync_all()?;
+    drop(f);
+    std::fs::rename(&new, to)
+}
+
+/// Puts the library into `dir`, and says there which program is ours. The one
+/// before stays: Windows still leads to it.
+fn put(dir: &Path, library: &[u8], exe: &Path) -> io::Result<PathBuf> {
+    std::fs::create_dir_all(dir)?;
+    write(&dir.join(PROGRAM), exe.to_str().ok_or(io::ErrorKind::InvalidFilename)?.as_bytes())?;
     let to = dir.join(name_of(library));
     if std::fs::read(&to).ok().as_deref() != Some(library) {
-        let new = to.with_extension("new");
-        std::fs::write(&new, library)?;
-        std::fs::rename(&new, &to)?;
+        write(&to, library)?;
     }
-    sweep(dir, Some(&to));
     Ok(to)
 }
 
+/// Takes libraries away that nobody uses any more.
 fn sweep(dir: &Path, but: Option<&Path>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().to_lowercase();
@@ -111,28 +147,33 @@ fn sweep(dir: &Path, but: Option<&Path>) {
 pub fn switch(on: bool) -> Result<(), String> {
     let at = classes();
     let words = |e: windows::core::Error| e.message();
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let dir = exe.parent().ok_or("Windows doesn't say where PixelR is.")?;
     if !on {
         lead_back(&at).map_err(words)?;
-        sweep(dir, None);
+        sweep(&home(), None);
         return Ok(());
     }
     if !is_here() {
-        return Err("This PixelR was built without that.".into());
+        return Err("This PC or this PixelR can't do that.".into());
+    }
+    // Windows doesn't look at what a user has set for a program with more rights.
+    if crate::ready::is_raised().unwrap_or(true) {
+        return Err("Start PixelR without an administrator's rights for that.".into());
     }
     if is_taken(&at) {
+        // Half of it is no use to anybody.
+        lead_back(&at).map_err(words)?;
         return Err("Another program has set this. Turn it off there first.".into());
     }
-    let library = put(dir, LIBRARY).map_err(|e| e.to_string())?;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let library = put(&home(), LIBRARY, &exe).map_err(|e| e.to_string())?;
     lead(&at, &library).map_err(words)?;
     // Windows may refuse to load it: no program could open a file any more then.
-    if loads(&exe, &library) {
-        return Ok(());
+    let loads = loads(&exe, &library);
+    if !loads {
+        lead_back(&at).map_err(words)?;
     }
-    lead_back(&at).map_err(words)?;
-    sweep(dir, None);
-    Err("Windows doesn't let programs load it, so everything is as it was.".into())
+    sweep(&home(), Some(&library).filter(|_| loads).map(PathBuf::as_path));
+    if loads { Ok(()) } else { Err("Windows doesn't let programs load it, so everything is as it was.".into()) }
 }
 
 /// Has a process of its own make such a window, unseen, and look whose it is.
@@ -151,14 +192,34 @@ pub fn check(library: &str) -> i32 {
     }
 }
 
+/// Gives the windows back that would lead to nothing: something may have taken
+/// the library away, a virus scanner for one. Costs next to nothing, so it is
+/// looked again and again.
+pub fn look_after() {
+    let at = classes();
+    // A test never changes what the programs of whoever runs it do.
+    if !cfg!(test) && is_broken(&at) {
+        crate::log::debug("other programs choose their files in Windows' own window again: the library was gone");
+        let _ = lead_back(&at);
+    }
+}
+
+fn is_broken(at: &Keys) -> bool {
+    let all = libraries_of(at);
+    all.iter().flatten().any(|l| !l.is_file()) || all.iter().flatten().count() == 1
+}
+
 /// After PixelR was moved or renewed: the library goes along.
 pub fn follow() {
+    look_after();
     let Ok(exe) = std::env::current_exe() else { return };
-    let (at, Some(dir)) = (classes(), exe.parent()) else { return };
-    let Some(now) = library_of(&at) else { return };
-    let is_old = leads_to(&at, dir) && now.file_name().is_none_or(|n| *n != *name_of(LIBRARY));
+    let [Some(now), Some(_)] = libraries_of(&classes()) else { return };
+    let program = program_of(&now);
+    let is_ours = program.as_ref().is_some_and(|p| same(p, &exe));
+    let is_old = now.file_name().is_none_or(|n| *n != *name_of(LIBRARY));
     // One that leads to another copy which is still there belongs to that.
-    if is_here() && (is_old || !now.is_file()) {
+    let is_lost = program.is_none_or(|p| !p.is_file());
+    if is_here() && !crate::ready::is_raised().unwrap_or(true) && (is_ours && is_old || is_lost) {
         crate::shell::aside("pickers", || {
             if let Err(e) = switch(true) {
                 crate::log::debug(&format!("other programs' files: {e}"));
@@ -167,26 +228,31 @@ pub fn follow() {
     }
 }
 
-/// PixelR goes: nothing of this stays in its folder. A program that has loaded
-/// it keeps the file until it ends, so then it is moved out of the way.
-pub fn leave(dir: &Path) {
-    sweep(dir, None);
-    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let name = e.file_name().to_string_lossy().to_lowercase();
-        if name.starts_with(BEGINS) && name.ends_with(ENDS) {
-            let _ = std::fs::rename(e.path(), std::env::temp_dir().join(format!("{}-{name}", std::process::id())));
-        }
+/// PixelR goes, and takes this with it. A program that has loaded the library
+/// keeps the file until it ends.
+pub fn leave() {
+    let dir = home();
+    sweep(&dir, None);
+    for name in [PROGRAM, APPS, "dialog.log"] {
+        let _ = std::fs::remove_file(dir.join(name));
     }
+    let _ = std::fs::remove_dir(&dir);
+    let _ = dir.parent().map(std::fs::remove_dir);
 }
 
 /// Whether other programs' files are chosen in the PixelR at `exe`, or in one
 /// that is no longer there.
 pub fn depends_on(exe: &Path) -> bool {
-    is_on(exe) || library_of(&classes()).is_some_and(|l| !l.is_file())
+    is_on(exe) || libraries_of(&classes()).iter().flatten().any(|l| program_of(l).is_none_or(|p| !p.is_file()))
 }
 
 pub fn give_back() -> Result<(), String> {
     lead_back(&classes()).map_err(|e| e.message())
+}
+
+/// All programs get this window again, also those that were given Windows' own.
+pub fn forget_apps() {
+    let _ = std::fs::remove_file(home().join(APPS));
 }
 
 #[cfg(test)]
@@ -195,17 +261,22 @@ mod tests {
     use crate::defaults::tests::Trial;
     use crate::kept::TestDir;
 
+    const EXE: &str = r"C:\Mine\pixelr.exe";
+
     #[test]
     fn both_windows_lead_to_the_library_and_back_again() {
         let at = Trial::new("pickers");
         let dir = TestDir::new("pickers");
-        assert!(library_of(&at.0).is_none() && !is_taken(&at.0));
-        let library = put(&dir.0, b"a library").unwrap();
+        assert!(!is_taken(&at.0) && !is_broken(&at.0) && !leads_to(&at.0, Path::new(EXE)));
+        let library = put(&dir.0, b"a library", Path::new(EXE)).unwrap();
         lead(&at.0, &library).unwrap();
-        assert!(leads_to(&at.0, &dir.0) && !leads_to(&at.0, &dir.0.join("other")) && !is_taken(&at.0));
+        assert!(leads_to(&at.0, Path::new(EXE)) && !leads_to(&at.0, Path::new(r"D:\pixelr.exe")) && !is_taken(&at.0) && !is_broken(&at.0));
         assert_eq!(at.0.read(&key(CLASSES[1]), MODEL).as_deref(), Some("Apartment"));
+        // A virus scanner has taken it away.
+        std::fs::remove_file(&library).unwrap();
+        assert!(is_broken(&at.0));
         lead_back(&at.0).unwrap();
-        assert!(CLASSES.iter().all(|c| at.0.is_empty(&format!(r"CLSID\{c}"))), "nothing of it stays");
+        assert!(CLASSES.iter().all(|c| at.0.is_empty(&format!(r"CLSID\{c}"))) && !is_broken(&at.0), "nothing of it stays");
         lead_back(&at.0).unwrap();
     }
 
@@ -214,13 +285,15 @@ mod tests {
         let at = Trial::new("pickers taken");
         at.0.write(&key(CLASSES[0]), "", r"C:\Other\other.dll").unwrap();
         at.0.write(&key(CLASSES[0]), MODEL, "Both").unwrap();
-        assert!(is_taken(&at.0) && library_of(&at.0).is_none());
+        assert!(is_taken(&at.0) && libraries_of(&at.0) == [None, None]);
         lead_back(&at.0).unwrap();
         assert_eq!((at.0.read(&key(CLASSES[0]), "").as_deref(), at.0.read(&key(CLASSES[0]), MODEL).as_deref()), (Some(r"C:\Other\other.dll"), Some("Both")));
-        // Ours, and changed by somebody since.
+        // Ours, and one of the two taken by somebody since: the other is given back.
         let mine = Trial::new("pickers changed");
-        lead(&mine.0, Path::new(r"C:\Mine\pixelr-dialog-1.dll")).unwrap();
+        let dir = TestDir::new("pickers changed");
+        lead(&mine.0, &put(&dir.0, b"x", Path::new(EXE)).unwrap()).unwrap();
         mine.0.write(&key(CLASSES[0]), "", r"C:\Other\other.dll").unwrap();
+        assert!(is_broken(&mine.0) && leads_to(&mine.0, Path::new(EXE)), "it can still be switched off");
         lead_back(&mine.0).unwrap();
         assert_eq!(mine.0.read(&key(CLASSES[0]), "").as_deref(), Some(r"C:\Other\other.dll"));
         assert!(mine.0.is_empty(&key(CLASSES[1])));
@@ -229,15 +302,17 @@ mod tests {
     #[test]
     fn each_version_lies_there_under_its_own_name() {
         let dir = TestDir::new("pickers put");
-        let old = put(&dir.0, b"one").unwrap();
-        assert_eq!(put(&dir.0, b"one").unwrap(), old);
-        // Loaded by a program: it can't be taken away yet, and nothing goes wrong.
-        let held = std::fs::File::open(&old).unwrap();
-        let new = put(&dir.0, b"two").unwrap();
-        drop(held);
-        assert!(new != old && std::fs::read(&new).unwrap() == b"two");
+        let old = put(&dir.0, b"one", Path::new(EXE)).unwrap();
+        assert_eq!(put(&dir.0, b"one", Path::new(EXE)).unwrap(), old);
+        // One that is only half there is written again.
+        std::fs::write(&old, b"o").unwrap();
+        put(&dir.0, b"one", Path::new(EXE)).unwrap();
+        assert_eq!(std::fs::read(&old).unwrap(), b"one");
+        let new = put(&dir.0, b"two", Path::new(r"D:\new\pixelr.exe")).unwrap();
+        assert!(new != old && old.is_file(), "Windows leads to the old one until the new one is known to work");
+        assert_eq!(program_of(&new).as_deref(), Some(Path::new(r"D:\new\pixelr.exe")));
         std::fs::write(dir.0.join("mine.dll"), "x").unwrap();
-        leave(&dir.0);
-        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1, "only what isn't ours");
+        sweep(&dir.0, Some(&new));
+        assert!(!old.exists() && new.is_file() && dir.0.join("mine.dll").is_file());
     }
 }

@@ -27,7 +27,7 @@ use crate::proto::{Request, Response};
 /// How long PixelR may take to pick up the request (a cold start is well under a second).
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// The folder this DLL was loaded from (pixelr.exe sits next to it).
+/// The folder this DLL was loaded from.
 pub(crate) fn own_dir() -> Option<PathBuf> {
     unsafe {
         let mut m = HMODULE::default();
@@ -44,6 +44,13 @@ pub(crate) fn own_dir() -> Option<PathBuf> {
         }
         PathBuf::from(String::from_utf16_lossy(&buf[..n])).parent().map(|p| p.to_path_buf())
     }
+}
+
+/// PixelR's program, as `program.txt` beside this library says. This library has a place of its own, so that it can still be loaded
+/// (and show Windows' dialog) when PixelR's folder is gone.
+fn program() -> Option<PathBuf> {
+    let text = std::fs::read_to_string(own_dir()?.join("program.txt")).ok()?;
+    Some(PathBuf::from(text.trim())).filter(|p| p.is_absolute() && p.is_file())
 }
 
 struct Handle(HANDLE);
@@ -200,10 +207,8 @@ mod tests {
 pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
     static N: AtomicU32 = AtomicU32::new(0);
     let name = format!(r"\\.\pipe\PixelR-pick-{}-{}-{}", unsafe { GetCurrentProcessId() }, N.fetch_add(1, Ordering::Relaxed), unguessable());
-    let dir = own_dir()?;
-    let exe = Some(dir.join("pixelr.exe")).filter(|p| p.exists());
-    let Some(exe) = exe else {
-        crate::log(&format!("pick: no pixelr.exe found from {}", dir.display()));
+    let Some(exe) = program() else {
+        crate::log("pick: PixelR isn't there any more");
         return None;
     };
     unsafe {

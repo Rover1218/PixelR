@@ -1446,4 +1446,26 @@ mod tests {
         assert!(has_files_inside(Path::new("a.docx")) && has_files_inside(Path::new("setup.exe")) && !has_files_inside(Path::new("a.txt")));
         assert_eq!((stem(Path::new(r"C:\My.Files.tar.gz")), stem(Path::new("x.zip")), stem(Path::new(".zip"))), ("My.Files".into(), "x".into(), "Archive".into()));
     }
+
+    /// How long packing and unpacking take on this PC. Prints only numbers.
+    /// PIXELR_PACK: files or folders, with ';' between them; next to each its
+    /// archives are made, and taken away again.
+    #[test]
+    #[ignore = "measures on the real PC"]
+    fn live_pack() {
+        for what in std::env::var("PIXELR_PACK").unwrap_or_default().split(';').filter(|w| !w.is_empty()) {
+            let what = PathBuf::from(what);
+            let dir = TestDir::new("live pack");
+            for (kind, level) in [(Kind::Zip, Level::Store), (Kind::Zip, Level::Fast), (Kind::Zip, Level::Normal), (Kind::SevenZ, Level::Fast)] {
+                let began = Instant::now();
+                let made = pack(std::slice::from_ref(&what), &dir.0, &Plan { level, ..Plan::new("packed", kind) }, &Progress::default()).unwrap();
+                let packed = began.elapsed().as_secs_f32();
+                let began = Instant::now();
+                let out = unpack(&made, &dir.0, None, None, &Progress::default()).unwrap();
+                println!("{} {kind:?} {level:?}: packed in {packed:.1} s to {:.0} MB, unpacked in {:.1} s", what.file_name().unwrap().to_string_lossy(), std::fs::metadata(&made).unwrap().len() as f64 / 1e6, began.elapsed().as_secs_f32());
+                std::fs::remove_file(made).unwrap();
+                let _ = if out.is_dir() { std::fs::remove_dir_all(out) } else { std::fs::remove_file(out) };
+            }
+        }
+    }
 }

@@ -565,7 +565,7 @@ Add a server or a cloud drive	സെർവറോ ക്ലൗഡ് ഡ്രൈ
 Add	ചേർക്കുക
 Address	വിലാസം
 Call it	പേരിടുക
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// അല്ലെങ്കിൽ ftps:// ഒപ്പം അതിന്റെ വിലാസം. ആവശ്യമെങ്കിൽ നിങ്ങളുടെ പേര് ചോദിക്കും.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// അല്ലെങ്കിൽ sftp:// ഒപ്പം അതിന്റെ വിലാസം. ആവശ്യമെങ്കിൽ നിങ്ങളുടെ പേര് ചോദിക്കും.
 Your browser opens to sign in. The drive comes through rclone, a free program:	സൈൻ ഇൻ ചെയ്യാൻ നിങ്ങളുടെ ബ്രൗസർ തുറക്കും. rclone എന്ന സൗജന്യ പ്രോഗ്രാം വഴിയാണ് ഡ്രൈവ് വരുന്നത്:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	അത് ഈ PC-യിൽ ഇല്ലെങ്കിൽ Windows-ന്റെ സ്വന്തം ഇൻസ്റ്റാളർ (winget) അത് കൊണ്ടുവരും, ഏകദേശം 25 MB.
 Who are you on this server?	ഈ സെർവറിൽ നിങ്ങൾ ആരാണ്?
@@ -580,7 +580,7 @@ There is no server @.	@ എന്നൊരു സെർവർ ഇല്ല.
 A server has no Recycle Bin. This can't be undone.	സെർവറിൽ റീസൈക്കിൾ ബിൻ ഇല്ല. ഇത് പഴയപടിയാക്കാനാകില്ല.
 This name can't be used on the server.	ഈ പേര് സെർവറിൽ ഉപയോഗിക്കാനാകില്ല.
 Type your name on that server.	ആ സെർവറിലെ നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക.
-Type its address, like ftp://example.com	അതിന്റെ വിലാസം ടൈപ്പ് ചെയ്യുക, ഉദാ. ftp://example.com
+Type its address, like sftp://example.com	അതിന്റെ വിലാസം ടൈപ്പ് ചെയ്യുക, ഉദാ. sftp://example.com
 Give it a name of letters and numbers.	അക്ഷരങ്ങളും അക്കങ്ങളും ചേർന്ന ഒരു പേര് നൽകുക.
 This is a copy: what you change in it stays on this PC.	ഇതൊരു പകർപ്പാണ്: ഇതിൽ വരുത്തുന്ന മാറ്റങ്ങൾ ഈ PC-യിൽ തന്നെ നിൽക്കും.
 Copy it to a folder on this PC first.	ആദ്യം ഇത് ഈ PC-യിലെ ഒരു ഫോൾഡറിലേക്ക് പകർത്തുക.
@@ -791,3 +791,17 @@ The folder for it isn't there.	അതിന്റെ ഫോൾഡർ ഇല്�
 There is a folder with this name.	ഈ പേരിൽ ഫോൾഡർ ഉണ്ട്.
 There is nothing called @ here	ഇവിടെ @ എന്ന പേരിൽ ഒന്നുമില്ല
 @ is a file	@ ഒരു ഫയലാണ്
+Is this the right server?	ഇതാണോ ശരിയായ സെർവർ?
+Connect	ബന്ധിപ്പിക്കുക
+You haven't been on this server before. It shows this key:	നിങ്ങൾ ഈ സെർവറിൽ മുമ്പ് വന്നിട്ടില്ല. ഇത് ഈ കീ കാണിക്കുന്നു:
+If somebody gave you its key, compare them.	ആരെങ്കിലും അതിന്റെ കീ തന്നിട്ടുണ്ടെങ്കിൽ ഒത്തുനോക്കുക.
+PixelR remembers it, and says so when it is another one later.	PixelR അത് ഓർത്തുവയ്ക്കും, പിന്നീട് മാറിയാൽ പറയും.
+You haven't been on this server before.	നിങ്ങൾ ഈ സെർവറിൽ മുമ്പ് വന്നിട്ടില്ല.
+This server was never seen before. Open it first.	ഈ സെർവർ മുമ്പ് കണ്ടിട്ടില്ല. ആദ്യം അത് തുറക്കുക.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	ഈ സെർവർ മുമ്പത്തേതിൽ നിന്ന് വേറെ കീ കാണിക്കുന്നു: ഇടയിൽ ആരെങ്കിലുമുണ്ടാകാം. കാരണം അറിയാമെങ്കിൽ സൈഡ്ബാറിൽ നിന്ന് മാറ്റി വീണ്ടും ചേർക്കുക.
+It isn't there any more.	അത് ഇപ്പോൾ അവിടെയില്ല.
+The server doesn't allow that.	സെർവർ അത് അനുവദിക്കുന്നില്ല.
+This server has no files to show: SFTP is off there.	ഈ സെർവറിൽ കാണിക്കാൻ ഫയലുകളില്ല: അവിടെ SFTP ഓഫാണ്.
+That is a shortcut. Choose the file it leads to.	അതൊരു കുറുക്കുവഴിയാണ്. അത് നയിക്കുന്ന ഫയൽ തിരഞ്ഞെടുക്കുക.
+Start PixelR without an administrator's rights for that.	അതിന് അഡ്മിനിസ്ട്രേറ്റർ അവകാശമില്ലാതെ PixelR തുടങ്ങുക.
+This PC or this PixelR can't do that.	ഈ PC-ക്കോ ഈ PixelR-നോ അത് കഴിയില്ല.

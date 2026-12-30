@@ -1496,6 +1496,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         Asked::Code(_) => ("Get files with a code", "Get them"),
         Asked::Sync { .. } => ("Keep these two in sync?", "Start"),
         Asked::Replace(_) => ("Replace it?", "Replace"),
+        Asked::Trust { .. } => ("Is this the right server?", "Connect"),
     };
     let (w, more) = match (&ask.what, &ask.plan) {
         (_, Some(_)) => (520.0, 208.0),
@@ -1506,6 +1507,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         (Asked::Connect(_), _) => (500.0, 126.0),
         (Asked::Code(_), _) => (460.0, 78.0),
         (Asked::Sync { .. }, _) => sync_draw::ASK,
+        (Asked::Trust { .. }, _) => (540.0, 62.0),
         _ => (400.0, 0.0),
     };
     let w = f32::min(w, c.w - 16.0);
@@ -1533,6 +1535,16 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         return p.text("A server has no Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
     }
     p.round_rect_stroke(ok, R_CONTROL, 1.5, p.theme.accent);
+    if let Asked::Trust { spot, key } = &ask.what {
+        let st = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
+        p.name(&spot.server.host, RectF { h: 20.0, y: b.y - 6.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        p.text_fit("You haven't been on this server before. It shows this key:", RectF { y: b.y + 16.0, h: 18.0, ..b }, &st);
+        let row = RectF { y: b.y + 40.0, h: 34.0, ..b };
+        p.round_rect(row, R_CONTROL, faint(0x0B));
+        p.name(key, RectF { x: row.x + 12.0, w: row.w - 24.0, ..row }, &TextStyle { size: 12.5, color: ink(), ..TextStyle::default() });
+        p.text_fit("If somebody gave you its key, compare them.", RectF { y: b.y + 82.0, h: 18.0, ..b }, &st);
+        return p.text_fit("PixelR remembers it, and says so when it is another one later.", RectF { y: b.y + 100.0, h: 18.0, ..b }, &st);
+    }
     if let Asked::Replace(file) = &ask.what {
         p.name(&file.file_name().unwrap_or(file.as_os_str()).to_string_lossy(), RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
         return p.text_fit("There is a file with this name already.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
@@ -1632,14 +1644,14 @@ fn draw_sign_in(p: &mut Painter, b: RectF, ask: &super::view::Ask, spot: &super:
 }
 
 fn draw_connect(p: &mut Painter, b: RectF, ask: &super::view::Ask, kind: Option<usize>, a: &Around, hits: &mut Hits) {
-    let all: Vec<_> = std::iter::once(("FTP", kind.is_none(), FileHit::Cloud(None))).chain(super::server::CLOUDS.iter().enumerate().map(|(i, c)| (c.1, kind == Some(i), FileHit::Cloud(Some(i))))).collect();
+    let all: Vec<_> = std::iter::once(("FTP, SFTP", kind.is_none(), FileHit::Cloud(None))).chain(super::server::CLOUDS.iter().enumerate().map(|(i, c)| (c.1, kind == Some(i), FileHit::Cloud(Some(i))))).collect();
     let y = chips(p, a, RectF { y: b.y - 2.0, ..b }, &all, hits) + 12.0;
     let typed = RectF { y, ..b };
-    let (label, hint) = if kind.is_none() { ("Address", "ftp://example.com") } else { ("Call it", "") };
+    let (label, hint) = if kind.is_none() { ("Address", "sftp://example.com") } else { ("Call it", "") };
     hits.push((typed_box(p, typed, label, &ask.field, hint, true), FileHit::Box(false)));
     let lines: [&str; 2] = match (&ask.trouble, kind) {
         (Some(why), _) => [why, ""],
-        (_, None) => ["ftp:// or ftps:// and its address. You are asked for a name if it wants one.", ""],
+        (_, None) => ["ftp:// or sftp:// and its address. You are asked for a name if it wants one.", ""],
         (_, Some(_)) => ["Your browser opens to sign in. The drive comes through rclone, a free program:", "if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB."],
     };
     for (i, line) in lines.iter().enumerate() {

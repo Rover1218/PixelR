@@ -565,7 +565,7 @@ Add a server or a cloud drive	સર્વર અથવા ક્લાઉડ �
 Add	ઉમેરો
 Address	સરનામું
 Call it	નામ આપો
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// અથવા ftps:// અને તેનું સરનામું. જો તેને નામ જોઈતું હોય તો તમને પૂછવામાં આવશે.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// અથવા sftp:// અને તેનું સરનામું. જો તેને નામ જોઈતું હોય તો તમને પૂછવામાં આવશે.
 Your browser opens to sign in. The drive comes through rclone, a free program:	સાઇન ઇન કરવા તમારું બ્રાઉઝર ખૂલે છે. ડ્રાઇવ rclone નામના મફત પ્રોગ્રામ દ્વારા આવે છે:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	જો તે આ પીસી પર ન હોય તો Windowsનું પોતાનું ઇન્સ્ટૉલર (winget) તેને લાવે છે, આશરે 25 MB.
 Who are you on this server?	આ સર્વર પર તમે કોણ છો?
@@ -580,7 +580,7 @@ There is no server @.	@ નામનું કોઈ સર્વર નથી.
 A server has no Recycle Bin. This can't be undone.	સર્વર પર રિસાઇકલ બિન હોતું નથી. આ પૂર્વવત્ કરી શકાશે નહીં.
 This name can't be used on the server.	આ નામ સર્વર પર વાપરી શકાતું નથી.
 Type your name on that server.	તે સર્વર પરનું તમારું નામ ટાઇપ કરો.
-Type its address, like ftp://example.com	તેનું સરનામું ટાઇપ કરો, જેમ કે ftp://example.com
+Type its address, like sftp://example.com	તેનું સરનામું ટાઇપ કરો, જેમ કે sftp://example.com
 Give it a name of letters and numbers.	તેને અક્ષરો અને અંકોવાળું નામ આપો.
 This is a copy: what you change in it stays on this PC.	આ એક કૉપિ છે: તેમાં તમે જે બદલો તે આ પીસી પર જ રહે છે.
 Copy it to a folder on this PC first.	પહેલાં તેને આ પીસી પરના ફોલ્ડરમાં કૉપિ કરો.
@@ -791,3 +791,17 @@ The folder for it isn't there.	તેનું ફોલ્ડર નથી.
 There is a folder with this name.	આ નામનું ફોલ્ડર છે.
 There is nothing called @ here	અહીં @ નામનું કંઈ નથી
 @ is a file	@ એક ફાઇલ છે
+Is this the right server?	શું આ સાચું સર્વર છે?
+Connect	જોડાઓ
+You haven't been on this server before. It shows this key:	તમે આ સર્વર પર પહેલાં આવ્યા નથી. તે આ કી બતાવે છે:
+If somebody gave you its key, compare them.	કોઈએ તમને તેની કી આપી હોય તો સરખાવો.
+PixelR remembers it, and says so when it is another one later.	PixelR તેને યાદ રાખે છે, અને પછી બદલાય તો કહે છે.
+You haven't been on this server before.	તમે આ સર્વર પર પહેલાં આવ્યા નથી.
+This server was never seen before. Open it first.	આ સર્વર પહેલાં જોયું નથી. પહેલાં તેને ખોલો.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	આ સર્વર પહેલાં કરતાં જુદી કી બતાવે છે: વચ્ચે કોઈ હોઈ શકે. કારણ ખબર હોય તો તેને સાઇડબારમાંથી કાઢી ફરી ઉમેરો.
+It isn't there any more.	તે હવે ત્યાં નથી.
+The server doesn't allow that.	સર્વર તેની મંજૂરી આપતું નથી.
+This server has no files to show: SFTP is off there.	આ સર્વર પાસે બતાવવા ફાઇલો નથી: ત્યાં SFTP બંધ છે.
+That is a shortcut. Choose the file it leads to.	આ શૉર્ટકટ છે. તે જે ફાઇલ પર જાય છે તે પસંદ કરો.
+Start PixelR without an administrator's rights for that.	તે માટે PixelR ને ઍડમિનિસ્ટ્રેટર અધિકાર વિના શરૂ કરો.
+This PC or this PixelR can't do that.	આ PC કે આ PixelR તે કરી શકતું નથી.

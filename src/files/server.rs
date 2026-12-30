@@ -2,7 +2,7 @@
 // Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
 // Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
 
-//! Files on servers: FTP and FTPS by ourselves, and cloud drives through
+//! Files on servers: FTP and FTPS by ourselves, SFTP too (`sftp`), and cloud drives through
 //! rclone, where that is on the PC. A name that comes from a server is never
 //! trusted: what is fetched goes into new files with names Windows allows, and
 //! nothing that is there is written over, on neither side.
@@ -27,6 +27,7 @@ use windows::core::{HSTRING, PWSTR};
 
 use super::archive::{self, Counted, Progress};
 use super::folder::Listing;
+use super::sftp::Sftp;
 
 const DIR: u32 = 0x10;
 const WAIT: Duration = Duration::from_secs(15);
@@ -36,6 +37,8 @@ pub enum Kind {
     Ftp,
     /// The same, encrypted from the start on.
     Ftps,
+    /// Through SSH.
+    Sftp,
     /// One of rclone's.
     Cloud,
 }
@@ -64,16 +67,22 @@ pub struct Spot {
 pub enum Fail {
     /// It wants to know who is there; whether something was tried already.
     SignIn { wrong: bool },
+    /// It shows this key, and was never seen before.
+    NewKey(String),
+    /// It shows another key than before.
+    OtherKey,
     Stopped,
     Other(String),
 }
 
-type Done<T> = Result<T, Fail>;
+pub type Done<T> = Result<T, Fail>;
 
 impl Fail {
     pub fn words(&self) -> String {
         match self {
             Fail::SignIn { .. } => "The server wants a name and a password.".into(),
+            Fail::NewKey(_) => "This server was never seen before. Open it first.".into(),
+            Fail::OtherKey => "This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.".into(),
             Fail::Stopped => "Stopped.".into(),
             Fail::Other(why) => why.clone(),
         }
@@ -120,7 +129,7 @@ fn decoded(text: &str) -> String {
 /// Whether this is the address of a server.
 pub fn is_address(text: &str) -> bool {
     let lower = text.trim_start().to_lowercase();
-    ["ftp://", "ftps://", "cloud://"].iter().any(|s| lower.starts_with(s))
+    ["ftp://", "ftps://", "sftp://", "cloud://"].iter().any(|s| lower.starts_with(s))
 }
 
 impl Spot {
@@ -130,6 +139,7 @@ impl Spot {
         let (scheme, port) = match server.kind {
             Kind::Ftp => ("ftp", 21),
             Kind::Ftps => ("ftps", 21),
+            Kind::Sftp => ("sftp", 22),
             Kind::Cloud => ("cloud", 0),
         };
         let port = if server.port == port { String::new() } else { format!(":{}", server.port) };
@@ -143,6 +153,7 @@ impl Spot {
         let kind = match scheme.to_lowercase().as_str() {
             "ftp" => Kind::Ftp,
             "ftps" => Kind::Ftps,
+            "sftp" | "ssh" => Kind::Sftp,
             "cloud" => Kind::Cloud,
             _ => return None,
         };
@@ -151,10 +162,12 @@ impl Spot {
         let (user, password) = who.map_or((String::new(), None), |w| w.split_once(':').map_or_else(|| (decoded(w), None), |(u, p)| (decoded(u), Some(decoded(p)))));
         let (host, port) = match host.rsplit_once(':').filter(|_| kind != Kind::Cloud) {
             Some((h, p)) => (h, p.parse().ok()?),
-            None => (host, if kind == Kind::Cloud { 0 } else { 21 }),
+            None => (host, match kind { Kind::Cloud => 0, Kind::Sftp => 22, _ => 21 }),
         };
         let fits = !host.is_empty() && host.chars().all(|c| c.is_alphanumeric() || "-._ []:+".contains(c));
-        fits.then(|| (Spot::new(Server { kind, host: host.into(), port, user }, &decoded(path)), password))
+        // There one begins in the user's own folder, not at the server's top.
+        let path = if kind == Kind::Sftp && path.is_empty() { "~".into() } else { decoded(path) };
+        fits.then(|| (Spot::new(Server { kind, host: host.into(), port, user }, &path), password))
     }
 
     pub fn address(&self) -> &str {
@@ -180,7 +193,7 @@ impl Spot {
 }
 
 /// What can be done on a server. Paths are from its top on.
-trait Link: Send {
+pub trait Link: Send {
     fn list(&mut self, path: &str) -> Done<Vec<One>>;
     fn get(&mut self, path: &str, to: &mut File, progress: &Progress) -> Done<()>;
     /// `begun`: the server has taken the first of it, so what is there now is ours.
@@ -192,6 +205,10 @@ trait Link: Send {
     fn rename(&mut self, from: &str, to: &str) -> Done<()>;
     /// Whether it is still there after a while.
     fn is_alive(&mut self) -> bool;
+    /// It is only a link: what it leads to isn't in this folder.
+    fn leads_away(&mut self, _path: &str) -> Done<bool> {
+        Ok(false)
+    }
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -566,6 +583,9 @@ fn link(server: &Server) -> Done<Box<dyn Link>> {
         let exe = rclone().ok_or_else(|| Fail::Other("Cloud drives come through rclone, and that isn't on this PC any more.".into()))?;
         return Ok(Box::new(Cloud { exe, name: server.host.clone() }));
     }
+    if server.kind == Kind::Sftp {
+        return Ok(Box::new(Sftp::connect(server, password(server).as_deref(), known_key(server))?));
+    }
     Ok(Box::new(Ftp::connect(server, password(server).as_deref())?))
 }
 
@@ -743,6 +763,10 @@ pub fn put(files: &[PathBuf], at: &Spot, progress: &Progress) -> Done<()> {
 /// Deletes these for good: a server has no Recycle Bin.
 pub fn delete(at: &Spot, names: &[(String, bool)], progress: &Progress) -> Done<()> {
     fn all_in(link: &mut dyn Link, path: &str, progress: &Progress, depth: usize) -> Done<()> {
+        // What a link leads to stays: only the link goes.
+        if link.leads_away(path)? {
+            return link.delete(path, false);
+        }
         for o in link.list(path)?.iter().filter(|o| !["", ".", ".."].contains(&o.name.as_str())) {
             if progress.stop.load(Ordering::Relaxed) || depth > 64 {
                 return Err(Fail::Stopped);
@@ -903,6 +927,33 @@ fn file() -> PathBuf {
     crate::kept::data_dir().join("servers.json")
 }
 
+/// The keys servers have shown, as the user has said that they are the right ones.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+struct Keys(std::collections::BTreeMap<String, String>);
+
+fn keys_file() -> PathBuf {
+    crate::kept::data_dir().join("server-keys.json")
+}
+
+fn door(server: &Server) -> String {
+    format!("{}:{}", server.host.to_lowercase(), server.port)
+}
+
+fn known_key(server: &Server) -> Option<String> {
+    crate::kept::load::<Keys>(&keys_file()).ok()?.0.remove(&door(server))
+}
+
+/// This is the server's key from now on; None: it is asked again.
+pub fn trust(server: &Server, key: Option<&str>) -> io::Result<()> {
+    let mut all: Keys = crate::kept::load(&keys_file())?;
+    match key {
+        Some(k) => drop(all.0.insert(door(server), k.into())),
+        None => drop(all.0.remove(&door(server))),
+    }
+    crate::kept::save(&keys_file(), &all)
+}
+
 /// All servers there are: those that were added, and rclone's cloud drives.
 pub fn all() -> Vec<Spot> {
     let own: Servers = crate::kept::load(&file()).unwrap_or_default();
@@ -917,6 +968,9 @@ pub fn keep(at: &Spot, on: bool) -> io::Result<()> {
     let top = Spot::new(at.server.clone(), "");
     let mut all: Servers = crate::kept::load(&file())?;
     all.0.retain(|a| a != top.address());
+    if !on && at.server.kind == Kind::Sftp && !all.0.iter().filter_map(|a| Spot::read(a)).any(|(s, _)| door(&s.server) == door(&at.server)) {
+        trust(&at.server, None)?;
+    }
     if on {
         all.0.push(top.address().into());
     }
@@ -1087,6 +1141,48 @@ mod tests {
             assert_eq!((std::fs::read_dir(&back).unwrap().count(), far.join("docs/ছবি.jpg").exists()), (2, false));
             assert!(matches!(make_dir(&docs, "a\r\nDELE new one"), Err(Fail::Other(_))));
         }
+    }
+
+    #[test]
+    fn files_go_through_ssh_and_a_link_is_never_followed_when_it_is_deleted() {
+        let dir = TestDir::new("server sftp");
+        let (there, here) = (dir.0.join("there"), dir.0.join("here"));
+        std::fs::create_dir_all(there.join("home/me/old/in")).unwrap();
+        std::fs::create_dir_all(there.join("precious")).unwrap();
+        std::fs::create_dir(&here).unwrap();
+        std::fs::write(there.join("precious/keep.txt"), "never delete me").unwrap();
+        std::fs::write(there.join("home/me/old/in/a.txt"), "a").unwrap();
+        crate::kept::link_folder(&there.join("home/me/old/way"), &there.join("precious"));
+        let (port, print) = crate::files::sftp::tests::serve(there.clone());
+        let server = Server { kind: Kind::Sftp, host: "127.0.0.1".into(), port, user: "me".into() };
+        let home = Spot::read(&format!("sftp://me@127.0.0.1:{port}")).unwrap().0;
+        assert_eq!((home.path.as_str(), home.up().unwrap().path.as_str()), ("~", ""));
+        // The password is only said to a server that is known.
+        keep_password(&server, Some("geheim")).unwrap();
+        assert_eq!(list(&home).err(), Some(Fail::NewKey(print.clone())));
+        trust(&server, Some(&print)).unwrap();
+        assert_eq!(names(&list(&home).unwrap()), [("old".to_string(), 0, true)]);
+        let big: Vec<u8> = (0..3_000_000u32).map(|i| (i % 251) as u8).collect();
+        std::fs::create_dir(here.join("ছবি")).unwrap();
+        std::fs::write(here.join("ছবি/film.bin"), &big).unwrap();
+        let progress = Progress::default();
+        put(&[here.join("ছবি")], &home, &progress).unwrap();
+        assert_eq!((std::fs::read(there.join("home/me/ছবি/film.bin")).unwrap() == big, progress.part()), (true, 1.0));
+        // A second time it gets a name of its own.
+        put(&[here.join("ছবি")], &home, &Progress::default()).unwrap();
+        assert!(there.join("home/me/ছবি (2)/film.bin").is_file());
+        let made = fetch(&home, &[("ছবি".into(), true)], &here, &Progress::default()).unwrap();
+        assert_eq!(made, [here.join("ছবি (2)")]);
+        assert!(std::fs::read(made[0].join("film.bin")).unwrap() == big);
+        rename(&home, "ছবি (2)", "pictures").unwrap();
+        assert!(matches!(rename(&home, "ছবি", "Pictures"), Err(Fail::Other(_))));
+        make_dir(&home, "new").unwrap();
+        delete(&home, &[("old".into(), true), ("new".into(), true)], &Progress::default()).unwrap();
+        assert!(!there.join("home/me/old").exists() && !there.join("home/me/new").exists());
+        assert_eq!(std::fs::read_to_string(there.join("precious/keep.txt")).unwrap(), "never delete me");
+        keep_password(&server, None).unwrap();
+        trust(&server, None).unwrap();
+        assert_eq!(known_key(&server), None);
     }
 
     #[test]

@@ -47,15 +47,25 @@ ruzstd = "0.9"
 memchr = "2"
 # FTP and FTPS, with Windows' own encryption.
 suppaftp = { version = "13.1", features = ["native-tls"] }
+# SFTP, with the encryption iroh uses too.
+russh = { version = "0.67", default-features = false, features = ["ring", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "kex-ecdh", "kex-dh", "key-ecdsa", "key-rsa", "key-encryption"] }
+russh-sftp = "4.0"
 # A straight way to a PC far away, or through a relay; encrypted.
 iroh = { version = "1.7", default-features = false, features = ["portmapper", "tls-ring"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 blake3 = "1.8"
 # The code a phone's camera reads an address from.
 qrcodegen = "1.8"
 
 [build-dependencies]
 embed-resource = "3.0.12"
+
+# What tests measure as the program is, without its long last step:
+# cargo test --profile measure live_ -- --ignored --nocapture
+[profile.measure]
+inherits = "release"
+lto = false
+codegen-units = 16
 
 # Less to write for every build while working on it.
 [profile.dev]

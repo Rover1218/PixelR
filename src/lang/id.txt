@@ -565,7 +565,7 @@ Add a server or a cloud drive	Tambahkan server atau drive cloud
 Add	Tambah
 Address	Alamat
 Call it	Beri nama
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// atau ftps:// dan alamatnya. Anda akan dimintai nama jika diperlukan.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// atau sftp:// dan alamatnya. Anda akan dimintai nama jika diperlukan.
 Your browser opens to sign in. The drive comes through rclone, a free program:	Browser Anda terbuka untuk masuk. Drive ini lewat rclone, program gratis:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	jika belum ada di PC ini, penginstal Windows sendiri (winget) akan mengambilnya, sekitar 25 MB.
 Who are you on this server?	Siapa Anda di server ini?
@@ -580,7 +580,7 @@ There is no server @.	Tidak ada server @.
 A server has no Recycle Bin. This can't be undone.	Server tidak punya Keranjang Sampah. Tindakan ini tidak bisa diurungkan.
 This name can't be used on the server.	Nama ini tidak bisa dipakai di server.
 Type your name on that server.	Ketik nama Anda di server itu.
-Type its address, like ftp://example.com	Ketik alamatnya, misalnya ftp://example.com
+Type its address, like sftp://example.com	Ketik alamatnya, misalnya sftp://example.com
 Give it a name of letters and numbers.	Beri nama dari huruf dan angka.
 This is a copy: what you change in it stays on this PC.	Ini salinan: yang Anda ubah di dalamnya tetap di PC ini.
 Copy it to a folder on this PC first.	Salin dulu ke folder di PC ini.
@@ -791,3 +791,17 @@ The folder for it isn't there.	Foldernya tidak ada.
 There is a folder with this name.	Ada folder dengan nama ini.
 There is nothing called @ here	Tidak ada yang bernama @ di sini
 @ is a file	@ adalah file
+Is this the right server?	Apakah ini server yang benar?
+Connect	Hubungkan
+You haven't been on this server before. It shows this key:	Anda belum pernah ke server ini. Server menunjukkan kunci ini:
+If somebody gave you its key, compare them.	Jika seseorang memberi Anda kuncinya, bandingkan.
+PixelR remembers it, and says so when it is another one later.	PixelR mengingatnya, dan memberi tahu bila nanti berbeda.
+You haven't been on this server before.	Anda belum pernah ke server ini.
+This server was never seen before. Open it first.	Server ini belum dikenal. Buka dulu.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Server ini menunjukkan kunci lain dari sebelumnya: mungkin ada orang di tengah. Jika Anda tahu alasannya, keluarkan dari bilah sisi dan tambahkan lagi.
+It isn't there any more.	Itu sudah tidak ada di sana.
+The server doesn't allow that.	Server tidak mengizinkannya.
+This server has no files to show: SFTP is off there.	Server ini tidak punya file untuk ditampilkan: SFTP mati di sana.
+That is a shortcut. Choose the file it leads to.	Itu pintasan. Pilih file yang ditujunya.
+Start PixelR without an administrator's rights for that.	Mulai PixelR tanpa hak administrator untuk itu.
+This PC or this PixelR can't do that.	PC ini atau PixelR ini tidak bisa melakukannya.

@@ -150,7 +150,11 @@ mod tests {
         v.files.ask = Some(crate::files::view::Ask::of(Asked::Replace(r"C:\Work\notes.txt".into())));
         let hits = picture("pick-replace", &v, false);
         assert!(hits.iter().any(|h| h.1 == Hit::File(crate::files::draw::FileHit::Answer)));
-        assert_eq!(v.key(Key::Enter), Want::File(FileWant::Picked(vec![r"C:\Work\notes.txt".into()])));
+        // Enter that is held a moment too long replaces nothing.
+        let ask = v.files.ask.clone();
+        assert_eq!((v.key(Key::Enter), v.files.ask.is_none()), (Want::Nothing, true));
+        v.files.ask = ask;
+        assert_eq!(v.click(Hit::File(crate::files::draw::FileHit::Answer)), Want::File(FileWant::Picked(vec![r"C:\Work\notes.txt".into()])));
     }
 
     #[test]
@@ -175,6 +179,12 @@ mod tests {
         assert_eq!((name(&v), v.search.text.as_str()), ("x", ""));
         assert!(matches!(v.key(Key::Enter), Want::File(FileWant::Say(why)) if why.contains("“x”")), "there is none");
         assert_eq!(v.key(Key::Escape), Want::File(FileWant::Picked(Vec::new())));
+        // A search that is typed gives no answer by itself.
+        v.files.pick.as_mut().unwrap().name.set("draft.txt");
+        v.begin_search();
+        v.files.pick_nothing();
+        assert!(!v.files.pick.as_ref().unwrap().typing && !matches!(v.key(Key::Enter), Want::File(FileWant::Picked(_))));
+        v.key(Key::Escape);
         // Another kind shows other files.
         v.click(Hit::Pick(PickHit::Kinds));
         v.click(Hit::Pick(PickHit::Kind(1)));
@@ -184,5 +194,21 @@ mod tests {
         v.files.pick.as_mut().unwrap().name.clear();
         assert!(matches!(v.click(Hit::Pick(PickHit::Ok)), Want::File(FileWant::Read(_, Place::Folder(p))) if p == Path::new(r"C:\Work\Letters")));
         assert_eq!(v.file_cmd(crate::files::view::Cmd::TwoPanes), Want::Nothing);
+    }
+
+    #[test]
+    fn the_name_follows_whatever_way_something_is_chosen() {
+        let mut v = asked((1000.0, 640.0), Mode::Open, |r| r.multi = true);
+        v.click(Hit::File(crate::files::draw::FileHit::Row(2)));
+        assert_eq!(name(&v), "draft.txt");
+        v.file_cmd(crate::files::view::Cmd::SelectAll);
+        assert_eq!(name(&v), r#""draft.txt" "notes.txt""#, "folders aren't files");
+        v.right_click(Some(Hit::File(crate::files::draw::FileHit::Row(3))), (400.0, 300.0));
+        v.files.pick(3, false, false);
+        v.right_click(Some(Hit::File(crate::files::draw::FileHit::Row(2))), (400.0, 300.0));
+        assert_eq!(name(&v), "draft.txt");
+        // In another tab the same name is another file.
+        v.file_cmd(crate::files::view::Cmd::NewTab);
+        assert_eq!(name(&v), "");
     }
 }

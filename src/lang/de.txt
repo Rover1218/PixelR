@@ -565,7 +565,7 @@ Add a server or a cloud drive	Server oder Cloudlaufwerk hinzufügen
 Add	Hinzufügen
 Address	Adresse
 Call it	Name dafür
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// oder ftps:// und die Adresse. Nach einem Namen werden Sie gefragt, falls er nötig ist.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// oder sftp:// und die Adresse. Nach einem Namen werden Sie gefragt, falls er nötig ist.
 Your browser opens to sign in. The drive comes through rclone, a free program:	Zum Anmelden öffnet sich Ihr Browser. Das Laufwerk kommt über rclone, ein kostenloses Programm:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	Fehlt es auf diesem PC, holt es der Installer von Windows (winget), etwa 25 MB.
 Who are you on this server?	Wer sind Sie auf diesem Server?
@@ -580,7 +580,7 @@ There is no server @.	Es gibt keinen Server @.
 A server has no Recycle Bin. This can't be undone.	Ein Server hat keinen Papierkorb. Das lässt sich nicht rückgängig machen.
 This name can't be used on the server.	Dieser Name geht auf dem Server nicht.
 Type your name on that server.	Geben Sie Ihren Namen auf diesem Server ein.
-Type its address, like ftp://example.com	Geben Sie die Adresse ein, z. B. ftp://example.com
+Type its address, like sftp://example.com	Geben Sie die Adresse ein, z. B. sftp://example.com
 Give it a name of letters and numbers.	Geben Sie einen Namen aus Buchstaben und Ziffern ein.
 This is a copy: what you change in it stays on this PC.	Das ist eine Kopie: Was Sie darin ändern, bleibt auf diesem PC.
 Copy it to a folder on this PC first.	Kopieren Sie es zuerst in einen Ordner auf diesem PC.
@@ -791,3 +791,17 @@ The folder for it isn't there.	Der Ordner dafür ist nicht da.
 There is a folder with this name.	Es gibt einen Ordner mit diesem Namen.
 There is nothing called @ here	Hier gibt es nichts mit dem Namen @
 @ is a file	@ ist eine Datei
+Is this the right server?	Ist das der richtige Server?
+Connect	Verbinden
+You haven't been on this server before. It shows this key:	Sie waren noch nie auf diesem Server. Er zeigt diesen Schlüssel:
+If somebody gave you its key, compare them.	Wenn Ihnen jemand seinen Schlüssel gegeben hat, vergleichen Sie ihn.
+PixelR remembers it, and says so when it is another one later.	PixelR merkt ihn sich und sagt es, wenn es später ein anderer ist.
+You haven't been on this server before.	Sie waren noch nie auf diesem Server.
+This server was never seen before. Open it first.	Dieser Server ist noch unbekannt. Öffnen Sie ihn zuerst.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Dieser Server zeigt einen anderen Schlüssel als früher: Vielleicht ist jemand dazwischen. Wenn Sie wissen, warum, nehmen Sie ihn aus der Seitenleiste und fügen Sie ihn neu hinzu.
+It isn't there any more.	Das ist nicht mehr da.
+The server doesn't allow that.	Der Server erlaubt das nicht.
+This server has no files to show: SFTP is off there.	Dieser Server zeigt keine Dateien: SFTP ist dort aus.
+That is a shortcut. Choose the file it leads to.	Das ist eine Verknüpfung. Wählen Sie die Datei, zu der sie führt.
+Start PixelR without an administrator's rights for that.	Starten Sie PixelR dafür ohne Administratorrechte.
+This PC or this PixelR can't do that.	Dieser PC oder dieses PixelR kann das nicht.

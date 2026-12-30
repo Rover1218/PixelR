@@ -111,6 +111,8 @@ fn waited(stopped: &Receiver<()>, time: Duration) -> bool {
 fn waited_with(stopped: &Receiver<()>, time: Duration, mut job: impl FnMut()) -> bool {
     const EVERY: Duration = Duration::from_secs(2);
     let end = std::time::Instant::now() + time;
+    // Without its library no program could open a file: that is seen to soon.
+    crate::pickers::look_after();
     loop {
         job();
         let left = end.saturating_duration_since(std::time::Instant::now());

@@ -36,6 +36,7 @@ pub mod remembered;
 pub mod rename;
 pub mod same;
 pub mod server;
+pub mod sftp;
 pub mod share;
 pub mod sizes;
 pub mod styles;

@@ -271,6 +271,8 @@ pub enum Want {
     SignIn(Spot, String),
     /// Adds a cloud drive: its kind, and what it is to be called.
     AddCloud(&'static str, String),
+    /// The server with this key is the right one: it is shown.
+    Trust(Spot, String),
     /// Keeps this server in the sidebar, and shows it.
     AddServer(Spot, Option<String>),
     /// Offers these to another device.
@@ -349,6 +351,8 @@ pub enum Asked {
     Connect(Option<usize>),
     /// The code of somebody who sends something, for this folder.
     Code(PathBuf),
+    /// Whether this is the right server: it shows this key, and was never seen before.
+    Trust { spot: Spot, key: String },
     /// Whether this one is to be written over.
     Replace(PathBuf),
     /// Whether these are to be kept the same, and what that comes to.
@@ -542,6 +546,9 @@ impl Files {
     }
 
     fn add_tab(&mut self, place: Place) {
+        if let Some(p) = &mut self.pick {
+            p.went();
+        }
         self.next_id += 1;
         let tab = Tab {
             id: self.next_id,
@@ -571,6 +578,9 @@ impl Files {
         self.panel = None;
         self.typed.clear();
         self.everywhere = false;
+        if let Some(p) = &mut self.pick {
+            p.went();
+        }
         self.arrange();
         self.refresh()
     }
@@ -1599,10 +1609,10 @@ impl Files {
             Asked::Rename(_) | Asked::NewFolder(_) | Asked::NewFile(_) => bad_name(&text).map(str::to_string),
             Asked::RenameMany(files) => self.names_for(files, &ask.field.text).err(),
             // Spaces may belong to a password.
-            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } | Asked::Replace(_) => None,
+            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } | Asked::Replace(_) | Asked::Trust { .. } => None,
             Asked::ServerFolder(_) | Asked::ServerRename(..) => (text.is_empty() || text.contains(['/', '\\'])).then(|| "This name can't be used on the server.".to_string()),
             Asked::SignIn(_) => text.is_empty().then(|| "Type your name on that server.".to_string()),
-            Asked::Connect(None) => connects_to(&text).is_none().then(|| "Type its address, like ftp://example.com".to_string()),
+            Asked::Connect(None) => connects_to(&text).is_none().then(|| "Type its address, like sftp://example.com".to_string()),
             Asked::Connect(Some(_)) => (text.is_empty() || !text.chars().all(|c| c.is_alphanumeric() || " -_".contains(c))).then(|| "Give it a name of letters and numbers.".to_string()),
             Asked::Password { .. } => ask.field.text.is_empty().then(|| "Type the password.".to_string()),
             Asked::Code(_) => Code::read(&text).is_none().then(|| "A code has 16 letters and numbers.".to_string()),
@@ -1638,6 +1648,7 @@ impl Files {
             Asked::Delete(files) => self.checked(Op::Delete(files)),
             Asked::Sync { a, b, .. } => Want::KeepSame(a, b),
             Asked::Replace(file) => Want::Picked(vec![file]),
+            Asked::Trust { spot, key } => Want::Trust(spot, key),
             Asked::SignIn(spot) => Want::SignIn(spot.with_user(&text), ask.secret.text),
             Asked::ServerFolder(at) => {
                 self.tab_mut().seek = Some(text.clone());
@@ -1662,6 +1673,11 @@ impl Files {
         }
     }
 
+    /// A server that was never seen before shows its key.
+    pub fn ask_trust(&mut self, spot: &Spot, key: String) {
+        self.ask = Some(Ask::new(Asked::Trust { spot: spot.clone(), key }, ""));
+    }
+
     /// What is chosen, with whether each is a folder.
     fn chosen_kinds(&self) -> Vec<(PathBuf, bool)> {
         (0..self.rows()).filter(|r| self.is_picked(*r)).filter_map(|r| Some((self.path_of(r)?, self.entry(r)?.1.is_dir()))).collect()
@@ -1680,7 +1696,7 @@ impl Files {
     pub fn press_pick(&mut self) -> Want {
         let Some(pick) = &self.pick else { return Want::Nothing };
         let look = |p: &Path| std::fs::metadata(super::folder::long(p)).ok().map(|m| m.is_dir());
-        match pick.decide(self.tab().place.folder(), &self.chosen_kinds(), look, crate::shell::knows_ending) {
+        match pick.decide(self.tab().place.folder(), &self.chosen_kinds(), look, crate::shell::knows_ending, crate::links::leads_to) {
             Outcome::Nothing => Want::Nothing,
             Outcome::Go(folder) => {
                 if let Some(p) = &mut self.pick {

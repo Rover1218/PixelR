@@ -1389,6 +1389,19 @@ impl View {
         self.files.pick.as_ref().map(|_| self.files.tab().picked.clone())
     }
 
+    /// What is typed goes into a box, so keys like Ctrl+V are about its text.
+    pub fn types_text(&self) -> bool {
+        self.searching || self.files.pick.as_ref().is_some_and(|p| p.typing)
+    }
+
+    /// Letters go to the search from now on.
+    pub fn begin_search(&mut self) {
+        self.searching = true;
+        if let Some(p) = &mut self.files.pick {
+            p.typing = false;
+        }
+    }
+
     /// The name below says so when something else is chosen now.
     fn tell_pick(&mut self, before: Option<std::collections::BTreeSet<String>>) {
         if before.is_some_and(|b| b != self.files.tab().picked) {
@@ -1456,7 +1469,7 @@ impl View {
         match key {
             Key::Escape if self.search.text.is_empty() && !self.searching => Some(self.click_pick(PickHit::Cancel)),
             // With nothing chosen the button is meant.
-            Key::Enter if self.files.tab().picked.is_empty() => Some(self.click_pick(PickHit::Ok)),
+            Key::Enter if self.files.tab().picked.is_empty() && self.search.text.is_empty() && !self.searching => Some(self.click_pick(PickHit::Ok)),
             _ => None,
         }
     }
@@ -1718,7 +1731,9 @@ impl View {
     /// The pointer goes on with the scroll bar, or a box, in its hand.
     pub fn pull(&mut self, at: (f32, f32)) {
         if self.files.has_band() {
-            return self.draw_band(at);
+            let before = self.picks_now();
+            self.draw_band(at);
+            return self.tell_pick(before);
         }
         self.pull_bar(at.1);
     }
@@ -1854,7 +1869,10 @@ impl View {
         }
         self.fit_files();
         let before = self.files.tab().place.clone();
+        let picked = self.picks_now();
         let want = self.files.run(cmd);
+        // Also when all of them were chosen by a key.
+        self.tell_pick(picked);
         if cmd == files::Cmd::Preview && self.files.preview && self.panes().2.is_none() {
             self.file_trouble = Some("The preview needs a wider window.".into());
         }
@@ -1891,6 +1909,8 @@ impl View {
         }
         if self.files.ask.is_some() {
             return match key {
+                // Pressed twice it would write over a file nobody has thought about.
+                Key::Enter if matches!(self.files.ask.as_ref().map(|a| &a.what), Some(Asked::Replace(_))) => self.click_file(FileHit::CancelAsk),
                 Key::Enter => self.click_file(FileHit::Answer),
                 Key::Escape => self.click_file(FileHit::CancelAsk),
                 _ => Want::Nothing,
@@ -2086,6 +2106,13 @@ impl View {
     /// A right-click at `at` on what `hit` says. With Shift it is Windows' own
     /// menu at once, as it is in Explorer.
     pub fn right_click(&mut self, hit: Option<Hit>, at: (f32, f32)) -> Want {
+        let before = self.picks_now();
+        let want = self.right_click_itself(hit, at);
+        self.tell_pick(before);
+        want
+    }
+
+    fn right_click_itself(&mut self, hit: Option<Hit>, at: (f32, f32)) -> Want {
         self.menu = None;
         self.file_menu = None;
         if self.page == Page::Files && self.files.ask.is_none() {

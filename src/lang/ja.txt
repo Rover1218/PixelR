@@ -565,7 +565,7 @@ Add a server or a cloud drive	サーバーかクラウド ドライブを追加
 Add	追加
 Address	アドレス
 Call it	表示名
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// または ftps:// で始まるアドレスです。必要な場合はユーザー名の入力を求められます。
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// または sftp:// で始まるアドレスです。必要な場合はユーザー名の入力を求められます。
 Your browser opens to sign in. The drive comes through rclone, a free program:	サインインのためにブラウザーが開きます。ドライブへの接続には無料のプログラム rclone を使います:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	この PC にない場合は、Windows 標準のインストーラー (winget) が取得します (約 25 MB)。
 Who are you on this server?	このサーバーでのユーザー名は?
@@ -580,7 +580,7 @@ There is no server @.	サーバー @ はありません。
 A server has no Recycle Bin. This can't be undone.	サーバーにはごみ箱がありません。この操作は元に戻せません。
 This name can't be used on the server.	この名前はサーバーでは使えません。
 Type your name on that server.	そのサーバーでのユーザー名を入力してください。
-Type its address, like ftp://example.com	アドレスを入力してください (例: ftp://example.com)
+Type its address, like sftp://example.com	アドレスを入力してください (例: sftp://example.com)
 Give it a name of letters and numbers.	文字と数字で名前を付けてください。
 This is a copy: what you change in it stays on this PC.	これはコピーです。変更した内容はこの PC にだけ残ります。
 Copy it to a folder on this PC first.	先にこの PC のフォルダーにコピーしてください。
@@ -791,3 +791,17 @@ The folder for it isn't there.	保存先のフォルダーがありません。
 There is a folder with this name.	この名前のフォルダーがあります。
 There is nothing called @ here	ここに @ というものはありません
 @ is a file	@ はファイルです
+Is this the right server?	正しいサーバーですか?
+Connect	接続
+You haven't been on this server before. It shows this key:	このサーバーは初めてです。サーバーの鍵は次のとおりです:
+If somebody gave you its key, compare them.	鍵を教えてもらっている場合は、見比べてください。
+PixelR remembers it, and says so when it is another one later.	PixelR は鍵を覚え、後で変わったら知らせます。
+You haven't been on this server before.	このサーバーは初めてです。
+This server was never seen before. Open it first.	このサーバーはまだ知られていません。先に開いてください。
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	このサーバーの鍵が前と違います。間に誰かがいるかもしれません。理由が分かっている場合は、サイドバーから外して追加し直してください。
+It isn't there any more.	もうそこにありません。
+The server doesn't allow that.	サーバーが許可していません。
+This server has no files to show: SFTP is off there.	このサーバーには表示できるファイルがありません。SFTP がオフです。
+That is a shortcut. Choose the file it leads to.	ショートカットです。元のファイルを選んでください。
+Start PixelR without an administrator's rights for that.	PixelR を管理者権限なしで起動してください。
+This PC or this PixelR can't do that.	この PC またはこの PixelR ではできません。

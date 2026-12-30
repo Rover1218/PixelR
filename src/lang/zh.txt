@@ -565,7 +565,7 @@ Add a server or a cloud drive	添加服务器或云盘
 Add	添加
 Address	地址
 Call it	显示名称
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	以 ftp:// 或 ftps:// 开头的地址。如果服务器需要，会要求你输入用户名。
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	以 ftp:// 或 sftp:// 开头的地址。如果服务器需要，会要求你输入用户名。
 Your browser opens to sign in. The drive comes through rclone, a free program:	浏览器将打开以供登录。云盘通过免费程序 rclone 连接：
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	如果此电脑上没有，Windows 自带的安装程序 (winget) 会获取它，约 25 MB。
 Who are you on this server?	你在此服务器上的用户名是？
@@ -580,7 +580,7 @@ There is no server @.	找不到服务器 @。
 A server has no Recycle Bin. This can't be undone.	服务器没有回收站。此操作无法撤消。
 This name can't be used on the server.	此名称不能在服务器上使用。
 Type your name on that server.	请输入你在该服务器上的用户名。
-Type its address, like ftp://example.com	请输入地址，例如 ftp://example.com
+Type its address, like sftp://example.com	请输入地址，例如 sftp://example.com
 Give it a name of letters and numbers.	请用字母和数字为它命名。
 This is a copy: what you change in it stays on this PC.	这是副本：你所做的更改只保留在此电脑上。
 Copy it to a folder on this PC first.	请先将它复制到此电脑上的文件夹。
@@ -791,3 +791,17 @@ The folder for it isn't there.	它的文件夹不存在。
 There is a folder with this name.	已有同名文件夹。
 There is nothing called @ here	这里没有名为 @ 的内容
 @ is a file	@ 是文件
+Is this the right server?	这是正确的服务器吗？
+Connect	连接
+You haven't been on this server before. It shows this key:	你以前没来过这个服务器。它显示的密钥是：
+If somebody gave you its key, compare them.	如果有人给过你它的密钥，请比对。
+PixelR remembers it, and says so when it is another one later.	PixelR 会记住它，以后变了会告诉你。
+You haven't been on this server before.	你以前没来过这个服务器。
+This server was never seen before. Open it first.	这个服务器以前没见过。请先打开它。
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	这个服务器显示的密钥与以前不同：中间可能有人。如果你知道原因，请把它从侧边栏移除后重新添加。
+It isn't there any more.	它已经不在那里了。
+The server doesn't allow that.	服务器不允许这样做。
+This server has no files to show: SFTP is off there.	这个服务器没有可显示的文件：那里关闭了 SFTP。
+That is a shortcut. Choose the file it leads to.	这是快捷方式。请选择它指向的文件。
+Start PixelR without an administrator's rights for that.	请在没有管理员权限的情况下启动 PixelR。
+This PC or this PixelR can't do that.	这台电脑或这个 PixelR 做不到。

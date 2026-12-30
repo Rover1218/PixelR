@@ -565,7 +565,7 @@ Add a server or a cloud drive	Добавить сервер или облачн�
 Add	Добавить
 Address	Адрес
 Call it	Название
-ftp:// or ftps:// and its address. You are asked for a name if it wants one.	ftp:// или ftps:// и адрес. Имя пользователя будет запрошено, если оно нужно.
+ftp:// or sftp:// and its address. You are asked for a name if it wants one.	ftp:// или sftp:// и адрес. Имя пользователя будет запрошено, если оно нужно.
 Your browser opens to sign in. The drive comes through rclone, a free program:	Для входа откроется браузер. Диск подключается через rclone, бесплатную программу:
 if it isn't on this PC, Windows' own installer (winget) gets it, about 25 MB.	если её нет на этом ПК, установщик Windows (winget) загрузит её, около 25 MB.
 Who are you on this server?	Кто вы на этом сервере?
@@ -580,7 +580,7 @@ There is no server @.	Нет такого сервера: @.
 A server has no Recycle Bin. This can't be undone.	На сервере нет корзины. Отменить это нельзя.
 This name can't be used on the server.	Это имя не подходит для сервера.
 Type your name on that server.	Введите своё имя на этом сервере.
-Type its address, like ftp://example.com	Введите адрес, например ftp://example.com
+Type its address, like sftp://example.com	Введите адрес, например sftp://example.com
 Give it a name of letters and numbers.	Введите название из букв и цифр.
 This is a copy: what you change in it stays on this PC.	Это копия: ваши изменения в ней останутся на этом ПК.
 Copy it to a folder on this PC first.	Сначала скопируйте это в папку на этом ПК.
@@ -791,3 +791,17 @@ The folder for it isn't there.	Папки для него нет.
 There is a folder with this name.	Есть папка с таким именем.
 There is nothing called @ here	Здесь нет ничего с именем @
 @ is a file	@ — это файл
+Is this the right server?	Это нужный сервер?
+Connect	Подключиться
+You haven't been on this server before. It shows this key:	Вы ещё не были на этом сервере. Он показывает такой ключ:
+If somebody gave you its key, compare them.	Если вам сообщили его ключ, сравните их.
+PixelR remembers it, and says so when it is another one later.	PixelR запомнит его и скажет, если позже он будет другим.
+You haven't been on this server before.	Вы ещё не были на этом сервере.
+This server was never seen before. Open it first.	Этот сервер ещё неизвестен. Сначала откройте его.
+This server shows another key than before: somebody may be in between. If you know why, take it out of the sidebar and add it again.	Этот сервер показывает другой ключ, чем раньше: возможно, кто-то вмешался. Если вы знаете причину, уберите его из боковой панели и добавьте снова.
+It isn't there any more.	Этого там больше нет.
+The server doesn't allow that.	Сервер этого не разрешает.
+This server has no files to show: SFTP is off there.	Этому серверу нечего показать: SFTP там выключен.
+That is a shortcut. Choose the file it leads to.	Это ярлык. Выберите файл, на который он ведёт.
+Start PixelR without an administrator's rights for that.	Запустите для этого PixelR без прав администратора.
+This PC or this PixelR can't do that.	Этот ПК или этот PixelR так не умеет.

@@ -299,7 +299,7 @@ fn close_all(only: Option<&Path>, longest: Duration) -> bool {
     };
     defaults::stop_settling();
     let ask = || {
-        for class in [crate::window::class(Role::Files), crate::window::class(Role::Tasks), background::CLASS] {
+        for class in [crate::window::class(Role::Files), crate::window::class(Role::Tasks), crate::window::PICKS, background::CLASS] {
             let mut last: Option<HWND> = None;
             while let Ok(hwnd) = unsafe { FindWindowExW(None, last, class, None) } {
                 let mut pid = 0;
@@ -335,7 +335,7 @@ pub fn uninstall() -> i32 {
     crate::lang::begin();
     let (Ok(exe), Some(dir)) = (std::env::current_exe(), place()) else { return 1 };
     if !exe.parent().is_some_and(|d| same(d, &dir)) {
-        say("This PixelR was never installed. Switch both off in its Settings, then delete its folder.", MB_OK | MB_ICONINFORMATION);
+        say("This PixelR was never installed. Switch off in its Settings what it does in the place of Windows, then delete its folder.", MB_OK | MB_ICONINFORMATION);
         return 1;
     }
     let copy = std::env::temp_dir().join(format!("pixelr-gone-{}.exe", std::process::id()));
@@ -372,7 +372,9 @@ pub fn leave(all: bool) -> Result<(), String> {
         let _ = defaults::switch(what, false);
     }
     // Windows' own window for other programs' files.
-    let _ = crate::pickers::give_back();
+    if crate::pickers::depends_on(&exe) && crate::pickers::give_back().is_ok() {
+        crate::pickers::leave();
+    }
     let leads = defaults::depends_on(&exe);
     if leads.folders || leads.tasks || leads.network || leads.pickers {
         return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.".into());
@@ -398,7 +400,6 @@ fn clear(dir: &Path, all: bool) {
         return;
     }
     let _ = std::fs::remove_file(dir.join("pixelr.new"));
-    crate::pickers::leave(dir);
     sweep(dir);
     if all {
         // A link in its place leads somewhere else: only the link would go.

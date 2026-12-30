@@ -47,7 +47,7 @@ foreach ($k in $kinds) {
         # With this it knows that it is used from this folder, and doesn't offer to install itself.
         $texts = @{
             'data/used here.txt' = "PixelR keeps its things in this folder.`r`n"
-            'Read me first.txt'  = "PixelR $version, to be used without installing.`r`n`r`nUnpack the whole folder first, then start pixelr.exe. What it keeps goes into the`r`nfolder data beside it.`r`n`r`nBefore you delete or move the folder: switch off `"Open folders in PixelR`" and`r`n`"Replace Task Manager`" in its Settings.`r`n`r`nPixelR isn't signed yet, so Windows warns you: More info, then Run anyway.`r`n`r`nhttps://github.com/Rover1218/PixelR`r`n"
+            'Read me first.txt'  = "PixelR $version, to be used without installing.`r`n`r`nUnpack the whole folder first, then start pixelr.exe. What it keeps goes into the`r`nfolder data beside it.`r`n`r`nBefore you delete or move the folder: switch off `"Open folders in PixelR`",`r`n`"Replace Task Manager`" and `"Open and save files in PixelR`" in its Settings.`r`n`r`nPixelR isn't signed yet, so Windows warns you: More info, then Run anyway.`r`n`r`nhttps://github.com/Rover1218/PixelR`r`n"
         }
         foreach ($name in $texts.Keys) {
             $w = New-Object IO.StreamWriter ($z.CreateEntry("PixelR/$name").Open()), (New-Object Text.UTF8Encoding $false)

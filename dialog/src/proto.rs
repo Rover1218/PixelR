@@ -90,7 +90,7 @@ pub fn windows_apps_path() -> Option<std::path::PathBuf> {
         return Some(std::path::PathBuf::from(dir).join(WINDOWS_APPS_FILE));
     }
     #[cfg(windows)]
-    return crate::ipc::own_dir().map(|d| d.join("data").join(WINDOWS_APPS_FILE));
+    return crate::ipc::own_dir().map(|d| d.join(WINDOWS_APPS_FILE));
     #[cfg(not(windows))]
     None
 }
