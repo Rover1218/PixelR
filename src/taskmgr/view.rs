@@ -270,6 +270,8 @@ pub enum Want {
     Columns,
     Install,
     Stay,
+    /// Draw this page of a PDF.
+    PeekPage(PathBuf, usize),
     /// Take PixelR off this PC, and what it has kept too.
     Leave(bool),
     Enough,
@@ -427,6 +429,8 @@ pub struct View {
     pub comparing: bool,
     /// The next window opens with the tabs of this one.
     pub remembers: bool,
+    /// How far its lines are scrolled.
+    pub peek_from: f32,
     pub peek: Option<Peek>,
     /// What another device can take now.
     pub shared: Option<Shared>,
@@ -520,6 +524,7 @@ impl View {
             right: false,
             comparing: false,
             remembers: true,
+            peek_from: 0.0,
             peek: None,
             playing: None,
             shared: None,
@@ -898,6 +903,7 @@ impl View {
             Hit::Peek(PeekHit::Close) => return self.file_cmd(files::Cmd::Preview),
             Hit::Peek(PeekHit::Play) => return Want::Play,
             Hit::Peek(PeekHit::Mute) => return Want::Mute,
+            Hit::Peek(PeekHit::Page { to, .. }) => return self.turn_to(to),
             Hit::Peek(PeekHit::Seek(r)) => return self.ptr.at.map_or(Want::Nothing, |at| Want::Seek(((at.0 - r.x) / r.w.max(1.0)).clamp(0.0, 1.0))),
             Hit::Install if self.working => {}
             Hit::Install => return Want::Install,
@@ -1003,11 +1009,12 @@ impl View {
 
     /// Where the pane in use goes, the other one, and the preview.
     pub fn panes(&self) -> (RectF, Option<RectF>, Option<RectF>) {
-        const PREVIEW_W: f32 = 300.0;
         const GAP: f32 = 16.0;
         let c = self.content();
+        // In a large window there is more room to read.
+        let preview_w = (c.w * 0.36).clamp(300.0, 620.0).round();
         let needed = if self.other.is_some() { 2.0 * 360.0 } else { 400.0 };
-        let beside = (self.files.preview && c.w - PREVIEW_W - GAP >= needed).then(|| RectF { x: c.right() - PREVIEW_W, w: PREVIEW_W, ..c });
+        let beside = (self.files.preview && c.w - preview_w - GAP >= needed).then(|| RectF { x: c.right() - preview_w, w: preview_w, ..c });
         let rest = RectF { w: c.w - beside.map_or(0.0, |b| b.w + GAP), ..c };
         if self.other.is_none() {
             return (rest, None, beside);
@@ -1793,6 +1800,29 @@ impl View {
     }
 
     /// `turns` of the wheel, up or down.
+    /// Another page of the PDF in the preview.
+    fn turn_to(&mut self, to: usize) -> Want {
+        let Some(Peek { path, pages: Some((at, of)), .. }) = &mut self.peek else { return Want::Nothing };
+        if to >= *of || to == *at {
+            return Want::Nothing;
+        }
+        *at = to;
+        Want::PeekPage(path.clone(), to)
+    }
+
+    /// The wheel over the preview: its lines move, or its pages turn. None: the
+    /// pointer is elsewhere.
+    pub fn wheel_in_preview(&mut self, turns: f32) -> Option<Want> {
+        let (x, y) = self.ptr.at.filter(|_| self.page == Page::Files)?;
+        let r = self.panes().2.filter(|r| r.contains(x, y))?;
+        let peek = self.peek.as_ref()?;
+        if let Some((at, _)) = peek.pages {
+            return Some(if turns > 0.0 { at.checked_sub(1).map_or(Want::Nothing, |to| self.turn_to(to)) } else { self.turn_to(at + 1) });
+        }
+        self.peek_from = (self.peek_from - turns * WHEEL_STEP).clamp(0.0, crate::files::draw::peek_most(r, peek));
+        Some(Want::Nothing)
+    }
+
     pub fn wheel(&mut self, turns: f32) {
         self.menu = None;
         if self.page == Page::Files {

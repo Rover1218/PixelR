@@ -225,6 +225,8 @@ enum News {
     /// Packing or unpacking has ended; what to ask for a password about.
     JobDone(std::result::Result<PathBuf, archive::Fail>, Option<Unpacked>),
     Shortcuts(Vec<Shortcut>),
+    /// A page of a PDF, counted from 0.
+    Page(PathBuf, usize, Option<Pixels>),
     Peek(Box<Peek>, Option<Pixels>),
     /// Where an address leads, for the place it was typed at.
     Leads(u64, Place, std::result::Result<Leads, String>),
@@ -1118,7 +1120,11 @@ impl Win {
                 self.carry_out(want);
             }
             WM_MOUSEWHEEL => {
-                self.view.wheel(f32::from(((wparam.0 >> 16) & 0xFFFF) as i16) / WHEEL_DELTA as f32);
+                let turns = f32::from(((wparam.0 >> 16) & 0xFFFF) as i16) / WHEEL_DELTA as f32;
+                match self.view.wheel_in_preview(turns) {
+                    Some(want) => self.carry_out(want),
+                    None => self.view.wheel(turns),
+                }
                 self.redraw();
             }
             WM_KEYDOWN => return self.on_key(VIRTUAL_KEY(wparam.0 as u16)),
@@ -1468,6 +1474,13 @@ impl Win {
                 self.view.working = true;
                 let post = self.post.clone();
                 shell::aside("stay", move || post.send(News::Installed(setup::stay())));
+            }
+            Want::PeekPage(path, at) => {
+                let post = self.post.clone();
+                shell::aside("page", move || {
+                    let page = peek::page(&path, at);
+                    post.send(News::Page(path, at, page));
+                });
             }
             Want::Leave(all) => {
                 self.view.pages.trouble = None;
@@ -2170,7 +2183,7 @@ impl Win {
         }
         self.peeked = want.clone();
         self.stop_playing();
-        self.view.peek = None;
+        (self.view.peek, self.view.peek_from) = (None, 0.0);
         self.icons.insert(PEEK.into(), None);
         if let Some(path) = want {
             let post = self.post.clone();
@@ -2821,6 +2834,11 @@ impl Win {
                         self.view.peek = Some(*peek);
                     }
                 }
+                // Only the page that is wanted by now: several may be on their way.
+                News::Page(path, at, page) if self.view.peek.as_ref().is_some_and(|p| p.path == path && p.pages.is_some_and(|n| n.0 == at)) => {
+                    self.icons.insert(PEEK.into(), page.and_then(|px| upload(&self.dev, &px).ok()));
+                }
+                News::Page(..) => {}
                 News::Services(all) => self.view.pages.set_services(&all),
                 News::Disks(all) => self.view.pages.set_disks(&all),
                 News::Defaults(done) => {
@@ -3152,6 +3170,41 @@ mod tests {
 
     fn picked(w: &Win) -> Vec<String> {
         w.view.files.tab().picked.iter().cloned().collect()
+    }
+
+    #[test]
+    fn a_pdf_is_read_page_by_page_and_symbols_say_what_they_are() {
+        let dir = TestDir::new("window pdf");
+        std::fs::write(dir.0.join("Bill.pdf"), crate::render::pdf::made_up(&["One", "Two"])).unwrap();
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        w.until("the folder is read", |w| w.view.files.rows() == 1);
+        // Where there is room for a preview, on any screen.
+        state(w.0).unwrap().view.size = (1200.0, 760.0);
+        if !state(w.0).unwrap().view.files.preview {
+            w.click(Hit::File(FileHit::Cmd(Cmd::Preview)));
+        }
+        w.click(Hit::File(FileHit::Row(0)));
+        let pages = |w: &Win| w.view.peek.as_ref().and_then(|p| p.pages);
+        w.until("the first page is there", |w| pages(w) == Some((0, 2)) && w.icons.get_ready(PEEK).is_some());
+        state(w.0).unwrap().icons.insert(PEEK.into(), None);
+        w.click(Hit::Peek(PeekHit::Page { to: 1, next: true }));
+        w.until("the second page is there", |w| pages(w) == Some((1, 2)) && w.icons.get_ready(PEEK).is_some());
+        std::fs::remove_file(dir.0.join("Bill.pdf")).expect("nobody holds it");
+
+        // The pointer comes to rest on a symbol.
+        let win = state(w.0).unwrap();
+        let (r, _) = win.hits.iter().rev().find(|(_, h)| *h == Hit::File(FileHit::Cmd(Cmd::TwoPanes))).unwrap();
+        let at = LPARAM((((r.y + 9.0) * win.scale) as isize) << 16 | ((r.x + 9.0) * win.scale) as isize);
+        unsafe { SendMessageW(w.0, WM_MOUSEMOVE, None, Some(at)) };
+        assert_eq!(state(w.0).unwrap().view.hint, None, "not at once");
+        // The real mouse isn't here, and Windows says so at once: that ends the wait.
+        w.until("Windows says that it isn't there", |w| w.view.ptr.at.is_none());
+        state(w.0).unwrap().tracking = true;
+        unsafe { SendMessageW(w.0, WM_MOUSEMOVE, None, Some(at)) };
+        w.until("it is said what it is", |w| w.view.hint.as_ref().is_some_and(|h| h.keys == "F7"));
+        unsafe { SendMessageW(w.0, WM_MOUSELEAVE, None, None) };
+        assert_eq!(state(w.0).unwrap().view.hint, None);
     }
 
     #[test]

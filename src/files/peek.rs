@@ -9,17 +9,21 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use super::archive;
+use super::code::{self, Piece};
 use super::folder::ending;
 use super::kinds::Genre;
 use crate::render::image::{Pixels, thumbnail};
+use crate::render::pdf;
 use crate::taskmgr::words;
 
 /// Lines and letters that are shown at most.
-const LINES: usize = 400;
+const LINES: usize = 4000;
 const LETTERS: usize = 400;
 /// Only so much of a file is read.
-const BYTES: u64 = 128 * 1024;
+const BYTES: u64 = 512 * 1024;
 const PICTURE_PX: i32 = 720;
+/// Letters on a page are small: it is drawn larger than it shows.
+const PAGE_PX: u32 = 1000;
 
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Peek {
@@ -28,6 +32,10 @@ pub struct Peek {
     /// A line about it: what it is, how large, from when.
     pub facts: Vec<String>,
     pub lines: Vec<String>,
+    /// What of the lines has a colour, where it is code.
+    pub colours: Vec<Vec<Piece>>,
+    /// Which page of how many the picture shows, counted from 0.
+    pub pages: Option<(usize, usize)>,
     /// It can be played.
     pub plays: bool,
 }
@@ -60,6 +68,13 @@ pub fn look(path: &Path) -> (Peek, Option<Pixels>) {
     if peek.plays {
         return (peek, picture());
     }
+    if ending(&peek.name).eq_ignore_ascii_case("pdf") {
+        return match pdf::page(path, 0, PAGE_PX) {
+            Ok((n, first)) => (Peek { pages: Some((0, n)), ..peek }, Some(first)),
+            // With a password, or damaged: what other programs make of it.
+            Err(_) => (peek, picture()),
+        };
+    }
     let never = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "avif", "mp4", "mkv", "mov", "avi", "mp3", "flac", "wav", "pdf", "exe", "dll", "docx", "xlsx", "pptx", "psd", "ttf", "otf"];
     if never.contains(&ending(&peek.name).to_lowercase().as_str()) {
         return (peek, picture());
@@ -69,9 +84,17 @@ pub fn look(path: &Path) -> (Peek, Option<Pixels>) {
         && let Some(text) = as_text(&start, m.len() <= BYTES)
     {
         peek.lines = text.lines().take(LINES).map(|l| l.replace('\t', "    ").chars().filter(|c| !c.is_control()).take(LETTERS).collect()).collect();
+        if let Some(l) = code::language(&peek.name) {
+            peek.colours = code::paint(&peek.lines, l);
+        }
         return (peek, None);
     }
     (peek, picture())
+}
+
+/// Another page of a PDF that is looked at.
+pub fn page(path: &Path, at: usize) -> Option<Pixels> {
+    pdf::page(path, at, PAGE_PX).ok().map(|p| p.1)
 }
 
 /// The bytes as text, if they are some: UTF-8, or UTF-16 with its mark. When
@@ -113,12 +136,30 @@ mod tests {
     }
 
     #[test]
+    fn a_pdf_shows_its_pages() {
+        use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+        let dir = TestDir::new("peek pdf");
+        let file = dir.0.join("Bill.PDF");
+        std::fs::write(&file, crate::render::pdf::made_up(&["One", "Two"])).unwrap();
+        let (peek, first) = look(&file);
+        assert_eq!(peek.pages, Some((0, 2)));
+        assert!(first.is_some() && page(&file, 1).is_some_and(|two| Some(two) != first) && page(&file, 2).is_none());
+        std::fs::write(&file, "no page").unwrap();
+        assert_eq!(look(&file).0.pages, None);
+    }
+
+    #[test]
     fn a_file_shows_its_lines_and_an_archive_its_names() {
         let dir = TestDir::new("peek");
         let text = dir.0.join("a.rs");
         std::fs::write(&text, "fn main() {\n\tone();\n}\n").unwrap();
         let (peek, picture) = look(&text);
         assert_eq!((peek.lines, picture), (vec!["fn main() {".to_string(), "    one();".into(), "}".into()], None));
+        assert!(peek.colours.len() == 3 && !peek.colours[0].is_empty(), "it is code");
+        std::fs::write(dir.0.join("b.txt"), "fn main").unwrap();
+        assert!(look(&dir.0.join("b.txt")).0.colours.is_empty(), "and that isn't");
+        std::fs::remove_file(dir.0.join("b.txt")).unwrap();
         let made = archive::pack(&[text], &dir.0, &archive::Plan::new("x", archive::Kind::Zip), &archive::Progress::default()).unwrap();
         assert_eq!(look(&made).0.lines, ["a.rs"]);
         assert_eq!(look(&dir.0).0.facts, ["2 items"]);

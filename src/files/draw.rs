@@ -23,6 +23,7 @@ use super::query;
 use super::styles::Group;
 use super::tags::Tag;
 use super::peek::Peek;
+use super::code::Shade;
 use super::view::{Asked, Cmd, Files, Panel, Place, ROW_H, TILE_H, TILE_W};
 use crate::layout::RectF;
 use crate::render::play::Playing;
@@ -1200,11 +1201,40 @@ pub enum PeekHit {
     Mute,
     /// The line of its length.
     Seek(RectF),
+    /// Another page, before or behind this one.
+    Page { to: usize, next: bool },
 }
 
 /// The room in the preview's card.
 fn peek_room(r: RectF) -> RectF {
     RectF { y: 14.0, h: r.h - 28.0, ..r }.inset(14.0)
+}
+
+/// Where the lines or the picture are, below what is said about the file.
+pub fn peek_rest(r: RectF, peek: &Peek) -> RectF {
+    let inner = peek_room(r);
+    let y = inner.y + 34.0 + 17.0 * peek.facts.len() as f32;
+    let foot = if peek.pages.is_some_and(|p| p.1 > 1) { 36.0 } else { 0.0 };
+    RectF { y, h: (inner.bottom() - y - foot).max(0.0), ..inner }
+}
+
+/// How far the lines can be scrolled.
+pub fn peek_most(r: RectF, peek: &Peek) -> f32 {
+    (peek.lines.len() as f32 * CODE_H - peek_rest(r, peek).h).max(0.0)
+}
+
+const CODE_H: f32 = 15.0;
+
+fn shade_colour(s: Shade) -> crate::config::Rgba {
+    use crate::config::Rgba;
+    let (dark, light) = match s {
+        Shade::Word => (Rgba(0x82, 0xB4, 0xFF, 0xFF), Rgba(0x1D, 0x5B, 0xBF, 0xFF)),
+        Shade::Text => (Rgba(0x9A, 0xD9, 0x9A, 0xFF), Rgba(0x2A, 0x76, 0x2E, 0xFF)),
+        Shade::Number => (Rgba(0xF2, 0xB4, 0x7C, 0xFF), Rgba(0xA9, 0x4A, 0x16, 0xFF)),
+        Shade::Note => (Rgba(0x8E, 0x93, 0x9C, 0xFF), Rgba(0x6B, 0x70, 0x78, 0xFF)),
+        Shade::Name => (Rgba(0xD6, 0xB3, 0xFF, 0xFF), Rgba(0x74, 0x3A, 0xAE, 0xFF)),
+    };
+    if crate::ui::controls::is_light() { light } else { dark }
 }
 
 /// Where a film is shown in the preview, and what it is played with below.
@@ -1259,7 +1289,7 @@ fn draw_player(p: &mut Painter, r: RectF, peek: &Peek, playing: Option<Playing>,
 }
 
 /// What is chosen, seen from inside.
-pub fn draw_peek(p: &mut Painter, r: RectF, peek: Option<&Peek>, picture: Option<&ID2D1Bitmap1>, playing: Option<Playing>, ptr: &Pointer, hits: &mut Vec<(RectF, PeekHit)>) {
+pub fn draw_peek(p: &mut Painter, r: RectF, (peek, from): (Option<&Peek>, f32), picture: Option<&ID2D1Bitmap1>, playing: Option<Playing>, ptr: &Pointer, hits: &mut Vec<(RectF, PeekHit)>) {
     let whole = r;
     card(p, RectF { y: 14.0, h: r.h - 28.0, ..r });
     let inner = peek_room(r);
@@ -1280,17 +1310,46 @@ pub fn draw_peek(p: &mut Painter, r: RectF, peek: Option<&Peek>, picture: Option
     if peek.plays {
         return draw_player(p, whole, peek, playing, picture, ptr, hits);
     }
-    y += 10.0;
-    let rest = RectF { y, h: (inner.bottom() - y).max(0.0), ..inner };
-    if let Some(bmp) = picture {
-        return p.picture(bmp, RectF { h: rest.h.min(rest.w * 1.4), ..rest });
+    let rest = peek_rest(r, peek);
+    if let Some((at, of)) = peek.pages.filter(|p| p.1 > 1) {
+        draw_pages(p, RectF { y: inner.bottom() - 30.0, h: 30.0, ..inner }, (at, of), ptr, hits);
     }
-    const LINE_H: f32 = 15.0;
+    if let Some(bmp) = picture {
+        return p.picture(bmp, RectF { h: rest.h.min(rest.w * 1.45), ..rest });
+    }
+    let st = TextStyle { size: 11.5, color: faint(0xD0), ..TextStyle::default() };
+    // Code has numbers before its lines.
+    let numbers = if peek.colours.is_empty() { 0.0 } else { 14.0 + 6.5 * peek.lines.len().max(10).ilog10() as f32 + 6.5 };
     p.push_clip(rest);
-    for (i, line) in peek.lines.iter().take((rest.h / LINE_H) as usize + 1).enumerate() {
-        p.code(line, RectF { y: rest.y + i as f32 * LINE_H, h: LINE_H, ..rest }, &TextStyle { size: 11.5, color: faint(0xD0), ..TextStyle::default() });
+    let first = (from / CODE_H) as usize;
+    for (i, line) in peek.lines.iter().enumerate().skip(first).take((rest.h / CODE_H) as usize + 2) {
+        let at = RectF { y: rest.y + i as f32 * CODE_H - from, h: CODE_H, ..rest };
+        if numbers == 0.0 {
+            p.code(line, at, &st);
+            continue;
+        }
+        p.code(&(i + 1).to_string(), RectF { w: numbers - 12.0, ..at }, &TextStyle { color: faint(0x58), align: Align::Right, ..st });
+        let pieces = peek.colours.get(i).into_iter().flatten().map(|(at, n, shade)| (*at, *n, shade_colour(*shade)));
+        p.coloured(line, RectF { x: at.x + numbers, w: (at.w - numbers).max(0.0), ..at }, &st, pieces);
     }
     p.pop_clip();
+    let most = peek_most(r, peek);
+    if most > 0.0 {
+        let h = (rest.h * rest.h / (rest.h + most)).max(24.0);
+        p.round_rect(RectF { x: rest.right() + 5.0, y: rest.y + (rest.h - h) * (from / most).clamp(0.0, 1.0), w: 3.0, h }, 1.5, faint(0x40));
+    }
+}
+
+/// Which page it is, between two buttons that turn it.
+fn draw_pages(p: &mut Painter, r: RectF, (at, of): (usize, usize), ptr: &Pointer, hits: &mut Vec<(RectF, PeekHit)>) {
+    const SIDE: f32 = 32.0;
+    let middle = r.x + r.w / 2.0;
+    for (x, glyph, to) in [(middle - 74.0, '\u{E76B}', at.checked_sub(1)), (middle + 74.0 - SIDE, '\u{E76C}', Some(at + 1).filter(|n| *n < of))] {
+        let b = RectF { x, y: r.y, w: SIDE, h: r.h };
+        glyph_button(p, ptr, b, glyph, to.is_some());
+        hits.extend(to.map(|to| (b, PeekHit::Page { to, next: to > at })));
+    }
+    p.text(&format!("{} of {of}", at + 1), RectF { x: middle - 42.0, w: 84.0, ..r }, &TextStyle { size: 12.5, color: faint(0xC8), align: Align::Center, ..TextStyle::default() });
 }
 
 /// How many there are and how many are chosen, or how far a job is.

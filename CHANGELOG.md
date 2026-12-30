@@ -8,6 +8,7 @@
 - A right click works in every list of the task manager.
 - Files that somebody sends can go into any folder, which shows its free room.
 - A window of its own for uninstalling.
+- The preview shows PDFs page by page, and code with colours and line numbers.
 - A cloud drive that was uninstalled is no longer shown.
 
 ## 0.1.0 (30 December 2026)

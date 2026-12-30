@@ -24,7 +24,7 @@ use windows::Win32::Graphics::Direct2D::{
 };
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_MEASURING_MODE_NATURAL, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
-    DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS, DWRITE_TRIMMING,
+    DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS, DWRITE_TEXT_RANGE, DWRITE_TRIMMING,
     DWRITE_TRIMMING_GRANULARITY_CHARACTER, DWRITE_WORD_WRAPPING_NO_WRAP, IDWriteFactory, IDWriteTextFormat,
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -294,6 +294,24 @@ impl Painter<'_> {
         let Some(f) = self.format(st.size, st.weight, fam, st.align) else { return };
         self.set(st.color);
         unsafe { self.ctx.DrawText(&HSTRING::from(s), &f, &d2d_rect(r), &self.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP, DWRITE_MEASURING_MODE_NATURAL) };
+    }
+
+    /// A line of code whose `pieces` have colours of their own: where each
+    /// begins and how long it is, in UTF-16.
+    pub fn coloured(&mut self, s: &str, r: RectF, st: &TextStyle, pieces: impl Iterator<Item = (u32, u32, Rgba)>) {
+        let Some(f) = self.format(st.size, st.weight, Family::Code, Align::Left) else { return };
+        let wide: Vec<u16> = s.encode_utf16().collect();
+        // SAFETY: plain calls on objects that live until the end.
+        unsafe {
+            let Ok(layout) = self.dwrite.CreateTextLayout(&wide, &f, r.w, r.h) else { return };
+            for (from, length, colour) in pieces {
+                if let Ok(brush) = self.ctx.CreateSolidColorBrush(&d2d_color(colour), None) {
+                    let _ = layout.SetDrawingEffect(&brush, DWRITE_TEXT_RANGE { startPosition: from, length });
+                }
+            }
+            self.set(st.color);
+            self.ctx.DrawTextLayout(Vector2 { x: r.x, y: r.y }, &layout, &self.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
     }
 
     /// The width words of ours take in style `st` (DIPs).

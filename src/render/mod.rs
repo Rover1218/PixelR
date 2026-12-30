@@ -4,6 +4,7 @@
 
 pub mod device;
 pub mod image;
+pub mod pdf;
 pub mod play;
 
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};

@@ -7,6 +7,7 @@
 pub mod archive;
 pub mod away;
 pub mod bin;
+pub mod code;
 pub mod compare;
 pub mod convert;
 pub mod copy;

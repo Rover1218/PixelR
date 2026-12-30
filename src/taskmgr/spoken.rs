@@ -76,6 +76,7 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         Hit::Peek(PeekHit::Close) => (Kind::Button, "Close"),
         Hit::Peek(PeekHit::Play) => (Kind::Button, "Play or pause"),
         Hit::Peek(PeekHit::Mute) => (Kind::Button, "Sound on or off"),
+        Hit::Peek(PeekHit::Page { next, .. }) => (Kind::Button, if *next { "Forward" } else { "Back" }),
         Hit::Peek(PeekHit::Seek(_)) => return None,
         Hit::Columns => (Kind::Button, "Columns"),
         Hit::Langs => (Kind::Button, "Language"),

@@ -233,7 +233,7 @@ impl View {
         }
         if let Some(r) = beside {
             let mut own = Vec::new();
-            crate::files::draw::draw_peek(p, r, self.peek.as_ref(), icons.get_ready(PEEK).as_ref(), self.playing, &self.ptr, &mut own);
+            crate::files::draw::draw_peek(p, r, (self.peek.as_ref(), self.peek_from), icons.get_ready(PEEK).as_ref(), self.playing, &self.ptr, &mut own);
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Peek(h))));
         }
         let sending = self.sending.as_ref().filter(|s| s.hidden).map(crate::files::draw::Sending::job);
@@ -1146,6 +1146,46 @@ pub mod tests {
     }
 
     #[test]
+    fn picture_code_and_a_pdf_in_the_preview() {
+        use crate::files::{code, draw::PeekHit, peek::Peek};
+        use crate::taskmgr::view::Want;
+        use crate::files::view::{Cmd, tests::listing};
+        let mut v = made_up((1500.0, 760.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        v.click(Hit::Shortcut(r"C:\Work".into()));
+        let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &at, Ok(listing(&["Bill.pdf", "main.rs"])));
+        v.file_cmd(Cmd::Preview);
+        let text = "// Says hello, 3 times.\nuse std::fmt;\n\n/* A person\n   with a name. */\npub struct Person { name: String, age: u8 }\n\nimpl fmt::Display for Person {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} is {}\", self.name, self.age)\n    }\n}\n\nfn main() {\n    let tom = Person { name: \"Tom\".into(), age: 41 };\n    for i in 0..3 {\n        println!(\"{i}: hello {tom} ছবি\"); // here\n    }\n}\n";
+        let lines: Vec<String> = text.lines().chain((0..60).flat_map(|_| ["", "fn more() -> u32 { 0xFF }"])).map(String::from).collect();
+        let colours = code::paint(&lines, code::language("main.rs").unwrap());
+        v.peek = Some(Peek { path: r"C:\Work\main.rs".into(), name: "main.rs".into(), facts: vec!["4.1 KB".into(), "29 Dec 2026 15:30".into()], lines, colours, ..Peek::default() });
+        picture("peek-code", &v, false);
+        // The wheel moves it only while the pointer is over it.
+        assert_eq!((v.wheel_in_preview(-1.0), v.peek_from), (None, 0.0));
+        let r = v.panes().2.unwrap();
+        v.ptr.at = Some((r.x + 50.0, 300.0));
+        assert_eq!(v.wheel_in_preview(-2.0), Some(Want::Nothing));
+        let there = v.peek_from;
+        picture("peek-code-light", &v, true);
+        v.wheel_in_preview(-500.0);
+        let end = v.peek_from;
+        assert!(there > 0.0 && end > there && end < 139.0 * 15.0, "{there} {end}");
+        v.wheel_in_preview(500.0);
+        assert_eq!(v.peek_from, 0.0);
+        // Pages turn, one with each notch, and stop at the last.
+        v.peek = Some(Peek { path: r"C:\Work\Bill.pdf".into(), name: "Bill.pdf".into(), facts: vec!["82 KB".into(), "29 Dec 2026 15:30".into()], pages: Some((0, 3)), ..Peek::default() });
+        let hits = picture("peek-pdf", &v, false);
+        let turns = |hits: &Hits| hits.iter().filter(|h| matches!(h.1, Hit::Peek(PeekHit::Page { .. }))).count();
+        assert_eq!(turns(&hits), 1, "there is none before the first");
+        assert_eq!(v.wheel_in_preview(1.0), Some(Want::Nothing));
+        assert_eq!(v.click(Hit::Peek(PeekHit::Page { to: 1, next: true })), Want::PeekPage(r"C:\Work\Bill.pdf".into(), 1));
+        assert_eq!(turns(&picture("peek-pdf-middle", &v, false)), 2);
+        assert_eq!((v.wheel_in_preview(-1.0), v.wheel_in_preview(-1.0)), (Some(Want::PeekPage(r"C:\Work\Bill.pdf".into(), 2)), Some(Want::Nothing)));
+    }
+
+    #[test]
     fn picture_a_film_in_the_preview() {
         use crate::files::draw::PeekHit;
         use crate::files::view::{Cmd, tests::listing};
@@ -1157,7 +1197,7 @@ pub mod tests {
         v.files.read(id, &at, Ok(listing(&["Holiday.mkv", "Summer.mp3"])));
         v.click(Hit::File(FileHit::Cmd(Cmd::Preview)));
         v.click(Hit::File(FileHit::Row(0)));
-        v.peek = Some(crate::files::peek::Peek { path: r"D:\Films\Holiday.mkv".into(), name: "Holiday.mkv".into(), facts: vec!["1.2 GB".into(), "12 Dec 2025 13:30".into()], lines: Vec::new(), plays: true });
+        v.peek = Some(crate::files::peek::Peek { path: r"D:\Films\Holiday.mkv".into(), name: "Holiday.mkv".into(), facts: vec!["1.2 GB".into(), "12 Dec 2025 13:30".into()], lines: Vec::new(), plays: true, ..Default::default() });
         assert_eq!(v.click(Hit::Peek(PeekHit::Play)), crate::taskmgr::view::Want::Play);
         picture("files-film", &v, false);
         v.playing = Some(crate::render::play::Playing { at: 187.0, all: 3765.0, on: true, muted: false });
@@ -1257,7 +1297,7 @@ pub mod tests {
         v.click(Hit::File(FileHit::CancelAsk));
         v.file_cmd(Cmd::Preview);
         v.file_cmd(Cmd::Grid);
-        v.peek = Some(crate::files::peek::Peek { plays: false, path: "notes.txt".into(), name: "notes.txt".into(), facts: vec!["0.1 MB".into(), "12 Dec 2025 13:30".into()], lines: ["Trip notes", "", "- pack the charger", "- tickets are in tickets.pdf", "    print them"].map(String::from).to_vec() });
+        v.peek = Some(crate::files::peek::Peek { plays: false, path: "notes.txt".into(), name: "notes.txt".into(), facts: vec!["0.1 MB".into(), "12 Dec 2025 13:30".into()], lines: ["Trip notes", "", "- pack the charger", "- tickets are in tickets.pdf", "    print them"].map(String::from).to_vec(), ..Default::default() });
         picture("files-panes", &v, false);
     }
 
