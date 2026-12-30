@@ -836,3 +836,23 @@ Get	നേടുക
 From a phone, or from someone far away	ഫോണിൽ നിന്ന്, അല്ലെങ്കിൽ ദൂരെയുള്ളയാളിൽ നിന്ന്
 Only a part of @ came.	@-ന്റെ ഒരു ഭാഗം മാത്രമേ വന്നുള്ളൂ.
 They press Get in their PixelR, then From someone far away, and type this.	അവർ PixelR-ൽ നേടുക, പിന്നെ ദൂരെയുള്ളയാളിൽ നിന്ന് അമർത്തി ഇത് ടൈപ്പ് ചെയ്യണം.
+@ was being sent	@ അയച്ചുകൊണ്ടിരിക്കുകയായിരുന്നു
+@ and # more were being sent	@ കൂടാതെ # എണ്ണം കൂടി അയച്ചുകൊണ്ടിരിക്കുകയായിരുന്നു
+@ was on its way here	@ ഇങ്ങോട്ട് വന്നുകൊണ്ടിരിക്കുകയായിരുന്നു
+@ and # more were on their way here	@ കൂടാതെ # എണ്ണം കൂടി ഇങ്ങോട്ട് വന്നുകൊണ്ടിരിക്കുകയായിരുന്നു
+# has arrived	# എത്തി
+the code stays the same	കോഡ് അതുതന്നെ
+# is here	# ഇവിടെയെത്തി
+no code is needed	കോഡ് വേണ്ട
+Forget it	വേണ്ടെന്നു വയ്ക്കുക
+Delete it	ഇല്ലാതാക്കുക
+Their PixelR goes on by itself. If it was closed, they press Go on there.	അവരുടെ PixelR തനിയെ തുടരും. അത് അടച്ചിരുന്നെങ്കിൽ അവർ അവിടെ ‘തുടരുക’ അമർത്തണം.
+comparing what is here already	ഇതിനകം എത്തിയത് താരതമ്യം ചെയ്യുന്നു
+Has everything	എല്ലാം കിട്ടി
+# to # PCs	#, # പിസികളിലേക്ക്
+# to # PC	#, # പിസിയിലേക്ക്
+PC #	പിസി #
+A file there changes again and again. When what uses it is closed, it can go on.	അവിടെ ഒരു ഫയൽ വീണ്ടും വീണ്ടും മാറുന്നു. അത് ഉപയോഗിക്കുന്ന പ്രോഗ്രാം അടച്ചാൽ ഇത് തുടരാം.
+What had come of it was changed meanwhile, so it can't go on.	വന്നിരുന്നത് ഇതിനിടെ മാറി, അതിനാൽ ഇത് തുടരാനാവില്ല.
+@ can't be read now, so it can't be sent.	@ ഇപ്പോൾ വായിക്കാനാവില്ല, അതിനാൽ അയയ്ക്കാനാവില്ല.
+The code can't be read any more.	കോഡ് ഇനി വായിക്കാനാവില്ല.

@@ -836,3 +836,23 @@ Get	Ambil
 From a phone, or from someone far away	Dari ponsel, atau dari orang yang jauh
 Only a part of @ came.	Hanya sebagian dari @ yang masuk.
 They press Get in their PixelR, then From someone far away, and type this.	Di PixelR mereka: Ambil, lalu Dari orang yang jauh, dan ketik ini.
+@ was being sent	@ tadi sedang dikirim
+@ and # more were being sent	@ dan # lainnya tadi sedang dikirim
+@ was on its way here	@ tadi sedang menuju ke sini
+@ and # more were on their way here	@ dan # lainnya tadi sedang menuju ke sini
+# has arrived	# sudah sampai
+the code stays the same	kodenya tetap sama
+# is here	# sudah di sini
+no code is needed	tidak perlu kode
+Forget it	Lupakan
+Delete it	Hapus
+Their PixelR goes on by itself. If it was closed, they press Go on there.	PixelR mereka melanjutkan sendiri. Jika tadi ditutup, mereka menekan “Lanjutkan” di sana.
+comparing what is here already	membandingkan yang sudah ada di sini
+Has everything	Sudah menerima semuanya
+# to # PCs	# ke # PC
+# to # PC	# ke # PC
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	Sebuah file di sana terus berubah. Setelah program yang memakainya ditutup, ini bisa dilanjutkan.
+What had come of it was changed meanwhile, so it can't go on.	Yang sudah sampai telah berubah sementara itu, jadi ini tidak bisa dilanjutkan.
+@ can't be read now, so it can't be sent.	@ sedang tidak bisa dibaca, jadi tidak bisa dikirim.
+The code can't be read any more.	Kodenya tidak bisa dibaca lagi.

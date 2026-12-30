@@ -874,6 +874,27 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("Only a part of @ came.", "@-এর শুধু একটি অংশ এসেছে।", "@ का केवल एक हिस्सा आया।"),
     // How they get it there.
     ("They press Get in their PixelR, then From someone far away, and type this.", "তাঁরা PixelR-এ নিন চাপবেন, তারপর দূরের কারও কাছ থেকে, আর এটি লিখবেন।", "वे PixelR में लें दबाएँ, फिर दूर किसी से, और यह लिखें।"),
+    // What was cut off can go on, and several who get something at once.
+    ("@ was being sent", "@ পাঠানো হচ্ছিল", "@ भेजा जा रहा था"),
+    ("@ and # more were being sent", "@ ও আরও #টি পাঠানো হচ্ছিল", "@ और # अन्य भेजे जा रहे थे"),
+    ("@ was on its way here", "@ এখানে আসছিল", "@ यहाँ आ रहा था"),
+    ("@ and # more were on their way here", "@ ও আরও #টি এখানে আসছিল", "@ और # अन्य यहाँ आ रहे थे"),
+    ("# has arrived", "# পৌঁছে গেছে", "# पहुँच चुका है"),
+    ("the code stays the same", "কোড একই থাকে", "कोड वही रहता है"),
+    ("# is here", "# এখানে এসে গেছে", "# यहाँ आ चुका है"),
+    ("no code is needed", "কোনো কোড লাগবে না", "कोड की ज़रूरत नहीं"),
+    ("Forget it", "বাদ দিন", "छोड़ दें"),
+    ("Delete it", "মুছে ফেলুন", "हटा दें"),
+    ("Their PixelR goes on by itself. If it was closed, they press Go on there.", "তাঁদের PixelR নিজে থেকেই চলতে থাকে। সেটি বন্ধ হয়ে থাকলে তাঁরা সেখানে ‘চালু করুন’ চাপবেন।", "उनका PixelR अपने आप आगे बढ़ता है। अगर वह बंद था, तो वे वहाँ ‘जारी रखें’ दबाएँ।"),
+    ("comparing what is here already", "যা এসে গেছে তা মিলিয়ে দেখা হচ্ছে", "जो यहाँ आ चुका है उसका मिलान हो रहा है"),
+    ("Has everything", "সব পেয়ে গেছে", "सब कुछ मिल गया"),
+    ("# to # PCs", "#, #টি পিসিতে", "#, # पीसी को"),
+    ("# to # PC", "#, #টি পিসিতে", "#, # पीसी को"),
+    ("PC #", "পিসি #", "पीसी #"),
+    ("A file there changes again and again. When what uses it is closed, it can go on.", "সেখানে একটি ফাইল বারবার বদলাচ্ছে। যে প্রোগ্রাম সেটি ব্যবহার করছে তা বন্ধ হলে এটি আবার চলতে পারবে।", "वहाँ एक फ़ाइल बार-बार बदल रही है। उसे इस्तेमाल करने वाला प्रोग्राम बंद होने पर यह आगे बढ़ सकता है।"),
+    ("What had come of it was changed meanwhile, so it can't go on.", "যা এসে গিয়েছিল তা এর মধ্যে বদলে গেছে, তাই এটি আর চলতে পারবে না।", "जो आ चुका था वह इस बीच बदल गया, इसलिए यह आगे नहीं बढ़ सकता।"),
+    ("@ can't be read now, so it can't be sent.", "@ এখন পড়া যাচ্ছে না, তাই পাঠানো যাচ্ছে না।", "@ को अभी पढ़ा नहीं जा सकता, इसलिए भेजा नहीं जा सकता।"),
+    ("The code can't be read any more.", "কোডটি আর পড়া যাচ্ছে না।", "कोड अब पढ़ा नहीं जा सकता।"),
 ];
 
 /// The months as dates here write them.

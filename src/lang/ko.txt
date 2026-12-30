@@ -836,3 +836,23 @@ Get	받기
 From a phone, or from someone far away	휴대폰에서, 또는 멀리 있는 사람에게서
 Only a part of @ came.	@ 의 일부만 도착했습니다.
 They press Get in their PixelR, then From someone far away, and type this.	상대방은 PixelR에서 받기, 멀리 있는 사람에게서를 누르고 이 코드를 입력합니다.
+@ was being sent	@ 보내는 중이었습니다
+@ and # more were being sent	@ 외 #개를 보내는 중이었습니다
+@ was on its way here	@ 받는 중이었습니다
+@ and # more were on their way here	@ 외 #개를 받는 중이었습니다
+# has arrived	# 도착함
+the code stays the same	코드는 그대로입니다
+# is here	# 받음
+no code is needed	코드가 필요 없습니다
+Forget it	그만두기
+Delete it	삭제
+Their PixelR goes on by itself. If it was closed, they press Go on there.	상대방의 PixelR은 저절로 이어집니다. 닫혀 있었다면 그쪽에서 ‘계속’을 누릅니다.
+comparing what is here already	이미 받은 것을 비교하는 중
+Has everything	모두 받음
+# to # PCs	#, PC #대로
+# to # PC	#, PC #대로
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	그쪽 파일 하나가 계속 바뀌고 있습니다. 그 파일을 쓰는 프로그램을 닫으면 이어서 할 수 있습니다.
+What had come of it was changed meanwhile, so it can't go on.	이미 받은 것이 그동안 바뀌어 이어서 할 수 없습니다.
+@ can't be read now, so it can't be sent.	@ 파일을 지금 읽을 수 없어 보낼 수 없습니다.
+The code can't be read any more.	코드를 더 이상 읽을 수 없습니다.

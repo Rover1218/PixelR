@@ -836,3 +836,23 @@ Get	Получить
 From a phone, or from someone far away	С телефона или от кого-то далеко
 Only a part of @ came.	Пришла только часть @.
 They press Get in their PixelR, then From someone far away, and type this.	В своём PixelR: Получить, От кого-то далеко, и ввести этот код.
+@ was being sent	@ — шла отправка
+@ and # more were being sent	@ и ещё # — шла отправка
+@ was on its way here	@ — шла загрузка сюда
+@ and # more were on their way here	@ и ещё # — шла загрузка сюда
+# has arrived	# уже там
+the code stays the same	код остаётся прежним
+# is here	# уже здесь
+no code is needed	код не нужен
+Forget it	Забыть
+Delete it	Удалить
+Their PixelR goes on by itself. If it was closed, they press Go on there.	PixelR на той стороне продолжит сам. Если его закрыли, там нужно нажать «Продолжить».
+comparing what is here already	сравнивается то, что уже здесь
+Has everything	Получено всё
+# to # PCs	# на # ПК
+# to # PC	# на # ПК
+PC #	ПК #
+A file there changes again and again. When what uses it is closed, it can go on.	Там всё время меняется один файл. Когда закроют то, что его использует, можно будет продолжить.
+What had come of it was changed meanwhile, so it can't go on.	То, что уже пришло, за это время изменили, поэтому продолжить нельзя.
+@ can't be read now, so it can't be sent.	@ сейчас нельзя прочитать, поэтому нельзя отправить.
+The code can't be read any more.	Код больше не читается.

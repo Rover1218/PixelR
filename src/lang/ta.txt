@@ -836,3 +836,23 @@ Get	பெறு
 From a phone, or from someone far away	தொலைபேசியிலிருந்து, அல்லது தொலைவில் உள்ளவரிடமிருந்து
 Only a part of @ came.	@ இன் ஒரு பகுதி மட்டுமே வந்தது.
 They press Get in their PixelR, then From someone far away, and type this.	அவர் PixelR-இல் பெறு, பிறகு தொலைவில் உள்ளவரிடமிருந்து அழுத்தி, இதைத் தட்டச்சு செய்ய வேண்டும்.
+@ was being sent	@ அனுப்பப்பட்டுக் கொண்டிருந்தது
+@ and # more were being sent	@ மற்றும் மேலும் # அனுப்பப்பட்டுக் கொண்டிருந்தன
+@ was on its way here	@ இங்கே வந்து கொண்டிருந்தது
+@ and # more were on their way here	@ மற்றும் மேலும் # இங்கே வந்து கொண்டிருந்தன
+# has arrived	# சென்றடைந்தது
+the code stays the same	குறியீடு அதேதான்
+# is here	# இங்கே வந்துவிட்டது
+no code is needed	குறியீடு தேவையில்லை
+Forget it	விட்டுவிடு
+Delete it	நீக்கு
+Their PixelR goes on by itself. If it was closed, they press Go on there.	அவர்களின் PixelR தானாகவே தொடரும். அது மூடப்பட்டிருந்தால், அங்கே ‘தொடர்’ அழுத்த வேண்டும்.
+comparing what is here already	ஏற்கனவே வந்தது ஒப்பிடப்படுகிறது
+Has everything	எல்லாம் கிடைத்துவிட்டது
+# to # PCs	#, # கணினிகளுக்கு
+# to # PC	#, # கணினிக்கு
+PC #	கணினி #
+A file there changes again and again. When what uses it is closed, it can go on.	அங்கே ஒரு கோப்பு மீண்டும் மீண்டும் மாறுகிறது. அதைப் பயன்படுத்தும் நிரல் மூடப்பட்டதும் இது தொடரலாம்.
+What had come of it was changed meanwhile, so it can't go on.	வந்திருந்தது இதற்கிடையில் மாற்றப்பட்டதால், இது தொடர முடியாது.
+@ can't be read now, so it can't be sent.	@ ஐ இப்போது படிக்க முடியவில்லை, எனவே அனுப்ப முடியாது.
+The code can't be read any more.	குறியீட்டை இனி படிக்க முடியாது.

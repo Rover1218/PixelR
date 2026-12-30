@@ -268,6 +268,16 @@ impl View {
             }
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Pick(h))));
         }
+        let asks = self.files.ask.is_some() || self.file_menu.is_some();
+        let from = self.size.1 - self.cut_off_h();
+        for (i, n) in self.cut_off_shown().iter().enumerate() {
+            use crate::files::draw::{CUT_OFF_GAP, CUT_OFF_H, draw_cut_off};
+            let r = RectF { y: from + i as f32 * (CUT_OFF_H + CUT_OFF_GAP), h: CUT_OFF_H, ..self.content() };
+            let [go, no] = draw_cut_off(n, p, r, if asks { &still } else { &self.ptr });
+            if !asks {
+                hits.extend([(go, Hit::GoOn(n.id)), (no, Hit::GiveUp(n.id))]);
+            }
+        }
         if let Some(s) = self.shared.as_ref().filter(|s| !s.hidden) {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
             let (came, hide, stop) = crate::files::draw::draw_shared(s, p, here, &self.ptr);
@@ -1128,6 +1138,28 @@ pub mod tests {
         }
     }
 
+    /// With an archive chosen there is one more button, and undo was gone for it.
+    #[test]
+    fn every_button_is_there_in_a_window_of_the_usual_size() {
+        use crate::files::draw::FileHit;
+        use crate::files::view::{Cmd, Panel, tests::listing};
+        for w in [900.0, 960.0, 1000.0, 1040.0, 1080.0, 1400.0] {
+            let mut v = made_up((w, 780.0));
+            v.role = Role::Files;
+            v.click(Hit::Page(Page::Files));
+            let _ = v.files.go(crate::files::view::Place::Folder(r"C:\Work".into()));
+            let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+            v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
+            v.files.pick(1, false, false);
+            let hits = picture(&format!("buttons-{w}"), &v, false);
+            let all = [Cmd::NewFolder, Cmd::NewFile, Cmd::Cut, Cmd::Copy, Cmd::Paste, Cmd::Rename, Cmd::Recycle, Cmd::Pack(crate::files::archive::Kind::Zip), Cmd::Send, Cmd::Get, Cmd::Unpack, Cmd::Undo, Cmd::Sizes, Cmd::Grid, Cmd::Preview, Cmd::TwoPanes];
+            for c in all {
+                assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(c))), "{w}: {c:?}");
+            }
+            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Panel(Panel::Style))), "{w}");
+        }
+    }
+
     #[test]
     fn picture_what_send_and_get_offer() {
         use crate::files::draw::FileHit;
@@ -1198,7 +1230,7 @@ pub mod tests {
         assert_eq!(v.click(Hit::File(FileHit::Cmd(Cmd::SendAway))), Want::File(crate::files::view::Want::ChooseToSend(None, Reach::Far)));
         let mut hits = Vec::new();
         for (name, step, light) in [("away-waits", Step::Waits, false), ("away-goes", Step::Goes { straight: true }, false), ("away-relay", Step::Goes { straight: false }, true), ("away-gone", Step::Gone, false), ("away-there", Step::Arrived, true), ("away-trouble", Step::Trouble("This PC isn't online.".into()), false)] {
-            v.sending = Some(Sending { code: "7K2M-9QXD-4TRB-HW3E".into(), files: 3, progress: progress.clone(), step, pace: pace.clone(), hidden: false, again: name == "away-relay", since: now - Duration::from_secs(5) });
+            v.sending = Some(Sending { step, pace: pace.clone(), again: name == "away-relay", since: now - Duration::from_secs(5), ..Sending::begins("7K2M-9QXD-4TRB-HW3E".into(), 3, progress.clone()) });
             hits = picture(name, &v, light);
         }
         let find = |hits: &Hits, hit: Hit| hits.iter().any(|h| h.1 == hit);
@@ -1238,9 +1270,93 @@ pub mod tests {
         assert_eq!(dir, std::path::Path::new(r"D:\From friends"));
         assert!(code == Code::read("7K2M-9QXD-4TRB-HW3E").unwrap());
         v.size = (640.0, 440.0);
-        v.sending = Some(Sending { code: code.text(), files: 1, progress, step: Step::Goes { straight: false }, pace, hidden: false, again: false, since: now });
+        v.sending = Some(Sending { step: Step::Goes { straight: false }, pace, ..Sending::begins(code.text(), 1, progress) });
         let hits = picture("away-narrow", &v, false);
         assert!(hits.iter().filter(|h| matches!(h.1, Hit::CopyCode | Hit::HideSending | Hit::StopSending)).all(|h| h.0.x >= 0.0 && h.0.bottom() <= 440.0));
+    }
+
+    /// Several get it at once: a line and a bar for each.
+    #[test]
+    fn picture_sending_to_several() {
+        use crate::files::archive::Progress;
+        use crate::files::away::Seen;
+        use crate::files::draw::{Sending, Step};
+        use std::time::{Duration, Instant};
+        const GB: u64 = 1 << 30;
+        let mut v = made_up((1000.0, 700.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        let progress = std::sync::Arc::new(Progress { done: (3 * GB).into(), total: (5 * GB).into(), ..Progress::default() });
+        let mut s = Sending { step: Step::Goes { straight: true }, ..Sending::begins("7K2M-9QXD-4TRB-HW3E".into(), 3, progress) };
+        let seen = |number: usize, tenths: u64, is_there: bool| Seen { number, done: 5 * GB * tenths / 1000, is_there, has_all: tenths == 1000 };
+        let now = Instant::now();
+        let looks = |s: &mut Sending, all: [Seen; 4], n: usize| {
+            for (i, back) in [(0u64, 11 << 20), (2, 0u64)] {
+                let some = all[..n].iter().map(|g| Seen { done: g.done - if g.is_there { back / g.number as u64 } else { 0 }, ..g.clone() }).collect();
+                s.see(now + Duration::from_secs(i), some);
+            }
+        };
+        looks(&mut s, [seen(1, 720, true), seen(2, 360, true), seen(3, 1000, false), seen(4, 110, false)], 4);
+        v.sending = Some(s.clone());
+        let hits = picture("away-four", &v, false);
+        assert!([Hit::CopyCode, Hit::HideSending, Hit::StopSending].iter().all(|h| hits.iter().any(|x| x.1 == *h)));
+        s.each.clear();
+        looks(&mut s, [seen(1, 720, true), seen(2, 360, true), seen(3, 1000, false), seen(4, 110, false)], 3);
+        v.sending = Some(s.clone());
+        picture("away-three", &v, true);
+        // One has it all, and another one has just begun.
+        s.each.clear();
+        looks(&mut s, [seen(1, 1000, false), seen(2, 10, true), seen(3, 0, false), seen(4, 0, false)], 2);
+        v.sending = Some(s.clone());
+        picture("away-two", &v, false);
+        v.size = (640.0, 440.0);
+        (s.each, s.goes_on) = (Vec::new(), true);
+        looks(&mut s, [seen(1, 720, true), seen(2, 360, true), seen(3, 1000, false), seen(4, 110, false)], 4);
+        v.sending = Some(s);
+        let hits = picture("away-four-narrow", &v, false);
+        assert!(hits.iter().filter(|h| matches!(h.1, Hit::CopyCode | Hit::HideSending | Hit::StopSending)).all(|h| h.0.x >= 0.0 && h.0.bottom() <= 440.0));
+    }
+
+    #[test]
+    fn with_several_the_lines_go_to_those_who_are_at_it() {
+        use crate::files::away::Seen;
+        use crate::files::draw::{Sending, Step};
+        let seen = |number: usize, is_there: bool, has_all: bool| Seen { number, done: 1, is_there, has_all };
+        let mut s = Sending { step: Step::Goes { straight: true }, ..Sending::begins(String::new(), 1, std::sync::Arc::default()) };
+        let lines = |s: &Sending, room: usize| s.lines_of_each(room).iter().map(|e| e.seen.number).collect::<Vec<_>>();
+        s.see(std::time::Instant::now(), vec![seen(1, true, false)]);
+        assert!(lines(&s, 4).is_empty(), "one alone is shown as ever");
+        s.see(std::time::Instant::now(), vec![seen(1, false, true), seen(2, true, false), seen(3, false, false), seen(4, true, false), seen(5, false, true), seen(6, true, false)]);
+        assert_eq!((lines(&s, 4), lines(&s, 2), lines(&s, 5)), (vec![2, 3, 4, 6], vec![4, 6], vec![2, 3, 4, 5, 6]));
+    }
+
+    #[test]
+    fn picture_what_was_cut_off() {
+        use crate::files::unfinished::Note;
+        use crate::files::view::tests::listing;
+        use crate::taskmgr::view::Want;
+        let mut v = made_up((1000.0, 700.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
+        let before = v.panes().0.h;
+        v.cut_off = vec![Note::made_up(true, "Game", 0, 60)];
+        let hits = picture("cut-off", &v, false);
+        assert!(v.panes().0.h < before && hits.iter().any(|h| h.1 == Hit::GoOn(8)) && hits.iter().any(|h| h.1 == Hit::GiveUp(8)));
+        v.cut_off = vec![Note::made_up(false, "Game", 0, 60), Note::made_up(true, "Photos of the trip", 2, 7), Note::made_up(false, "Letters", 1, 99)];
+        picture("cut-off-three", &v, true);
+        v.other = None;
+        v.size = (640.0, 440.0);
+        let hits = picture("cut-off-narrow", &v, false);
+        let own: Vec<_> = hits.iter().filter(|h| matches!(h.1, Hit::GoOn(_) | Hit::GiveUp(_))).collect();
+        assert!(own.len() == 2 && own.iter().all(|h| h.0.x > 200.0 && h.0.bottom() <= 440.0), "in a low window only one");
+        assert_eq!(v.click(Hit::GoOn(7)), Want::GoOn(7));
+        // Under a question nothing else can be pressed.
+        v.files.ask_who(&crate::files::server::Spot::read("ftp://pc/").unwrap().0, false);
+        assert!(!picture("cut-off-asked", &v, false).iter().any(|h| matches!(h.1, Hit::GoOn(_) | Hit::GiveUp(_))));
+        v.files.ask = None;
+        assert_eq!((v.click(Hit::GiveUp(7)), v.cut_off.len()), (Want::GiveUp(7), 2));
     }
 
     #[test]

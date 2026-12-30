@@ -836,3 +836,23 @@ Get	ಪಡೆಯಿರಿ
 From a phone, or from someone far away	ಫೋನ್‌ನಿಂದ, ಅಥವಾ ದೂರದಲ್ಲಿರುವವರಿಂದ
 Only a part of @ came.	@ ನ ಒಂದು ಭಾಗ ಮಾತ್ರ ಬಂದಿದೆ.
 They press Get in their PixelR, then From someone far away, and type this.	ಅವರು PixelR ನಲ್ಲಿ ಪಡೆಯಿರಿ, ನಂತರ ದೂರದಲ್ಲಿರುವವರಿಂದ ಒತ್ತಿ, ಇದನ್ನು ಟೈಪ್ ಮಾಡಬೇಕು.
+@ was being sent	@ ಕಳುಹಿಸಲಾಗುತ್ತಿತ್ತು
+@ and # more were being sent	@ ಮತ್ತು ಇನ್ನೂ # ಕಳುಹಿಸಲಾಗುತ್ತಿತ್ತು
+@ was on its way here	@ ಇಲ್ಲಿಗೆ ಬರುತ್ತಿತ್ತು
+@ and # more were on their way here	@ ಮತ್ತು ಇನ್ನೂ # ಇಲ್ಲಿಗೆ ಬರುತ್ತಿದ್ದವು
+# has arrived	# ತಲುಪಿದೆ
+the code stays the same	ಕೋಡ್ ಅದೇ ಆಗಿರುತ್ತದೆ
+# is here	# ಇಲ್ಲಿಗೆ ಬಂದಿದೆ
+no code is needed	ಕೋಡ್ ಬೇಕಾಗಿಲ್ಲ
+Forget it	ಬಿಟ್ಟುಬಿಡಿ
+Delete it	ಅಳಿಸಿ
+Their PixelR goes on by itself. If it was closed, they press Go on there.	ಅವರ PixelR ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ. ಅದು ಮುಚ್ಚಿದ್ದರೆ, ಅವರು ಅಲ್ಲಿ ‘ಮುಂದುವರಿಸಿ’ ಒತ್ತಬೇಕು.
+comparing what is here already	ಈಗಾಗಲೇ ಬಂದಿರುವುದನ್ನು ಹೋಲಿಸಲಾಗುತ್ತಿದೆ
+Has everything	ಎಲ್ಲವೂ ತಲುಪಿದೆ
+# to # PCs	#, # ಪಿಸಿಗಳಿಗೆ
+# to # PC	#, # ಪಿಸಿಗೆ
+PC #	ಪಿಸಿ #
+A file there changes again and again. When what uses it is closed, it can go on.	ಅಲ್ಲಿ ಒಂದು ಫೈಲ್ ಮತ್ತೆ ಮತ್ತೆ ಬದಲಾಗುತ್ತಿದೆ. ಅದನ್ನು ಬಳಸುವ ಪ್ರೋಗ್ರಾಂ ಮುಚ್ಚಿದ ನಂತರ ಇದು ಮುಂದುವರಿಯಬಹುದು.
+What had come of it was changed meanwhile, so it can't go on.	ಬಂದಿದ್ದುದು ಈ ನಡುವೆ ಬದಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಇದು ಮುಂದುವರಿಯಲು ಸಾಧ್ಯವಿಲ್ಲ.
+@ can't be read now, so it can't be sent.	@ ಅನ್ನು ಈಗ ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.
+The code can't be read any more.	ಕೋಡ್ ಅನ್ನು ಇನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ.

@@ -10,6 +10,9 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use windows::Win32::Foundation::{HLOCAL, LocalFree};
+use windows::Win32::Security::Cryptography::{CRYPT_INTEGER_BLOB, CRYPTPROTECT_UI_FORBIDDEN, CryptProtectData, CryptUnprotectData};
+use windows::core::PCWSTR;
 
 /// Where everything is kept: `data`, next to the program. A user can't keep
 /// anything beside the one in Program Files; an administrator keeps it there.
@@ -47,6 +50,10 @@ pub fn load<T: DeserializeOwned + Default>(file: &Path) -> io::Result<T> {
 }
 
 pub fn save<T: Serialize>(file: &Path, v: &T) -> io::Result<()> {
+    save_bytes(file, &serde_json::to_vec(v)?)
+}
+
+pub fn save_bytes(file: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -54,10 +61,41 @@ pub fn save<T: Serialize>(file: &Path, v: &T) -> io::Result<()> {
     // On the disk itself before it takes the old one's place: with the power
     // gone in between, one of the two is whole.
     let mut f = std::fs::File::create(&new)?;
-    io::Write::write_all(&mut f, &serde_json::to_vec(v)?)?;
+    io::Write::write_all(&mut f, bytes)?;
     f.sync_all()?;
     drop(f);
     std::fs::rename(&new, file)
+}
+
+/// Has Windows turn some bytes into others.
+fn turned(bytes: &[u8], how: impl FnOnce(&CRYPT_INTEGER_BLOB, &mut CRYPT_INTEGER_BLOB) -> windows::core::Result<()>) -> Option<Vec<u8>> {
+    let from = CRYPT_INTEGER_BLOB { cbData: u32::try_from(bytes.len()).ok()?, pbData: bytes.as_ptr().cast_mut() };
+    let mut to = CRYPT_INTEGER_BLOB::default();
+    how(&from, &mut to).ok()?;
+    if to.pbData.is_null() {
+        return None;
+    }
+    // SAFETY: Windows made room for so many bytes; they are copied before it
+    // gets that back.
+    unsafe {
+        let out = std::slice::from_raw_parts(to.pbData, to.cbData as usize).to_vec();
+        LocalFree(Some(HLOCAL(to.pbData.cast())));
+        Some(out)
+    }
+}
+
+/// A secret as it may lie on the drive: only this user of this PC can read it
+/// again.
+pub fn sealed(secret: &str) -> Option<String> {
+    let out = turned(secret.as_bytes(), |from, to| unsafe { CryptProtectData(from, PCWSTR::null(), None, None, None, CRYPTPROTECT_UI_FORBIDDEN, to) })?;
+    Some(out.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// None: somebody else's, from another PC, or damaged.
+pub fn unsealed(text: &str) -> Option<String> {
+    let bytes = (0..text.len()).step_by(2).map(|i| u8::from_str_radix(text.get(i..i + 2)?, 16).ok()).collect::<Option<Vec<u8>>>()?;
+    let out = turned(&bytes, |from, to| unsafe { CryptUnprotectData(from, None, None, None, None, CRYPTPROTECT_UI_FORBIDDEN, to) })?;
+    String::from_utf8(out).ok()
 }
 
 /// Makes a link of the kind that needs no administrator, from `link` to the
@@ -105,6 +143,18 @@ mod tests {
         std::fs::write(&file, "[\"cut o").unwrap();
         assert_eq!(load::<Vec<String>>(&file).unwrap(), Vec::<String>::new());
         assert_eq!(std::fs::read_to_string(file.with_extension("bad")).unwrap(), "[\"cut o");
+    }
+
+    #[test]
+    fn a_secret_is_read_again_and_stands_nowhere() {
+        let kept = sealed("7K2M-9QXD-4TRB-HW3E").unwrap();
+        assert!(!kept.contains("7K2M") && kept != sealed("7K2M-9QXD-4TRB-HW3E").unwrap_or_default(), "never the same twice");
+        assert_eq!(unsealed(&kept).as_deref(), Some("7K2M-9QXD-4TRB-HW3E"));
+        let mut damaged = kept.clone();
+        damaged.replace_range(kept.len() - 2.., if kept.ends_with("00") { "01" } else { "00" });
+        for wrong in ["", "7", "zz", "ছবি", "0011", &damaged] {
+            assert_eq!(unsealed(wrong), None, "{wrong}");
+        }
     }
 
     #[test]

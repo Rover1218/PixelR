@@ -63,6 +63,7 @@ use crate::files::pick::{Answer, Mode, Pick, Request};
 use crate::files::pick_draw::PickHit;
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
+use crate::files::unfinished::{Book, Note};
 use crate::files::{eat, map, same, share, styles, tags};
 use crate::files::view::{self as explorer, Cmd, Files, Place, Reach};
 use crate::files::watch::Watch;
@@ -230,6 +231,8 @@ enum News {
     /// What is sent to somebody far away, and what comes from there.
     Away(u64, away::News),
     Coming(away::News),
+    /// What was cut off and can go on; and why something of it couldn't be deleted.
+    CutOff(Vec<Note>, Option<String>),
     /// The folder for what comes.
     Into(PathBuf),
     Came(std::result::Result<Vec<PathBuf>, archive::Fail>),
@@ -401,6 +404,8 @@ struct Win {
     share: Option<share::Share>,
     /// What somebody far away can take, as long as this is here.
     away: Option<away::Offer>,
+    /// What is on its way is written down here, so that it can go on.
+    book: Book,
     /// Which of them it is: one that was stopped may say something still.
     offers: u64,
     /// How fast the files of somebody far away come, and which way.
@@ -570,6 +575,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
             if !start_ready && !installs && picks.is_none() {
                 win.look_for_update();
                 win.keep_in_sync();
+                win.read_cut_off();
             }
             match start.begin {
                 // The tab that is open anyway is still at Home: it goes there.
@@ -888,6 +894,7 @@ impl Win {
             plays: 0,
             share: None,
             away: None,
+            book: own_book(),
             offers: 0,
             coming: None,
             wire: None,
@@ -939,6 +946,7 @@ impl Win {
                 if let Some(job) = &self.view.job {
                     job.progress.stop.store(true, Ordering::Relaxed);
                 }
+                self.end_sending(true);
                 self.close();
             }
             WM_CLOSE => {
@@ -953,7 +961,7 @@ impl Win {
                 if let Some(share) = self.share.take() {
                     share.end();
                 }
-                self.end_sending();
+                self.end_sending(false);
                 self.stop_playing();
                 // Waits until the file it is at is whole, or gone again.
                 self.syncs = None;
@@ -972,7 +980,7 @@ impl Win {
                 if let Some(share) = self.share.take() {
                     share.end();
                 }
-                self.end_sending();
+                self.end_sending(false);
                 self.syncs = None;
                 // Windows ends us in a few seconds: time to clean up, not more.
                 let until = Instant::now() + Duration::from_secs(4);
@@ -1610,7 +1618,10 @@ impl Win {
             Want::StopSending => {
                 self.away = None;
                 self.rest_timer();
+                self.read_cut_off();
             }
+            Want::GoOn(id) => self.go_on(id),
+            Want::GiveUp(id) => self.give_up(id),
             Want::Ready(on) => {
                 match ready::want(on) {
                     Ok(()) => {
@@ -2029,10 +2040,10 @@ impl Win {
                 let sends = !files.is_empty();
                 self.share_near(files, sends);
             }
-            Want::SendAway(files) => self.send_away(files),
+            Want::SendAway(files) => self.send_away(files, None),
             // One that goes on is shown again.
             Want::ChooseToSend(_, Reach::Near) if self.shares() => self.share_near(Vec::new(), true),
-            Want::ChooseToSend(_, Reach::Far) if self.sends() => self.send_away(Vec::new()),
+            Want::ChooseToSend(_, Reach::Far) if self.sends() => self.send_away(Vec::new(), None),
             Want::ChooseToSend(begin, reach) => {
                 let hwnd = self.hwnd.0 as isize;
                 let title = lang::tr(if reach == Reach::Near { "Send to a phone or PC nearby" } else { "Send to someone far away" }).into_owned();
@@ -2081,12 +2092,7 @@ impl Win {
                     s.act(&id, act);
                 }
             }
-            Want::GetAway(code, dir) => {
-                let Some(progress) = self.job("Looking for the other PC".into()) else { return };
-                self.coming = Some(Coming::default());
-                let told = self.post.clone();
-                shell::aside("get", move || post.send(News::Came(away::fetch(&code, &dir, &progress, move |n| told.send(News::Coming(n))))));
-            }
+            Want::GetAway(code, dir) => self.get_away(move |book, progress, tell| away::fetch(book, &code, &dir, progress, tell)),
             Want::SignIn(spot, word) => {
                 if let Err(e) = server::keep_password(&spot.server, Some(&word)) {
                     self.view.file_trouble = Some(format!("Windows didn't keep the password: {}", e.message()));
@@ -2660,7 +2666,8 @@ impl Win {
     }
 
     /// Files for somebody far away. One lot at a time: that one is shown again.
-    fn send_away(&mut self, files: Vec<PathBuf>) {
+    /// `was`: it was cut off, and goes on with the same code.
+    fn send_away(&mut self, files: Vec<PathBuf>, was: Option<Note>) {
         if self.sends()
             && let Some(s) = &mut self.view.sending
         {
@@ -2672,14 +2679,57 @@ impl Win {
         let post = self.post.clone();
         self.offers += 1;
         let (which, count) = (self.offers, files.len());
-        match away::offer(files, move |n| post.send(News::Away(which, n))) {
+        let tell = move |n| post.send(News::Away(which, n));
+        let offer = match &was {
+            Some(note) => away::offer_again(&self.book, note, tell),
+            None => away::offer(&self.book, files, tell),
+        };
+        match offer {
             Ok(offer) => {
-                self.view.sending = Some(Sending { code: offer.code.text(), files: count, progress: offer.progress.clone(), step: Step::Begins, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
+                self.view.cut_off.retain(|n| !n.sends);
+                self.view.sending = Some(Sending { goes_on: was.is_some(), ..Sending::begins(offer.code.text(), count, offer.progress.clone()) });
                 self.away = Some(offer);
                 self.start_timer();
             }
             Err(e) => self.view.file_trouble = Some(format!("Nothing can be sent now: {e}")),
         }
+    }
+
+    /// Files from somebody far away: `how` gets them, on a thread.
+    fn get_away(&mut self, how: impl FnOnce(&Book, &Arc<Progress>, Hears) -> std::result::Result<Vec<PathBuf>, archive::Fail> + Send + 'static) {
+        let Some(progress) = self.job("Looking for the other PC".into()) else { return };
+        self.coming = Some(Coming::default());
+        self.view.cut_off.retain(|n| n.sends);
+        let (book, post, told) = (self.book.clone(), self.post.clone(), self.post.clone());
+        shell::aside("get", move || post.send(News::Came(how(&book, &progress, Box::new(move |n| told.send(News::Coming(n)))))));
+    }
+
+    /// Looks what was cut off, by a crash or whatever else, and can go on.
+    fn read_cut_off(&self) {
+        if self.view.role == Role::Files && self.asker.is_none() && (self.book.has_some() || !self.view.cut_off.is_empty()) {
+            let (book, post) = (self.book.clone(), self.post.clone());
+            shell::aside("cut off", move || post.send(News::CutOff(book.all(), None)));
+        }
+    }
+
+    /// What was cut off goes on, with the code it had.
+    fn go_on(&mut self, id: u64) {
+        let Some(note) = self.view.cut_off.iter().find(|n| n.id == id).cloned() else { return };
+        if note.sends {
+            self.send_away(note.files.clone(), Some(note));
+        } else {
+            self.get_away(move |book, progress, tell| away::fetch_again(book, &note, progress, tell));
+        }
+    }
+
+    /// Nobody wants it any more: what has come of it is deleted.
+    fn give_up(&self, id: u64) {
+        let (book, post) = (self.book.clone(), self.post.clone());
+        shell::aside("give up", move || {
+            let note = book.all().into_iter().find(|n| n.id == id);
+            let trouble = note.and_then(|n| book.throw_away(&n).err().map(|e| format!("{}: {e}", lang::named(&n.half.display().to_string()))));
+            post.send(News::CutOff(book.all(), trouble));
+        });
     }
 
     fn away_said(&mut self, what: away::News) {
@@ -2690,6 +2740,8 @@ impl Win {
                 Step::Waits
             }
             away::News::Here { straight } => Step::Goes { straight },
+            // That is for the one who gets something.
+            away::News::Looks(_) => return,
             away::News::Gone => Step::Gone,
             away::News::Taken => {
                 // Whoever has gone on to something else wants to know.
@@ -2705,6 +2757,7 @@ impl Win {
             }
             away::News::Ended => {
                 self.away = None;
+                self.read_cut_off();
                 return;
             }
         };
@@ -2823,25 +2876,26 @@ impl Win {
         was
     }
 
-    /// The window goes: the other PC is to hear that it wasn't the line.
-    fn end_sending(&mut self) {
+    /// The window goes. `for_good`: so somebody wants it, and the other PC hears
+    /// that. Else it only waits there, and here it can go on the next time.
+    fn end_sending(&mut self, for_good: bool) {
         const SAYS_SO: Duration = Duration::from_millis(500);
         self.view.sending = None;
-        if self.away.take().is_some() {
-            if !cfg!(test) {
-                unsafe {
-                    let _ = ShowWindow(self.hwnd, SW_HIDE);
-                }
+        let Some(offer) = self.away.take() else { return };
+        if for_good { drop(offer) } else { offer.leave() }
+        if !cfg!(test) {
+            unsafe {
+                let _ = ShowWindow(self.hwnd, SW_HIDE);
             }
-            std::thread::sleep(SAYS_SO);
         }
+        std::thread::sleep(SAYS_SO);
     }
 
     /// How fast it goes now, a few times a second.
     fn see_the_pace(&mut self) {
         let now = Instant::now();
         if let Some(s) = &mut self.view.sending {
-            s.pace.see(now, s.progress.done.load(Ordering::Relaxed));
+            s.see(now, self.away.as_ref().map(away::Offer::seen).unwrap_or_default());
         }
         if let (Some(c), Some(job)) = (&mut self.coming, &mut self.view.job) {
             c.pace.see(now, job.progress.done.load(Ordering::Relaxed));
@@ -3163,20 +3217,31 @@ impl Win {
                 }
                 News::ToSend(files, _) if files.is_empty() => {}
                 News::ToSend(files, Reach::Near) => self.share_near(files, true),
-                News::ToSend(files, Reach::Far) => self.send_away(files),
+                News::ToSend(files, Reach::Far) => self.send_away(files, None),
                 News::Coming(what) => {
                     if let Some(c) = &mut self.coming {
                         match what {
                             away::News::Ready(files, _) => c.files = files,
                             away::News::Here { straight } => (c.straight, c.gone) = (Some(straight), false),
                             away::News::Gone => c.gone = true,
+                            // How fast that went says nothing about the line.
+                            away::News::Looks(on) => (c.looks, c.gone, c.pace) = (on, false, away::Pace::default()),
                             _ => {}
                         }
+                    }
+                }
+                News::CutOff(all, trouble) => {
+                    // What goes on now isn't cut off.
+                    let (sends, gets) = (self.away.is_some(), self.coming.is_some());
+                    self.view.cut_off = all.into_iter().filter(|n| if n.sends { !sends } else { !gets }).collect();
+                    if trouble.is_some() {
+                        self.view.file_trouble = trouble;
                     }
                 }
                 News::Came(done) => {
                     self.coming = None;
                     self.hide_job();
+                    self.read_cut_off();
                     match done {
                         Ok(all) => {
                             all.iter().for_each(|f| self.view.sizes_are_old(f));
@@ -3601,7 +3666,24 @@ struct Coming {
     files: usize,
     straight: Option<bool>,
     gone: bool,
+    /// What came the last time is compared with what they have.
+    looks: bool,
     pace: away::Pace,
+}
+
+/// Hears how what comes from far away is doing.
+type Hears = Box<dyn Fn(away::News) + Send + Sync>;
+
+#[cfg(not(test))]
+fn own_book() -> Book {
+    Book::own()
+}
+
+/// In tests each window has notes of its own.
+#[cfg(test)]
+fn own_book() -> Book {
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    Book::at(&std::env::temp_dir().join(format!("pixelr-test-book-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))))
 }
 
 impl Coming {
@@ -3611,6 +3693,7 @@ impl Coming {
         match (self.straight, self.pace.speed(), self.pace.left(total)) {
             (None, ..) if self.files == 0 => "Looking for the other PC".into(),
             _ if self.gone => format!("{what} · the line is gone, it is tried again"),
+            _ if self.looks => format!("{what} · comparing what is here already"),
             (Some(false), Some(speed), _) => format!("{what} · {} · through a relay", words::rate(speed)),
             (_, Some(speed), Some(left)) => format!("{what} · {} · {} left", words::rate(speed), words::duration(left.max(60))),
             _ => what,
@@ -4017,6 +4100,65 @@ mod tests {
         assert!(said[0].starts_with("Sending ") && said.iter().any(|s| s.starts_with("Done: Sent: ")), "{said:?}");
     }
 
+    /// After a crash: it is offered to go on, or it goes, and nothing stays.
+    #[test]
+    fn what_was_cut_off_can_go_on_or_be_given_up() {
+        let dir = TestDir::new("window cut off");
+        let _queue = crate::ui_thread().unwrap();
+        let w = explorer_in(&dir.0, 0);
+        let win = || state(w.0).unwrap();
+        assert!(win().view.cut_off.is_empty());
+        let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
+        let half = dir.0.join("PixelR.part");
+        std::fs::create_dir_all(half.join("Game")).unwrap();
+        std::fs::write(half.join("Game/a.bin"), "half").unwrap();
+        let sent = Note::to_send(&code, &[dir.0.join("Film.mp4")]).unwrap();
+        let got = Note::to_get(&code, &dir.0, &half, &["Game".into()], 100).unwrap();
+        win().book.add(sent.clone(), None).unwrap();
+        win().book.add(got.clone(), Some(b"list")).unwrap();
+        win().read_cut_off();
+        w.until("both are offered", |w| w.view.cut_off.len() == 2);
+        // While something comes the line about it isn't there; the other one is.
+        win().coming = Some(Coming::default());
+        win().read_cut_off();
+        w.until("one of them goes on", |w| w.view.cut_off.iter().map(|n| n.sends).eq([true]));
+        win().coming = None;
+        win().read_cut_off();
+        w.until("both again", |w| w.view.cut_off.len() == 2);
+        // Looked for as if the code had just been typed.
+        win().view.job = Some(Job { title: String::new(), progress: Arc::default(), copies: false, since: Instant::now() });
+        win().go_on(got.id);
+        assert!(win().coming.is_none() && win().view.file_trouble.take().is_some_and(|t| t.starts_with("One thing after the other")));
+        win().view.job = None;
+        for id in [got.id, sent.id] {
+            let want = win().view.click(Hit::GiveUp(id));
+            assert_eq!((&want, win().view.cut_off.iter().any(|n| n.id == id)), (&Want::GiveUp(id), false), "it is gone at once");
+            win().carry_out(want);
+        }
+        w.until("nothing is left of it", |w| !w.book.has_some() && !half.exists());
+        assert!(dir.0.exists() && win().view.file_trouble.is_none());
+    }
+
+    /// When PixelR has to go, for an update or as Windows ends, it can go on. When
+    /// the user stops it, that is meant for good.
+    #[test]
+    fn only_stop_ends_a_sending_for_good() {
+        let dir = TestDir::new("window leaves");
+        let _queue = crate::ui_thread().unwrap();
+        for (msg, stays) in [(WM_CLOSE, true), (WM_ENDSESSION, true), (WM_ENOUGH, false)] {
+            let w = explorer_in(&dir.0, 0);
+            let win = || state(w.0).unwrap();
+            let (book, code) = (win().book.clone(), away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap());
+            let note = Note::to_send(&code, &[dir.0.join("Film.mp4")]).unwrap();
+            book.add(note.clone(), None).unwrap();
+            win().view.sending = Some(Sending { step: Step::Waits, ..Sending::begins(code.text(), 1, Arc::default()) });
+            win().away = Some(away::Offer::as_if_noted(code, &book, note));
+            unsafe { SendMessageW(w.0, msg, Some(WPARAM(1)), None) };
+            assert_eq!(book.all().len(), usize::from(stays), "{msg:#x}");
+            book.throw_away(&book.all().pop().unwrap_or_default()).unwrap();
+        }
+    }
+
     #[test]
     fn a_phone_that_never_comes_back_is_told_of_and_leaves_nothing_half() {
         use std::io::Write;
@@ -4095,7 +4237,7 @@ mod tests {
         // Without a line to anywhere: only what the window makes of the news.
         let offer = |step: Step| {
             let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
-            win().view.sending = Some(Sending { code: code.text(), files: 2, progress: Arc::default(), step, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
+            win().view.sending = Some(Sending { step, ..Sending::begins(code.text(), 2, Arc::default()) });
             win().away = Some(away::Offer::as_if(code));
         };
         offer(Step::Waits);
@@ -4125,7 +4267,7 @@ mod tests {
         let w = explorer_in(&dir.0, 1);
         let win = || state(w.0).unwrap();
         let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
-        win().view.sending = Some(Sending { code: code.text(), files: 2, progress: Arc::default(), step: Step::Waits, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
+        win().view.sending = Some(Sending { step: Step::Waits, ..Sending::begins(code.text(), 2, Arc::default()) });
         win().away = Some(away::Offer::as_if(code));
         w.is_closed();
         win().away_said(away::News::Trouble("a.txt was changed meanwhile".into()));

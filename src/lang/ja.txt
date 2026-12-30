@@ -836,3 +836,23 @@ Get	受け取る
 From a phone, or from someone far away	スマートフォンから、または離れた相手から
 Only a part of @ came.	@ は一部しか届きませんでした。
 They press Get in their PixelR, then From someone far away, and type this.	相手は PixelR で「受け取る」→「離れた相手から」を押し、これを入力します。
+@ was being sent	@ を送信中でした
+@ and # more were being sent	@ とほか # 件を送信中でした
+@ was on its way here	@ を受信中でした
+@ and # more were on their way here	@ とほか # 件を受信中でした
+# has arrived	# が届いています
+the code stays the same	コードは同じままです
+# is here	# はここにあります
+no code is needed	コードは不要です
+Forget it	やめる
+Delete it	削除する
+Their PixelR goes on by itself. If it was closed, they press Go on there.	相手の PixelR は自動的に再開します。閉じていた場合は、相手側で「再開」を押します。
+comparing what is here already	届いている分を照合しています
+Has everything	すべて受信済み
+# to # PCs	#、# 台の PC へ
+# to # PC	#、# 台の PC へ
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	相手側のファイルが何度も変更されています。それを使っているプログラムを閉じれば再開できます。
+What had come of it was changed meanwhile, so it can't go on.	届いていた分がその間に変更されたため、再開できません。
+@ can't be read now, so it can't be sent.	@ は今読み取れないため、送信できません。
+The code can't be read any more.	コードを読み取れなくなりました。

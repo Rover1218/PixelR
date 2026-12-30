@@ -11,7 +11,7 @@ use std::sync::atomic::Ordering;
 
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 
-use super::away::Pace;
+use super::away::{Pace, Seen};
 use super::archive::{self, KINDS, Kind, LEVELS, Level, Plan, Progress};
 use super::compare::Mark;
 use super::eat;
@@ -24,6 +24,7 @@ use super::query;
 use super::share::Way;
 use super::styles::Group;
 use super::sync_draw;
+use super::unfinished::Note;
 use super::syncing::{Act, Shown};
 use super::tags::Tag;
 use super::peek::Peek;
@@ -572,6 +573,8 @@ fn dots(p: &mut Painter, a: &Around, x: f32, y: f32, on: Option<Tag>, hit: impl 
 
 /// A button without words, and the room beside it.
 const COMMAND_W: f32 = 34.0;
+/// How the folder is shown, two panes, and undo.
+const AT_THE_RIGHT: f32 = 6.0;
 
 fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let chosen = f.chosen();
@@ -605,7 +608,8 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
     let needs = |p: &Painter, all: &[(char, &str, Cmd, bool)], words: bool| all.iter().map(|a| wide(p, a.1, words) + 2.0).sum::<f32>();
     // What is on can be turned off again: the second pane, and the preview.
     let room = c.w - COMMAND_W * if f.preview { 2.0 } else { 1.0 } - 4.0;
-    let words = needs(p, &all, true) <= room;
+    // The words go before any button does, also of those at the right.
+    let words = needs(p, &all, true) <= c.w - COMMAND_W * AT_THE_RIGHT - 4.0;
     for spare in [Cmd::NewFile, Cmd::Rename, Cmd::Cut, Cmd::Pack(Kind::Zip), Cmd::Paste, Cmd::Copy, Cmd::Recycle, Cmd::Unpack, Cmd::NewFolder] {
         if needs(p, &all, words) > room {
             all.retain(|a| a.2 != spare);
@@ -1225,9 +1229,76 @@ pub struct Sending {
     /// Something else was to be sent meanwhile.
     pub again: bool,
     pub since: std::time::Instant,
+    /// Everybody who has come for it.
+    pub each: Vec<Each>,
+    /// It was cut off, and goes on with the same code.
+    pub goes_on: bool,
+}
+
+/// One of those who get it.
+#[derive(Clone)]
+pub struct Each {
+    pub seen: Seen,
+    pub pace: Pace,
+}
+
+impl Each {
+    fn is_at_it(&self) -> bool {
+        self.seen.is_there && !self.seen.has_all
+    }
+
+    fn says(&self, total: u64) -> String {
+        let far = format!("{} of {}", words::size(self.seen.done.min(total)), words::size(total));
+        match self.pace.left(total) {
+            _ if self.seen.has_all => "Has everything".into(),
+            _ if !self.seen.is_there => format!("{far} · the line is gone, it is tried again"),
+            Some(left) => format!("{far} · {} left", words::duration(left.max(60))),
+            None => far,
+        }
+    }
 }
 
 impl Sending {
+    pub fn begins(code: String, files: usize, progress: Arc<Progress>) -> Sending {
+        Sending { code, files, progress, step: Step::Begins, pace: Pace::default(), hidden: false, again: false, since: std::time::Instant::now(), each: Vec::new(), goes_on: false }
+    }
+
+    /// How far everybody is now: from that comes how fast it goes.
+    pub fn see(&mut self, now: std::time::Instant, all: Vec<Seen>) {
+        let before = std::mem::take(&mut self.each);
+        let pace_of = |s: &Seen| before.iter().find(|e| e.seen.number == s.number).map(|e| e.pace.clone()).unwrap_or_default();
+        let next = |seen: Seen| {
+            let mut pace = pace_of(&seen);
+            pace.see(now, seen.done);
+            Each { seen, pace }
+        };
+        self.each = all.into_iter().map(next).collect();
+        match &self.each[..] {
+            [one] => self.pace = one.pace.clone(),
+            _ => self.pace.see(now, self.progress.done.load(Ordering::Relaxed)),
+        }
+    }
+
+    /// Bytes in a second, to all of them together.
+    fn speed(&self) -> Option<u64> {
+        if self.each.len() < 2 {
+            return self.pace.speed();
+        }
+        let all: u64 = self.each.iter().filter(|e| e.is_at_it()).filter_map(|e| e.pace.speed()).sum();
+        (all > 0).then_some(all)
+    }
+
+    /// Those who have a line of their own: nobody, as long as only one has come.
+    /// Those who are at it go before those who may come back, and before those
+    /// who have it all.
+    pub fn lines_of_each(&self, room: usize) -> Vec<&Each> {
+        let mut all: Vec<&Each> = self.each.iter().filter(|_| self.each.len() > 1).collect();
+        all.sort_by_key(|e| (e.seen.has_all, !e.seen.is_there, std::cmp::Reverse(e.seen.number)));
+        all.truncate(room);
+        all.sort_by_key(|e| e.seen.number);
+        all
+    }
+
     /// What it is, and how far, for where there is no window.
     pub fn in_short(&self) -> (String, String) {
         (format!("Sending {}", words::count(self.files, "file", "files")), self.lines().0)
@@ -1235,7 +1306,7 @@ impl Sending {
 
     pub fn job(&self) -> Job {
         let what = words::count(self.files, "file", "files");
-        let title = match (&self.step, self.pace.speed()) {
+        let title = match (&self.step, self.speed()) {
             (Step::Goes { .. }, Some(speed)) => format!("Sending {what} · {}", words::rate(speed)),
             (Step::Arrived, _) => "They have everything.".into(),
             _ => format!("Sending {what}"),
@@ -1250,7 +1321,7 @@ impl Sending {
         let first = match &self.step {
             Step::Begins => "Getting ready…".into(),
             Step::Waits => "Waiting for them".into(),
-            Step::Goes { .. } => match (self.pace.speed(), self.pace.left(total)) {
+            Step::Goes { .. } => match (self.speed(), self.left(total)) {
                 (Some(speed), Some(left)) => format!("{} · {} left", words::rate(speed), words::duration(left.max(60))),
                 _ => "It begins".into(),
             },
@@ -1262,37 +1333,79 @@ impl Sending {
             Step::Goes { straight: true } => format!("{} of {} · straight to their PC", words::size(done), words::size(total)),
             Step::Goes { straight: false } => format!("{} of {} · through a relay, so it is slower", words::size(done), words::size(total)),
             Step::Gone => format!("{} of {}", words::size(done), words::size(total)),
+            // It goes on from there.
+            Step::Begins | Step::Waits if done > 0 => format!("{} of {}", words::size(done), words::size(total)),
             _ => format!("{} · {}", words::count(self.files, "file", "files"), words::size(total)),
         };
         (first, second)
+    }
+
+    /// In seconds, until the last of them has it.
+    fn left(&self, total: u64) -> Option<u64> {
+        if self.each.len() > 1 { self.each.iter().filter(|e| e.is_at_it()).filter_map(|e| e.pace.left(total)).max() } else { self.pace.left(total) }
+    }
+
+    /// The first line, when each has one of its own below.
+    fn to_how_many(&self) -> String {
+        let n = self.each.iter().filter(|e| e.is_at_it()).count();
+        match (&self.step, self.speed()) {
+            (Step::Goes { .. }, Some(speed)) if n > 0 => format!("{} to {}", words::rate(speed), words::count(n, "PC", "PCs")),
+            _ => self.lines().0,
+        }
     }
 }
 
 /// The window for somebody far away. Answers with its buttons: for the code,
 /// to go on out of sight, and to end it.
 pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [RectF; 3] {
+    const H: f32 = 316.0;
+    /// The bar and the line below it, where there is one PC; and a line of its own for each.
+    const ONE_H: f32 = 28.0;
+    const EACH_H: f32 = 36.0;
+    let each = s.lines_of_each((((c.h - 24.0 - H + ONE_H) / EACH_H) as usize).clamp(1, 4));
+    let h = H + if each.is_empty() { 0.0 } else { each.len() as f32 * EACH_H - ONE_H };
     let w = 500.0f32.min(c.w - 16.0);
-    let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - 316.0) * 0.4).max(12.0), w, h: 316.0 };
+    let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - h) * 0.4).max(12.0), w, h };
     p.over();
     sheet(p, r, R_CARD);
     let t = RectF { x: r.x + 24.0, w: r.w - 48.0, ..r };
     let small = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
     p.text("Send to someone far away", RectF { y: r.y + 16.0, h: 26.0, ..t }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
-    p.text_fit("They press Get in their PixelR, then From someone far away, and type this.", RectF { y: r.y + 44.0, h: 18.0, ..t }, &small);
+    let how = if s.goes_on { "Their PixelR goes on by itself. If it was closed, they press Go on there." } else { "They press Get in their PixelR, then From someone far away, and type this." };
+    p.text_fit(how, RectF { y: r.y + 44.0, h: 18.0, ..t }, &small);
     let b = RectF { y: r.y + 72.0, h: 54.0, ..t };
     p.round_rect(b, R_CARD, faint(0x0E));
     p.name(&s.code, b, &TextStyle { size: 25.0, weight: 600, color: ink(), align: Align::Center });
     let copy = button(p, ptr, t.right(), b.bottom() + 24.0, "Copy the code", false);
-    let (first, second) = s.lines();
     let y = b.bottom() + 48.0;
     let bad = matches!(s.step, Step::Trouble(_));
-    p.text(&first, RectF { y, h: 22.0, ..t }, &TextStyle { size: 14.5, weight: 600, color: if bad { WRONG } else { ink() }, ..TextStyle::default() });
-    let bar = RectF { y: y + 27.0, h: 5.0, ..t };
-    p.round_rect(bar, 2.5, faint(0x20));
-    if matches!(s.step, Step::Goes { .. } | Step::Gone | Step::Arrived) {
-        p.round_rect(RectF { w: (bar.w * s.progress.part()).max(5.0), ..bar }, 2.5, p.theme.accent);
+    let bold = TextStyle { size: 14.5, weight: 600, color: if bad { WRONG } else { ink() }, ..TextStyle::default() };
+    let bar = |p: &mut Painter, y: f32, part: Option<f32>| {
+        let bar = RectF { y, h: 5.0, ..t };
+        p.round_rect(bar, 2.5, faint(0x20));
+        if let Some(part) = part {
+            p.round_rect(RectF { w: (bar.w * part).max(5.0), ..bar }, 2.5, p.theme.accent);
+        }
+    };
+    if each.is_empty() {
+        let (first, second) = s.lines();
+        p.text(&first, RectF { y, h: 22.0, ..t }, &bold);
+        let shows = matches!(s.step, Step::Goes { .. } | Step::Gone | Step::Arrived) || s.progress.done.load(Ordering::Relaxed) > 0;
+        bar(p, y + 27.0, shows.then(|| s.progress.part()));
+        p.text_fit(&second, RectF { y: y + 36.0, h: 18.0, ..t }, &small);
+    } else {
+        p.text(&s.to_how_many(), RectF { y, h: 22.0, ..t }, &bold);
+        let total = s.progress.total.load(Ordering::Relaxed);
+        for (i, e) in each.into_iter().enumerate() {
+            let line = RectF { y: y + 26.0 + i as f32 * EACH_H, h: 18.0, ..t };
+            let label = format!("PC {}", e.seen.number);
+            let own = TextStyle { weight: 600, color: ink(), ..small };
+            let w = p.text_width(&label, &own).ceil() + 8.0;
+            p.text(&label, RectF { w, ..line }, &own);
+            p.text_fit(&e.says(total), RectF { x: line.x + w, w: line.w - w, ..line }, &TextStyle { align: Align::Right, ..small });
+            bar(p, line.bottom() + 3.0, Some(if total == 0 { 1.0 } else { (e.seen.done as f64 / total as f64).min(1.0) as f32 }));
+        }
     }
-    p.text_fit(&second, RectF { y: y + 36.0, h: 18.0, ..t }, &small);
     let faintly = TextStyle { size: 11.5, color: faint(0x90), ..small };
     let end = button(p, ptr, t.right(), r.bottom() - 28.0, if s.step == Step::Arrived { "Close" } else { "Stop" }, false);
     let hide = button(p, ptr, end.x - 8.0, r.bottom() - 28.0, "Hide", false);
@@ -1303,6 +1416,33 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
     }
     p.text_fit("Whoever has the code can take these files.", RectF { y: r.bottom() - 67.0, h: 17.0, ..t }, &faintly);
     [copy, hide, end]
+}
+
+/// How high the line about something that was cut off is, and the room below it.
+pub const CUT_OFF_H: f32 = 54.0;
+pub const CUT_OFF_GAP: f32 = 8.0;
+
+/// Something that was on its way when PixelR ended. Answers with its buttons: to
+/// go on, and to give it up.
+pub fn draw_cut_off(n: &Note, p: &mut Painter, r: RectF, ptr: &Pointer) -> [RectF; 2] {
+    card(p, r);
+    p.icon(if n.sends { '\u{E898}' } else { '\u{E896}' }, RectF { x: r.x + 14.0, w: 24.0, ..r }, 18.0, p.theme.accent);
+    let cy = r.y + r.h / 2.0;
+    let no = button(p, ptr, r.right() - 12.0, cy, if n.sends { "Forget it" } else { "Delete it" }, false);
+    let go = button(p, ptr, no.x - 8.0, cy, "Go on", false);
+    p.round_rect_stroke(go, R_CONTROL, 1.5, p.theme.accent);
+    let words = RectF { x: r.x + 52.0, w: (go.x - r.x - 64.0).max(0.0), ..r };
+    let name = crate::lang::named(&n.name);
+    let what = match (n.sends, n.more) {
+        (true, 0) => format!("{name} was being sent"),
+        (true, more) => format!("{name} and {more} more were being sent"),
+        (false, 0) => format!("{name} was on its way here"),
+        (false, more) => format!("{name} and {more} more were on their way here"),
+    };
+    p.text_fit(&what, RectF { y: r.y + 8.0, h: 20.0, ..words }, &TextStyle { size: 13.5, weight: 600, color: ink(), ..TextStyle::default() });
+    let far = if n.sends { format!("{}% has arrived · the code stays the same", n.percent()) } else { format!("{}% is here · no code is needed", n.percent()) };
+    p.text_fit(&far, RectF { y: r.y + 28.0, h: 18.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() });
+    [go, no]
 }
 
 /// What can be pressed in the preview.

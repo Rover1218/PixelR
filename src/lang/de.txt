@@ -836,3 +836,23 @@ Get	Holen
 From a phone, or from someone far away	Von einem Handy oder von jemandem weit weg
 Only a part of @ came.	Nur ein Teil von @ ist angekommen.
 They press Get in their PixelR, then From someone far away, and type this.	Dort in PixelR auf Holen, dann Von jemandem weit weg, und diesen Code eingeben.
+@ was being sent	@ wurde gerade gesendet
+@ and # more were being sent	@ und # weitere wurden gerade gesendet
+@ was on its way here	@ war auf dem Weg hierher
+@ and # more were on their way here	@ und # weitere waren auf dem Weg hierher
+# has arrived	# sind angekommen
+the code stays the same	der Code bleibt gleich
+# is here	# sind hier
+no code is needed	kein Code nötig
+Forget it	Vergessen
+Delete it	Löschen
+Their PixelR goes on by itself. If it was closed, they press Go on there.	PixelR macht dort von selbst weiter. War es geschlossen, drückt man dort auf „Fortsetzen“.
+comparing what is here already	was schon hier ist, wird verglichen
+Has everything	Hat alles
+# to # PCs	# an # PCs
+# to # PC	# an # PC
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	Dort ändert sich eine Datei immer wieder. Ist das Programm geschlossen, das sie benutzt, kann es weitergehen.
+What had come of it was changed meanwhile, so it can't go on.	Was schon hier war, wurde inzwischen geändert, daher geht es nicht weiter.
+@ can't be read now, so it can't be sent.	@ kann gerade nicht gelesen und daher nicht gesendet werden.
+The code can't be read any more.	Der Code kann nicht mehr gelesen werden.

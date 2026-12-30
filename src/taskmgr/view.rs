@@ -44,7 +44,8 @@ use crate::files::draw::{FileHit, Job, Shortcut};
 use crate::files::ops::Op;
 use crate::files::peek::Peek;
 use crate::render::play::Playing;
-use crate::files::draw::{PeekHit, Sending, Shared};
+use crate::files::draw::{CUT_OFF_GAP, CUT_OFF_H, PeekHit, Sending, Shared};
+use crate::files::unfinished::Note;
 use crate::files::sizes::Size;
 use crate::files::pick_draw::{self, PickHit};
 use crate::files::syncing::Act as SyncAct;
@@ -155,6 +156,9 @@ pub enum Hit {
     CopyCode,
     HideSending,
     StopSending,
+    /// What was cut off, by its number: it goes on, or nobody wants it any more.
+    GoOn(u64),
+    GiveUp(u64),
     /// The same for another device nearby, and to what came from it.
     HideShare,
     StopShare,
@@ -304,6 +308,8 @@ pub enum Want {
     Play,
     StopShare,
     StopSending,
+    GoOn(u64),
+    GiveUp(u64),
     /// The task manager is to wait out of sight, or no longer.
     Ready(bool),
     /// Have somebody listen to what goes over the network.
@@ -465,6 +471,8 @@ pub struct View {
     pub shared: Option<Shared>,
     /// What somebody far away can take now.
     pub sending: Option<Sending>,
+    /// What was on its way to or from there when PixelR ended in the middle of it.
+    pub cut_off: Vec<Note>,
     /// What each process sends and receives in a second, while that is known;
     /// and whether it was asked for.
     pub flow: Option<Flow>,
@@ -563,6 +571,7 @@ impl View {
             playing: None,
             shared: None,
             sending: None,
+            cut_off: Vec::new(),
             flow: None,
             asks_flow: false,
             waits: true,
@@ -1006,6 +1015,11 @@ impl View {
                 self.sending = None;
                 return Want::StopSending;
             }
+            Hit::GoOn(id) => return Want::GoOn(id),
+            Hit::GiveUp(id) => {
+                self.cut_off.retain(|n| n.id != id);
+                return Want::GiveUp(id);
+            }
             Hit::Peek(PeekHit::Close) => return self.file_cmd(files::Cmd::Preview),
             Hit::Peek(PeekHit::Play) => return Want::Play,
             Hit::Peek(PeekHit::Mute) => return Want::Mute,
@@ -1121,7 +1135,7 @@ impl View {
         const GAP: f32 = 16.0;
         let c = self.content();
         // Below it another program's question has its place.
-        let c = RectF { h: c.h - if self.files.pick.is_some() { pick_draw::H } else { 0.0 }, ..c };
+        let c = RectF { h: c.h - if self.files.pick.is_some() { pick_draw::H } else { self.cut_off_h() }, ..c };
         // In a large window there is more room to read.
         let preview_w = (c.w * 0.36).clamp(300.0, 620.0).round();
         let needed = if self.other.is_some() { 2.0 * 360.0 } else { 400.0 };
@@ -1133,6 +1147,17 @@ impl View {
         let w = (rest.w - GAP) / 2.0;
         let (left, right) = (RectF { w, ..rest }, RectF { x: rest.x + w + GAP, w, ..rest });
         if self.right { (right, Some(left), beside) } else { (left, Some(right), beside) }
+    }
+
+    /// The lines about what was cut off that are shown: in a low window only one.
+    pub fn cut_off_shown(&self) -> &[Note] {
+        let most = if self.files.pick.is_some() { 0 } else { ((self.size.1 / 360.0) as usize).clamp(1, 3) };
+        &self.cut_off[..self.cut_off.len().min(most)]
+    }
+
+    /// The room they take below the explorer.
+    pub fn cut_off_h(&self) -> f32 {
+        self.cut_off_shown().len() as f32 * (CUT_OFF_H + CUT_OFF_GAP)
     }
 
     /// Tells the explorer how much room its rows have.

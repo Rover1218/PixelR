@@ -836,3 +836,23 @@ Get	పొందండి
 From a phone, or from someone far away	ఫోన్ నుండి, లేదా దూరంగా ఉన్నవారి నుండి
 Only a part of @ came.	@ లో ఒక భాగం మాత్రమే వచ్చింది.
 They press Get in their PixelR, then From someone far away, and type this.	వారు PixelRలో పొందండి, తర్వాత దూరంగా ఉన్నవారి నుండి నొక్కి, దీన్ని టైప్ చేయాలి.
+@ was being sent	@ పంపుతుండగా ఆగింది
+@ and # more were being sent	@ మరియు మరో # పంపుతుండగా ఆగాయి
+@ was on its way here	@ ఇక్కడికి వస్తుండగా ఆగింది
+@ and # more were on their way here	@ మరియు మరో # ఇక్కడికి వస్తుండగా ఆగాయి
+# has arrived	# చేరింది
+the code stays the same	కోడ్ అదే ఉంటుంది
+# is here	# ఇక్కడికి వచ్చింది
+no code is needed	కోడ్ అవసరం లేదు
+Forget it	వదిలేయండి
+Delete it	తొలగించండి
+Their PixelR goes on by itself. If it was closed, they press Go on there.	వారి PixelR దానంతట అదే కొనసాగుతుంది. అది మూసి ఉంటే, వారు అక్కడ ‘కొనసాగించు’ నొక్కాలి.
+comparing what is here already	ఇప్పటికే వచ్చినదాన్ని పోలుస్తోంది
+Has everything	అన్నీ అందాయి
+# to # PCs	#, # పీసీలకు
+# to # PC	#, # పీసీకి
+PC #	పీసీ #
+A file there changes again and again. When what uses it is closed, it can go on.	అక్కడ ఒక ఫైల్ పదే పదే మారుతోంది. దాన్ని వాడే ప్రోగ్రామ్ మూసిన తర్వాత ఇది కొనసాగవచ్చు.
+What had come of it was changed meanwhile, so it can't go on.	వచ్చినది ఈలోగా మారింది, కాబట్టి ఇది కొనసాగలేదు.
+@ can't be read now, so it can't be sent.	@ ను ఇప్పుడు చదవలేము, కాబట్టి పంపలేము.
+The code can't be read any more.	కోడ్‌ను ఇక చదవలేము.

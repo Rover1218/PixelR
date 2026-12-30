@@ -836,3 +836,23 @@ Get	घ्या
 From a phone, or from someone far away	फोनवरून, किंवा दूर असलेल्या कोणाकडून
 Only a part of @ came.	@ चा फक्त एक भाग आला.
 They press Get in their PixelR, then From someone far away, and type this.	त्यांनी PixelR मध्ये घ्या, मग दूर असलेल्या कोणाकडून दाबून हे टाइप करावे.
+@ was being sent	@ पाठवले जात होते
+@ and # more were being sent	@ आणि आणखी # पाठवले जात होते
+@ was on its way here	@ इकडे येत होते
+@ and # more were on their way here	@ आणि आणखी # इकडे येत होते
+# has arrived	# पोहोचले आहे
+the code stays the same	कोड तोच राहतो
+# is here	# इथे आले आहे
+no code is needed	कोडची गरज नाही
+Forget it	सोडून द्या
+Delete it	हटवा
+Their PixelR goes on by itself. If it was closed, they press Go on there.	त्यांचे PixelR आपोआप पुढे चालू राहते. ते बंद असेल तर त्यांनी तिथे ‘सुरू ठेवा’ दाबावे.
+comparing what is here already	इथे आलेले तपासले जात आहे
+Has everything	सर्व काही मिळाले
+# to # PCs	#, # पीसींना
+# to # PC	#, # पीसीला
+PC #	पीसी #
+A file there changes again and again. When what uses it is closed, it can go on.	तिथली एक फाइल पुन्हा पुन्हा बदलत आहे. ती वापरणारा प्रोग्राम बंद झाल्यावर हे पुढे चालू शकते.
+What had come of it was changed meanwhile, so it can't go on.	जे आले होते ते दरम्यान बदलले, त्यामुळे हे पुढे चालू शकत नाही.
+@ can't be read now, so it can't be sent.	@ आत्ता वाचता येत नाही, त्यामुळे पाठवता येत नाही.
+The code can't be read any more.	कोड आता वाचता येत नाही.

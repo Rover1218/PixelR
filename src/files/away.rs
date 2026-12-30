@@ -11,15 +11,22 @@
 //! What makes it fast: several lines at once, as one alone slows down with every
 //! packet that is lost; room for much that is on its way; many small files in
 //! one answer; and what can be made smaller is packed on the way.
+//!
+//! It goes on after everything that can end it, also a PC that crashes. The code
+//! is written down (`unfinished.rs`), so the same one works again. Every question
+//! names the list it is about, by its mark: whoever sends may have started again
+//! with another one, where the same number is another file. Then the list is
+//! asked for anew, and only what is different has to come.
 
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::fs::{File, OpenOptions};
+use std::convert::Infallible;
+use std::fs::File;
 use std::future::Future;
 use std::io::{self, Read, Write};
 use std::os::windows::fs::FileExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, Instant, SystemTime};
 
 use iroh::endpoint::{Connection, ConnectionError, Incoming, QuicTransportConfig, RecvStream, SendStream, VarInt, presets};
@@ -32,18 +39,20 @@ use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BC
 
 use super::archive::{self, Fail, Progress};
 use super::folder::long;
+use super::half::{COMPARED_AT_ONCE, Mark, Plan, mark, together};
+use super::unfinished::{Book, Note, Noted};
 
 /// What the two programs speak. A later version that speaks otherwise gets another.
-const SPEAKS: &[u8] = b"pixelr/away/1";
+const SPEAKS: &[u8] = b"pixelr/away/2";
 /// So much is asked for at a time. Small: what is on its way when a line breaks
 /// has to come again.
-const PIECE: usize = 256 << 10;
+pub(super) const PIECE: usize = 256 << 10;
 /// So many of them at once, on a fast line; a slow one gets fewer, see `Gate`.
 const AT_ONCE: usize = 56;
 const AT_FIRST: usize = 4;
 const AT_LEAST: usize = 2;
 /// Small files go together, but never more than this in one answer.
-const FILES_AT_ONCE: usize = 256;
+pub(super) const FILES_AT_ONCE: usize = 256;
 /// Each line slows down by itself when something is lost.
 const LINES: usize = 4;
 /// So many people may take the files at the same time.
@@ -55,11 +64,21 @@ const SHOWS_IT_IN: Duration = Duration::from_secs(10);
 const ASKS: u32 = 64;
 /// A list longer than this isn't one of ours.
 const LONGEST_LIST: usize = 64 << 20;
-const MOST_FILES: usize = 1_000_000;
+pub(super) const MOST_FILES: usize = 1_000_000;
 const PATIENCE: Duration = Duration::from_secs(20);
 /// How long the first try to find the other PC takes.
 const LOOKS_FOR: Duration = Duration::from_secs(45);
 const TRIES_AGAIN: Duration = Duration::from_secs(3);
+/// So many questions at once about what lies here from the last time.
+const COMPARES: usize = 6;
+/// How often it is written down how far it is.
+const WRITES_IT_DOWN: Duration = Duration::from_secs(5);
+/// Why something can't be sent is never longer.
+const MOST_WORDS: usize = 4 << 10;
+/// A line that is gone again as soon as this isn't tried again at once.
+const LASTS: Duration = Duration::from_secs(1);
+/// So often in a row what is offered may change without anything new coming.
+const CHANGES: usize = 5;
 
 /// Why a line was closed.
 const DONE: u32 = 0;
@@ -71,11 +90,17 @@ const FULL: u32 = 3;
 const LIST: u8 = 1;
 const PIECES: u8 = 2;
 const HAVE_ALL: u8 = 3;
+/// The marks of these parts, to compare them with what is here.
+const MARKS: u8 = 4;
+/// Says how much is here already.
+const HAVE: u8 = 5;
 
 /// What an answer is, as its first byte.
 const PLAIN: u8 = 0;
 const PACKED: u8 = 1;
 const TROUBLE: u8 = 2;
+/// It was asked about another list than the one that is offered now.
+const OTHER_LIST: u8 = 3;
 
 /// 80 bits by chance: nobody guesses that, also not with a lot of computers.
 #[derive(Clone, PartialEq, Eq)]
@@ -173,11 +198,24 @@ pub enum News {
     Here { straight: bool },
     /// The line is gone; it is tried again.
     Gone,
+    /// What came the last time is compared with what they have; or that is done.
+    Looks(bool),
     /// They have everything.
     Taken,
     Trouble(String),
     /// Nothing is sent any more.
     Ended,
+}
+
+/// One of those who get the files.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Seen {
+    /// In the order they came.
+    pub number: usize,
+    pub done: u64,
+    /// It has a line to here now.
+    pub is_there: bool,
+    pub has_all: bool,
 }
 
 /// How the other PC is found.
@@ -198,33 +236,86 @@ struct Local {
     at: Mutex<Option<EndpointAddr>>,
     /// The line that is used next breaks.
     cut: AtomicBool,
+    /// After so many questions nothing more is asked; 0: there is no such end.
+    /// Then how many were asked, and how many answers are written.
+    only: AtomicUsize,
+    asked: AtomicUsize,
+    came: AtomicUsize,
 }
 
-/// Files that wait to be taken. Ends when it is dropped.
+#[cfg(test)]
+impl Local {
+    fn holds(&self, only: usize) {
+        self.asked.store(0, Ordering::Relaxed);
+        self.came.store(0, Ordering::Relaxed);
+        self.only.store(only, Ordering::Relaxed);
+    }
+
+    /// Waits until something may be asked.
+    async fn may_ask(&self, gate: &Gate) {
+        let next = |n: usize| {
+            let only = self.only.load(Ordering::Relaxed);
+            (only == 0 || n < only).then_some(n + 1)
+        };
+        while self.asked.fetch_update(Ordering::Relaxed, Ordering::Relaxed, next).is_err() && !gate.over.load(Ordering::Relaxed) {
+            sleep(Duration::from_millis(2)).await;
+        }
+    }
+}
+
+/// Files that wait to be taken. When it is dropped it is over for good.
 pub struct Offer {
     pub code: Code,
     pub progress: Arc<Progress>,
     /// When somebody left who has only a part of it.
     half: Arc<Mutex<Option<Instant>>>,
+    /// It ends now, but it isn't over: the next time it goes on.
+    leaves: Arc<AtomicBool>,
+    noted: Arc<Noted>,
+    guests: Guests,
 }
 
 impl Offer {
+    /// Everybody who has come for it, once they have said how much they have; and
+    /// how far each of them is.
+    pub fn seen(&self) -> Vec<Seen> {
+        let all = self.guests.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut out: Vec<Seen> = all.values().filter(|g| g.knows).map(|g| Seen { number: g.number, done: g.done, is_there: g.lines > 0, has_all: g.has_all }).collect();
+        out.sort_by_key(|s| s.number);
+        out
+    }
+
+    /// Ends without a word, as if the line broke: they wait, and it can go on with
+    /// the same code.
+    pub fn leave(self) {
+        self.leaves.store(true, Ordering::Relaxed);
+    }
+
     /// Whether somebody whose line broke `within` this time may come back for the
     /// rest. It isn't known whether they only stopped it.
     pub fn may_come_back(&self, within: Duration) -> bool {
         self.half.lock().unwrap_or_else(PoisonError::into_inner).is_some_and(|t| t.elapsed() < within)
     }
 
+    /// The same, and it is written down.
+    #[cfg(test)]
+    pub fn as_if_noted(code: Code, book: &Book, note: Note) -> Offer {
+        Offer { code, progress: Arc::default(), half: Arc::default(), leaves: Arc::default(), noted: Arc::new(Noted::new(book.clone(), Some(note))), guests: Arc::default() }
+    }
+
     /// One without a line to anywhere.
     #[cfg(test)]
     pub fn as_if(code: Code) -> Offer {
-        Offer { code, progress: Arc::default(), half: Arc::default() }
+        Offer { code, progress: Arc::default(), half: Arc::default(), leaves: Arc::default(), noted: Arc::new(Noted::new(Book::at(Path::new("")), None)), guests: Arc::default() }
     }
 }
 
 impl Drop for Offer {
     fn drop(&mut self) {
         self.progress.stop.store(true, Ordering::Relaxed);
+        if !self.leaves.load(Ordering::Relaxed) {
+            self.noted.over();
+        }
     }
 }
 
@@ -278,19 +369,19 @@ async fn stopped(progress: &Progress) {
 
 /// One line of the list: short names, as there may be very many.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
-struct Item {
+pub(super) struct Item {
     #[serde(rename = "n")]
-    name: String,
+    pub name: String,
     #[serde(rename = "s", default)]
-    size: u64,
+    pub size: u64,
     /// Seconds since 1970.
     #[serde(rename = "m", default)]
-    modified: u64,
+    pub modified: u64,
     #[serde(rename = "d", default)]
-    is_dir: bool,
+    pub is_dir: bool,
 }
 
-fn seconds(t: SystemTime) -> u64 {
+pub(super) fn seconds(t: SystemTime) -> u64 {
     t.duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
@@ -298,63 +389,126 @@ fn seconds(t: SystemTime) -> u64 {
 // Sending
 // ---------------------------------------------------------------------------
 
+type Guests = Arc<Mutex<HashMap<EndpointId, Guest>>>;
+
 struct Guest {
+    number: usize,
+    /// So much of it is there.
+    done: u64,
     lines: usize,
     straight: Option<bool>,
     has_all: bool,
+    /// It has said how much it has.
+    knows: bool,
 }
 
 struct Shop {
     proof: [u8; 32],
-    items: Vec<Item>,
-    /// The same as it goes out.
-    listed: (u8, Vec<u8>),
-    files: Vec<PathBuf>,
+    /// What was chosen: looked through again when something in it has changed.
+    chosen: Vec<PathBuf>,
+    stock: RwLock<Arc<Stock>>,
+    /// Only one looks through it at a time.
+    looks: tokio::sync::Mutex<()>,
     progress: Arc<Progress>,
-    guests: Mutex<HashMap<EndpointId, Guest>>,
+    guests: Guests,
+    /// How many have come.
+    came: AtomicUsize,
     half: Arc<Mutex<Option<Instant>>>,
-    tell: Box<dyn Fn(News) + Send + Sync>,
+    leaves: Arc<AtomicBool>,
+    noted: Arc<Noted>,
+    tell: Tell,
+}
+
+impl Shop {
+    fn stock(&self) -> Arc<Stock> {
+        self.stock.read().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    /// How far it is: of several who are at it, what each has on average.
+    fn sums_up(&self, all: &HashMap<EndpointId, Guest>) {
+        let at_it: Vec<u64> = all.values().filter(|g| g.lines > 0 && g.knows && !g.has_all).map(|g| g.done).collect();
+        if !at_it.is_empty() {
+            self.progress.done.store(at_it.iter().sum::<u64>() / at_it.len() as u64, Ordering::Relaxed);
+        }
+    }
+
+    /// They have everything: the code isn't needed after this.
+    fn taken(&self) {
+        self.progress.done.store(self.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
+        self.noted.over();
+        (self.tell)(News::Taken);
+    }
 }
 
 /// Offers these files to whoever has the code.
-pub fn offer(files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
-    offer_in(Net::World, files, tell)
+pub fn offer(book: &Book, files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
+    offer_in(Net::World, book.clone(), files, None, tell)
 }
 
-fn offer_in(net: Net, files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
-    let (code, progress, half) = (Code::new()?, Arc::new(Progress::default()), Arc::default());
-    let (own, its, left) = (code.clone(), progress.clone(), Arc::clone(&half));
+/// Goes on with one that was cut off: the same files, and the same code.
+pub fn offer_again(book: &Book, note: &Note, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
+    offer_in(Net::World, book.clone(), note.files.clone(), Some(note), tell)
+}
+
+fn offer_in(net: Net, book: Book, files: Vec<PathBuf>, was: Option<&Note>, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
+    let code = match was {
+        Some(note) => note.code().ok_or_else(|| io::Error::other("The code can't be read any more."))?,
+        None => Code::new()?,
+    };
+    let progress = Arc::new(Progress::default());
+    let note = match was {
+        Some(note) => {
+            progress.done.store(note.done, Ordering::Relaxed);
+            progress.total.store(note.size, Ordering::Relaxed);
+            Some(note.clone())
+        }
+        // Written down before anybody is told the code.
+        None => Note::to_send(&code, &files).filter(|n| book.add(n.clone(), None).inspect_err(|e| crate::log::debug(&format!("it can't go on after a crash: {e}"))).is_ok()),
+    };
+    let offer = Offer { code: code.clone(), progress: progress.clone(), half: Arc::default(), leaves: Arc::default(), noted: Arc::new(Noted::new(book, note)), guests: Arc::default() };
+    let (half, leaves, noted, guests, goes_on) = (offer.half.clone(), offer.leaves.clone(), offer.noted.clone(), offer.guests.clone(), was.is_some());
     on_own_thread("away", async move {
-        let tell: Box<dyn Fn(News) + Send + Sync> = Box::new(tell);
-        let last = match serve(&net, &own, files, its, left, tell).await {
+        let tell: Tell = Box::new(tell);
+        let last = match serve(&net, &code, files, Sent { progress, half, leaves: leaves.clone(), noted, guests }, tell).await {
             Ok(tell) => tell,
             Err((why, tell)) => {
+                // What went on once can go on again: perhaps only a drive is away.
+                leaves.store(goes_on, Ordering::Relaxed);
                 tell(News::Trouble(why));
                 tell
             }
         };
         last(News::Ended);
     })?;
-    Ok(Offer { code, progress, half })
+    Ok(offer)
 }
 
 type Tell = Box<dyn Fn(News) + Send + Sync>;
 
-async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progress>, half: Arc<Mutex<Option<Instant>>>, tell: Tell) -> Result<Tell, (String, Tell)> {
-    let listed = spawn_blocking(move || list(&files)).await;
-    let Listed { items, files, sent } = match listed {
+/// What the window and the one who sends both know of.
+struct Sent {
+    progress: Arc<Progress>,
+    half: Arc<Mutex<Option<Instant>>>,
+    leaves: Arc<AtomicBool>,
+    noted: Arc<Noted>,
+    guests: Guests,
+}
+
+async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, sent: Sent, tell: Tell) -> Result<Tell, (String, Tell)> {
+    let chosen = files.clone();
+    let stock = match spawn_blocking(move || list(&files)).await {
         Ok(Ok(all)) => all,
         Ok(Err(why)) => return Err((why, tell)),
         Err(e) => return Err((e.to_string(), tell)),
     };
-    let size = items.iter().map(|i| i.size).sum();
+    let (count, size) = (stock.items.iter().filter(|i| !i.is_dir).count(), stock.size());
+    let Sent { progress, half, leaves, noted, guests } = sent;
     progress.total.store(size, Ordering::Relaxed);
     let door = match bind(net, Some(code.key())).await {
         Ok(door) => door,
         Err(why) => return Err((why, tell)),
     };
-    let count = items.iter().filter(|i| !i.is_dir).count();
-    let shop = Arc::new(Shop { proof: code.proof(), items, listed: sent, files, progress, guests: Mutex::default(), half, tell });
+    let shop = Arc::new(Shop { proof: code.proof(), chosen, stock: RwLock::new(Arc::new(stock)), looks: tokio::sync::Mutex::default(), progress, guests, came: AtomicUsize::new(0), half, leaves, noted, tell });
     match net {
         Net::World => {
             // Without the internet it goes on trying: one may only have to wait.
@@ -372,6 +526,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progre
     (shop.tell)(News::Ready(count, size));
     let mut all = JoinSet::new();
     let strangers = Arc::new(Semaphore::new(STRANGERS));
+    let mut writes = interval(WRITES_IT_DOWN);
     loop {
         tokio::select! {
             () = stopped(&shop.progress) => break,
@@ -380,6 +535,10 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progre
                 (Some(guest), Err(_)) => guest.refuse(),
                 (None, _) => break,
             },
+            _ = writes.tick() => {
+                let own = shop.clone();
+                spawn_blocking(move || own.noted.see(&own.progress));
+            }
             Some(_) = all.join_next() => {}
         }
     }
@@ -398,13 +557,20 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progre
 }
 
 /// What is offered, where each of them lies, and the list as it goes out.
-struct Listed {
+struct Stock {
     items: Vec<Item>,
     files: Vec<PathBuf>,
     sent: (u8, Vec<u8>),
+    mark: Mark,
 }
 
-fn list(files: &[PathBuf]) -> Result<Listed, String> {
+impl Stock {
+    fn size(&self) -> u64 {
+        self.items.iter().map(|i| i.size).sum()
+    }
+}
+
+fn list(files: &[PathBuf]) -> Result<Stock, String> {
     let mut jobs = archive::gather(files).map_err(|e| e.words())?;
     // Folders have their names first: a file beside one gives way.
     jobs.sort_by_key(|j| !j.is_dir);
@@ -419,7 +585,7 @@ fn list(files: &[PathBuf]) -> Result<Listed, String> {
     if items.len() > MOST_FILES || sent.len() > LONGEST_LIST {
         return Err("These are too many files for one time. Pack them first.".into());
     }
-    Ok(Listed { items, files, sent: shrunk(sent) })
+    Ok(Stock { items, files, mark: mark(&sent), sent: shrunk(sent) })
 }
 
 /// The name it gets on the other PC. `a.` and `a` are two files here and would
@@ -459,13 +625,9 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
         let mut all = guests(&shop);
         let others = all.values().filter(|g| g.lines > 0).count();
         let is_there = all.get(&who).is_some_and(|g| g.lines > 0);
-        if !is_there && others == 0 && !all.contains_key(&who) {
-            // Somebody new: the bar begins anew.
-            shop.progress.done.store(0, Ordering::Relaxed);
-        }
         let fits = is_there || others < GUESTS;
         if fits {
-            all.entry(who).or_insert(Guest { lines: 0, straight: None, has_all: false }).lines += 1;
+            all.entry(who).or_insert_with(|| Guest { number: shop.came.fetch_add(1, Ordering::Relaxed) + 1, done: 0, lines: 0, straight: None, has_all: false, knows: false }).lines += 1;
         }
         fits
     };
@@ -478,7 +640,7 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
     loop {
         tokio::select! {
             () = stopped(&shop.progress) => {
-                close(&line, STOPPED);
+                close(&line, if shop.leaves.load(Ordering::Relaxed) { DONE } else { STOPPED });
                 break;
             }
             asked = line.accept_bi() => match asked {
@@ -490,21 +652,22 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
         }
     }
     answers.shutdown().await;
-    let (gone, others_have_it) = {
+    let (gone, others_go_on, others_have_it) = {
         let mut all = guests(&shop);
         let gone = all.get_mut(&who).is_some_and(|g| {
             g.lines = g.lines.saturating_sub(1);
             g.straight = g.straight.filter(|_| g.lines > 0);
             g.lines == 0 && !g.has_all
         });
-        (gone, all.values().all(|g| g.lines == 0 || g.has_all) && all.values().any(|g| g.has_all))
+        shop.sums_up(&all);
+        (gone, all.values().any(|g| g.lines > 0 && !g.has_all), all.values().any(|g| g.has_all))
     };
     if gone {
         *shop.half.lock().unwrap_or_else(PoisonError::into_inner) = Some(Instant::now());
     }
-    if gone && !shop.progress.stop.load(Ordering::Relaxed) {
+    if gone && !others_go_on && !shop.progress.stop.load(Ordering::Relaxed) {
         // Perhaps they only stopped it: then those who have it were the last.
-        (shop.tell)(if others_have_it { News::Taken } else { News::Gone });
+        if others_have_it { shop.taken() } else { (shop.tell)(News::Gone) }
     }
 }
 
@@ -538,45 +701,54 @@ fn tell_the_way(shop: &Shop, who: EndpointId, line: &Connection) {
 }
 
 async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: RecvStream) {
-    let Ok(asked) = from.read_to_end(1 + FILES_AT_ONCE * Part::LONG).await else { return };
+    let Ok(asked) = from.read_to_end(1 + size_of::<Mark>() + FILES_AT_ONCE * Part::LONG).await else { return };
     let (kind, body) = match asked.split_first() {
         Some((&LIST, _)) => {
-            reply(&mut to, shop.listed.0, &shop.listed.1).await;
+            let stock = shop.stock();
+            reply(&mut to, stock.sent.0, &stock.sent.1).await;
             return;
         }
-        Some((&PIECES, rest)) => {
-            let (own, parts) = (shop.clone(), Part::read(rest));
-            match spawn_blocking(move || parts.ok_or_else(String::new).and_then(|p| read(&own, &p))).await {
-                Ok(Ok((len, data))) => {
-                    if reply(&mut to, data.0, &data.1).await && to.stopped().await.is_ok_and(|why| why.is_none()) {
-                        shop.progress.done.fetch_add(len, Ordering::Relaxed);
+        Some((what @ (&PIECES | &MARKS), rest)) => match give(&shop, *what, rest).await {
+            Some(Given::Data(len, kind, data)) => {
+                if reply(&mut to, kind, &data).await && to.stopped().await.is_ok_and(|why| why.is_none()) {
+                    let mut all = guests(&shop);
+                    // Not on top of all of it, when that was said meanwhile.
+                    if let Some(g) = all.get_mut(&who).filter(|g| !g.has_all) {
+                        g.done += len;
                     }
-                    return;
+                    shop.sums_up(&all);
                 }
-                Ok(Err(why)) => {
-                    if !why.is_empty() {
-                        (shop.tell)(News::Trouble(why.clone()));
-                    }
-                    (TROUBLE, why.into_bytes())
-                }
-                Err(_) => return,
+                return;
             }
+            Some(Given::OtherList) => (OTHER_LIST, Vec::new()),
+            Some(Given::Trouble(why)) => {
+                if !why.is_empty() {
+                    (shop.tell)(News::Trouble(why.clone()));
+                }
+                (TROUBLE, why.into_bytes())
+            }
+            None => return,
+        },
+        Some((&HAVE, rest)) => {
+            let Ok(n) = rest.try_into().map(u64::from_le_bytes) else { return };
+            has_so_much(&shop, who, n);
+            (PLAIN, Vec::new())
         }
         Some((&HAVE_ALL, _)) => {
             // Somebody else may be in the middle of it: then it isn't over yet.
             let is_over = {
                 let mut all = guests(&shop);
                 if let Some(g) = all.get_mut(&who) {
-                    g.has_all = true;
+                    (g.has_all, g.done) = (true, shop.progress.total.load(Ordering::Relaxed));
                 }
+                shop.sums_up(&all);
                 if all.values().all(|g| g.has_all) {
                     *shop.half.lock().unwrap_or_else(PoisonError::into_inner) = None;
                 }
                 all.values().all(|g| g.lines == 0 || g.has_all)
             };
             if is_over {
-                shop.progress.done.store(shop.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
-                (shop.tell)(News::Taken);
+                shop.taken();
             }
             (PLAIN, Vec::new())
         }
@@ -585,23 +757,90 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
     reply(&mut to, kind, &body).await;
 }
 
+/// Somebody has so much of it: from there the bar goes on.
+fn has_so_much(shop: &Shop, who: EndpointId, n: u64) {
+    let mut all = guests(shop);
+    let is_new = all.get(&who).is_some_and(|g| !g.knows);
+    // Whoever is new and has a part of it was here before, as somebody else.
+    let before = all.iter().filter(|(id, g)| **id != who && g.lines == 0 && !g.has_all).max_by_key(|(_, g)| g.number).map(|(id, _)| *id);
+    let before = before.filter(|_| is_new && n > 0).and_then(|id| all.remove(&id));
+    if let Some(g) = all.get_mut(&who) {
+        (g.done, g.knows, g.number) = (n, true, before.map_or(g.number, |b| b.number));
+    }
+    shop.sums_up(&all);
+}
+
+/// What somebody gets who asks for parts, or for their marks.
+enum Given {
+    /// So many bytes of the files, how it goes out, and what does.
+    Data(u64, u8, Vec<u8>),
+    OtherList,
+    /// Why not; nothing when it isn't what one of ours asks for.
+    Trouble(String),
+}
+
+/// None: PixelR ends.
+async fn give(shop: &Arc<Shop>, what: u8, asked: &[u8]) -> Option<Given> {
+    let stock = shop.stock();
+    let Some((of, parts)) = asked.split_at_checked(size_of::<Mark>()) else { return Some(Given::Trouble(String::new())) };
+    if of != stock.mark {
+        return Some(Given::OtherList);
+    }
+    let (own, parts) = (stock.clone(), Part::read(parts, if what == MARKS { COMPARED_AT_ONCE } else { PIECE }));
+    let given = spawn_blocking(move || {
+        let parts = parts.ok_or(Cant::Wrong)?;
+        Ok(match what {
+            MARKS => Given::Data(0, PLAIN, marks(&own, &parts)?),
+            _ => read(&own, &parts).map(|(len, (kind, data))| Given::Data(len, kind, data))?,
+        })
+    });
+    Some(match given.await.ok()? {
+        Ok(given) => given,
+        Err(Cant::Wrong) => Given::Trouble(String::new()),
+        // What is there now is offered from now on.
+        Err(Cant::Changed(name)) => match look_again(shop, &stock).await {
+            Ok(true) => Given::OtherList,
+            Ok(false) => Given::Trouble(format!("{} can't be read now, so it can't be sent.", crate::lang::named(&name))),
+            Err(why) => Given::Trouble(why),
+        },
+    })
+}
+
+/// Something isn't as it was when it was looked through: so that is done again.
+/// False: it looks as before.
+async fn look_again(shop: &Shop, old: &Arc<Stock>) -> Result<bool, String> {
+    let _one = shop.looks.lock().await;
+    if !Arc::ptr_eq(&shop.stock(), old) {
+        return Ok(true);
+    }
+    let chosen = shop.chosen.clone();
+    let new = spawn_blocking(move || list(&chosen)).await.map_err(|e| e.to_string())??;
+    if new.mark == old.mark {
+        return Ok(false);
+    }
+    shop.progress.total.store(new.size(), Ordering::Relaxed);
+    *shop.stock.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(new);
+    Ok(true)
+}
+
 async fn reply(to: &mut SendStream, kind: u8, body: &[u8]) -> bool {
     to.write_all(&[kind]).await.is_ok() && to.write_all(body).await.is_ok() && to.finish().is_ok()
 }
 
 /// A part of a file: which one, from where on, and how much.
 #[derive(Clone, Copy, PartialEq, Debug)]
-struct Part {
-    file: u32,
-    from: u64,
-    len: u32,
+pub(super) struct Part {
+    pub file: u32,
+    pub from: u64,
+    pub len: u32,
 }
 
 impl Part {
     const LONG: usize = 16;
 
-    fn write(all: &[Part]) -> Vec<u8> {
-        all.iter().fold(vec![PIECES], |mut out, p| {
+    /// What is asked about these parts of the list with this mark.
+    fn write(what: u8, of: &Mark, all: &[Part]) -> Vec<u8> {
+        all.iter().fold([&[what], &of[..]].concat(), |mut out, p| {
             out.extend_from_slice(&p.file.to_le_bytes());
             out.extend_from_slice(&p.from.to_le_bytes());
             out.extend_from_slice(&p.len.to_le_bytes());
@@ -609,34 +848,62 @@ impl Part {
         })
     }
 
-    /// None: not what one of ours asks for.
-    fn read(bytes: &[u8]) -> Option<Vec<Part>> {
+    /// None: not what one of ours asks for, or more than `most` bytes of the files.
+    fn read(bytes: &[u8], most: usize) -> Option<Vec<Part>> {
         let one = |b: &[u8]| Some(Part { file: u32::from_le_bytes(b.get(..4)?.try_into().ok()?), from: u64::from_le_bytes(b.get(4..12)?.try_into().ok()?), len: u32::from_le_bytes(b.get(12..16)?.try_into().ok()?) });
         let all: Vec<Part> = bytes.chunks(Part::LONG).map(one).collect::<Option<_>>()?;
         let size: u64 = all.iter().map(|p| u64::from(p.len)).sum();
-        (!all.is_empty() && all.len() <= FILES_AT_ONCE && size <= PIECE as u64).then_some(all)
+        (!all.is_empty() && all.len() <= FILES_AT_ONCE && all.iter().all(|p| p.len as usize <= PIECE) && size <= most as u64).then_some(all)
     }
 }
 
+/// Why a part can't be given.
+enum Cant {
+    /// Not what one of ours asks for.
+    Wrong,
+    /// This one isn't as it was when it was looked through.
+    Changed(String),
+}
+
+/// Reads one part, where the file still is as it was.
+fn read_part(stock: &Stock, p: &Part, to: &mut [u8]) -> Result<(), Cant> {
+    let (item, path) = stock.items.get(p.file as usize).zip(stock.files.get(p.file as usize)).filter(|(i, _)| !i.is_dir).ok_or(Cant::Wrong)?;
+    if p.from.saturating_add(u64::from(p.len)) > item.size {
+        return Err(Cant::Wrong);
+    }
+    let changed = |_| Cant::Changed(item.name.clone());
+    let file = File::open(long(path)).map_err(changed)?;
+    let is_same = file.metadata().is_ok_and(|m| m.len() == item.size && m.modified().map_or(0, seconds) == item.modified);
+    if !is_same {
+        return Err(Cant::Changed(item.name.clone()));
+    }
+    read_at(&file, to, p.from).map_err(changed)
+}
+
 /// How much these are, and them as they go out.
-fn read(shop: &Shop, parts: &[Part]) -> Result<(u64, (u8, Vec<u8>)), String> {
+fn read(stock: &Stock, parts: &[Part]) -> Result<(u64, (u8, Vec<u8>)), Cant> {
     let mut all = Vec::with_capacity(parts.iter().map(|p| p.len as usize).sum());
     for p in parts {
-        let (item, path) = shop.items.get(p.file as usize).zip(shop.files.get(p.file as usize)).filter(|(i, _)| !i.is_dir).ok_or_else(String::new)?;
-        let changed = || format!("{} was changed meanwhile, so it can't be sent.", crate::lang::named(&item.name));
-        let file = File::open(long(path)).map_err(|_| changed())?;
-        let is_same = file.metadata().is_ok_and(|m| m.len() == item.size && m.modified().map_or(0, seconds) == item.modified);
-        if !is_same || p.from.saturating_add(u64::from(p.len)) > item.size {
-            return Err(changed());
-        }
         let begin = all.len();
         all.resize(begin + p.len as usize, 0);
-        read_at(&file, &mut all[begin..], p.from).map_err(|_| changed())?;
+        read_part(stock, p, &mut all[begin..])?;
     }
     Ok((all.len() as u64, shrunk(all)))
 }
 
-fn read_at(file: &File, mut to: &mut [u8], mut at: u64) -> io::Result<()> {
+/// The marks of these, one after the other.
+fn marks(stock: &Stock, parts: &[Part]) -> Result<Vec<u8>, Cant> {
+    let mut room = vec![0; PIECE];
+    let mut out = Vec::with_capacity(parts.len() * size_of::<Mark>());
+    for p in parts {
+        let some = &mut room[..p.len as usize];
+        read_part(stock, p, some)?;
+        out.extend_from_slice(&mark(some));
+    }
+    Ok(out)
+}
+
+pub(super) fn read_at(file: &File, mut to: &mut [u8], mut at: u64) -> io::Result<()> {
     while !to.is_empty() {
         match file.seek_read(to, at)? {
             0 => return Err(io::ErrorKind::UnexpectedEof.into()),
@@ -688,30 +955,49 @@ fn grown(kind: u8, body: Vec<u8>, most: usize) -> Option<Vec<u8>> {
 enum Miss {
     /// The line: it is tried again.
     Line,
-    /// For good.
+    /// They offer something else than what was asked about.
+    OtherList,
+    /// Not now. What is here stays, and it can go on later.
     Never(Fail),
+    /// They have ended it: what is here is of no use any more.
+    Over(Fail),
 }
 
 fn never(why: &str) -> Miss {
     Miss::Never(Fail::Other(why.into()))
 }
 
-const NOT_RIGHT: &str = "The other PC sent something that isn't right.";
+pub(super) const NOT_RIGHT: &str = "The other PC sent something that isn't right.";
 
 /// Takes what waits behind the code into `dir`, and says what came. Nothing
-/// that is there is written over; what isn't whole goes away again.
-pub fn fetch(code: &Code, dir: &Path, progress: &Arc<Progress>, tell: impl Fn(News) + Send + Sync + 'static) -> Result<Vec<PathBuf>, Fail> {
-    fetch_in(Net::World, code, dir, progress, tell)
+/// that is there is written over. What isn't whole waits in a folder of its own,
+/// and it can go on later: see `fetch_again`.
+pub fn fetch(book: &Book, code: &Code, dir: &Path, progress: &Arc<Progress>, tell: impl Fn(News) + Send + Sync + 'static) -> Result<Vec<PathBuf>, Fail> {
+    fetch_in(Net::World, book.clone(), code, dir, None, progress, tell)
 }
 
-fn fetch_in(net: Net, code: &Code, dir: &Path, progress: &Arc<Progress>, tell: impl Fn(News) + Send + Sync + 'static) -> Result<Vec<PathBuf>, Fail> {
+/// Goes on with one that was cut off.
+pub fn fetch_again(book: &Book, note: &Note, progress: &Arc<Progress>, tell: impl Fn(News) + Send + Sync + 'static) -> Result<Vec<PathBuf>, Fail> {
+    let code = note.code().ok_or_else(|| Fail::Other("The code can't be read any more.".into()))?;
+    fetch_in(Net::World, book.clone(), &code, &note.into, Some(note), progress, tell)
+}
+
+fn fetch_in(net: Net, book: Book, code: &Code, dir: &Path, was: Option<&Note>, progress: &Arc<Progress>, tell: impl Fn(News) + Send + Sync + 'static) -> Result<Vec<PathBuf>, Fail> {
     let own = tokio::runtime::Builder::new_multi_thread().worker_threads(2).thread_name("away").enable_all().build().map_err(|e| Fail::Other(e.to_string()))?;
-    let made = Arc::new(OnceLock::new());
+    // Somebody may have thrown away what was here: then it begins anew.
+    let was = was.filter(|n| if n.is_here() { true } else { book.forget(n.id); false });
+    if let Some(note) = was {
+        progress.done.store(note.done, Ordering::Relaxed);
+        progress.total.store(note.size, Ordering::Relaxed);
+    }
+    let noted = Arc::new(Noted::new(book, was.cloned()));
     let done = own.block_on(async {
-        let me = bind(&net, None).await.map_err(Fail::Other)?;
+        let me = bind(&net, None).await.map_err(|e| Miss::Never(Fail::Other(e)))?;
+        let taker = Taker { net, me, code: code.clone(), dir: dir.to_path_buf(), progress: progress.clone(), tell: Arc::new(tell), noted: noted.clone(), sure: AtomicBool::new(was.is_none()) };
         let whole = tokio::select! {
-            whole = take(&net, &me, code, dir, progress.clone(), Arc::new(tell), made.clone()) => whole,
-            () = stopped(progress) => Err(Fail::Cancelled),
+            whole = taker.take(was) => whole,
+            () = stopped(progress) => Err(Miss::Never(Fail::Cancelled)),
+            never = taker.writes_it_down() => match never {},
         };
         // Once all of it is here nothing throws it away again, also not Stop.
         let done = match whole {
@@ -724,60 +1010,232 @@ fn fetch_in(net: Net, code: &Code, dir: &Path, progress: &Arc<Progress>, tell: i
                 close(&line, DONE);
                 Ok(there)
             }
-            Err(why) => Err(why),
+            Err(why) => {
+                if taker.sure.load(Ordering::Relaxed) {
+                    let (own, its) = (noted.clone(), progress.clone());
+                    let _ = spawn_blocking(move || own.see(&its)).await;
+                }
+                Err(why)
+            }
         };
-        let _ = timeout(Duration::from_secs(3), me.close()).await;
+        let _ = timeout(Duration::from_secs(3), taker.me.close()).await;
         done
     });
-    // Whatever is being written ends first: then what isn't whole can go.
+    // Whatever is being written ends first.
     own.shutdown_timeout(Duration::from_secs(10));
-    if let Some(half) = made.get().filter(|_| done.is_err()) {
-        // Only the one that was made for this, a moment ago.
-        let _ = std::fs::remove_dir_all(long(half));
+    let nothing_yet = was.is_none() && progress.done.load(Ordering::Relaxed) == 0;
+    match done {
+        Ok(there) => {
+            noted.over();
+            Ok(there)
+        }
+        Err(why) => {
+            if nothing_yet || matches!(why, Miss::Over(_)) {
+                noted.throw_away();
+            }
+            Err(match why {
+                Miss::Never(why) | Miss::Over(why) => why,
+                Miss::Line | Miss::OtherList => Fail::Other("The line to the other PC broke.".into()),
+            })
+        }
     }
-    done
 }
 
 type Teller = Arc<dyn Fn(News) + Send + Sync>;
 
-/// `made`: the folder where all of it goes until it is whole, once it is there.
-async fn take(net: &Net, me: &Endpoint, code: &Code, dir: &Path, progress: Arc<Progress>, tell: Teller, made: Arc<OnceLock<PathBuf>>) -> Result<(Arc<Plan>, Connection), Fail> {
-    let until = Instant::now() + LOOKS_FOR;
-    let first = loop {
-        match reach(net, me, code).await {
-            Ok(line) => break line,
-            Err(Miss::Never(why)) => return Err(why),
-            Err(Miss::Line) if Instant::now() > until => return Err(Fail::Other("Nobody offers files with this code now. Is PixelR still open there?".into())),
-            Err(Miss::Line) => sleep(TRIES_AGAIN).await,
-        }
-    };
-    let items = match asked_for(&first, &[LIST], LONGEST_LIST).await {
-        Ok(list) => serde_json::from_slice::<Vec<Item>>(&list).map_err(|_| Fail::Other(NOT_RIGHT.into()))?,
-        Err(Miss::Never(why)) => return Err(why),
-        Err(Miss::Line) => return Err(Fail::Other("The line to the other PC broke.".into())),
-    };
-    let room = dir.to_path_buf();
-    let plan = Arc::new(spawn_blocking(move || Plan::new(items, &room, &made)).await.map_err(|e| Fail::Other(e.to_string()))??);
-    progress.total.store(plan.items.iter().map(|i| i.size).sum(), Ordering::Relaxed);
-    (tell)(News::Ready(plan.items.iter().filter(|i| !i.is_dir).count(), progress.total.load(Ordering::Relaxed)));
-    let left = Arc::new(Mutex::new(plan.batches()));
-    let mut line = first;
-    loop {
-        match all_of_it(net, me, code, line, &plan, &left, &progress, &tell).await {
-            Ok(last) => return Ok((plan, last)),
-            Err(Miss::Never(why)) => return Err(why),
-            Err(Miss::Line) => {}
-        }
-        (tell)(News::Gone);
-        line = loop {
-            match reach(net, me, code).await {
-                Ok(line) => break line,
-                Err(Miss::Never(why)) => return Err(why),
-                // For as long as the user wants: Stop ends it.
-                Err(Miss::Line) => sleep(TRIES_AGAIN).await,
+/// Whoever gets something, from whom, and who hears how it goes.
+struct Taker {
+    net: Net,
+    me: Endpoint,
+    code: Code,
+    dir: PathBuf,
+    progress: Arc<Progress>,
+    tell: Teller,
+    noted: Arc<Noted>,
+    /// `progress` says how much really is here: all that lay there was looked at.
+    sure: AtomicBool,
+}
+
+async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, Fail> + Send + 'static) -> Result<T, Miss> {
+    spawn_blocking(work).await.unwrap_or_else(|e| Err(Fail::Other(e.to_string()))).map_err(Miss::Never)
+}
+
+impl Taker {
+    /// All of it. `was`: what is known of the last time.
+    async fn take(&self, was: Option<&Note>) -> Result<(Arc<Plan>, Connection), Miss> {
+        let mut line = self.first_line(was.is_some()).await?;
+        let mut plan = self.last_time(was).await;
+        let (mut looks, mut is_old) = (Vec::new(), true);
+        // How much was here when what is offered changed, and how often without any more.
+        let (mut had, mut in_a_row) = (None, 0);
+        loop {
+            let begun = Instant::now();
+            let round = async {
+                if is_old {
+                    let (new, parts) = self.ask_what(&line, plan.clone()).await?;
+                    (plan, looks, is_old) = (Some(new), parts, false);
+                }
+                let plan = plan.as_ref().ok_or(Miss::OtherList)?;
+                if !looks.is_empty() {
+                    self.compare(&line, plan, &looks).await?;
+                    looks.clear();
+                }
+                let have = [&[HAVE], &plan.have().to_le_bytes()[..]].concat();
+                asked_for(&line, &have, 16).await?;
+                self.all_of_it(line.clone(), plan).await
+            };
+            match round.await {
+                Ok(last) => return plan.map(|p| (p, last)).ok_or(Miss::Line),
+                Err(Miss::Line) => {
+                    (self.tell)(News::Gone);
+                    if begun.elapsed() < LASTS {
+                        sleep(LASTS).await;
+                    }
+                    line = self.next_line().await?;
+                }
+                Err(Miss::OtherList) => {
+                    let have = plan.as_ref().map(|p| p.have());
+                    in_a_row = if have == had { in_a_row + 1 } else { 0 };
+                    if in_a_row > CHANGES {
+                        return Err(never("A file there changes again and again. When what uses it is closed, it can go on."));
+                    }
+                    (had, is_old) = (have, true);
+                }
+                Err(why) => return Err(why),
             }
-        };
+        }
     }
+
+    /// `waits`: they were cut off too, perhaps, so it may take until they are back.
+    async fn first_line(&self, waits: bool) -> Result<Connection, Miss> {
+        let until = Instant::now() + LOOKS_FOR;
+        loop {
+            match self.reach().await {
+                Err(Miss::Line) if !waits && Instant::now() > until => return Err(never("Nobody offers files with this code now. Is PixelR still open there?")),
+                Err(Miss::Line) => sleep(TRIES_AGAIN).await,
+                line => return line,
+            }
+        }
+    }
+
+    /// For as long as the user wants: Stop ends it.
+    async fn next_line(&self) -> Result<Connection, Miss> {
+        self.first_line(true).await
+    }
+
+    /// A line to the other PC that knows we have the code.
+    async fn reach(&self) -> Result<Connection, Miss> {
+        reach(&self.net, &self.me, &self.code).await
+    }
+
+    /// What there was the last time, as it was written down. None: it begins anew.
+    async fn last_time(&self, was: Option<&Note>) -> Option<Arc<Plan>> {
+        let (note, noted) = (was?.clone(), self.noted.clone());
+        let read = move || {
+            let list = noted.book.list(note.id).and_then(|l| l.split_first().map(|(kind, body)| (*kind, body.to_vec()))).and_then(|(kind, body)| grown(kind, body, LONGEST_LIST));
+            list.and_then(|l| Plan::of_last_time(serde_json::from_slice(&l).ok()?, mark(&l), &note.half).ok())
+        };
+        spawn_blocking(read).await.ok().flatten().map(Arc::new)
+    }
+
+    /// Asks what is offered, and makes room for it. Answers also with those parts
+    /// that lie here and may be as they are there.
+    async fn ask_what(&self, line: &Connection, old: Option<Arc<Plan>>) -> Result<(Arc<Plan>, Vec<Part>), Miss> {
+        let list = asked_for(line, &[LIST], LONGEST_LIST).await?;
+        let items = serde_json::from_slice::<Vec<Item>>(&list).map_err(|_| never(NOT_RIGHT))?;
+        let (noted, code, dir) = (self.noted.clone(), self.code.clone(), self.dir.clone());
+        let made = blocking(move || {
+            let of = mark(&list);
+            let kept = || {
+                let (kind, body) = shrunk(list.clone());
+                [&[kind], &body[..]].concat()
+            };
+            // Without what was written down everything there is taken for what is offered now.
+            let old = match (old, noted.note.get()) {
+                (None, Some(note)) => Some(Arc::new(Plan::of_last_time(items.clone(), of, &note.half)?)),
+                (old, _) => old,
+            };
+            let Some(old) = old else {
+                let size = items.iter().fold(0u64, |n, i| n.saturating_add(i.size));
+                let tops = tops_of(&items);
+                let plan = Plan::begin(items, of, &dir, |half| noted.begins(&code, &dir, half, &tops, size, &kept()))?;
+                return Ok((plan, Vec::new()));
+            };
+            old.again(items, of, || noted.list_is(&kept()))
+        });
+        let (plan, looks) = made.await?;
+        self.sure.store(plan.is_sure(), Ordering::Relaxed);
+        self.progress.total.store(plan.size(), Ordering::Relaxed);
+        self.progress.done.store(plan.have(), Ordering::Relaxed);
+        (self.tell)(News::Ready(plan.count(), plan.size()));
+        Ok((Arc::new(plan), looks))
+    }
+
+    /// Which of these parts are as they are there: those needn't come again.
+    async fn compare(&self, line: &Connection, plan: &Arc<Plan>, looks: &[Part]) -> Result<(), Miss> {
+        (self.tell)(News::Looks(true));
+        let mut todo = together(looks.iter().copied().filter(|p| !plan.has(p)), COMPARED_AT_ONCE);
+        let mut work = JoinSet::new();
+        let mut done = Ok(());
+        loop {
+            while work.len() < COMPARES
+                && done.is_ok()
+                && let Some(some) = todo.pop_front()
+            {
+                work.spawn(compare_some(line.clone(), plan.clone(), some, self.progress.clone()));
+            }
+            // Also after something went wrong: nobody is to be at it any more then.
+            match work.join_next().await {
+                None => break,
+                Some(one) => done = done.and(one.unwrap_or_else(|e| Err(Miss::Never(Fail::Other(e.to_string()))))),
+            }
+        }
+        done?;
+        plan.now_sure();
+        self.sure.store(true, Ordering::Relaxed);
+        (self.tell)(News::Looks(false));
+        Ok(())
+    }
+
+    /// How far it is, now and then: for the next time, should this one be cut off.
+    async fn writes_it_down(&self) -> Infallible {
+        loop {
+            sleep(WRITES_IT_DOWN).await;
+            if self.sure.load(Ordering::Relaxed) {
+                let (noted, progress) = (self.noted.clone(), self.progress.clone());
+                let _ = spawn_blocking(move || noted.see(&progress)).await;
+            }
+        }
+    }
+}
+
+/// What these are called that lie beside each other in the list.
+fn tops_of(items: &[Item]) -> Vec<String> {
+    let mut seen = HashSet::new();
+    items.iter().filter_map(|i| i.name.split(['/', '\\']).find(|p| !p.is_empty())).filter(|n| seen.insert(n.to_lowercase())).map(str::to_string).collect()
+}
+
+/// One question about parts that lie here.
+async fn compare_some(line: Connection, plan: Arc<Plan>, some: Vec<Part>, progress: Arc<Progress>) -> Result<(), Miss> {
+    const ONE: usize = size_of::<Mark>();
+    let (own, parts) = (plan.clone(), some.clone());
+    let mine = blocking(move || Ok(own.marks(&parts))).await?;
+    let asks: Vec<Part> = some.iter().zip(&mine).filter(|(_, m)| m.is_some()).map(|(p, _)| *p).collect();
+    let theirs = if asks.is_empty() { Vec::new() } else { asked_for(&line, &Part::write(MARKS, &plan.mark, &asks), asks.len() * ONE).await? };
+    if theirs.len() != asks.len() * ONE {
+        return Err(never(NOT_RIGHT));
+    }
+    blocking(move || {
+        let mut theirs = theirs.chunks_exact(ONE);
+        for (p, mine) in some.iter().zip(&mine) {
+            let is_same = mine.is_some_and(|m| theirs.next() == Some(&m[..]));
+            if plan.looked(p, is_same)? {
+                progress.done.fetch_add(u64::from(p.len), Ordering::Relaxed);
+            }
+        }
+        Ok(())
+    })
+    .await
 }
 
 /// A line to the other PC that knows we have the code.
@@ -801,8 +1259,8 @@ async fn reach(net: &Net, me: &Endpoint, code: &Code) -> Result<Connection, Miss
 fn why(line: &Connection) -> Miss {
     match line.close_reason() {
         Some(ConnectionError::ApplicationClosed(c)) => match u32::try_from(c.error_code.into_inner()).unwrap_or(DONE) {
-            STOPPED => never("They stopped sending."),
-            WRONG_CODE => never("This code isn't right."),
+            STOPPED => Miss::Over(Fail::Other("They stopped sending.".into())),
+            WRONG_CODE => Miss::Over(Fail::Other("This code isn't right.".into())),
             FULL => never("Too many are taking these files now. Try again later."),
             _ => Miss::Line,
         },
@@ -816,8 +1274,9 @@ async fn asked_for(line: &Connection, what: &[u8], most: usize) -> Result<Vec<u8
         let (mut to, mut from) = line.open_bi().await.ok()?;
         to.write_all(what).await.ok()?;
         to.finish().ok()?;
-        // Packed it is never longer than plain: more than that isn't ours.
-        from.read_to_end(most + 1).await.ok()
+        // Packed it is never longer than plain: more than that isn't ours. But why
+        // something can't be sent may take more words than a small file has bytes.
+        from.read_to_end(most.max(MOST_WORDS) + 1).await.ok()
     };
     let Some(mut all) = talk.await else { return Err(why(line)) };
     if all.is_empty() {
@@ -825,6 +1284,9 @@ async fn asked_for(line: &Connection, what: &[u8], most: usize) -> Result<Vec<u8
     }
     let kind = all[0];
     all.drain(..1);
+    if kind == OTHER_LIST {
+        return Err(Miss::OtherList);
+    }
     if kind == TROUBLE {
         return Err(Miss::Never(Fail::Other(if all.is_empty() { NOT_RIGHT.into() } else { String::from_utf8_lossy(&all).chars().take(400).collect() })));
     }
@@ -865,233 +1327,108 @@ impl Gate {
     }
 }
 
-/// Everything that is left, over several lines. Ends with one of them, or when
-/// they broke; what didn't come is in `left` again.
-#[allow(clippy::too_many_arguments)]
-async fn all_of_it(net: &Net, me: &Endpoint, code: &Code, first: Connection, plan: &Arc<Plan>, left: &Arc<Mutex<VecDeque<Vec<Part>>>>, progress: &Arc<Progress>, tell: &Teller) -> Result<Connection, Miss> {
-    let lines = Arc::new(RwLock::new(vec![first.clone()]));
-    let turn = Arc::new(AtomicUsize::new(0));
-    let gate = Arc::new(Gate::new());
-    let mut work = JoinSet::new();
-    for which in 0..AT_ONCE {
-        let (lines, turn, plan, left, progress, gate) = (lines.clone(), turn.clone(), plan.clone(), left.clone(), progress.clone(), gate.clone());
-        #[cfg(test)]
-        let net = net.clone();
-        work.spawn(async move {
-            loop {
-                while !gate.lets(which) {
-                    if gate.over.load(Ordering::Relaxed) || left.lock().unwrap_or_else(PoisonError::into_inner).is_empty() {
+impl Taker {
+    /// Everything that is left, over several lines. Ends with one of them, or when
+    /// they broke. When something else is offered the first line stays.
+    async fn all_of_it(&self, first: Connection, plan: &Arc<Plan>) -> Result<Connection, Miss> {
+        let left = Arc::new(Mutex::new(plan.batches()));
+        let lines = Arc::new(RwLock::new(vec![first.clone()]));
+        let turn = Arc::new(AtomicUsize::new(0));
+        let gate = Arc::new(Gate::new());
+        let mut work = JoinSet::new();
+        for which in 0..AT_ONCE {
+            let (lines, turn, plan, left, progress, gate) = (lines.clone(), turn.clone(), plan.clone(), left.clone(), self.progress.clone(), gate.clone());
+            #[cfg(test)]
+            let net = self.net.clone();
+            work.spawn(async move {
+                loop {
+                    while !gate.lets(which) {
+                        if gate.over.load(Ordering::Relaxed) || left.lock().unwrap_or_else(PoisonError::into_inner).is_empty() {
+                            return Ok(());
+                        }
+                        sleep(Duration::from_millis(20)).await;
+                    }
+                    if gate.over.load(Ordering::Relaxed) {
                         return Ok(());
                     }
-                    sleep(Duration::from_millis(20)).await;
-                }
-                let begun = Instant::now();
-                let Some(batch) = left.lock().unwrap_or_else(PoisonError::into_inner).pop_front() else { return Ok(()) };
-                let line = {
-                    let all = lines.read().unwrap_or_else(PoisonError::into_inner);
-                    all[turn.fetch_add(1, Ordering::Relaxed) % all.len()].clone()
-                };
-                #[cfg(test)]
-                if let Net::Here(own) = &net
-                    && own.cut.swap(false, Ordering::Relaxed)
-                {
-                    close(&line, DONE);
-                }
-                let size: usize = batch.iter().map(|p| p.len as usize).sum();
-                match asked_for(&line, &Part::write(&batch), size).await {
-                    Ok(data) if data.len() == size => {
-                        gate.came_in(begun.elapsed());
-                        let (own, count) = (plan.clone(), progress.clone());
-                        match spawn_blocking(move || own.write(&batch, &data).map(|()| count.done.fetch_add(size as u64, Ordering::Relaxed))).await {
-                            Ok(Ok(_)) => {}
-                            Ok(Err(e)) => return Err(Miss::Never(e)),
-                            Err(e) => return Err(Miss::Never(Fail::Other(e.to_string()))),
-                        }
+                    #[cfg(test)]
+                    if let Net::Here(own) = &net {
+                        own.may_ask(&gate).await;
                     }
-                    Ok(_) => return Err(never(NOT_RIGHT)),
-                    Err(miss) => {
-                        left.lock().unwrap_or_else(PoisonError::into_inner).push_front(batch);
-                        return Err(miss);
+                    let begun = Instant::now();
+                    let Some(batch) = left.lock().unwrap_or_else(PoisonError::into_inner).pop_front() else { return Ok(()) };
+                    let line = {
+                        let all = lines.read().unwrap_or_else(PoisonError::into_inner);
+                        all[turn.fetch_add(1, Ordering::Relaxed) % all.len()].clone()
+                    };
+                    #[cfg(test)]
+                    if let Net::Here(own) = &net
+                        && own.cut.swap(false, Ordering::Relaxed)
+                    {
+                        close(&line, DONE);
+                    }
+                    let size: usize = batch.iter().map(|p| p.len as usize).sum();
+                    let data = asked_for(&line, &Part::write(PIECES, &plan.mark, &batch), size).await?;
+                    if data.len() != size {
+                        return Err(never(NOT_RIGHT));
+                    }
+                    gate.came_in(begun.elapsed());
+                    let (own, count) = (plan.clone(), progress.clone());
+                    blocking(move || own.write(&batch, &data).map(|()| count.done.fetch_add(size as u64, Ordering::Relaxed))).await?;
+                    #[cfg(test)]
+                    if let Net::Here(own) = &net {
+                        own.came.fetch_add(1, Ordering::Relaxed);
                     }
                 }
+            });
+        }
+        let done = self.see_to_it(&first, &lines, &mut work).await;
+        // What the others had asked for and didn't get is missing still, so it is
+        // asked for the next time.
+        if let Err(why) = &done {
+            gate.over.store(true, Ordering::Relaxed);
+            let stays = usize::from(matches!(why, Miss::OtherList));
+            for line in lines.read().unwrap_or_else(PoisonError::into_inner).iter().skip(stays) {
+                close(line, DONE);
             }
-        });
+            while work.join_next().await.is_some() {}
+        }
+        done
     }
-    let mut more = JoinSet::new();
-    let mut way = None;
-    let mut wanted = LINES - 1;
-    let mut now_and_then = interval(Duration::from_millis(300));
-    let done = loop {
-        tokio::select! {
-            one = work.join_next() => match one {
-                None => break Ok(first.clone()),
-                Some(Ok(Ok(()))) => {}
-                Some(Ok(Err(miss))) => break Err(miss),
-                Some(Err(e)) => break Err(Miss::Never(Fail::Other(e.to_string()))),
-            },
-            Some(line) = more.join_next() => if let Ok(Ok(line)) = line {
-                lines.write().unwrap_or_else(PoisonError::into_inner).push(line);
-            },
-            _ = now_and_then.tick() => {
-                let now = is_straight(&first);
-                if now.is_some() && now != way {
-                    way = now;
-                    (tell)(News::Here { straight: now == Some(true) });
+
+    /// Waits until all have done their work, and gets more lines meanwhile.
+    async fn see_to_it(&self, first: &Connection, lines: &Arc<RwLock<Vec<Connection>>>, work: &mut JoinSet<Result<(), Miss>>) -> Result<Connection, Miss> {
+        let mut more = JoinSet::new();
+        let mut way = None;
+        let mut wanted = LINES - 1;
+        let mut now_and_then = interval(Duration::from_millis(300));
+        loop {
+            tokio::select! {
+                one = work.join_next() => match one {
+                    None => return Ok(first.clone()),
+                    Some(Ok(Ok(()))) => {}
+                    Some(Ok(Err(miss))) => return Err(miss),
+                    Some(Err(e)) => return Err(Miss::Never(Fail::Other(e.to_string()))),
+                },
+                Some(line) = more.join_next() => if let Ok(Ok(line)) = line {
+                    lines.write().unwrap_or_else(PoisonError::into_inner).push(line);
+                },
+                _ = now_and_then.tick() => {
+                    let now = is_straight(first);
+                    if now.is_some() && now != way {
+                        way = now;
+                        (self.tell)(News::Here { straight: now == Some(true) });
+                    }
+                    // Through a relay more lines bring nothing: it lets through what it lets through.
+                    if now == Some(true) && wanted > 0 {
+                        wanted -= 1;
+                        let (net, me, code) = (self.net.clone(), self.me.clone(), self.code.clone());
+                        more.spawn(async move { reach(&net, &me, &code).await });
+                    }
                 }
-                // Through a relay more lines bring nothing: it lets through what it lets through.
-                if now == Some(true) && wanted > 0 {
-                    wanted -= 1;
-                    let (net, me, code) = (net.clone(), me.clone(), code.clone());
-                    more.spawn(async move { reach(&net, &me, &code).await });
-                }
             }
         }
-    };
-    // Those that still wait for an answer give back what they had asked for.
-    if done.is_err() {
-        gate.over.store(true, Ordering::Relaxed);
-        for line in lines.read().unwrap_or_else(PoisonError::into_inner).iter() {
-            close(line, DONE);
-        }
-        while work.join_next().await.is_some() {}
     }
-    more.shutdown().await;
-    done
-}
-
-/// What comes, and where it goes until it is whole.
-struct Plan {
-    items: Vec<Item>,
-    half: PathBuf,
-    paths: Vec<PathBuf>,
-    /// How many parts of each file are still to come.
-    missing: Vec<AtomicU32>,
-}
-
-impl Plan {
-    /// Looks through what the other PC says it has, and makes room for it: the
-    /// names come from somebody else, so none leads out of the folder.
-    fn new(items: Vec<Item>, dir: &Path, made: &OnceLock<PathBuf>) -> Result<Plan, Fail> {
-        if items.is_empty() || items.len() > MOST_FILES {
-            return Err(Fail::Other(NOT_RIGHT.into()));
-        }
-        let size = items.iter().try_fold(0u64, |n, i| n.checked_add(i.size)).ok_or_else(|| Fail::Other(NOT_RIGHT.into()))?;
-        if archive::free_room(dir).is_some_and(|free| size > free) {
-            return Err(Fail::NoRoom);
-        }
-        let half = archive::unused(dir, "PixelR", ".part");
-        let paths = items.iter().map(|i| archive::inside(&i.name).filter(|p| !p.as_os_str().is_empty()).map(|p| half.join(p))).collect::<Option<Vec<_>>>().ok_or(Fail::Escapes)?;
-        let other = |e: io::Error| Fail::Other(e.to_string());
-        // Not one that is there already: whatever is in that isn't ours.
-        std::fs::create_dir(long(&half)).map_err(other)?;
-        let _ = made.set(half.clone());
-        for (item, path) in items.iter().zip(&paths) {
-            let folder = if item.is_dir { Some(path.as_path()) } else { path.parent() };
-            if let Some(folder) = folder {
-                std::fs::create_dir_all(long(folder)).map_err(other)?;
-            }
-            // Those that come in several parts are there from the beginning.
-            if item.size > PIECE as u64 {
-                File::create_new(long(path)).and_then(|f| f.set_len(item.size)).map_err(other)?;
-            }
-        }
-        let missing = items.iter().map(|i| AtomicU32::new(u32::try_from(i.size.div_ceil(PIECE as u64)).unwrap_or(u32::MAX).max(1))).collect();
-        Ok(Plan { items, half, paths, missing })
-    }
-
-    /// What is asked for, one after the other: small files together.
-    fn batches(&self) -> VecDeque<Vec<Part>> {
-        let (mut out, mut now, mut size) = (VecDeque::new(), Vec::new(), 0);
-        for (i, item) in self.items.iter().enumerate().filter(|(_, i)| !i.is_dir) {
-            let file = i as u32;
-            if item.size > PIECE as u64 {
-                let parts = item.size.div_ceil(PIECE as u64);
-                out.extend((0..parts).map(|n| {
-                    let from = n * PIECE as u64;
-                    vec![Part { file, from, len: (item.size - from).min(PIECE as u64) as u32 }]
-                }));
-                continue;
-            }
-            if now.len() == FILES_AT_ONCE || size + item.size > PIECE as u64 {
-                out.push_back(std::mem::take(&mut now));
-                size = 0;
-            }
-            now.push(Part { file, from: 0, len: item.size as u32 });
-            size += item.size;
-        }
-        out.extend((!now.is_empty()).then_some(now));
-        out
-    }
-
-    fn write(&self, batch: &[Part], data: &[u8]) -> Result<(), Fail> {
-        let mut at = 0;
-        for p in batch {
-            let (i, len) = (p.file as usize, p.len as usize);
-            let (item, path) = (&self.items[i], &self.paths[i]);
-            let some = &data[at..at + len];
-            at += len;
-            let written = if item.size > PIECE as u64 {
-                OpenOptions::new().write(true).open(long(path)).and_then(|f| write_at(&f, some, p.from))
-            } else {
-                File::create_new(long(path)).and_then(|mut f| f.write_all(some))
-            };
-            written.map_err(|e| Fail::Other(e.to_string()))?;
-            if self.missing[i].fetch_sub(1, Ordering::Relaxed) == 1 {
-                self.finish(item, path).map_err(|e| Fail::Other(e.to_string()))?;
-            }
-        }
-        Ok(())
-    }
-
-    /// Its time as it was there, and the note that it isn't from here: without
-    /// that Windows wouldn't warn of a program, so it is no small thing.
-    fn finish(&self, item: &Item, path: &Path) -> io::Result<()> {
-        archive::note(&long(path), archive::FROM_ELSEWHERE)?;
-        let when = SystemTime::UNIX_EPOCH.checked_add(Duration::from_secs(item.modified)).filter(|_| item.modified > 0);
-        if let Some(when) = when {
-            let _ = OpenOptions::new().write(true).open(long(path)).and_then(|f| f.set_modified(when));
-        }
-        Ok(())
-    }
-
-    /// All of it is there: into the folder itself, under names that are free.
-    /// What can't be moved is whole too, and stays where it is.
-    fn settle(&self, dir: &Path) -> Vec<PathBuf> {
-        let mut out = Vec::new();
-        let mut stays = false;
-        let Ok(tops) = std::fs::read_dir(long(&self.half)) else { return vec![self.half.clone()] };
-        let mut tops: Vec<PathBuf> = tops.filter_map(|e| Some(self.half.join(e.ok()?.file_name()))).collect();
-        tops.sort();
-        for top in tops {
-            let name = top.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            let (stem, end) = if top.is_dir() { (name.as_str(), "") } else { name.rfind('.').filter(|i| *i > 0).map_or((name.as_str(), ""), |i| name.split_at(i)) };
-            let to = archive::unused(dir, stem, end);
-            if archive::renamed(&long(&top), &long(&to), archive::PATIENCE) {
-                out.push(to);
-            } else {
-                stays = true;
-            }
-        }
-        if stays {
-            out.push(self.half.clone());
-        } else {
-            // Only when it is empty.
-            let _ = std::fs::remove_dir(long(&self.half));
-        }
-        out
-    }
-}
-
-fn write_at(file: &File, mut from: &[u8], mut at: u64) -> io::Result<()> {
-    while !from.is_empty() {
-        let n = file.seek_write(from, at)?;
-        if n == 0 {
-            return Err(io::ErrorKind::WriteZero.into());
-        }
-        from = &from[n..];
-        at += n as u64;
-    }
-    Ok(())
 }
 
 /// How fast it goes, over the last few seconds, and how long it still takes.
@@ -1130,6 +1467,7 @@ impl Pace {
 mod tests {
     use super::*;
     use crate::kept::TestDir;
+    use std::fs::OpenOptions;
 
     #[test]
     fn a_code_is_read_however_it_was_typed() {
@@ -1172,35 +1510,17 @@ mod tests {
     fn nobody_can_ask_for_more_than_a_piece() {
         let part = |file, from, len| Part { file, from, len };
         let some = [part(1, 5, 100), part(7, 1 << 40, 1)];
-        assert_eq!(Part::read(&Part::write(&some)[1..]), Some(some.to_vec()));
-        assert!(Part::read(&[]).is_none() && Part::read(&[1, 2, 3]).is_none());
-        assert!(Part::read(&Part::write(&[part(0, 0, PIECE as u32), part(1, 0, 1)])[1..]).is_none());
-        assert!(Part::read(&Part::write(&vec![part(0, 0, 0); FILES_AT_ONCE + 1])[1..]).is_none());
-    }
-
-    fn item(name: &str, size: u64) -> Item {
-        Item { name: name.into(), size, modified: 0, is_dir: false }
-    }
-
-    #[test]
-    fn a_list_from_somebody_else_never_leads_out_of_the_folder() {
-        let dir = TestDir::new("away names");
-        let made = OnceLock::new();
-        let plan = |items: Vec<Item>| Plan::new(items, &dir.0, &made);
-        for bad in ["../out.txt", "a/../../out.txt", "C:/out.txt", "/out.txt", "", "\\\\pc\\share\\x"] {
-            assert!(plan(vec![item("fine.txt", 1), item(bad, 1)]).is_err(), "{bad}");
-        }
-        assert!(plan(Vec::new()).is_err());
-        assert!(matches!(plan(vec![item("a", 1 << 60)]), Err(Fail::NoRoom)));
-        assert!(plan(vec![item("a", u64::MAX), item("b", 2)]).is_err());
-        assert!(made.get().is_none() && std::fs::read_dir(&dir.0).unwrap().count() == 0, "nothing was made for those");
-        // A folder that is called like ours is somebody's: it stays.
-        std::fs::create_dir(dir.0.join("PixelR.part")).unwrap();
-        std::fs::write(dir.0.join("PixelR.part/mine.txt"), "mine").unwrap();
-        // The same name twice, as nobody honest would send it.
-        let plan = plan(vec![item("a.txt", 1), item("A.TXT", 1)]).unwrap();
-        assert!(made.get().is_some_and(|m| m.ends_with("PixelR (2).part")) && dir.0.join("PixelR.part/mine.txt").exists());
-        assert!(plan.write(&plan.batches()[0], b"xy").is_err());
+        let said = |all: &[Part], most| {
+            let out = Part::write(PIECES, &[7; 16], all);
+            assert!(out[0] == PIECES && out[1..17] == [7; 16]);
+            Part::read(&out[17..], most)
+        };
+        assert_eq!(said(&some, PIECE), Some(some.to_vec()));
+        assert!(Part::read(&[], PIECE).is_none() && Part::read(&[1, 2, 3], PIECE).is_none());
+        let much = [part(0, 0, PIECE as u32), part(1, 0, 1)];
+        assert!(said(&much, PIECE).is_none() && said(&much, COMPARED_AT_ONCE).is_some());
+        assert!(said(&[part(0, 0, PIECE as u32 + 1)], COMPARED_AT_ONCE).is_none(), "no part is larger than a piece");
+        assert!(said(&vec![part(0, 0, 0); FILES_AT_ONCE + 1], PIECE).is_none());
     }
 
     #[test]
@@ -1228,25 +1548,10 @@ mod tests {
             its.stop.store(true, Ordering::Relaxed);
         });
         let inbox = b.dir.0.join("in");
-        match fetch_in(b.net.clone(), &offer.code, &inbox, &progress, |_| {}) {
+        match fetch_in(b.net.clone(), b.book("there"), &offer.code, &inbox, None, &progress, |_| {}) {
             Ok(there) => assert_eq!((there, std::fs::metadata(inbox.join("a.bin")).unwrap().len()), (vec![inbox.join("a.bin")], 3 * PIECE as u64)),
-            Err(why) => assert!(matches!(why, Fail::Cancelled) && std::fs::read_dir(&inbox).unwrap().count() == 0, "either all of it or nothing"),
+            Err(why) => assert!(matches!(why, Fail::Cancelled) && inbox.join("PixelR.part/a.bin").exists(), "it is all there, or what came of it"),
         }
-    }
-
-    #[test]
-    fn small_files_go_together_and_large_ones_in_pieces() {
-        let dir = TestDir::new("away batches");
-        let big = PIECE as u64 * 2 + 5;
-        let mut items: Vec<Item> = (0..600).map(|i| item(&format!("s/{i}"), 10)).collect();
-        items.insert(3, item("big", big));
-        items.push(Item { is_dir: true, ..item("empty", 0) });
-        let plan = Plan::new(items, &dir.0, &OnceLock::new()).unwrap();
-        let all = plan.batches();
-        let sizes: Vec<(usize, u64)> = all.iter().map(|b| (b.len(), b.iter().map(|p| u64::from(p.len)).sum())).collect();
-        assert_eq!(sizes, [(1, PIECE as u64), (1, PIECE as u64), (1, 5), (256, 2560), (256, 2560), (88, 880)]);
-        assert!(all.iter().all(|b| Part::read(&Part::write(b)[1..]).is_some()));
-        assert!(dir.0.join("PixelR.part/empty").is_dir());
     }
 
     #[test]
@@ -1289,9 +1594,19 @@ mod tests {
             Both { dir, net: Net::Here(Arc::default()), news: Arc::default() }
         }
 
+        /// What the PC here writes down, or the one there.
+        fn book(&self, whose: &str) -> Book {
+            Book::at(&self.dir.0.join("data").join(whose))
+        }
+
         fn offer(&self, files: Vec<PathBuf>) -> Offer {
+            self.offers(files, None)
+        }
+
+        fn offers(&self, files: Vec<PathBuf>, was: Option<&Note>) -> Offer {
+            self.news.lock().unwrap().clear();
             let told = self.news.clone();
-            let offer = offer_in(self.net.clone(), files, move |n| told.lock().unwrap().push(n)).unwrap();
+            let offer = offer_in(self.net.clone(), self.book("here"), files, was, move |n| told.lock().unwrap().push(n)).unwrap();
             self.until("it is ready", |n| n.iter().any(|n| matches!(n, News::Ready(..))));
             offer
         }
@@ -1305,7 +1620,43 @@ mod tests {
         }
 
         fn get(&self, code: &Code) -> Result<Vec<PathBuf>, Fail> {
-            fetch_in(self.net.clone(), code, &self.dir.0.join("in"), &Arc::default(), |_| {})
+            fetch_in(self.net.clone(), self.book("there"), code, &self.dir.0.join("in"), None, &Arc::default(), |_| {})
+        }
+
+        /// Goes on with what was cut off there.
+        fn get_the_rest(&self, progress: &Arc<Progress>) -> Result<Vec<PathBuf>, Fail> {
+            let note = self.book("there").all().remove(0);
+            fetch_in(self.net.clone(), self.book("there"), &note.code().unwrap(), &note.into, Some(&note), progress, |_| {})
+        }
+
+        fn local(&self) -> Arc<Local> {
+            let Net::Here(own) = &self.net else { panic!() };
+            own.clone()
+        }
+
+        /// Begins to get it, and stops once so many answers are here.
+        fn get_only(&self, code: &Code, answers: usize) {
+            let (own, progress) = (self.local(), Arc::new(Progress::default()));
+            own.holds(answers);
+            let (its, there) = (progress.clone(), own.clone());
+            std::thread::spawn(move || {
+                there.has(answers);
+                its.stop.store(true, Ordering::Relaxed);
+            });
+            let done = fetch_in(self.net.clone(), self.book("there"), code, &self.dir.0.join("in"), None, &progress, |_| {});
+            assert!(matches!(done, Err(Fail::Cancelled)));
+            own.holds(0);
+        }
+    }
+
+    impl Local {
+        /// Waits until so many answers are written.
+        fn has(&self, answers: usize) {
+            let end = Instant::now() + Duration::from_secs(40);
+            while self.came.load(Ordering::Relaxed) < answers {
+                assert!(Instant::now() < end, "only {} came", self.came.load(Ordering::Relaxed));
+                std::thread::sleep(Duration::from_millis(1));
+            }
         }
     }
 
@@ -1397,6 +1748,60 @@ mod tests {
         assert!(offer.may_come_back(PATIENCE) && !offer.may_come_back(Duration::ZERO));
     }
 
+    /// Three take it at the same time: each has a count of its own, and the one
+    /// bar isn't full while the others still wait.
+    #[test]
+    fn with_several_each_has_its_own_count() {
+        let b = Both::new("away several");
+        let file = b.dir.0.join("a.bin");
+        let data = noise(20 * PIECE, 5);
+        std::fs::write(&file, &data).unwrap();
+        let offer = b.offer(vec![file]);
+        assert!(offer.seen().is_empty());
+        let piece = |n: usize| (n * PIECE) as u64;
+        // Two stop in the middle and wait.
+        let mut waits = Vec::new();
+        for (who, n) in [("one", 5), ("two", 15)] {
+            let own = Arc::new(Local { at: Mutex::new(b.local().at.lock().unwrap().clone()), ..Local::default() });
+            own.holds(n);
+            let (net, book, code, into, progress) = (Net::Here(own.clone()), b.book(who), offer.code.clone(), b.dir.0.join(who), Arc::new(Progress::default()));
+            std::fs::create_dir(&into).unwrap();
+            let its = progress.clone();
+            let gets = std::thread::spawn(move || fetch_in(net, book, &code, &into, None, &its, |_| {}));
+            own.has(n);
+            waits.push((own, gets, progress));
+        }
+        let until = |what: &str, is: &dyn Fn(&[Seen]) -> bool| {
+            let end = Instant::now() + Duration::from_secs(20);
+            while !is(&offer.seen()) {
+                assert!(Instant::now() < end, "never: {what}: {:?}", offer.seen());
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+        until("both are counted", &|s| s.iter().map(|s| s.done).eq([piece(5), piece(15)]));
+        assert_eq!(offer.seen().iter().map(|s| (s.number, s.is_there, s.has_all)).collect::<Vec<_>>(), [(1, true, false), (2, true, false)]);
+        assert_eq!(offer.progress.done.load(Ordering::Relaxed), piece(10), "what each has on average");
+        // A third one is quicker than both.
+        assert!(b.get(&offer.code).is_ok());
+        until("the third has it all", &|s| s.len() == 3 && s[2] == Seen { number: 3, done: piece(20), is_there: false, has_all: true });
+        assert!(!b.news.lock().unwrap().contains(&News::Taken) && b.book("here").all().len() == 1, "two still need it");
+        // The first goes in the middle of it, and comes back as somebody new.
+        let (own, gets, progress) = waits.remove(0);
+        progress.stop.store(true, Ordering::Relaxed);
+        assert!(gets.join().unwrap().is_err());
+        until("it is gone", &|s| !s[0].is_there && s[0].done == piece(5));
+        assert!(!b.news.lock().unwrap().contains(&News::Gone), "the second is still at it");
+        own.holds(0);
+        let note = b.book("one").all().remove(0);
+        assert!(fetch_in(Net::Here(own), b.book("one"), &offer.code, &note.into, Some(&note), &Arc::default(), |_| {}).is_ok());
+        until("it has it all, and is the one it was", &|s| s.len() == 3 && s[0].has_all && s[0].number == 1);
+        waits[0].0.holds(0);
+        assert!(waits.remove(0).1.join().unwrap().is_ok());
+        b.until("all have it", |n| n.contains(&News::Taken));
+        assert!(["one", "two", "in"].iter().all(|d| std::fs::read(b.dir.0.join(d).join("a.bin")).unwrap() == data));
+        assert!(b.book("here").all().is_empty() && !offer.may_come_back(PATIENCE));
+    }
+
     #[test]
     fn without_the_code_nobody_gets_anything() {
         let b = Both::new("away code");
@@ -1428,7 +1833,7 @@ mod tests {
         std::fs::write(&file, &data).unwrap();
         let offer = b.offer(vec![file]);
         let (net, code, inbox, progress) = (b.net.clone(), offer.code.clone(), b.dir.0.join("in"), Arc::new(Progress::default()));
-        let its = progress.clone();
+        let (its, book) = (progress.clone(), b.book("there"));
         let gone = Arc::new(AtomicUsize::new(0));
         let seen = gone.clone();
         let own = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap();
@@ -1436,11 +1841,13 @@ mod tests {
             let to = inbox.clone();
             let Net::Here(local) = net.clone() else { unreachable!() };
             let me = bind(&net, None).await.unwrap();
-            let getting = take(&net, &me, &code, &inbox, its.clone(), Arc::new(move |n| {
+            let tell: Teller = Arc::new(move |n| {
                 if n == News::Gone {
                     seen.fetch_add(1, Ordering::Relaxed);
                 }
-            }), Arc::default());
+            });
+            let taker = Taker { net, me, code, dir: inbox, progress: its.clone(), tell, noted: Arc::new(Noted::new(book, None)), sure: true.into() };
+            let getting = taker.take(None);
             // Cuts a line once a part of it is here.
             let cut = async {
                 while its.done.load(Ordering::Relaxed) < 5 * PIECE as u64 {
@@ -1449,7 +1856,7 @@ mod tests {
                 local.cut.store(true, Ordering::Relaxed);
                 std::future::pending::<()>().await;
             };
-            let (plan, line) = tokio::select! { done = getting => done.map_err(|e| e.words()).unwrap(), () = cut => unreachable!() };
+            let (plan, line) = tokio::select! { done = getting => done.ok().unwrap(), () = cut => unreachable!() };
             close(&line, DONE);
             plan.settle(&to)
         });
@@ -1459,34 +1866,198 @@ mod tests {
     }
 
     #[test]
-    fn a_file_that_changes_meanwhile_is_not_half_the_old_one() {
+    fn only_a_file_that_changed_meanwhile_comes_again() {
         let b = Both::new("away changed");
-        let file = b.dir.0.join("a.bin");
-        std::fs::write(&file, noise(3 * PIECE, 1)).unwrap();
-        let offer = b.offer(vec![file.clone()]);
-        std::fs::write(&file, noise(2 * PIECE, 2)).unwrap();
-        let why = b.get(&offer.code).err().map(|e| e.words()).unwrap_or_default();
-        assert!(why.contains("was changed meanwhile"), "{why}");
-        assert_eq!(std::fs::read_dir(b.dir.0.join("in")).unwrap().count(), 0, "nothing half stays");
+        let game = b.dir.0.join("Game");
+        std::fs::create_dir_all(game.join("saves")).unwrap();
+        for i in 0..40 {
+            std::fs::write(game.join(format!("{i}.txt")), format!("level {i}")).unwrap();
+        }
+        std::fs::write(game.join("a.bin"), noise(3 * PIECE, 1)).unwrap();
+        let offer = b.offer(vec![game.clone()]);
+        // Before anything went: it isn't as it was when it was looked through.
+        let new = noise(2 * PIECE + 9, 2);
+        std::fs::write(game.join("a.bin"), &new).unwrap();
+        std::fs::remove_file(game.join("7.txt")).unwrap();
+        std::fs::write(game.join("saves/new.txt"), "new").unwrap();
+        assert_eq!(b.get(&offer.code).map_err(|e| e.words()).unwrap(), [b.dir.0.join("in/Game")]);
+        let there = b.dir.0.join("in/Game");
+        assert!(std::fs::read(there.join("a.bin")).unwrap() == new);
+        assert!(!there.join("7.txt").exists() && std::fs::read_to_string(there.join("saves/new.txt")).unwrap() == "new");
+        assert_eq!(std::fs::read_to_string(there.join("39.txt")).unwrap(), "level 39");
+        b.until("they have it", |n| n.contains(&News::Taken));
     }
 
     #[test]
-    fn whoever_stops_leaves_nothing_half() {
+    fn a_file_that_nobody_can_read_stops_it_and_what_came_stays() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let b = Both::new("away locked");
+        let (one, two) = (b.dir.0.join("one.bin"), b.dir.0.join("two.bin"));
+        std::fs::write(&one, noise(2 * PIECE, 1)).unwrap();
+        std::fs::write(&two, noise(2 * PIECE, 2)).unwrap();
+        let offer = b.offer(vec![one, two.clone()]);
+        b.get_only(&offer.code, 3);
+        // Another program has it all to itself.
+        let held = std::fs::File::options().read(true).share_mode(0).open(&two).unwrap();
+        let why = b.get_the_rest(&Arc::default()).unwrap_err().words();
+        assert!(why.contains("two.bin") && why.contains("can't be read now"), "{why}");
+        drop(held);
+        // Nothing was lost, and it goes on.
+        assert_eq!(b.get_the_rest(&Arc::default()).map_err(|e| e.words()).unwrap().len(), 2);
+        assert!(std::fs::read(b.dir.0.join("in/two.bin")).unwrap() == noise(2 * PIECE, 2));
+        assert_eq!(std::fs::read_dir(b.dir.0.join("in")).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn what_was_stopped_goes_on_where_it_was() {
         let b = Both::new("away stop");
         let file = b.dir.0.join("a.bin");
-        std::fs::write(&file, noise(300 * PIECE, 1)).unwrap();
+        let data = noise(50 * PIECE, 1);
+        std::fs::write(&file, &data).unwrap();
         let offer = b.offer(vec![file]);
+        b.get_only(&offer.code, 20);
+        let (inbox, note) = (b.dir.0.join("in"), b.book("there").all().remove(0));
+        assert!(inbox.join("PixelR.part/a.bin").exists());
+        assert_eq!(note.percent(), 40);
+        assert_eq!((note.name.as_str(), note.more, note.sends), ("a.bin", 0, false));
+        // The one who sends counted only what really arrived.
         let progress = Arc::new(Progress::default());
-        let its = progress.clone();
-        std::thread::spawn(move || {
-            while its.done.load(Ordering::Relaxed) == 0 {
-                std::thread::sleep(Duration::from_millis(1));
-            }
-            its.stop.store(true, Ordering::Relaxed);
-        });
-        let done = fetch_in(b.net.clone(), &offer.code, &b.dir.0.join("in"), &progress, |_| {});
-        assert!(matches!(done, Err(Fail::Cancelled)));
-        assert_eq!(std::fs::read_dir(b.dir.0.join("in")).unwrap().count(), 0);
+        assert_eq!(b.get_the_rest(&progress).map_err(|e| e.words()).unwrap(), [inbox.join("a.bin")]);
+        assert!(std::fs::read(inbox.join("a.bin")).unwrap() == data);
+        assert_eq!(progress.done.load(Ordering::Relaxed), data.len() as u64);
+        b.until("they have it", |n| n.contains(&News::Taken));
+        assert!(b.book("there").all().is_empty() && b.book("here").all().is_empty(), "nothing is written down any more");
+        assert_eq!(std::fs::read_dir(b.dir.0.join("data/there")).unwrap().count(), 0);
+        assert_eq!(std::fs::read_dir(&inbox).unwrap().count(), 1);
+        assert!(!offer.may_come_back(PATIENCE), "the one who was here before is the same");
+        // Stopped before anything came, nothing stays.
+        let progress = Arc::new(Progress { stop: true.into(), ..Progress::default() });
+        assert!(fetch_in(b.net.clone(), b.book("there"), &offer.code, &inbox, None, &progress, |_| {}).is_err());
+        assert!(b.book("there").all().is_empty() && std::fs::read_dir(&inbox).unwrap().count() == 1);
+    }
+
+    /// The PC of the one who sends goes off in the middle of it. Later the same
+    /// code works again, and the other one only has to wait.
+    #[test]
+    fn whoever_sends_may_crash_and_goes_on_with_the_same_code() {
+        let b = Both::new("away crash here");
+        let game = b.dir.0.join("Game");
+        std::fs::create_dir(&game).unwrap();
+        let (a, z) = (noise(20 * PIECE, 1), noise(20 * PIECE, 9));
+        std::fs::write(game.join("a.bin"), &a).unwrap();
+        std::fs::write(game.join("z.bin"), noise(20 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![game.clone()]);
+        b.local().holds(24);
+        let (code, progress) = (offer.code.clone(), Arc::new(Progress::default()));
+        let told: Arc<Mutex<Vec<News>>> = Arc::default();
+        let (net, its, book, inbox, hears) = (b.net.clone(), progress.clone(), b.book("there"), b.dir.0.join("in"), told.clone());
+        let getting = {
+            let code = code.clone();
+            std::thread::spawn(move || fetch_in(net, book, &code, &inbox, None, &its, move |n| hears.lock().unwrap().push(n)))
+        };
+        b.local().has(24);
+        assert_eq!(progress.done.load(Ordering::Relaxed), 24 * PIECE as u64);
+        offer.leave();
+        b.until("it ended", |n| n.contains(&News::Ended));
+        let note = b.book("here").all().remove(0);
+        assert!(note.sends && note.code() == Some(code.clone()) && note.files == [game.clone()] && note.name == "Game");
+        // One of its files is another one by now, and one was added before all others.
+        std::fs::write(game.join("z.bin"), &z).unwrap();
+        std::fs::write(game.join("0.txt"), "first").unwrap();
+        let offer = b.offers(note.files.clone(), Some(&note));
+        b.local().holds(0);
+        assert_eq!(offer.code.text(), code.text());
+        assert_eq!(getting.join().unwrap().map_err(|e| e.words()).unwrap(), [b.dir.0.join("in/Game")]);
+        let there = b.dir.0.join("in/Game");
+        assert!(std::fs::read(there.join("a.bin")).unwrap() == a && std::fs::read(there.join("z.bin")).unwrap() == z);
+        assert_eq!(std::fs::read_to_string(there.join("0.txt")).unwrap(), "first");
+        assert!(told.lock().unwrap().contains(&News::Gone));
+        b.until("they have it", |n| n.contains(&News::Taken));
+        assert!(b.book("here").all().is_empty());
+    }
+
+    /// The power fails where it comes to: some files are there, but with nothing
+    /// or something else in them.
+    #[test]
+    fn what_a_crash_left_broken_comes_again() {
+        let b = Both::new("away crash there");
+        let game = b.dir.0.join("Game");
+        std::fs::create_dir_all(game.join("deep")).unwrap();
+        let big = noise(20 * PIECE + 77, 3);
+        std::fs::write(game.join("big.bin"), &big).unwrap();
+        for i in 0..300 {
+            std::fs::write(game.join(format!("deep/{i}.txt")), noise(900 + i, 1 + i as u32)).unwrap();
+        }
+        std::fs::write(game.join("empty.txt"), "").unwrap();
+        let offer = b.offer(vec![game.clone()]);
+        // The large one, and one lot of small ones.
+        b.get_only(&offer.code, 22);
+        let half = b.dir.0.join("in/PixelR.part/Game");
+        // What Windows had not written yet when the power went.
+        let part = OpenOptions::new().write(true).open(half.join("big.bin")).unwrap();
+        part.seek_write(&vec![0; PIECE], 0).unwrap();
+        part.seek_write(b"wrong", 9 * PIECE as u64 + 5).unwrap();
+        drop(part);
+        let small: Vec<PathBuf> = std::fs::read_dir(half.join("deep")).unwrap().map(|e| e.unwrap().path()).collect();
+        assert!(small.len() > 10, "{}", small.len());
+        std::fs::write(&small[0], vec![0; std::fs::metadata(&small[0]).unwrap().len() as usize]).unwrap();
+        std::fs::write(&small[1], "cut").unwrap();
+        std::fs::remove_file(&small[2]).unwrap();
+        // Something of the user's own is in there: it stays.
+        std::fs::write(half.join("mine.txt"), "mine").unwrap();
+        let progress = Arc::new(Progress::default());
+        assert_eq!(b.get_the_rest(&progress).map_err(|e| e.words()).unwrap(), [b.dir.0.join("in/Game")]);
+        let there = b.dir.0.join("in/Game");
+        assert!(std::fs::read(there.join("big.bin")).unwrap() == big);
+        for i in 0..300 {
+            assert!(std::fs::read(there.join(format!("deep/{i}.txt"))).unwrap() == noise(900 + i, 1 + i as u32), "{i}");
+        }
+        assert_eq!(std::fs::metadata(there.join("empty.txt")).unwrap().len(), 0);
+        assert_eq!(std::fs::read_to_string(there.join("mine.txt")).unwrap(), "mine");
+        assert!(std::fs::read_to_string(format!("{}:Zone.Identifier", there.join("big.bin").display())).unwrap().contains("ZoneId=3"));
+        assert_eq!(progress.done.load(Ordering::Relaxed), progress.total.load(Ordering::Relaxed));
+        assert_eq!(std::fs::read_dir(b.dir.0.join("in")).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn stop_here_ends_it_for_them_too_and_leaves_nothing() {
+        let b = Both::new("away over");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(20 * PIECE, 1)).unwrap();
+        let offer = b.offer(vec![file]);
+        b.local().holds(5);
+        let (net, code, book, inbox) = (b.net.clone(), offer.code.clone(), b.book("there"), b.dir.0.join("in"));
+        let getting = std::thread::spawn(move || fetch_in(net, book, &code, &inbox, None, &Arc::default(), |_| {}));
+        b.local().has(5);
+        assert_eq!(b.book("here").all().len(), 1);
+        drop(offer);
+        b.local().holds(0);
+        assert_eq!(getting.join().unwrap().unwrap_err().words(), "They stopped sending.");
+        assert!(b.book("here").all().is_empty() && b.book("there").all().is_empty());
+        assert_eq!(std::fs::read_dir(b.dir.0.join("in")).unwrap().count(), 0, "nothing half stays");
+    }
+
+    /// A drive that is only away is no reason to forget it.
+    #[test]
+    fn what_cant_go_on_now_can_later_and_what_never_began_is_forgotten() {
+        let b = Both::new("away missing");
+        let file = b.dir.0.join("a.txt");
+        std::fs::write(&file, "text").unwrap();
+        b.offer(vec![file.clone()]).leave();
+        b.until("it ended", |n| n.contains(&News::Ended));
+        let note = b.book("here").all().remove(0);
+        std::fs::remove_file(&file).unwrap();
+        for (was, stay) in [(Some(&note), 1), (None, 1)] {
+            b.news.lock().unwrap().clear();
+            let told = b.news.clone();
+            let offer = offer_in(b.net.clone(), b.book("here"), vec![file.clone()], was, move |n| told.lock().unwrap().push(n)).unwrap();
+            b.until("it can't", |n| n.iter().any(|n| matches!(n, News::Trouble(_))) && n.contains(&News::Ended));
+            drop(offer);
+            assert_eq!(b.book("here").all().len(), stay);
+        }
+        std::fs::write(&file, "text").unwrap();
+        let offer = b.offers(note.files.clone(), Some(&note));
+        assert!(b.get(&offer.code).is_ok());
     }
 
     /// Once around over the internet, with nothing in it but noise: is the other
@@ -1503,7 +2074,7 @@ mod tests {
         let offer = b.offer(vec![file]);
         println!("ready after {} ms: {:?}", t.elapsed().as_millis(), b.news.lock().unwrap());
         let (t, progress) = (Instant::now(), Arc::new(Progress::default()));
-        let found = Arc::new(OnceLock::new());
+        let found = Arc::new(std::sync::OnceLock::new());
         let seen = found.clone();
         let its = progress.clone();
         std::thread::spawn(move || {
@@ -1512,7 +2083,7 @@ mod tests {
                 println!("after {} s: {} KB", t.elapsed().as_secs(), its.done.load(Ordering::Relaxed) >> 10);
             }
         });
-        let there = fetch_in(b.net.clone(), &offer.code, &b.dir.0.join("in"), &progress, move |n| {
+        let there = fetch_in(b.net.clone(), b.book("there"), &offer.code, &b.dir.0.join("in"), None, &progress, move |n| {
             println!("after {} ms: {n:?}", t.elapsed().as_millis());
             if matches!(n, News::Ready(..)) {
                 let _ = seen.set(Instant::now());

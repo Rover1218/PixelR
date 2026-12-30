@@ -281,7 +281,7 @@ fn film_the_sending() {
         let mut pace = Pace::default();
         pace.see(now, done.saturating_sub(23 * MB));
         pace.see(now + Duration::from_secs(2), done.max(23 * MB));
-        v.sending = Some(Sending { code: CODE.into(), files: 1, progress: Arc::new(Progress { done: done.into(), total: total.into(), ..Progress::default() }), step, pace, hidden: false, again: false, since: now });
+        v.sending = Some(Sending { step, pace, since: now, ..Sending::begins(CODE.into(), 1, Arc::new(Progress { done: done.into(), total: total.into(), ..Progress::default() })) });
     };
     sheet(&mut v, Step::Waits, 0.0);
     s.draw("send-waits", &v);

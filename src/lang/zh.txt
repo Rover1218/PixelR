@@ -836,3 +836,23 @@ Get	接收
 From a phone, or from someone far away	从手机，或从远方的人
 Only a part of @ came.	@ 只收到了一部分。
 They press Get in their PixelR, then From someone far away, and type this.	对方在 PixelR 中点击接收，再点击从远方的人，然后输入此代码。
+@ was being sent	@ 之前正在发送
+@ and # more were being sent	@ 和另外 # 个之前正在发送
+@ was on its way here	@ 之前正在接收
+@ and # more were on their way here	@ 和另外 # 个之前正在接收
+# has arrived	# 已送达
+the code stays the same	代码保持不变
+# is here	# 已在这里
+no code is needed	无需代码
+Forget it	放弃
+Delete it	删除
+Their PixelR goes on by itself. If it was closed, they press Go on there.	对方的 PixelR 会自动继续。如果它已关闭，对方在那里点“继续”即可。
+comparing what is here already	正在比对已收到的部分
+Has everything	已全部收到
+# to # PCs	#，发往 # 台电脑
+# to # PC	#，发往 # 台电脑
+PC #	电脑 #
+A file there changes again and again. When what uses it is closed, it can go on.	那边有个文件一直在变。关闭使用它的程序后即可继续。
+What had come of it was changed meanwhile, so it can't go on.	已收到的部分在此期间被更改，无法继续。
+@ can't be read now, so it can't be sent.	@ 现在无法读取，因此无法发送。
+The code can't be read any more.	代码已无法读取。

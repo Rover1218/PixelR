@@ -836,3 +836,23 @@ Get	Receber
 From a phone, or from someone far away	De um celular ou de alguém longe
 Only a part of @ came.	Só chegou uma parte de @.
 They press Get in their PixelR, then From someone far away, and type this.	No PixelR da pessoa: Receber, depois De alguém longe, e digitar isto.
+@ was being sent	@ estava sendo enviado
+@ and # more were being sent	@ e mais # estavam sendo enviados
+@ was on its way here	@ estava a caminho daqui
+@ and # more were on their way here	@ e mais # estavam a caminho daqui
+# has arrived	# já chegou
+the code stays the same	o código continua o mesmo
+# is here	# já está aqui
+no code is needed	não precisa de código
+Forget it	Esquecer
+Delete it	Excluir
+Their PixelR goes on by itself. If it was closed, they press Go on there.	O PixelR deles continua sozinho. Se estava fechado, eles clicam em “Continuar” lá.
+comparing what is here already	comparando o que já está aqui
+Has everything	Já tem tudo
+# to # PCs	# para # PCs
+# to # PC	# para # PC
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	Um arquivo lá muda o tempo todo. Quando o que o usa for fechado, poderá continuar.
+What had come of it was changed meanwhile, so it can't go on.	O que já tinha chegado foi alterado nesse meio-tempo, então não dá para continuar.
+@ can't be read now, so it can't be sent.	@ não pode ser lido agora, então não pode ser enviado.
+The code can't be read any more.	O código não pode mais ser lido.

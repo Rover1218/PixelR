@@ -836,3 +836,23 @@ Get	Al
 From a phone, or from someone far away	Bir telefondan veya uzaktaki birinden
 Only a part of @ came.	@ dosyasının yalnızca bir kısmı geldi.
 They press Get in their PixelR, then From someone far away, and type this.	PixelR'lerinde Al, sonra Uzaktaki birinden'e basıp bunu yazarlar.
+@ was being sent	@ gönderiliyordu
+@ and # more were being sent	@ ve # öğe daha gönderiliyordu
+@ was on its way here	@ buraya geliyordu
+@ and # more were on their way here	@ ve # öğe daha buraya geliyordu
+# has arrived	# ulaştı
+the code stays the same	kod aynı kalır
+# is here	# burada
+no code is needed	kod gerekmez
+Forget it	Vazgeç
+Delete it	Sil
+Their PixelR goes on by itself. If it was closed, they press Go on there.	Karşıdaki PixelR kendiliğinden devam eder. Kapatıldıysa orada “Sürdür” düğmesine basılır.
+comparing what is here already	gelmiş olan karşılaştırılıyor
+Has everything	Hepsini aldı
+# to # PCs	#, # bilgisayara
+# to # PC	#, # bilgisayara
+PC #	PC #
+A file there changes again and again. When what uses it is closed, it can go on.	Oradaki bir dosya sürekli değişiyor. Onu kullanan program kapatılınca devam edebilir.
+What had come of it was changed meanwhile, so it can't go on.	Gelmiş olan bu arada değiştirilmiş, bu yüzden devam edemiyor.
+@ can't be read now, so it can't be sent.	@ şu anda okunamıyor, bu yüzden gönderilemiyor.
+The code can't be read any more.	Kod artık okunamıyor.
