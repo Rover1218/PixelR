@@ -126,6 +126,7 @@ All pictures show made-up files and programs.
 <details>
 <summary><b>Both</b></summary>
 
+- For Windows 11, and for Windows 10 from version 2004 (May 2020) on
 - 20 languages, light and dark, screen readers
 - Can stand in for Windows' Explorer and Task Manager, and gives them back
 - Installs without an administrator, or runs from a folder
