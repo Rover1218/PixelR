@@ -75,7 +75,7 @@ pub struct Answer {
 /// What has no place here: a file is chosen, and nothing else begun.
 pub fn is_out_of_place(cmd: Cmd) -> bool {
     use Cmd::*;
-    matches!(cmd, TwoPanes | OtherPane | CopyOver | MoveOver | Compare | SyncWith | SyncPanes | Connect | Share | SendAway | GetAway | Map | Doubles | Pack(_) | PackWith | Unpack | UnpackFree | Convert)
+    matches!(cmd, TwoPanes | OtherPane | CopyOver | MoveOver | Compare | SyncWith | SyncPanes | Connect | Send | Get | Share | GetNear | SendAway | GetAway | Map | Doubles | Pack(_) | PackWith | Unpack | UnpackFree | Convert)
 }
 
 /// What a press of the button comes to.

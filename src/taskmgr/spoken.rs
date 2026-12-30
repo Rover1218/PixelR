@@ -31,6 +31,8 @@ fn cmd(c: Cmd) -> &'static str {
         Cmd::NewFolder => "New folder",
         Cmd::NewFile => "New file",
         Cmd::Pack(_) | Cmd::PackWith => "Pack",
+        Cmd::Send => "Send",
+        Cmd::Get => "Get files",
         Cmd::Unpack => "Unpack",
         Cmd::NewTab => "New tab",
         Cmd::CloseTab => "Close tab",
@@ -65,6 +67,8 @@ fn of_file(h: &FileHit) -> Option<(Kind, &'static str)> {
         }),
         FileHit::Panel(Panel::Sieve) => (Kind::Button, "Filter"),
         FileHit::Panel(Panel::Style) => (Kind::Button, "View"),
+        FileHit::Panel(Panel::Send) => (Kind::Button, "Send"),
+        FileHit::Panel(Panel::Get) => (Kind::Button, "Get files"),
         FileHit::Only(TAG, value) => (Kind::Button, value.and_then(Tag::named).map_or("No colour", Tag::words)),
         // Rows tell themselves whether they are chosen.
         FileHit::Beside(_) | FileHit::Tick(_) | FileHit::Blank | FileHit::Job | FileHit::Scroll(_) | FileHit::CloseMenu | FileHit::PanelRoom | FileHit::ClosePanel => return None,

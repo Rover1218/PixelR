@@ -155,6 +155,10 @@ pub enum Hit {
     CopyCode,
     HideSending,
     StopSending,
+    /// The same for another device nearby, and to what came from it.
+    HideShare,
+    StopShare,
+    ShowCame,
     Lang(Lang),
     /// PixelR stands in for one of Windows' programs, or no longer.
     Default(What, bool),
@@ -212,7 +216,6 @@ pub enum Hit {
     Scroll(Bar),
     /// In the preview beside the files.
     Peek(PeekHit),
-    StopShare,
     Ready(bool),
 }
 
@@ -975,9 +978,23 @@ impl View {
             Hit::Acts(acts) => return self.act_on_all(acts),
             Hit::Columns => self.open_columns(self.ptr.at.unwrap_or_default()),
             Hit::Ready(on) => return Want::Ready(on),
+            Hit::HideShare => {
+                if let Some(s) = &mut self.shared {
+                    s.hidden = true;
+                }
+            }
             Hit::StopShare => {
                 self.shared = None;
                 return Want::StopShare;
+            }
+            Hit::ShowCame => {
+                let came = self.shared.as_mut().and_then(|s| {
+                    s.hidden = true;
+                    s.came.clone()
+                });
+                if let Some((dir, file)) = came.as_deref().and_then(|f| Some((f.parent()?, f))) {
+                    return self.come_to(dir.to_path_buf(), Some(file));
+                }
             }
             Hit::CopyCode => return self.sending.as_ref().map_or(Want::Nothing, |s| Want::Copy(s.code.clone())),
             Hit::HideSending => {
@@ -1581,10 +1598,14 @@ impl View {
                 files::Want::Nothing
             }
             FileHit::StopJob if self.job.is_none() && self.sending.is_some() => return self.click(Hit::StopSending),
+            FileHit::StopJob if self.job.is_none() && self.shared.is_some() => return self.click(Hit::StopShare),
             FileHit::StopJob => return Want::StopJob,
             FileHit::Job => {
-                if let Some(s) = self.sending.as_mut().filter(|_| self.job.is_none()) {
-                    s.hidden = false;
+                match (&mut self.sending, &mut self.shared) {
+                    _ if self.job.is_some() => {}
+                    (Some(s), _) => (s.hidden, s.again) = (false, false),
+                    (_, Some(s)) => (s.hidden, s.again) = (false, false),
+                    _ => {}
                 }
                 files::Want::Nothing
             }
@@ -1857,7 +1878,7 @@ impl View {
         self.file_menu = None;
         self.file_trouble = None;
         self.address = None;
-        if self.page != Page::Files || self.files.ask.is_some() || self.shared.is_some() || self.shows_sending() {
+        if self.page != Page::Files || self.files.ask.is_some() || self.shows_shared() || self.shows_sending() {
             return Want::Nothing;
         }
         // Here a file is chosen for another program, and nothing else begun.
@@ -1896,13 +1917,17 @@ impl View {
         self.sending.as_ref().is_some_and(|s| !s.hidden)
     }
 
+    fn shows_shared(&self) -> bool {
+        self.shared.as_ref().is_some_and(|s| !s.hidden)
+    }
+
     fn file_key(&mut self, key: Key) -> Want {
         // It goes on: only its button ends it.
         if self.shows_sending() {
             return if key == Key::Escape { self.click(Hit::HideSending) } else { Want::Nothing };
         }
-        if self.shared.is_some() {
-            return if key == Key::Escape { self.click(Hit::StopShare) } else { Want::Nothing };
+        if self.shows_shared() {
+            return if key == Key::Escape { self.click(Hit::HideShare) } else { Want::Nothing };
         }
         if (self.file_menu.take().is_some() | self.files.panel.take().is_some()) && key == Key::Escape {
             return Want::Nothing;

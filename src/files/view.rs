@@ -213,11 +213,24 @@ pub enum Cmd {
     SyncPanes,
     /// Adds a server or a cloud drive.
     Connect,
-    /// Another device on this network can take these, or send some.
+    /// Opens or closes what the buttons Send and Get offer.
+    Send,
+    Get,
+    /// Another device on this network can take these.
     Share,
+    /// And send some.
+    GetNear,
     /// Over the internet, with a code.
     SendAway,
     GetAway,
+}
+
+/// How far away it is where files go.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Reach {
+    /// On the same network.
+    Near,
+    Far,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -280,7 +293,7 @@ pub enum Want {
     /// Offers these to somebody far away.
     SendAway(Vec<PathBuf>),
     /// Asks for files first, beginning in this folder.
-    ChooseToSend(Option<PathBuf>),
+    ChooseToSend(Option<PathBuf>, Reach),
     /// Ask for the folder that what comes goes into; this one is meant now.
     ChooseInto(PathBuf),
     /// Takes what waits behind a code into this folder.
@@ -427,6 +440,9 @@ pub enum Panel {
     Sieve,
     /// How the folder is shown.
     Style,
+    /// Files to somebody, near or far, and from somebody.
+    Send,
+    Get,
 }
 
 pub struct Files {
@@ -1358,6 +1374,12 @@ impl Files {
     }
 
     pub fn run(&mut self, cmd: Cmd) -> Want {
+        // What was chosen in it is done now.
+        let panel = self.panel.take();
+        if let Some(opens) = [(Cmd::Send, Panel::Send), (Cmd::Get, Panel::Get)].iter().find(|c| c.0 == cmd).map(|c| c.1) {
+            self.panel = (panel != Some(opens)).then_some(opens);
+            return Want::Nothing;
+        }
         let chosen = if matches!(cmd, Cmd::CopyPath | Cmd::Tag(_)) { self.chosen() } else { self.chosen_apart() };
         let ask = |what, text: &str| Some(Ask::new(what, text));
         if let Place::Far(_) = self.tab().place && !self.shows_found() {
@@ -1515,10 +1537,11 @@ impl Files {
             Cmd::Pin => return self.meant_folder().map_or(Want::Nothing, |f| { let on = !self.pins.has(&f); Want::Pin(f, on) }),
             Cmd::NewFile => self.ask = dir.and_then(|d| ask(Asked::NewFile(d), "New file.txt")),
             Cmd::Grid => self.set_style(Style { grid: !self.style().grid, ..self.style() }),
-            Cmd::Share => return Want::Share(chosen),
+            Cmd::Share if !chosen.is_empty() => return Want::Share(chosen),
             Cmd::SendAway if !chosen.is_empty() => return Want::SendAway(chosen),
             // Nothing is chosen yet: it is asked what.
-            Cmd::SendAway => return Want::ChooseToSend(dir.or_else(|| self.downloads.clone())),
+            Cmd::Share | Cmd::SendAway => return Want::ChooseToSend(dir.or_else(|| self.downloads.clone()), if cmd == Cmd::Share { Reach::Near } else { Reach::Far }),
+            Cmd::GetNear => return Want::Share(Vec::new()),
             // Where one is, or where it went the last time, or where downloads go.
             Cmd::GetAway => self.ask = dir.or_else(|| self.receives.clone()).or_else(|| self.downloads.clone()).and_then(|d| ask(Asked::Code(d), "")),
             Cmd::Tag(_) if chosen.is_empty() => {}
@@ -1532,6 +1555,8 @@ impl Files {
                 Arc::make_mut(&mut t.list).sized = false;
                 self.arrange();
             }
+            // Done before it comes to this.
+            Cmd::Send | Cmd::Get => {}
             // These take both panes: `View` does them.
             Cmd::TwoPanes | Cmd::OtherPane | Cmd::CopyOver | Cmd::MoveOver | Cmd::Compare | Cmd::SyncPanes => {}
             Cmd::PickNews => {

@@ -593,17 +593,12 @@ Asking the server	Sunucuya soruluyor
 Adding the drive. Sign in in your browser	Sürücü ekleniyor. Tarayıcınızda oturum açın
 rclone wasn't installed. It can be had from rclone.org.	rclone yüklenemedi. rclone.org adresinden alınabilir.
 Cloud drives come through rclone, and that isn't on this PC any more.	Bulut sürücüleri rclone ile gelir ve o artık bu bilgisayarda yok.
-Send to another device…	Başka bir cihaza gönder…
-Get files from another device…	Başka bir cihazdan dosya al…
-Send to another device	Başka bir cihaza gönder
-Get files from another device	Başka bir cihazdan dosya al
 Read this with the other device's camera,	Bunu diğer cihazın kamerasıyla okutun
 or type the address in its browser.	veya adresi onun tarayıcısına yazın.
 Both have to be on the same network.	İkisi de aynı ağda olmalıdır.
 Nobody was here yet.	Henüz kimse gelmedi.
 If Windows asks, let PixelR through.	Windows sorarsa PixelR için izin verin.
 Whoever has this address can take these files	Bu adrese sahip olan herkes bu dosyaları alabilir,
-until you close this window.	siz bu pencereyi kapatana kadar.
 Sent: @	Gönderildi: @
 Came: @	Geldi: @
 Close	Kapat
@@ -652,7 +647,6 @@ straight to their PC	doğrudan karşıdaki bilgisayara
 through a relay, so it is slower	aktarıcı üzerinden, bu yüzden daha yavaş
 through a relay	aktarıcı üzerinden
 the line is gone, it is tried again	bağlantı koptu, yeniden deneniyor
-Keep PixelR open until they have it.	Karşı taraf her şeyi alana kadar PixelR'yi açık tutun.
 Whoever has the code can take these files.	Kodu olan herkes bu dosyaları alabilir.
 Looking for the other PC	Diğer bilgisayar aranıyor
 This PC isn't online.	Bu bilgisayar çevrimiçi değil.
@@ -670,7 +664,6 @@ Network speed of each app	Her uygulamanın ağ hızı
 Shows without asking each time. Comes on with Replace Task Manager.	Her seferinde sormadan gösterir. Görev Yöneticisi'nin yerine geç ile birlikte açılır.
 This works only where your own account is an administrator.	Bu yalnızca kendi hesabınız yöneticiyse çalışır.
 Change…	Değiştir…
-To someone far away, with a code	Uzaktaki birine, bir kodla
 There is nothing to undo	Geri alınacak bir şey yok
 How much room each folder takes	Her klasörün kapladığı yer
 Large pictures instead of a list	Liste yerine büyük resimler
@@ -817,3 +810,29 @@ Converting # film	# video dönüştürülüyor
 Converting # films	# video dönüştürülüyor
 Converting # sound file	# ses dosyası dönüştürülüyor
 Converting # sound files	# ses dosyası dönüştürülüyor
+To a phone or PC nearby	Yakındaki bir telefona veya bilgisayara
+To someone far away	Uzaktaki birine
+From a phone or PC nearby	Yakındaki bir telefondan veya bilgisayardan
+From someone far away	Uzaktaki birinden
+On the same Wi-Fi. They need no app.	Aynı Wi-Fi'da. Uygulama gerekmez.
+With a code. They need PixelR too.	Bir kodla. Karşı tarafa da PixelR gerekir.
+With the code they gave you.	Size verilen kodla.
+Get files	Dosya al
+Send to a phone or PC nearby…	Yakındaki bir telefona veya bilgisayara gönder…
+Get files from a phone or PC nearby…	Yakındaki bir telefondan veya bilgisayardan dosya al…
+Send to a phone or PC nearby	Yakındaki bir telefona veya bilgisayara gönder
+Get files from a phone or PC nearby	Yakındaki bir telefondan veya bilgisayardan dosya al
+To a phone, or to someone far away	Bir telefona veya uzaktaki birine
+until you press Stop.	siz Durdur'a basana kadar.
+Whoever has this address can send files here	Bu adrese sahip olan herkes buraya dosya gönderebilir,
+You can close PixelR: this goes on, with an icon by the clock.	PixelR'yi kapatabilirsiniz: Bu sürer, saatin yanında bir simge olur.
+This still goes on. Stop it to send something else.	Bu hâlâ sürüyor. Başka bir şey göndermek için durdurun.
+This goes on without the window. A click here shows it again.	Bu, pencere olmadan sürüyor. Buraya tıklayınca yeniden görünür.
+Show what came	Gelenleri göster
+Waiting for the other device	Diğer cihaz bekleniyor
+What comes goes into Downloads.	Gelenler İndirilenler'e gider.
+Getting @	@ alınıyor
+Sending @	@ gönderiliyor
+Get	Al
+From a phone, or from someone far away	Bir telefondan veya uzaktaki birinden
+Only a part of @ came.	@ dosyasının yalnızca bir kısmı geldi.

@@ -593,17 +593,12 @@ Asking the server	ಸರ್ವರ್ ಅನ್ನು ಕೇಳಲಾಗುತ್
 Adding the drive. Sign in in your browser	ಡ್ರೈವ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ
 rclone wasn't installed. It can be had from rclone.org.	rclone ಇನ್‌ಸ್ಟಾಲ್ ಆಗಲಿಲ್ಲ. ಅದನ್ನು rclone.org ನಿಂದ ಪಡೆಯಬಹುದು.
 Cloud drives come through rclone, and that isn't on this PC any more.	ಕ್ಲೌಡ್ ಡ್ರೈವ್‌ಗಳು rclone ಮೂಲಕ ಬರುತ್ತವೆ, ಆದರೆ ಅದು ಈಗ ಈ PC ಯಲ್ಲಿ ಇಲ್ಲ.
-Send to another device…	ಇನ್ನೊಂದು ಸಾಧನಕ್ಕೆ ಕಳುಹಿಸಿ…
-Get files from another device…	ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ…
-Send to another device	ಇನ್ನೊಂದು ಸಾಧನಕ್ಕೆ ಕಳುಹಿಸಿ
-Get files from another device	ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ
 Read this with the other device's camera,	ಇದನ್ನು ಇನ್ನೊಂದು ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ,
 or type the address in its browser.	ಅಥವಾ ಅದರ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಈ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ.
 Both have to be on the same network.	ಎರಡೂ ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಇರಬೇಕು.
 Nobody was here yet.	ಇಲ್ಲಿಗೆ ಇನ್ನೂ ಯಾರೂ ಬಂದಿಲ್ಲ.
 If Windows asks, let PixelR through.	Windows ಕೇಳಿದರೆ, PixelR ಗೆ ಅನುಮತಿ ನೀಡಿ.
 Whoever has this address can take these files	ಈ ವಿಳಾಸ ಇರುವ ಯಾರಾದರೂ ಈ ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಬಹುದು
-until you close this window.	ನೀವು ಈ ವಿಂಡೋ ಮುಚ್ಚುವವರೆಗೆ.
 Sent: @	ಕಳುಹಿಸಿದ್ದು: @
 Came: @	ಬಂದದ್ದು: @
 Close	ಮುಚ್ಚಿ
@@ -652,7 +647,6 @@ straight to their PC	ನೇರವಾಗಿ ಅವರ ಪಿಸಿಗೆ
 through a relay, so it is slower	ರಿಲೇ ಮೂಲಕ, ಹಾಗಾಗಿ ನಿಧಾನ
 through a relay	ರಿಲೇ ಮೂಲಕ
 the line is gone, it is tried again	ಸಂಪರ್ಕ ಕಡಿತವಾಯಿತು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ
-Keep PixelR open until they have it.	ಅವರಿಗೆ ಎಲ್ಲವೂ ಸಿಗುವವರೆಗೆ PixelR ತೆರೆದಿಡಿ.
 Whoever has the code can take these files.	ಕೋಡ್ ಇರುವ ಯಾರಾದರೂ ಈ ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಬಹುದು.
 Looking for the other PC	ಇನ್ನೊಂದು ಪಿಸಿಯನ್ನು ಹುಡುಕುತ್ತಿದೆ
 This PC isn't online.	ಈ ಪಿಸಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಇಲ್ಲ.
@@ -670,7 +664,6 @@ Network speed of each app	ಪ್ರತಿ ಆ್ಯಪ್‌ನ ನೆಟ್‌�
 Shows without asking each time. Comes on with Replace Task Manager.	ಪ್ರತಿ ಬಾರಿ ಕೇಳದೆ ತೋರಿಸುತ್ತದೆ. ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಬದಲು ಬಳಸಿ ಜೊತೆ ಆನ್ ಆಗುತ್ತದೆ.
 This works only where your own account is an administrator.	ನಿಮ್ಮ ಸ್ವಂತ ಖಾತೆ ನಿರ್ವಾಹಕರಾಗಿದ್ದರೆ ಮಾತ್ರ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ.
 Change…	ಬದಲಿಸಿ…
-To someone far away, with a code	ದೂರದಲ್ಲಿರುವವರಿಗೆ, ಕೋಡ್‌ನೊಂದಿಗೆ
 There is nothing to undo	ರದ್ದುಮಾಡಲು ಏನೂ ಇಲ್ಲ
 How much room each folder takes	ಪ್ರತಿ ಫೋಲ್ಡರ್ ಎಷ್ಟು ಜಾಗ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ
 Large pictures instead of a list	ಪಟ್ಟಿಯ ಬದಲು ದೊಡ್ಡ ಚಿತ್ರಗಳು
@@ -817,3 +810,29 @@ Converting # film	# ವೀಡಿಯೊ ಬದಲಾಗುತ್ತಿದೆ
 Converting # films	# ವೀಡಿಯೊಗಳು ಬದಲಾಗುತ್ತಿವೆ
 Converting # sound file	# ಧ್ವನಿ ಫೈಲ್ ಬದಲಾಗುತ್ತಿದೆ
 Converting # sound files	# ಧ್ವನಿ ಫೈಲ್‌ಗಳು ಬದಲಾಗುತ್ತಿವೆ
+To a phone or PC nearby	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಗೆ
+To someone far away	ದೂರದಲ್ಲಿರುವವರಿಗೆ
+From a phone or PC nearby	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಯಿಂದ
+From someone far away	ದೂರದಲ್ಲಿರುವವರಿಂದ
+On the same Wi-Fi. They need no app.	ಒಂದೇ ವೈ-ಫೈನಲ್ಲಿ. ಯಾವುದೇ ಆ್ಯಪ್ ಬೇಡ.
+With a code. They need PixelR too.	ಕೋಡ್‌ನೊಂದಿಗೆ. ಅವರಿಗೂ PixelR ಬೇಕು.
+With the code they gave you.	ಅವರು ಕೊಟ್ಟ ಕೋಡ್‌ನಿಂದ.
+Get files	ಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ
+Send to a phone or PC nearby…	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಗೆ ಕಳುಹಿಸಿ…
+Get files from a phone or PC nearby…	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಯಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ…
+Send to a phone or PC nearby	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಗೆ ಕಳುಹಿಸಿ
+Get files from a phone or PC nearby	ಹತ್ತಿರದ ಫೋನ್ ಅಥವಾ PC ಯಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ
+To a phone, or to someone far away	ಫೋನ್‌ಗೆ, ಅಥವಾ ದೂರದಲ್ಲಿರುವವರಿಗೆ
+until you press Stop.	ನೀವು ನಿಲ್ಲಿಸಿ ಒತ್ತುವವರೆಗೆ.
+Whoever has this address can send files here	ಈ ವಿಳಾಸ ಇರುವ ಯಾರಾದರೂ ಇಲ್ಲಿಗೆ ಫೈಲ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು
+You can close PixelR: this goes on, with an icon by the clock.	ನೀವು PixelR ಮುಚ್ಚಬಹುದು: ಇದು ಮುಂದುವರಿಯುತ್ತದೆ, ಗಡಿಯಾರದ ಬಳಿ ಐಕಾನ್ ಇರುತ್ತದೆ.
+This still goes on. Stop it to send something else.	ಇದು ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ. ಬೇರೆ ಏನಾದರೂ ಕಳುಹಿಸಲು ಇದನ್ನು ನಿಲ್ಲಿಸಿ.
+This goes on without the window. A click here shows it again.	ಇದು ವಿಂಡೋ ಇಲ್ಲದೆ ಮುಂದುವರಿಯುತ್ತದೆ. ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿದರೆ ಮತ್ತೆ ಕಾಣುತ್ತದೆ.
+Show what came	ಬಂದಿದ್ದನ್ನು ತೋರಿಸಿ
+Waiting for the other device	ಇನ್ನೊಂದು ಸಾಧನಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ
+What comes goes into Downloads.	ಬಂದಿದ್ದು ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಹೋಗುತ್ತದೆ.
+Getting @	@ ಬರುತ್ತಿದೆ
+Sending @	@ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ
+Get	ಪಡೆಯಿರಿ
+From a phone, or from someone far away	ಫೋನ್‌ನಿಂದ, ಅಥವಾ ದೂರದಲ್ಲಿರುವವರಿಂದ
+Only a part of @ came.	@ ನ ಒಂದು ಭಾಗ ಮಾತ್ರ ಬಂದಿದೆ.

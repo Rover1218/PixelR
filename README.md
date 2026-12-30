@@ -38,7 +38,8 @@
 - **Two folders kept in sync**, for example with a pendrive
 - **PixelR's own window** where other programs open or save a file, if you switch it on
 - Opens ZIP, 7z, RAR, tar and many more like folders; packs with passwords
-- **Send files** to a phone or PC nearby, or straight to **someone far away with a code**
+- **Send and get files**: a phone or PC nearby needs no app, **someone far away** needs a code
+- What is on its way goes on **when the window is closed**
 - SFTP and FTP servers, and cloud drives (Google Drive, OneDrive, Dropbox, Box, pCloud)
 
 **PixelR Task Manager**
@@ -93,7 +94,8 @@ All pictures show made-up files and programs.
 - Says which app holds a file that can't be moved or deleted
 - Archives: look inside, pack, unpack, add to and delete from a ZIP, passwords, parts
 - Unpack an archive and free its room at the same time, where the drive is nearly full
-- Send files to a phone or PC on the same network, or to someone far away with a code
+- Send files to a phone or PC on the same Wi-Fi and get some from there, without an app; or to and from someone far away with a code
+- Sending, packing, copying and converting go on when the window is closed, with an icon by the clock
 - SFTP, FTPS and FTP servers, Google Drive, OneDrive, Dropbox, Box and pCloud
 - Phones, network computers, drag and drop in and out
 - PixelR's own window where other programs open or save a file, as a switch in Settings

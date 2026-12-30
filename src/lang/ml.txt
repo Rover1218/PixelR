@@ -593,17 +593,12 @@ Asking the server	സെർവറിനോട് ചോദിക്കുന്�
 Adding the drive. Sign in in your browser	ഡ്രൈവ് ചേർക്കുന്നു. നിങ്ങളുടെ ബ്രൗസറിൽ സൈൻ ഇൻ ചെയ്യുക
 rclone wasn't installed. It can be had from rclone.org.	rclone ഇൻസ്റ്റാൾ ആയില്ല. അത് rclone.org-ൽ നിന്ന് കിട്ടും.
 Cloud drives come through rclone, and that isn't on this PC any more.	ക്ലൗഡ് ഡ്രൈവുകൾ rclone വഴിയാണ് വരുന്നത്, അത് ഇപ്പോൾ ഈ PC-യിൽ ഇല്ല.
-Send to another device…	മറ്റൊരു ഉപകരണത്തിലേക്ക് അയയ്ക്കുക…
-Get files from another device…	മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് ഫയൽ എടുക്കുക…
-Send to another device	മറ്റൊരു ഉപകരണത്തിലേക്ക് അയയ്ക്കുക
-Get files from another device	മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് ഫയൽ എടുക്കുക
 Read this with the other device's camera,	ഇത് മറ്റേ ഉപകരണത്തിന്റെ ക്യാമറ കൊണ്ട് സ്കാൻ ചെയ്യുക,
 or type the address in its browser.	അല്ലെങ്കിൽ അതിന്റെ ബ്രൗസറിൽ ഈ വിലാസം ടൈപ്പ് ചെയ്യുക.
 Both have to be on the same network.	രണ്ടും ഒരേ നെറ്റ്‌വർക്കിൽ ആയിരിക്കണം.
 Nobody was here yet.	ഇതുവരെ ആരും വന്നിട്ടില്ല.
 If Windows asks, let PixelR through.	Windows ചോദിച്ചാൽ PixelR-നെ അനുവദിക്കുക.
 Whoever has this address can take these files	ഈ വിലാസം ഉള്ള ആർക്കും ഈ ഫയലുകൾ എടുക്കാം
-until you close this window.	നിങ്ങൾ ഈ വിൻഡോ അടയ്ക്കുന്നതുവരെ.
 Sent: @	അയച്ചത്: @
 Came: @	വന്നത്: @
 Close	അടയ്ക്കുക
@@ -652,7 +647,6 @@ straight to their PC	നേരിട്ട് അവരുടെ പിസിയ
 through a relay, so it is slower	റിലേ വഴി, അതിനാൽ വേഗം കുറവ്
 through a relay	റിലേ വഴി
 the line is gone, it is tried again	കണക്ഷൻ മുറിഞ്ഞു, വീണ്ടും ശ്രമിക്കുന്നു
-Keep PixelR open until they have it.	അവർക്ക് എല്ലാം കിട്ടുന്നതുവരെ PixelR തുറന്നുവയ്ക്കുക.
 Whoever has the code can take these files.	കോഡുള്ള ആർക്കും ഈ ഫയലുകൾ എടുക്കാം.
 Looking for the other PC	മറ്റേ പിസി തിരയുന്നു
 This PC isn't online.	ഈ പിസി ഓൺലൈനിലല്ല.
@@ -670,7 +664,6 @@ Network speed of each app	ഓരോ ആപ്പിന്റെയും നെ�
 Shows without asking each time. Comes on with Replace Task Manager.	ഓരോ തവണയും ചോദിക്കാതെ കാണിക്കും. ടാസ്ക് മാനേജറിന് പകരമാക്കുക എന്നതിനൊപ്പം ഓണാകും.
 This works only where your own account is an administrator.	നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ട് അഡ്മിനിസ്ട്രേറ്റർ ആണെങ്കിൽ മാത്രം ഇത് പ്രവർത്തിക്കും.
 Change…	മാറ്റുക…
-To someone far away, with a code	ദൂരെയുള്ള ഒരാൾക്ക്, ഒരു കോഡ് വഴി
 There is nothing to undo	പഴയപടിയാക്കാൻ ഒന്നുമില്ല
 How much room each folder takes	ഓരോ ഫോൾഡറും എത്ര ഇടം എടുക്കുന്നു
 Large pictures instead of a list	ലിസ്റ്റിന് പകരം വലിയ ചിത്രങ്ങൾ
@@ -817,3 +810,29 @@ Converting # film	# വീഡിയോ മാറ്റുന്നു
 Converting # films	# വീഡിയോകൾ മാറ്റുന്നു
 Converting # sound file	# ശബ്ദ ഫയൽ മാറ്റുന്നു
 Converting # sound files	# ശബ്ദ ഫയലുകൾ മാറ്റുന്നു
+To a phone or PC nearby	അടുത്തുള്ള ഫോണിലേക്കോ PC-യിലേക്കോ
+To someone far away	ദൂരെയുള്ളയാൾക്ക്
+From a phone or PC nearby	അടുത്തുള്ള ഫോണിൽ നിന്നോ PC-യിൽ നിന്നോ
+From someone far away	ദൂരെയുള്ളയാളിൽ നിന്ന്
+On the same Wi-Fi. They need no app.	ഒരേ വൈ-ഫൈയിൽ. ആപ്പ് ഒന്നും വേണ്ട.
+With a code. They need PixelR too.	ഒരു കോഡ് വഴി. അവർക്കും PixelR വേണം.
+With the code they gave you.	അവർ തന്ന കോഡ് വഴി.
+Get files	ഫയലുകൾ നേടുക
+Send to a phone or PC nearby…	അടുത്തുള്ള ഫോണിലേക്കോ PC-യിലേക്കോ അയയ്ക്കുക…
+Get files from a phone or PC nearby…	അടുത്തുള്ള ഫോണിൽ നിന്നോ PC-യിൽ നിന്നോ ഫയലുകൾ നേടുക…
+Send to a phone or PC nearby	അടുത്തുള്ള ഫോണിലേക്കോ PC-യിലേക്കോ അയയ്ക്കുക
+Get files from a phone or PC nearby	അടുത്തുള്ള ഫോണിൽ നിന്നോ PC-യിൽ നിന്നോ ഫയലുകൾ നേടുക
+To a phone, or to someone far away	ഫോണിലേക്ക്, അല്ലെങ്കിൽ ദൂരെയുള്ളയാൾക്ക്
+until you press Stop.	നിങ്ങൾ നിർത്തുക അമർത്തുന്നതുവരെ.
+Whoever has this address can send files here	ഈ വിലാസം ഉള്ള ആർക്കും ഇവിടേക്ക് ഫയലുകൾ അയയ്ക്കാം
+You can close PixelR: this goes on, with an icon by the clock.	നിങ്ങൾക്ക് PixelR അടയ്ക്കാം: ഇത് തുടരും, ക്ലോക്കിനടുത്ത് ഒരു ഐക്കൺ കാണും.
+This still goes on. Stop it to send something else.	ഇത് ഇപ്പോഴും നടക്കുന്നു. മറ്റെന്തെങ്കിലും അയയ്ക്കാൻ ഇത് നിർത്തുക.
+This goes on without the window. A click here shows it again.	വിൻഡോ ഇല്ലാതെ ഇത് തുടരുന്നു. ഇവിടെ ക്ലിക്ക് ചെയ്താൽ വീണ്ടും കാണാം.
+Show what came	വന്നത് കാണിക്കുക
+Waiting for the other device	മറ്റേ ഉപകരണത്തിനായി കാത്തിരിക്കുന്നു
+What comes goes into Downloads.	വരുന്നത് ഡൗൺലോഡുകളിലേക്ക് പോകും.
+Getting @	@ വരുന്നു
+Sending @	@ അയയ്ക്കുന്നു
+Get	നേടുക
+From a phone, or from someone far away	ഫോണിൽ നിന്ന്, അല്ലെങ്കിൽ ദൂരെയുള്ളയാളിൽ നിന്ന്
+Only a part of @ came.	@-ന്റെ ഒരു ഭാഗം മാത്രമേ വന്നുള്ളൂ.

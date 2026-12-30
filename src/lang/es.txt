@@ -593,17 +593,12 @@ Asking the server	Consultando al servidor
 Adding the drive. Sign in in your browser	Agregando la unidad. Inicie sesión en el navegador
 rclone wasn't installed. It can be had from rclone.org.	rclone no se instaló. Se puede obtener en rclone.org.
 Cloud drives come through rclone, and that isn't on this PC any more.	Las unidades en la nube funcionan a través de rclone, y ya no está en este equipo.
-Send to another device…	Enviar a otro dispositivo…
-Get files from another device…	Recibir archivos de otro dispositivo…
-Send to another device	Enviar a otro dispositivo
-Get files from another device	Recibir archivos de otro dispositivo
 Read this with the other device's camera,	Escanee esto con la cámara del otro dispositivo,
 or type the address in its browser.	o escriba la dirección en su navegador.
 Both have to be on the same network.	Los dos deben estar en la misma red.
 Nobody was here yet.	Todavía no ha entrado nadie.
 If Windows asks, let PixelR through.	Si Windows pregunta, permita el acceso a PixelR.
 Whoever has this address can take these files	Quien tenga esta dirección puede llevarse estos archivos
-until you close this window.	hasta que usted cierre esta ventana.
 Sent: @	Enviado: @
 Came: @	Recibido: @
 Close	Cerrar
@@ -652,7 +647,6 @@ straight to their PC	directo a su PC
 through a relay, so it is slower	a través de un relé, por eso es más lento
 through a relay	a través de un relé
 the line is gone, it is tried again	se cortó la conexión, se intenta de nuevo
-Keep PixelR open until they have it.	Deje PixelR abierto hasta que lo tenga todo.
 Whoever has the code can take these files.	Quien tenga el código puede recibir estos archivos.
 Looking for the other PC	Buscando la otra PC
 This PC isn't online.	Esta PC no está en línea.
@@ -670,7 +664,6 @@ Network speed of each app	Velocidad de red de cada aplicación
 Shows without asking each time. Comes on with Replace Task Manager.	Se muestra sin preguntar cada vez. Se activa con Reemplazar el Administrador de tareas.
 This works only where your own account is an administrator.	Solo funciona si su propia cuenta es de administrador.
 Change…	Cambiar…
-To someone far away, with a code	A alguien que está lejos, con un código
 There is nothing to undo	No hay nada que deshacer
 How much room each folder takes	Cuánto espacio ocupa cada carpeta
 Large pictures instead of a list	Imágenes grandes en lugar de una lista
@@ -817,3 +810,29 @@ Converting # film	Convirtiendo # vídeo
 Converting # films	Convirtiendo # vídeos
 Converting # sound file	Convirtiendo # archivo de sonido
 Converting # sound files	Convirtiendo # archivos de sonido
+To a phone or PC nearby	A un teléfono o PC cercano
+To someone far away	A alguien lejos
+From a phone or PC nearby	De un teléfono o PC cercano
+From someone far away	De alguien lejos
+On the same Wi-Fi. They need no app.	En la misma red Wi-Fi. No necesita ninguna aplicación.
+With a code. They need PixelR too.	Con un código. También necesita PixelR.
+With the code they gave you.	Con el código que le dieron.
+Get files	Recibir archivos
+Send to a phone or PC nearby…	Enviar a un teléfono o PC cercano…
+Get files from a phone or PC nearby…	Recibir archivos de un teléfono o PC cercano…
+Send to a phone or PC nearby	Enviar a un teléfono o PC cercano
+Get files from a phone or PC nearby	Recibir archivos de un teléfono o PC cercano
+To a phone, or to someone far away	A un teléfono o a alguien lejos
+until you press Stop.	hasta que usted pulse Detener.
+Whoever has this address can send files here	Quien tenga esta dirección puede enviar archivos aquí
+You can close PixelR: this goes on, with an icon by the clock.	Puede cerrar PixelR: esto continúa, con un icono junto al reloj.
+This still goes on. Stop it to send something else.	Esto sigue en marcha. Deténgalo para enviar otra cosa.
+This goes on without the window. A click here shows it again.	Esto continúa sin la ventana. Un clic aquí la muestra de nuevo.
+Show what came	Mostrar lo recibido
+Waiting for the other device	Esperando al otro dispositivo
+What comes goes into Downloads.	Lo que llega va a Descargas.
+Getting @	Recibiendo @
+Sending @	Enviando @
+Get	Recibir
+From a phone, or from someone far away	De un teléfono o de alguien lejos
+Only a part of @ came.	Solo llegó una parte de @.

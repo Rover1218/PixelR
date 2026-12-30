@@ -593,17 +593,12 @@ Asking the server	સર્વરને પૂછી રહ્યા છીએ
 Adding the drive. Sign in in your browser	ડ્રાઇવ ઉમેરાઈ રહી છે. તમારા બ્રાઉઝરમાં સાઇન ઇન કરો
 rclone wasn't installed. It can be had from rclone.org.	rclone ઇન્સ્ટૉલ થયું નહીં. તે rclone.org પરથી મળી શકે છે.
 Cloud drives come through rclone, and that isn't on this PC any more.	ક્લાઉડ ડ્રાઇવ rclone દ્વારા આવે છે અને તે હવે આ પીસી પર નથી.
-Send to another device…	બીજા ડિવાઇસ પર મોકલો…
-Get files from another device…	બીજા ડિવાઇસ પરથી ફાઇલો લો…
-Send to another device	બીજા ડિવાઇસ પર મોકલો
-Get files from another device	બીજા ડિવાઇસ પરથી ફાઇલો લો
 Read this with the other device's camera,	બીજા ડિવાઇસના કૅમેરાથી આ સ્કૅન કરો,
 or type the address in its browser.	અથવા તેના બ્રાઉઝરમાં સરનામું ટાઇપ કરો.
 Both have to be on the same network.	બન્ને એક જ નેટવર્ક પર હોવાં જોઈએ.
 Nobody was here yet.	હજી અહીં કોઈ આવ્યું નથી.
 If Windows asks, let PixelR through.	Windows પૂછે તો PixelRને મંજૂરી આપો.
 Whoever has this address can take these files	જેની પાસે આ સરનામું હોય તે આ ફાઇલો લઈ શકે છે
-until you close this window.	તમે આ વિન્ડો બંધ કરો ત્યાં સુધી.
 Sent: @	મોકલ્યું: @
 Came: @	આવ્યું: @
 Close	બંધ કરો
@@ -652,7 +647,6 @@ straight to their PC	સીધું તેમના પીસી પર
 through a relay, so it is slower	રિલે મારફતે, તેથી ધીમું
 through a relay	રિલે મારફતે
 the line is gone, it is tried again	કનેક્શન તૂટી ગયું, ફરી પ્રયાસ ચાલુ
-Keep PixelR open until they have it.	તેમને બધું મળે ત્યાં સુધી PixelR ખુલ્લું રાખો.
 Whoever has the code can take these files.	જેની પાસે કોડ છે તે આ ફાઇલો લઈ શકે છે.
 Looking for the other PC	બીજું પીસી શોધાય છે
 This PC isn't online.	આ પીસી ઓનલાઇન નથી.
@@ -670,7 +664,6 @@ Network speed of each app	દરેક ઍપની નેટવર્ક ઝડ
 Shows without asking each time. Comes on with Replace Task Manager.	દર વખતે પૂછ્યા વિના દેખાય છે. ટાસ્ક મેનેજરને બદલે વાપરો સાથે ચાલુ થાય છે.
 This works only where your own account is an administrator.	તમારું પોતાનું ખાતું એડમિનિસ્ટ્રેટર હોય તો જ આ ચાલે છે.
 Change…	બદલો…
-To someone far away, with a code	દૂરની કોઈ વ્યક્તિને, કોડથી
 There is nothing to undo	પાછું લેવા જેવું કંઈ નથી
 How much room each folder takes	દરેક ફોલ્ડર કેટલી જગ્યા લે છે
 Large pictures instead of a list	યાદીને બદલે મોટાં ચિત્રો
@@ -817,3 +810,29 @@ Converting # film	# વિડિયો બદલાઈ રહ્યો છે
 Converting # films	# વિડિયો બદલાઈ રહ્યા છે
 Converting # sound file	# ઑડિયો ફાઇલ બદલાઈ રહી છે
 Converting # sound files	# ઑડિયો ફાઇલો બદલાઈ રહી છે
+To a phone or PC nearby	નજીકના ફોન કે પીસી પર
+To someone far away	દૂર કોઈને
+From a phone or PC nearby	નજીકના ફોન કે પીસીમાંથી
+From someone far away	દૂરની કોઈ વ્યક્તિ પાસેથી
+On the same Wi-Fi. They need no app.	એક જ વાઇ-ફાઇ પર. કોઈ ઍપની જરૂર નથી.
+With a code. They need PixelR too.	એક કોડથી. તેમને પણ PixelR જોઈએ.
+With the code they gave you.	તેમણે આપેલા કોડથી.
+Get files	ફાઇલો લો
+Send to a phone or PC nearby…	નજીકના ફોન કે પીસી પર મોકલો…
+Get files from a phone or PC nearby…	નજીકના ફોન કે પીસીમાંથી ફાઇલો લો…
+Send to a phone or PC nearby	નજીકના ફોન કે પીસી પર મોકલો
+Get files from a phone or PC nearby	નજીકના ફોન કે પીસીમાંથી ફાઇલો લો
+To a phone, or to someone far away	ફોન પર, અથવા દૂર કોઈને
+until you press Stop.	તમે રોકો દબાવો ત્યાં સુધી.
+Whoever has this address can send files here	જેની પાસે આ સરનામું હોય તે અહીં ફાઇલો મોકલી શકે છે
+You can close PixelR: this goes on, with an icon by the clock.	તમે PixelR બંધ કરી શકો છો: આ ચાલુ રહેશે, ઘડિયાળ પાસે આઇકન દેખાશે.
+This still goes on. Stop it to send something else.	આ હજી ચાલે છે. બીજું કંઈ મોકલવા તેને રોકો.
+This goes on without the window. A click here shows it again.	આ વિન્ડો વિના ચાલે છે. અહીં ક્લિક કરવાથી તે ફરી દેખાશે.
+Show what came	જે આવ્યું તે બતાવો
+Waiting for the other device	બીજા ડિવાઇસની રાહ જોવાય છે
+What comes goes into Downloads.	જે આવે છે તે ડાઉનલોડમાં જાય છે.
+Getting @	@ આવી રહ્યું છે
+Sending @	@ મોકલાઈ રહ્યું છે
+Get	લો
+From a phone, or from someone far away	ફોનમાંથી, અથવા દૂરની કોઈ વ્યક્તિ પાસેથી
+Only a part of @ came.	@ નો માત્ર એક ભાગ આવ્યો.

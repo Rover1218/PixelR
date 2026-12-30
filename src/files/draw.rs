@@ -21,6 +21,7 @@ use super::kinds::Genre;
 use super::map;
 use super::pick::is_out_of_place;
 use super::query;
+use super::share::Way;
 use super::styles::Group;
 use super::sync_draw;
 use super::syncing::{Act, Shown};
@@ -249,7 +250,7 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
             all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
             all.extend(super::same::may_look(dir).then_some((Cmd::Doubles, "Find duplicates")));
             all.extend(may_sync(dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
-            all.extend([(Cmd::Share, "Get files from another device…"), (Cmd::GetAway, "Get files with a code…")]);
+            all.extend([(Cmd::GetNear, "Get files from a phone or PC nearby…"), (Cmd::GetAway, "Get files with a code…")]);
             all.push((Cmd::More, "More options…"));
         }
     } else {
@@ -274,7 +275,7 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
             all.extend(super::same::may_look(&dir).then_some((Cmd::Doubles, "Find duplicates")));
             all.extend(may_sync(&dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
         }
-        all.extend([(Cmd::Share, "Send to another device…"), (Cmd::SendAway, "Send to someone far away…"), (Cmd::CopyPath, "Copy path"), (Cmd::Recycle, "Delete"), (Cmd::More, "More options…")]);
+        all.extend([(Cmd::Share, "Send to a phone or PC nearby…"), (Cmd::SendAway, "Send to someone far away…"), (Cmd::CopyPath, "Copy path"), (Cmd::Recycle, "Delete"), (Cmd::More, "More options…")]);
     }
     all
 }
@@ -453,6 +454,21 @@ const SIEVE: [(&str, &str, &[(&str, &str)]); 3] = [
     ("Changed", query::DATE, &[("today", "Today"), ("yesterday", "Yesterday"), ("week", "Last 7 days"), ("month", "Last 30 days"), ("year", "This year"), ("old", "Over a year ago")]),
 ];
 
+/// What a button offers: a sign, where to or from, what it takes, and what it does.
+type Offer = (char, &'static str, &'static str, Cmd);
+
+/// The button this hangs from, and what is in it. None: it is another kind of panel.
+fn offers_of(panel: Option<Panel>) -> Option<(Cmd, [Offer; 2])> {
+    const NEAR: &str = "On the same Wi-Fi. They need no app.";
+    match panel? {
+        Panel::Send => Some((Cmd::Send, [('\u{E8EA}', "To a phone or PC nearby", NEAR, Cmd::Share), ('\u{E774}', "To someone far away", "With a code. They need PixelR too.", Cmd::SendAway)])),
+        Panel::Get => Some((Cmd::Get, [('\u{E8EA}', "From a phone or PC nearby", NEAR, Cmd::GetNear), ('\u{E774}', "From someone far away", "With the code they gave you.", Cmd::GetAway)])),
+        Panel::Sieve | Panel::Style => None,
+    }
+}
+
+const OFFER_H: f32 = 52.0;
+
 const PANEL_W: f32 = 420.0;
 const CHIP_H: f32 = 28.0;
 
@@ -481,9 +497,14 @@ fn draw_panel(f: &Files, panel: Panel, p: &mut Painter, c: RectF, a: &Around, hi
     let (h, top): (f32, f32) = match panel {
         Panel::Sieve => (386.0, BAR_Y + 38.0),
         Panel::Style => (190.0, CMD_Y + BUTTON_H + 6.0),
+        Panel::Send | Panel::Get => (2.0 * OFFER_H + 14.0, CMD_Y + BUTTON_H + 6.0),
     };
-    let w = PANEL_W.min(c.w - 8.0);
-    let r = RectF { x: c.right() - w, y: top, w, h: h.min(c.h - top - 8.0) };
+    let offers = offers_of(Some(panel));
+    let w = if offers.is_some() { 336.0 } else { PANEL_W }.min(c.w - 8.0);
+    // These hang from their button, the others from the right edge.
+    let below = offers.and_then(|o| hits.iter().find(|h| h.1 == FileHit::Cmd(o.0))).map(|h| h.0.x);
+    let x = below.map_or(c.right() - w, |x| x.min(c.right() - w).max(c.x));
+    let r = RectF { x, y: top, w, h: h.min(c.h - top - 8.0) };
     // A click beside it closes it, and does nothing else.
     hits.push((RectF { x: 0.0, y: 0.0, w: c.right() + 2000.0, h: c.h }, FileHit::ClosePanel));
     hits.push((r, FileHit::PanelRoom));
@@ -517,6 +538,17 @@ fn draw_panel(f: &Files, panel: Panel, p: &mut Painter, c: RectF, a: &Around, hi
             let b = button(p, a.ptr, inner.right(), y + BUTTON_H / 2.0, "Use for all folders", false);
             hits.push((b, FileHit::StyleForAll));
             p.text("Each folder keeps its own.", RectF { y, h: BUTTON_H, w: (b.x - inner.x - 8.0).max(0.0), ..inner }, &TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() });
+        }
+        Panel::Send | Panel::Get => {
+            for (n, (glyph, name, what, cmd)) in offers.into_iter().flat_map(|o| o.1).enumerate() {
+                let line = RectF { x: r.x + 7.0, y: r.y + 7.0 + n as f32 * OFFER_H, w: r.w - 14.0, h: OFFER_H };
+                p.round_rect(line, R_CONTROL, line_fill(false, a.ptr.look(line)));
+                p.icon(glyph, RectF { w: 42.0, ..line }, 17.0, p.theme.accent);
+                let text = RectF { x: line.x + 44.0, w: (line.w - 52.0).max(0.0), ..line };
+                p.text_fit(name, RectF { y: line.y + 7.0, h: 20.0, ..text }, &TextStyle { size: 13.5, weight: 600, color: ink(), ..TextStyle::default() });
+                p.text_fit(what, RectF { y: line.y + 27.0, h: 17.0, ..text }, &TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() });
+                hits.push((line, FileHit::Cmd(cmd)));
+            }
         }
     }
     p.pop_clip();
@@ -560,7 +592,8 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         ('\u{E74D}', "", Cmd::Recycle, any || far || some || (in_zip && !f.tab().picked.is_empty())),
         ('\u{E7B8}', "Zip", Cmd::Pack(Kind::Zip), any),
         // What isn't chosen yet is asked for.
-        ('\u{E724}', "Send", Cmd::SendAway, any || (!there && !in_zip && !far)),
+        ('\u{E724}', "Send", Cmd::Send, any || (!there && !in_zip && !far)),
+        ('\u{E896}', "Get", Cmd::Get, !there),
     ];
     if archive {
         all.push(('\u{E8B7}', "Unzip", Cmd::Unpack, true));
@@ -583,9 +616,9 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         let label = if words { label } else { "" };
         let w = wide(p, label, words);
         let r = RectF { x, y: CMD_Y, w, h: BUTTON_H };
-        p.round_rect(r, R_CONTROL, line_fill(false, if works { a.ptr.look(r) } else { Look::Idle }));
+        p.round_rect(r, R_CONTROL, line_fill(offers_of(f.panel).is_some_and(|o| o.0 == cmd), if works { a.ptr.look(r) } else { Look::Idle }));
         let colour = if works { ink() } else { faint(0x50) };
-        p.icon(glyph, RectF { w: 34.0, ..r }, 15.0, if works && matches!(cmd, Cmd::Unpack | Cmd::Pack(_) | Cmd::SendAway) { p.theme.accent } else { colour });
+        p.icon(glyph, RectF { w: 34.0, ..r }, 15.0, if works && matches!(cmd, Cmd::Unpack | Cmd::Pack(_) | Cmd::Send | Cmd::Get) { p.theme.accent } else { colour });
         p.text(label, RectF { x: r.x + 32.0, w: (w - 34.0).max(0.0), ..r }, &TextStyle { color: colour, ..st });
         if works {
             hits.push((r, FileHit::Cmd(cmd)));
@@ -1073,8 +1106,8 @@ pub fn draw_dragged(p: &mut Painter, icons: &Icons, first: &std::path::Path, is_
     p.text(&count, badge, &bold);
 }
 
-/// What is offered to another device, while its window is open.
-#[derive(Clone, PartialEq, Debug)]
+/// What is offered to another device on this network, or taken from it.
+#[derive(Clone)]
 pub struct Shared {
     pub url: String,
     /// The same as a code for a camera: which squares are dark.
@@ -1082,16 +1115,35 @@ pub struct Shared {
     pub files: usize,
     /// What has happened, the latest last.
     pub news: Vec<String>,
+    /// What is on its way now.
+    pub way: Arc<Way>,
+    /// The last file that came from there.
+    pub came: Option<PathBuf>,
+    /// It goes on while one does something else: then it is seen below the list.
+    pub hidden: bool,
+    /// Something else was to be sent meanwhile.
+    pub again: bool,
+    pub since: std::time::Instant,
 }
 
-/// The window for another device, over everything. Answers with its button.
-pub fn draw_shared(s: &Shared, p: &mut Painter, c: RectF, ptr: &Pointer) -> RectF {
+impl Shared {
+    pub fn job(&self) -> Job {
+        Job { title: self.way.words().unwrap_or_else(|| "Waiting for the other device".into()), progress: self.way.progress.clone(), copies: false, since: self.since }
+    }
+}
+
+/// Said when one thing still goes on, and another was to be sent.
+const GOES_ON: &str = "This still goes on. Stop it to send something else.";
+
+/// The window for another device, over everything. Answers with its buttons: to
+/// what has come, to go on out of sight, and to end it.
+pub fn draw_shared(s: &Shared, p: &mut Painter, c: RectF, ptr: &Pointer) -> (Option<RectF>, RectF, RectF) {
     const QR: f32 = 232.0;
     let w = 560.0f32.min(c.w - 16.0);
     let r = RectF { x: c.x + (c.w - w) / 2.0, y: ((c.h - 340.0) * 0.4).max(12.0), w, h: 340.0 };
     p.over();
     sheet(p, r, R_CARD);
-    p.text(if s.files > 0 { "Send to another device" } else { "Get files from another device" }, RectF { x: r.x + 24.0, y: r.y + 16.0, w: r.w - 48.0, h: 26.0 }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
+    p.text(if s.files > 0 { "Send to a phone or PC nearby" } else { "Get files from a phone or PC nearby" }, RectF { x: r.x + 24.0, y: r.y + 16.0, w: r.w - 48.0, h: 26.0 }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
     // Dark on white in both themes, with the room around it that cameras need.
     let back = RectF { x: r.x + 24.0, y: r.y + 54.0, w: QR, h: QR };
     p.round_rect(back, 8.0, WHITE);
@@ -1120,21 +1172,40 @@ pub fn draw_shared(s: &Shared, p: &mut Painter, c: RectF, ptr: &Pointer) -> Rect
     let st = TextStyle { size: 12.5, weight: 600, color: ink(), ..TextStyle::default() };
     p.name(&format!("{host}/"), RectF { y: t.y + 66.0, h: 18.0, ..t }, &st);
     p.name(key, RectF { y: t.y + 84.0, h: 18.0, ..t }, &TextStyle { size: 11.0, ..st });
-    let mut y = t.y + 114.0;
-    let last: Vec<&String> = s.news.iter().rev().take(3).collect();
-    if last.is_empty() {
+    let mut y = t.y + 112.0;
+    let now = s.way.words();
+    if let Some(now) = &now {
+        p.text(now, RectF { y, h: 18.0, ..t }, &TextStyle { color: ink(), ..small });
+        let bar = RectF { y: y + 22.0, h: 4.0, ..t };
+        p.round_rect(bar, 2.0, faint(0x20));
+        p.round_rect(RectF { w: (bar.w * s.way.progress.part()).max(4.0), ..bar }, 2.0, p.theme.accent);
+        y += 32.0;
+    }
+    let last: Vec<&String> = s.news.iter().rev().take(if now.is_some() { 2 } else { 3 }).collect();
+    if last.is_empty() && now.is_none() {
         p.text("Nobody was here yet.", RectF { y, h: 18.0, ..t }, &small);
         // The first time Windows' firewall asks.
         p.text("If Windows asks, let PixelR through.", RectF { y: y + 19.0, h: 18.0, ..t }, &small);
-        y += 19.0;
+        if s.files == 0 {
+            p.text("What comes goes into Downloads.", RectF { y: y + 38.0, h: 18.0, ..t }, &small);
+        }
     }
     for line in last.iter().rev() {
         p.text(line, RectF { y, h: 18.0, ..t }, &TextStyle { color: ink(), ..small });
         y += 19.0;
     }
-    p.text("Whoever has this address can take these files", RectF { y: back.bottom() - 38.0, h: 17.0, ..t }, &TextStyle { size: 11.5, color: faint(0x90), ..small });
-    p.text("until you close this window.", RectF { y: back.bottom() - 21.0, h: 17.0, ..t }, &TextStyle { size: 11.5, color: faint(0x90), ..small });
-    button(p, ptr, r.right() - 24.0, r.bottom() - 28.0, "Close", false)
+    let faintly = TextStyle { size: 11.5, color: faint(0x90), ..small };
+    if s.again {
+        p.text_fit(GOES_ON, RectF { y: back.bottom() - 21.0, h: 17.0, ..t }, &TextStyle { color: ink(), ..faintly });
+    } else {
+        p.text_fit(if s.files > 0 { "Whoever has this address can take these files" } else { "Whoever has this address can send files here" }, RectF { y: back.bottom() - 38.0, h: 17.0, ..t }, &faintly);
+        p.text("until you press Stop.", RectF { y: back.bottom() - 21.0, h: 17.0, ..t }, &faintly);
+    }
+    let at = r.bottom() - 28.0;
+    let stop = button(p, ptr, r.right() - 24.0, at, "Stop", false);
+    let hide = button(p, ptr, stop.x - 8.0, at, "Hide", false);
+    let came = s.came.is_some().then(|| button(p, ptr, hide.x - 8.0, at, "Show what came", false));
+    (came, hide, stop)
 }
 
 /// How far the sending to somebody far away is.
@@ -1158,10 +1229,17 @@ pub struct Sending {
     pub pace: Pace,
     /// It goes on while one does something else: then it is seen below the list.
     pub hidden: bool,
+    /// Something else was to be sent meanwhile.
+    pub again: bool,
     pub since: std::time::Instant,
 }
 
 impl Sending {
+    /// What it is, and how far, for where there is no window.
+    pub fn in_short(&self) -> (String, String) {
+        (format!("Sending {}", words::count(self.files, "file", "files")), self.lines().0)
+    }
+
     pub fn job(&self) -> Job {
         let what = words::count(self.files, "file", "files");
         let title = match (&self.step, self.pace.speed()) {
@@ -1225,7 +1303,11 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
     let faintly = TextStyle { size: 11.5, color: faint(0x90), ..small };
     let end = button(p, ptr, t.right(), r.bottom() - 28.0, if s.step == Step::Arrived { "Close" } else { "Stop" }, false);
     let hide = button(p, ptr, end.x - 8.0, r.bottom() - 28.0, "Hide", false);
-    p.text_fit("Keep PixelR open until they have it.", RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &faintly);
+    if s.again {
+        p.text_fit(GOES_ON, RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &TextStyle { color: ink(), ..faintly });
+    } else {
+        p.text_fit("You can close PixelR: this goes on, with an icon by the clock.", RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &faintly);
+    }
     p.text_fit("Whoever has the code can take these files.", RectF { y: r.bottom() - 67.0, h: 17.0, ..t }, &faintly);
     [copy, hide, end]
 }

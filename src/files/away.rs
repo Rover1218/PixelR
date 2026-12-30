@@ -541,11 +541,18 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
             }
         }
         Some((&HAVE_ALL, _)) => {
-            if let Some(g) = guests(&shop).get_mut(&who) {
-                g.has_all = true;
+            // Somebody else may be in the middle of it: then it isn't over yet.
+            let is_over = {
+                let mut all = guests(&shop);
+                if let Some(g) = all.get_mut(&who) {
+                    g.has_all = true;
+                }
+                all.values().all(|g| g.lines == 0 || g.has_all)
+            };
+            if is_over {
+                shop.progress.done.store(shop.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
+                (shop.tell)(News::Taken);
             }
-            shop.progress.done.store(shop.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
-            (shop.tell)(News::Taken);
             (PLAIN, Vec::new())
         }
         _ => return,
@@ -1321,6 +1328,33 @@ mod tests {
         assert!(b.get(&offer.code).is_ok());
         drop(offer);
         b.until("it ended", |n| n.contains(&News::Ended));
+    }
+
+    #[test]
+    fn it_is_over_when_everybody_who_takes_it_has_it() {
+        let b = Both::new("away two");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(3 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![file]);
+        // One is in the middle of it, and slow.
+        let own = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
+        let (me, line) = own.block_on(async {
+            let Net::Here(there) = &b.net else { panic!() };
+            let to = there.at.lock().unwrap().clone().unwrap();
+            let me = bind(&b.net, None).await.unwrap();
+            let line = me.connect(to, SPEAKS).await.unwrap();
+            assert!(asked_for(&line, &offer.code.proof(), 16).await.is_ok() && asked_for(&line, &[LIST], 1 << 20).await.is_ok());
+            (me, line)
+        });
+        assert!(b.get(&offer.code).is_ok(), "another one is quicker");
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!b.news.lock().unwrap().contains(&News::Taken), "the first one still needs it");
+        own.block_on(async {
+            assert!(asked_for(&line, &[HAVE_ALL], 16).await.is_ok());
+            close(&line, DONE);
+            me.close().await;
+        });
+        b.until("both have it", |n| n.contains(&News::Taken));
     }
 
     #[test]

@@ -593,17 +593,12 @@ Asking the server	Запрос к серверу
 Adding the drive. Sign in in your browser	Диск добавляется. Войдите в аккаунт в браузере
 rclone wasn't installed. It can be had from rclone.org.	rclone не установлен. Его можно взять на rclone.org.
 Cloud drives come through rclone, and that isn't on this PC any more.	Облачные диски работают через rclone, а его на этом ПК больше нет.
-Send to another device…	Отправить на другое устройство…
-Get files from another device…	Получить с другого устройства…
-Send to another device	Отправить на другое устройство
-Get files from another device	Получить с другого устройства
 Read this with the other device's camera,	Наведите на это камеру другого устройства
 or type the address in its browser.	или введите адрес в его браузере.
 Both have to be on the same network.	Оба устройства должны быть в одной сети.
 Nobody was here yet.	Здесь ещё никого не было.
 If Windows asks, let PixelR through.	Если Windows спросит, разрешите доступ для PixelR.
 Whoever has this address can take these files	Любой, у кого есть этот адрес, может взять эти файлы,
-until you close this window.	пока вы не закроете это окно.
 Sent: @	Отправлено: @
 Came: @	Получено: @
 Close	Закрыть
@@ -652,7 +647,6 @@ straight to their PC	напрямую на другой ПК
 through a relay, so it is slower	через ретранслятор, поэтому медленнее
 through a relay	через ретранслятор
 the line is gone, it is tried again	связь пропала, новая попытка
-Keep PixelR open until they have it.	Не закрывайте PixelR, пока всё не будет получено.
 Whoever has the code can take these files.	Любой, у кого есть код, может взять эти файлы.
 Looking for the other PC	Поиск другого ПК
 This PC isn't online.	Этот ПК не в сети.
@@ -670,7 +664,6 @@ Network speed of each app	Скорость сети каждого прилож�
 Shows without asking each time. Comes on with Replace Task Manager.	Видна без вопроса каждый раз. Включается вместе с «Заменить Диспетчер задач».
 This works only where your own account is an administrator.	Это работает, только если ваша учётная запись — администратор.
 Change…	Изменить…
-To someone far away, with a code	Кому-то далеко, по коду
 There is nothing to undo	Отменять нечего
 How much room each folder takes	Сколько места занимает каждая папка
 Large pictures instead of a list	Крупные картинки вместо списка
@@ -817,3 +810,29 @@ Converting # film	Преобразуется # видео
 Converting # films	Преобразуется # видео
 Converting # sound file	Преобразуется # звуковой файл
 Converting # sound files	Преобразуется # звуковых файлов
+To a phone or PC nearby	На телефон или ПК рядом
+To someone far away	Кому-то далеко
+From a phone or PC nearby	С телефона или ПК рядом
+From someone far away	От кого-то далеко
+On the same Wi-Fi. They need no app.	В той же сети Wi-Fi. Приложение там не нужно.
+With a code. They need PixelR too.	По коду. Там тоже нужен PixelR.
+With the code they gave you.	По коду, который вам дали.
+Get files	Получить файлы
+Send to a phone or PC nearby…	Отправить на телефон или ПК рядом…
+Get files from a phone or PC nearby…	Получить файлы с телефона или ПК рядом…
+Send to a phone or PC nearby	Отправить на телефон или ПК рядом
+Get files from a phone or PC nearby	Получить файлы с телефона или ПК рядом
+To a phone, or to someone far away	На телефон или кому-то далеко
+until you press Stop.	пока вы не нажмёте «Остановить».
+Whoever has this address can send files here	Любой, у кого есть этот адрес, может отправлять файлы сюда,
+You can close PixelR: this goes on, with an icon by the clock.	PixelR можно закрыть: всё продолжится, а у часов будет значок.
+This still goes on. Stop it to send something else.	Это ещё продолжается. Остановите, чтобы отправить другое.
+This goes on without the window. A click here shows it again.	Это продолжается без окна. Щелчок здесь покажет его снова.
+Show what came	Показать полученное
+Waiting for the other device	Ждём другое устройство
+What comes goes into Downloads.	Полученное попадает в «Загрузки».
+Getting @	Получение: @
+Sending @	Отправка: @
+Get	Получить
+From a phone, or from someone far away	С телефона или от кого-то далеко
+Only a part of @ came.	Пришла только часть @.

@@ -593,17 +593,12 @@ Asking the server	Menghubungi server
 Adding the drive. Sign in in your browser	Menambahkan drive. Masuklah di browser Anda
 rclone wasn't installed. It can be had from rclone.org.	rclone tidak terinstal. Anda bisa mendapatkannya di rclone.org.
 Cloud drives come through rclone, and that isn't on this PC any more.	Drive cloud lewat rclone, dan rclone sudah tidak ada di PC ini.
-Send to another device…	Kirim ke perangkat lain…
-Get files from another device…	Ambil file dari perangkat lain…
-Send to another device	Kirim ke perangkat lain
-Get files from another device	Ambil file dari perangkat lain
 Read this with the other device's camera,	Pindai ini dengan kamera perangkat lain itu,
 or type the address in its browser.	atau ketik alamatnya di browsernya.
 Both have to be on the same network.	Keduanya harus berada di jaringan yang sama.
 Nobody was here yet.	Belum ada yang datang.
 If Windows asks, let PixelR through.	Jika Windows bertanya, izinkan PixelR.
 Whoever has this address can take these files	Siapa pun yang punya alamat ini bisa mengambil file ini
-until you close this window.	sampai Anda menutup jendela ini.
 Sent: @	Terkirim: @
 Came: @	Diterima: @
 Close	Tutup
@@ -652,7 +647,6 @@ straight to their PC	langsung ke PC penerima
 through a relay, so it is slower	lewat relai, jadi lebih lambat
 through a relay	lewat relai
 the line is gone, it is tried again	koneksi terputus, sedang dicoba lagi
-Keep PixelR open until they have it.	Biarkan PixelR terbuka sampai penerima mendapat semuanya.
 Whoever has the code can take these files.	Siapa pun yang punya kode bisa mengambil file ini.
 Looking for the other PC	Mencari PC lain
 This PC isn't online.	PC ini tidak online.
@@ -670,7 +664,6 @@ Network speed of each app	Kecepatan jaringan tiap aplikasi
 Shows without asking each time. Comes on with Replace Task Manager.	Tampil tanpa bertanya setiap kali. Ikut aktif dengan Gantikan Manajer Tugas.
 This works only where your own account is an administrator.	Ini hanya berfungsi jika akun Anda sendiri adalah administrator.
 Change…	Ubah…
-To someone far away, with a code	Ke seseorang yang jauh, dengan kode
 There is nothing to undo	Tidak ada yang bisa diurungkan
 How much room each folder takes	Berapa ruang yang dipakai tiap folder
 Large pictures instead of a list	Gambar besar, bukan daftar
@@ -817,3 +810,29 @@ Converting # film	Mengonversi # film
 Converting # films	Mengonversi # film
 Converting # sound file	Mengonversi # file suara
 Converting # sound files	Mengonversi # file suara
+To a phone or PC nearby	Ke ponsel atau PC di dekat sini
+To someone far away	Ke orang yang jauh
+From a phone or PC nearby	Dari ponsel atau PC di dekat sini
+From someone far away	Dari orang yang jauh
+On the same Wi-Fi. They need no app.	Di Wi-Fi yang sama. Tidak perlu aplikasi.
+With a code. They need PixelR too.	Dengan kode. Penerima juga perlu PixelR.
+With the code they gave you.	Dengan kode yang diberikan kepada Anda.
+Get files	Ambil file
+Send to a phone or PC nearby…	Kirim ke ponsel atau PC di dekat sini…
+Get files from a phone or PC nearby…	Ambil file dari ponsel atau PC di dekat sini…
+Send to a phone or PC nearby	Kirim ke ponsel atau PC di dekat sini
+Get files from a phone or PC nearby	Ambil file dari ponsel atau PC di dekat sini
+To a phone, or to someone far away	Ke ponsel, atau ke orang yang jauh
+until you press Stop.	sampai Anda menekan Hentikan.
+Whoever has this address can send files here	Siapa pun yang punya alamat ini bisa mengirim file ke sini
+You can close PixelR: this goes on, with an icon by the clock.	Anda bisa menutup PixelR: ini tetap berjalan, dengan ikon di dekat jam.
+This still goes on. Stop it to send something else.	Ini masih berjalan. Hentikan untuk mengirim yang lain.
+This goes on without the window. A click here shows it again.	Ini tetap berjalan tanpa jendela. Klik di sini untuk menampilkannya lagi.
+Show what came	Tampilkan yang masuk
+Waiting for the other device	Menunggu perangkat lain
+What comes goes into Downloads.	Yang masuk disimpan di Unduhan.
+Getting @	Menerima @
+Sending @	Mengirim @
+Get	Ambil
+From a phone, or from someone far away	Dari ponsel, atau dari orang yang jauh
+Only a part of @ came.	Hanya sebagian dari @ yang masuk.

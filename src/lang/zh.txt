@@ -593,17 +593,12 @@ Asking the server	正在询问服务器
 Adding the drive. Sign in in your browser	正在添加云盘。请在浏览器中登录
 rclone wasn't installed. It can be had from rclone.org.	rclone 未能安装。可从 rclone.org 获取。
 Cloud drives come through rclone, and that isn't on this PC any more.	云盘通过 rclone 连接，但此电脑上已没有 rclone。
-Send to another device…	发送到其他设备…
-Get files from another device…	从其他设备获取文件…
-Send to another device	发送到其他设备
-Get files from another device	从其他设备获取文件
 Read this with the other device's camera,	用另一台设备的相机扫描此码，
 or type the address in its browser.	或在其浏览器中输入地址。
 Both have to be on the same network.	两台设备必须在同一网络中。
 Nobody was here yet.	还没有人访问。
 If Windows asks, let PixelR through.	如果 Windows 询问，请允许 PixelR 通过。
 Whoever has this address can take these files	任何拥有此地址的人都可以获取这些文件，
-until you close this window.	直到你关闭此窗口。
 Sent: @	已发送：@
 Came: @	已收到：@
 Close	关闭
@@ -652,7 +647,6 @@ straight to their PC	直接传到对方电脑
 through a relay, so it is slower	经由中继，因此较慢
 through a relay	经由中继
 the line is gone, it is tried again	连接已断开，正在重试
-Keep PixelR open until they have it.	在对方全部收到之前，请保持 PixelR 打开。
 Whoever has the code can take these files.	任何有代码的人都可以接收这些文件。
 Looking for the other PC	正在查找对方电脑
 This PC isn't online.	此电脑未联网。
@@ -670,7 +664,6 @@ Network speed of each app	每个应用的网络速度
 Shows without asking each time. Comes on with Replace Task Manager.	无需每次询问即可显示。随“替换任务管理器”一起开启。
 This works only where your own account is an administrator.	只有你自己的帐户是管理员时才能使用。
 Change…	更改…
-To someone far away, with a code	用代码发给远方的人
 There is nothing to undo	没有可撤销的操作
 How much room each folder takes	每个文件夹占用多少空间
 Large pictures instead of a list	用大图代替列表
@@ -817,3 +810,29 @@ Converting # film	正在转换 # 个视频
 Converting # films	正在转换 # 个视频
 Converting # sound file	正在转换 # 个声音文件
 Converting # sound files	正在转换 # 个声音文件
+To a phone or PC nearby	到附近的手机或电脑
+To someone far away	给远方的人
+From a phone or PC nearby	从附近的手机或电脑
+From someone far away	从远方的人
+On the same Wi-Fi. They need no app.	在同一 Wi-Fi 下，对方无需应用。
+With a code. They need PixelR too.	使用代码，对方也需要 PixelR。
+With the code they gave you.	使用对方给你的代码。
+Get files	接收文件
+Send to a phone or PC nearby…	发送到附近的手机或电脑…
+Get files from a phone or PC nearby…	从附近的手机或电脑接收文件…
+Send to a phone or PC nearby	发送到附近的手机或电脑
+Get files from a phone or PC nearby	从附近的手机或电脑接收文件
+To a phone, or to someone far away	发送到手机，或发给远方的人
+until you press Stop.	直到你按下“停止”。
+Whoever has this address can send files here	任何拥有此地址的人都可以向这里发送文件，
+You can close PixelR: this goes on, with an icon by the clock.	可以关闭 PixelR：传输会继续，时钟旁会有一个图标。
+This still goes on. Stop it to send something else.	仍在进行中。要发送其他内容，请先停止它。
+This goes on without the window. A click here shows it again.	没有窗口也会继续。点击此处可再次显示。
+Show what came	显示收到的文件
+Waiting for the other device	正在等待另一台设备
+What comes goes into Downloads.	收到的文件会放入“下载”。
+Getting @	正在接收 @
+Sending @	正在发送 @
+Get	接收
+From a phone, or from someone far away	从手机，或从远方的人
+Only a part of @ came.	@ 只收到了一部分。

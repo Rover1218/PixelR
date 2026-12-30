@@ -249,7 +249,8 @@ impl View {
             crate::files::draw::draw_peek(p, r, (self.peek.as_ref(), self.peek_from), icons.get_ready(PEEK).as_ref(), self.playing, &self.ptr, &mut own);
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Peek(h))));
         }
-        let sending = self.sending.as_ref().filter(|s| s.hidden).map(crate::files::draw::Sending::job);
+        // What goes on out of sight is seen below the list.
+        let sending = self.sending.as_ref().filter(|s| s.hidden).map(crate::files::draw::Sending::job).or_else(|| self.shared.as_ref().filter(|s| s.hidden).map(crate::files::draw::Shared::job));
         let around = Around { icons, ptr: &self.ptr, focused: self.searching, typed: &self.search, address: self.address.as_ref(), job: self.job.as_ref().or(sending.as_ref()), trouble: self.file_trouble.as_deref(), menu: self.file_menu, cut: &self.cut, drop: self.drop_on, two: self.other.is_some(), places: &self.shortcuts, syncs: &self.syncs };
         let mut own = Vec::new();
         crate::files::draw::draw(&self.files, p, here, &around, &mut own);
@@ -267,10 +268,11 @@ impl View {
             }
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Pick(h))));
         }
-        if let Some(s) = &self.shared {
+        if let Some(s) = self.shared.as_ref().filter(|s| !s.hidden) {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
-            let close = crate::files::draw::draw_shared(s, p, here, &self.ptr);
-            hits.push((close, Hit::StopShare));
+            let (came, hide, stop) = crate::files::draw::draw_shared(s, p, here, &self.ptr);
+            hits.extend(came.map(|r| (r, Hit::ShowCame)));
+            hits.extend([(hide, Hit::HideShare), (stop, Hit::StopShare)]);
         }
         if let Some(s) = self.sending.as_ref().filter(|s| !s.hidden) {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
@@ -1053,12 +1055,33 @@ pub mod tests {
         picture("files-connect-cloud", &v, true);
         v.files.ask = None;
         let url = "http://192.0.2.7:51234/0123456789abcdef0123456789abcdef/";
-        v.shared = Some(Shared { url: url.into(), code: crate::files::share::code(url), files: 3, news: Vec::new() });
-        picture("files-share", &v, false);
+        let begun = std::time::Instant::now() - std::time::Duration::from_secs(5);
+        v.shared = Some(Shared { url: url.into(), code: crate::files::share::code(url), files: 3, news: Vec::new(), way: Default::default(), came: None, hidden: false, again: false, since: begun });
+        let hits = picture("files-share", &v, false);
+        let find = |hits: &Hits, hit: Hit| hits.iter().any(|h| h.1 == hit);
+        assert!(find(&hits, Hit::HideShare) && !find(&hits, Hit::ShowCame), "nothing has come");
         v.shared.as_mut().unwrap().news = vec!["Sent: Holiday.zip".into(), "Came: IMG_0042.jpg".into()];
+        v.shared.as_mut().unwrap().came = Some(r"C:\Users\Me\Downloads\IMG_0042.jpg".into());
         let hits = picture("files-share-light", &v, true);
-        assert!(hits.last().unwrap().1 == Hit::StopShare);
-        assert_eq!((v.click(Hit::StopShare), v.shared.is_none()), (crate::taskmgr::view::Want::StopShare, true));
+        assert!(hits.last().unwrap().1 == Hit::StopShare && find(&hits, Hit::ShowCame));
+        // To take something, and while something goes: it can be put out of sight.
+        let way = &v.shared.as_ref().unwrap().way;
+        let on = way.as_if_on_its_way("IMG_0043.jpg", 100, 40);
+        let s = v.shared.as_mut().unwrap();
+        (s.files, s.again) = (0, true);
+        picture("files-share-gets", &v, false);
+        v.click(Hit::HideShare);
+        let hits = picture("files-share-hidden", &v, false);
+        assert!(find(&hits, Hit::File(FileHit::StopJob)) && !find(&hits, Hit::StopShare));
+        v.click(Hit::File(FileHit::Job));
+        assert_eq!((v.shared.as_ref().unwrap().hidden, v.shared.as_ref().unwrap().again), (false, false), "a click on it shows it again");
+        drop(on);
+        // What came is shown where it is, and the rest goes on.
+        v.click(Hit::ShowCame);
+        assert!(v.shared.as_ref().unwrap().hidden && v.files.tab().place.folder() == Some(std::path::Path::new(r"C:\Users\Me\Downloads")));
+        v.click(Hit::File(FileHit::Job));
+        assert_eq!((v.key(crate::taskmgr::view::Key::Escape), v.shared.as_ref().unwrap().hidden), (crate::taskmgr::view::Want::Nothing, true), "Escape doesn't end it");
+        assert_eq!((v.click(Hit::File(FileHit::StopJob)), v.shared.is_none()), (crate::taskmgr::view::Want::StopShare, true));
     }
 
     /// In a narrow window the button that turns the second pane off was gone, and
@@ -1089,7 +1112,7 @@ pub mod tests {
             buttons(here, &|h| matches!(h, Hit::File(FileHit::Cmd(_) | FileHit::Panel(_))));
             buttons(there, &|h| matches!(h, Hit::Other(FileHit::Cmd(_) | FileHit::Panel(_))));
             assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::TwoPanes))), "{w}: the way back");
-            assert!(hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::SendAway))), "{w}");
+            assert!([Cmd::Send, Cmd::Get].iter().all(|c| hits.iter().any(|h| h.1 == Hit::File(FileHit::Cmd(*c)))), "{w}");
             // The same for the preview, which has a way out of its own as well.
             v.file_cmd(Cmd::TwoPanes);
             v.file_cmd(Cmd::Preview);
@@ -1106,11 +1129,59 @@ pub mod tests {
     }
 
     #[test]
+    fn picture_what_send_and_get_offer() {
+        use crate::files::draw::FileHit;
+        use crate::files::view::{Cmd, Panel, Reach, Want as Asks, tests::listing};
+        use crate::taskmgr::view::{Key, Want};
+        for w in [1000.0, 660.0] {
+            let mut v = made_up((w, 700.0));
+            v.role = Role::Files;
+            v.click(Hit::Page(Page::Files));
+            let _ = v.files.go(crate::files::view::Place::Folder(r"C:\Work".into()));
+            let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+            v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
+            let hit = |cmd: Cmd| Hit::File(FileHit::Cmd(cmd));
+            for (button, panel, offers, others) in [(Cmd::Send, Panel::Send, [Cmd::Share, Cmd::SendAway], [Cmd::GetNear, Cmd::GetAway]), (Cmd::Get, Panel::Get, [Cmd::GetNear, Cmd::GetAway], [Cmd::Share, Cmd::SendAway])] {
+                assert_eq!((v.click(hit(button)), v.files.panel), (Want::Nothing, Some(panel)));
+                let hits = picture(&format!("{}-menu-{w}", if button == Cmd::Send { "send" } else { "get" }), &v, w < 1000.0);
+                let places = |cmd: Cmd| hits.iter().filter(|h| h.1 == hit(cmd)).map(|h| h.0).collect::<Vec<RectF>>();
+                let from = places(button)[0];
+                for cmd in offers {
+                    assert!(matches!(places(cmd)[..], [r] if r.x >= 0.0 && r.right() <= w && r.y > from.bottom() && r.bottom() <= 700.0), "{cmd:?}: {:?}", places(cmd));
+                }
+                assert!(others.iter().all(|c| places(*c).is_empty()), "each has only its own");
+                // Its button closes it again, and so does Escape.
+                v.click(hit(button));
+                assert_eq!(v.files.panel, None);
+                v.click(hit(button));
+                v.key(Key::Escape);
+                assert_eq!(v.files.panel, None);
+            }
+            // With nothing chosen it is asked what to send; to get something needs nothing.
+            let press = |v: &mut View, button: Cmd, cmd: Cmd| {
+                v.click(hit(button));
+                let want = v.click(hit(cmd));
+                assert_eq!(v.files.panel, None, "it closes when something is chosen");
+                want
+            };
+            let here = || Some(std::path::PathBuf::from(r"C:\Work"));
+            assert_eq!((press(&mut v, Cmd::Send, Cmd::Share), press(&mut v, Cmd::Send, Cmd::SendAway)), (Want::File(Asks::ChooseToSend(here(), Reach::Near)), Want::File(Asks::ChooseToSend(here(), Reach::Far))));
+            assert_eq!(press(&mut v, Cmd::Get, Cmd::GetNear), Want::File(Asks::Share(Vec::new())));
+            v.files.pick(0, false, false);
+            let film = || vec![std::path::PathBuf::from(r"C:\Work\Film.mp4")];
+            assert_eq!((press(&mut v, Cmd::Send, Cmd::Share), press(&mut v, Cmd::Send, Cmd::SendAway)), (Want::File(Asks::Share(film())), Want::File(Asks::SendAway(film()))));
+            assert_eq!(press(&mut v, Cmd::Get, Cmd::GetNear), Want::File(Asks::Share(Vec::new())), "what is chosen has nothing to do with it");
+            assert_eq!(press(&mut v, Cmd::Get, Cmd::GetAway), Want::Nothing);
+            assert!(matches!(v.files.ask.as_ref().map(|a| &a.what), Some(crate::files::view::Asked::Code(dir)) if dir == std::path::Path::new(r"C:\Work")));
+        }
+    }
+
+    #[test]
     fn picture_sending_to_somebody_far_away() {
         use crate::files::archive::Progress;
         use crate::files::away::{Code, Pace};
         use crate::files::draw::{FileHit, Sending, Step};
-        use crate::files::view::{Cmd, tests::listing};
+        use crate::files::view::{Cmd, Reach, tests::listing};
         use crate::taskmgr::view::{Key, Want};
         use std::time::{Duration, Instant};
         let mut v = made_up((1000.0, 700.0));
@@ -1123,11 +1194,11 @@ pub mod tests {
         pace.see(now, (1 << 30) - (22 << 20));
         pace.see(now + Duration::from_secs(2), 1 << 30);
         let begin = picture("away-home", &v, false);
-        assert_eq!(begin.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::SendAway))).count(), 1, "once is enough");
-        assert_eq!(v.click(Hit::File(FileHit::Cmd(Cmd::SendAway))), Want::File(crate::files::view::Want::ChooseToSend(None)));
+        assert_eq!(begin.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::Send))).count(), 1, "once is enough");
+        assert_eq!(v.click(Hit::File(FileHit::Cmd(Cmd::SendAway))), Want::File(crate::files::view::Want::ChooseToSend(None, Reach::Far)));
         let mut hits = Vec::new();
         for (name, step, light) in [("away-waits", Step::Waits, false), ("away-goes", Step::Goes { straight: true }, false), ("away-relay", Step::Goes { straight: false }, true), ("away-gone", Step::Gone, false), ("away-there", Step::Arrived, true), ("away-trouble", Step::Trouble("This PC isn't online.".into()), false)] {
-            v.sending = Some(Sending { code: "7K2M-9QXD-4TRB-HW3E".into(), files: 3, progress: progress.clone(), step, pace: pace.clone(), hidden: false, since: now - Duration::from_secs(5) });
+            v.sending = Some(Sending { code: "7K2M-9QXD-4TRB-HW3E".into(), files: 3, progress: progress.clone(), step, pace: pace.clone(), hidden: false, again: name == "away-relay", since: now - Duration::from_secs(5) });
             hits = picture(name, &v, light);
         }
         let find = |hits: &Hits, hit: Hit| hits.iter().any(|h| h.1 == hit);
@@ -1147,7 +1218,7 @@ pub mod tests {
         v.shortcuts = vec![crate::files::draw::Shortcut { name: "D:".into(), path: r"D:\".into(), glyph: '\u{EDA2}', drive: Some(crate::files::draw::Drive { label: "Films".into(), system: "NTFS".into(), free: 402 << 30, all: 500 << 30 }), pinned: false }];
         let hits = picture("away-home", &v, false);
         let offers = |c: Cmd| hits.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(c.clone()))).count();
-        assert_eq!((offers(Cmd::GetAway), offers(Cmd::SendAway)), (1, 1), "only in the row above");
+        assert_eq!((offers(Cmd::GetAway), offers(Cmd::Send), offers(Cmd::Get)), (1, 1, 1), "only in the row above");
         assert_eq!((offers(Cmd::Sizes), offers(Cmd::Grid), offers(Cmd::TwoPanes)), (0, 0, 1), "what does nothing here can't be pressed");
         v.file_cmd(Cmd::GetAway);
         // Another folder for what comes, and that one is meant the next time too.
@@ -1167,7 +1238,7 @@ pub mod tests {
         assert_eq!(dir, std::path::Path::new(r"D:\From friends"));
         assert!(code == Code::read("7K2M-9QXD-4TRB-HW3E").unwrap());
         v.size = (640.0, 440.0);
-        v.sending = Some(Sending { code: code.text(), files: 1, progress, step: Step::Goes { straight: false }, pace, hidden: false, since: now });
+        v.sending = Some(Sending { code: code.text(), files: 1, progress, step: Step::Goes { straight: false }, pace, hidden: false, again: false, since: now });
         let hits = picture("away-narrow", &v, false);
         assert!(hits.iter().filter(|h| matches!(h.1, Hit::CopyCode | Hit::HideSending | Hit::StopSending)).all(|h| h.0.x >= 0.0 && h.0.bottom() <= 440.0));
     }

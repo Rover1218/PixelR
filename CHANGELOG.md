@@ -27,6 +27,11 @@
   seconds, and films and pictures aren't squeezed for nothing.
 - **Films and sound into other formats**: right-click, Convert: MP4, a smaller MP4, only the sound,
   MP3, M4A, FLAC or WAV, with what Windows and the graphics card bring along. The old file stays.
+- **Send** and **Get** are two buttons now, and phones are in both: scan a code, and files go to
+  the phone or come from it, over the same Wi-Fi and without an app.
+- **What is on its way goes on when PixelR's window is closed**: sending, getting, packing, copying
+  and converting. An icon by the clock says how far it is, shows the window again and can stop it.
+- When a phone loses its Wi-Fi in the middle of a film, it goes on from there by itself.
 - What is chosen can be let go again: a second click on it, a click beside it, or Esc.
 
 ## 0.1.0 (30 December 2026)

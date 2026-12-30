@@ -593,17 +593,12 @@ Asking the server	సర్వర్‌ను అడుగుతోంది
 Adding the drive. Sign in in your browser	డ్రైవ్‌ను జోడిస్తోంది. మీ బ్రౌజర్‌లో సైన్ ఇన్ చేయండి
 rclone wasn't installed. It can be had from rclone.org.	rclone ఇన్‌స్టాల్ కాలేదు. దాన్ని rclone.org నుండి పొందవచ్చు.
 Cloud drives come through rclone, and that isn't on this PC any more.	క్లౌడ్ డ్రైవ్‌లు rclone ద్వారా వస్తాయి, అది ఇప్పుడు ఈ PCలో లేదు.
-Send to another device…	మరో పరికరానికి పంపు…
-Get files from another device…	మరో పరికరం నుండి ఫైళ్లను పొందు…
-Send to another device	మరో పరికరానికి పంపు
-Get files from another device	మరో పరికరం నుండి ఫైళ్లను పొందు
 Read this with the other device's camera,	దీన్ని మరో పరికరం కెమెరాతో స్కాన్ చేయండి,
 or type the address in its browser.	లేదా దాని బ్రౌజర్‌లో చిరునామాను టైప్ చేయండి.
 Both have to be on the same network.	రెండూ ఒకే నెట్‌వర్క్‌లో ఉండాలి.
 Nobody was here yet.	ఇంకా ఎవరూ రాలేదు.
 If Windows asks, let PixelR through.	Windows అడిగితే, PixelRను అనుమతించండి.
 Whoever has this address can take these files	ఈ చిరునామా ఉన్న ఎవరైనా ఈ ఫైళ్లను తీసుకోవచ్చు,
-until you close this window.	మీరు ఈ విండోను మూసే వరకు.
 Sent: @	పంపినది: @
 Came: @	వచ్చినది: @
 Close	మూసివేయి
@@ -652,7 +647,6 @@ straight to their PC	నేరుగా వారి పీసీకి
 through a relay, so it is slower	రిలే ద్వారా, కాబట్టి నెమ్మదిగా
 through a relay	రిలే ద్వారా
 the line is gone, it is tried again	కనెక్షన్ తెగింది, మళ్లీ ప్రయత్నిస్తోంది
-Keep PixelR open until they have it.	వారికి అన్నీ అందేవరకు PixelR తెరిచి ఉంచండి.
 Whoever has the code can take these files.	కోడ్ ఉన్న ఎవరైనా ఈ ఫైళ్లు తీసుకోవచ్చు.
 Looking for the other PC	మరో పీసీ కోసం వెతుకుతోంది
 This PC isn't online.	ఈ పీసీ ఆన్‌లైన్‌లో లేదు.
@@ -670,7 +664,6 @@ Network speed of each app	ఒక్కో యాప్ నెట్‌వర్�
 Shows without asking each time. Comes on with Replace Task Manager.	ప్రతిసారీ అడగకుండా చూపిస్తుంది. టాస్క్ మేనేజర్‌కు బదులుగాతో పాటు ఆన్ అవుతుంది.
 This works only where your own account is an administrator.	మీ సొంత ఖాతా అడ్మినిస్ట్రేటర్ అయితేనే ఇది పనిచేస్తుంది.
 Change…	మార్చండి…
-To someone far away, with a code	దూరంగా ఉన్నవారికి, ఒక కోడ్‌తో
 There is nothing to undo	రద్దు చేయడానికి ఏమీ లేదు
 How much room each folder takes	ఒక్కో ఫోల్డర్ ఎంత స్థలం తీసుకుంటుందో
 Large pictures instead of a list	జాబితాకు బదులు పెద్ద చిత్రాలు
@@ -817,3 +810,29 @@ Converting # film	# వీడియో మారుతోంది
 Converting # films	# వీడియోలు మారుతున్నాయి
 Converting # sound file	# శబ్ద ఫైల్ మారుతోంది
 Converting # sound files	# శబ్ద ఫైళ్లు మారుతున్నాయి
+To a phone or PC nearby	దగ్గరలోని ఫోన్ లేదా PCకి
+To someone far away	దూరంగా ఉన్నవారికి
+From a phone or PC nearby	దగ్గరలోని ఫోన్ లేదా PC నుండి
+From someone far away	దూరంగా ఉన్నవారి నుండి
+On the same Wi-Fi. They need no app.	ఒకే వై-ఫైలో. యాప్ ఏదీ అవసరం లేదు.
+With a code. They need PixelR too.	ఒక కోడ్‌తో. వారికీ PixelR కావాలి.
+With the code they gave you.	వారు ఇచ్చిన కోడ్‌తో.
+Get files	ఫైళ్లు పొందండి
+Send to a phone or PC nearby…	దగ్గరలోని ఫోన్ లేదా PCకి పంపండి…
+Get files from a phone or PC nearby…	దగ్గరలోని ఫోన్ లేదా PC నుండి ఫైళ్లు పొందండి…
+Send to a phone or PC nearby	దగ్గరలోని ఫోన్ లేదా PCకి పంపండి
+Get files from a phone or PC nearby	దగ్గరలోని ఫోన్ లేదా PC నుండి ఫైళ్లు పొందండి
+To a phone, or to someone far away	ఫోన్‌కు, లేదా దూరంగా ఉన్నవారికి
+until you press Stop.	మీరు ఆపు నొక్కే వరకు.
+Whoever has this address can send files here	ఈ చిరునామా ఉన్న ఎవరైనా ఇక్కడికి ఫైళ్లు పంపవచ్చు,
+You can close PixelR: this goes on, with an icon by the clock.	మీరు PixelR మూసివేయవచ్చు: ఇది కొనసాగుతుంది, గడియారం పక్కన ఐకాన్ ఉంటుంది.
+This still goes on. Stop it to send something else.	ఇది ఇంకా జరుగుతోంది. వేరేది పంపడానికి దీన్ని ఆపండి.
+This goes on without the window. A click here shows it again.	విండో లేకుండానే ఇది కొనసాగుతోంది. ఇక్కడ క్లిక్ చేస్తే మళ్లీ కనిపిస్తుంది.
+Show what came	వచ్చినవి చూపించు
+Waiting for the other device	మరో పరికరం కోసం వేచి ఉంది
+What comes goes into Downloads.	వచ్చినవి డౌన్‌లోడ్‌లలోకి వెళ్తాయి.
+Getting @	@ వస్తోంది
+Sending @	@ పంపబడుతోంది
+Get	పొందండి
+From a phone, or from someone far away	ఫోన్ నుండి, లేదా దూరంగా ఉన్నవారి నుండి
+Only a part of @ came.	@ లో ఒక భాగం మాత్రమే వచ్చింది.

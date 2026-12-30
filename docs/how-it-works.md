@@ -134,7 +134,10 @@ does what, and on the traps that were already found.
 - **Packing** (`archive.rs`, `squeeze.rs`): a large file is cut into pieces of 1 MB that are squeezed side by side and are one stream
   again; small ones go into a 7z in blocks. What doesn't get smaller at sixteen places (`is_worth`) is stored, except with Best.
 - **Servers** (`server.rs`): `Place::Server`; one connection is kept. Names from a server go through
-  `archive::inside`. **Other devices** (`share.rs`): only the chosen files, by number, behind a random key.
+  `archive::inside`. **Phones and PCs nearby** (`share.rs`): a page
+  for their browser, behind a random key, with only the chosen files, by number. What comes from there comes in pieces of 4 MB
+  (`Piece`, `Coming`): when the line breaks the page asks how much is here and goes on from there. A later line wins over an earlier
+  one, and one that hangs is `cut` (shutting it down alone doesn't wake a thread that waits for it). `live_page` is for a real browser.
 - **Somebody far away** (`away.rs`): iroh (QUIC). Both sides make the sender's key and a proof from the 80-bit code;
   without the proof as the first thing on a line nobody gets anything. Pieces of 256 KiB, 2 to 56 at once as the line allows (`Gate`), over up to four
   connections; whatever comes goes into a new `PixelR.part`, and out of it only when it is whole. Tests use 127.0.0.1 only
@@ -155,7 +158,9 @@ does what, and on the traps that were already found.
   installed one's there. `--settle` sees to the taskbar's icon after a sign-in: started by a task with a logon trigger, as
   Windows runs the Run entries one after another (38 s late on 2026-12-30), and woken by the registry itself. Two copies are told apart by path (`defaults::same`).
 - **Redo**: what is new clears it (`begins`, in both panes); an undo answers with how to do it again.
-- **Closing** waits for packing to clean up and for copies to finish (`may_close`).
+- **Closing** (`goes_on`, `go_unseen`): when whoever uses it closes the window (SC_CLOSE) while something is on its way, that goes on
+  without the window, with an icon by the clock (`tray.rs`), and the process ends when it is over; what went wrong stays until somebody
+  has seen it. A posted WM_CLOSE (an update, taking PixelR off) really ends: packing cleans up, copies finish (`may_close`).
 
 ## Rules
 

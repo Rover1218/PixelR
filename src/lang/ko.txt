@@ -593,17 +593,12 @@ Asking the server	서버에 확인하는 중
 Adding the drive. Sign in in your browser	드라이브를 추가하는 중입니다. 브라우저에서 로그인하세요
 rclone wasn't installed. It can be had from rclone.org.	rclone이 설치되지 않았습니다. rclone.org에서 받을 수 있습니다.
 Cloud drives come through rclone, and that isn't on this PC any more.	클라우드 드라이브에는 rclone이 필요한데, 이 PC에 더 이상 없습니다.
-Send to another device…	다른 장치로 보내기…
-Get files from another device…	다른 장치에서 파일 받기…
-Send to another device	다른 장치로 보내기
-Get files from another device	다른 장치에서 파일 받기
 Read this with the other device's camera,	다른 장치의 카메라로 이 코드를 읽거나,
 or type the address in its browser.	그 장치의 브라우저에 주소를 입력하세요.
 Both have to be on the same network.	두 장치가 같은 네트워크에 있어야 합니다.
 Nobody was here yet.	아직 아무도 접속하지 않았습니다.
 If Windows asks, let PixelR through.	Windows에서 물으면 PixelR을 허용하세요.
-Whoever has this address can take these files	이 주소를 아는 사람은 누구나
-until you close this window.	이 창을 닫을 때까지 이 파일을 받을 수 있습니다.
+Whoever has this address can take these files	이 주소를 아는 사람은 누구나 이 파일을 받을 수 있습니다.
 Sent: @	보냄: @
 Came: @	받음: @
 Close	닫기
@@ -652,7 +647,6 @@ straight to their PC	상대방 PC로 직접
 through a relay, so it is slower	중계 서버를 거쳐 더 느림
 through a relay	중계 서버를 거침
 the line is gone, it is tried again	연결이 끊어져 다시 시도하는 중
-Keep PixelR open until they have it.	상대방이 다 받을 때까지 PixelR을 열어 두세요.
 Whoever has the code can take these files.	코드를 가진 사람은 누구나 이 파일을 받을 수 있습니다.
 Looking for the other PC	상대방 PC를 찾는 중
 This PC isn't online.	이 PC는 온라인 상태가 아닙니다.
@@ -670,7 +664,6 @@ Network speed of each app	앱별 네트워크 속도
 Shows without asking each time. Comes on with Replace Task Manager.	매번 묻지 않고 표시합니다. 작업 관리자 대체와 함께 켜집니다.
 This works only where your own account is an administrator.	사용자 계정이 관리자일 때만 작동합니다.
 Change…	변경…
-To someone far away, with a code	멀리 있는 사람에게 코드로
 There is nothing to undo	실행 취소할 것이 없습니다
 How much room each folder takes	각 폴더가 차지하는 공간
 Large pictures instead of a list	목록 대신 큰 그림
@@ -817,3 +810,29 @@ Converting # film	동영상 #개 변환 중
 Converting # films	동영상 #개 변환 중
 Converting # sound file	소리 파일 #개 변환 중
 Converting # sound files	소리 파일 #개 변환 중
+To a phone or PC nearby	가까운 휴대폰이나 PC로
+To someone far away	멀리 있는 사람에게
+From a phone or PC nearby	가까운 휴대폰이나 PC에서
+From someone far away	멀리 있는 사람에게서
+On the same Wi-Fi. They need no app.	같은 Wi-Fi에서. 상대방은 앱이 필요 없습니다.
+With a code. They need PixelR too.	코드로 보냅니다. 상대방도 PixelR이 필요합니다.
+With the code they gave you.	상대방이 준 코드로.
+Get files	파일 받기
+Send to a phone or PC nearby…	가까운 휴대폰이나 PC로 보내기…
+Get files from a phone or PC nearby…	가까운 휴대폰이나 PC에서 파일 받기…
+Send to a phone or PC nearby	가까운 휴대폰이나 PC로 보내기
+Get files from a phone or PC nearby	가까운 휴대폰이나 PC에서 파일 받기
+To a phone, or to someone far away	휴대폰으로, 또는 멀리 있는 사람에게
+until you press Stop.	중지를 누를 때까지 유효합니다.
+Whoever has this address can send files here	이 주소를 아는 사람은 누구나 여기로 파일을 보낼 수 있습니다.
+You can close PixelR: this goes on, with an icon by the clock.	PixelR을 닫아도 계속됩니다. 시계 옆에 아이콘이 나타납니다.
+This still goes on. Stop it to send something else.	아직 진행 중입니다. 다른 것을 보내려면 중지하세요.
+This goes on without the window. A click here shows it again.	창 없이도 계속됩니다. 여기를 클릭하면 다시 표시됩니다.
+Show what came	받은 파일 보기
+Waiting for the other device	다른 장치를 기다리는 중
+What comes goes into Downloads.	받은 파일은 다운로드에 저장됩니다.
+Getting @	@ 받는 중
+Sending @	@ 보내는 중
+Get	받기
+From a phone, or from someone far away	휴대폰에서, 또는 멀리 있는 사람에게서
+Only a part of @ came.	@ 의 일부만 도착했습니다.

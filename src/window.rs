@@ -64,7 +64,7 @@ use crate::files::pick_draw::PickHit;
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
 use crate::files::{eat, map, same, share, styles, tags};
-use crate::files::view::{self as explorer, Cmd, Files, Place};
+use crate::files::view::{self as explorer, Cmd, Files, Place, Reach};
 use crate::files::watch::Watch;
 use crate::lang;
 use crate::layout::RectF;
@@ -101,6 +101,7 @@ use crate::links;
 use crate::reader;
 use crate::ready;
 use crate::start::{self, Begin};
+use crate::tray;
 use crate::ui::painter::{TextCache, draw_on, to_pixels};
 
 /// Tests have ones of their own, so that no real start talks to their windows.
@@ -129,6 +130,8 @@ const WM_OPEN: u32 = WM_APP + 4;
 const WM_HEARD: u32 = WM_APP + 5;
 /// The other window was given another language.
 const WM_LANG: u32 = WM_APP + 6;
+/// What goes on without the window is to stop.
+const WM_ENOUGH: u32 = WM_APP + 8;
 /// How many readings the task manager takes before it waits.
 const WARM_AFTER: u8 = 4;
 /// The mouse has to go this far (DIPs) before it drags.
@@ -152,6 +155,14 @@ const RETRY_MS: u32 = 1000;
 const TIMER_BAND: usize = 5;
 /// The pointer rests: is there something to say about what is under it?
 const TIMER_HINT: usize = 7;
+/// Says how far it is what goes on without the window.
+const TIMER_UNSEEN: usize = 8;
+const UNSEEN_MS: u32 = if cfg!(test) { 50 } else { 1000 };
+/// So long its last words can be read before the icon goes.
+const READS: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10_000 });
+/// So long somebody on the same network, who was here, may come again: choosing
+/// photos on a phone takes its time.
+const STILL_THERE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 300 });
 /// How often a box scrolls on while it is held beyond the edge.
 const BAND_MS: u32 = 30;
 /// After so many readings the drives are asked again how warm they are.
@@ -221,7 +232,7 @@ enum News {
     Into(PathBuf),
     Came(std::result::Result<Vec<PathBuf>, archive::Fail>),
     /// What was chosen for that.
-    ToSend(Vec<PathBuf>),
+    ToSend(Vec<PathBuf>, Reach),
     /// What was compared is still the same: now it can be done.
     Checked(Op),
     /// The colours files have now.
@@ -353,6 +364,8 @@ struct Win {
     peeked: Option<PathBuf>,
     /// The window goes when that is over.
     closing: bool,
+    /// It was closed, and something goes on without it.
+    unseen: Option<Unseen>,
     /// A screen reader has asked what is on the window.
     is_heard: bool,
     /// When it was told last.
@@ -412,6 +425,15 @@ struct Win {
     ending: Vec<ProcId>,
     /// Dropped with the window: it saves what it has then.
     counter: Option<Counter>,
+}
+
+/// What goes on after the window was closed.
+#[derive(Default)]
+struct Unseen {
+    /// What it is, as it was called last.
+    what: String,
+    /// Since when it is over.
+    over: Option<Instant>,
 }
 
 /// The folders of one place that are being measured.
@@ -626,6 +648,22 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
             }
             return LRESULT(0);
         }
+        // Its menu runs until something is chosen, so outside of everything else.
+        tray::WM_ICON => {
+            let post = |msg, w| unsafe {
+                let _ = PostMessageW(Some(hwnd), msg, WPARAM(w), LPARAM(0));
+            };
+            match lparam.0 as u32 & 0xFFFF {
+                WM_LBUTTONUP | tray::WORDS_PRESSED => post(WM_SHOW, tray::PRESSED),
+                WM_RBUTTONUP if !BUSY.get() => match tray::menu(hwnd) {
+                    Some(tray::Choice::Show) => post(WM_SHOW, tray::PRESSED),
+                    Some(tray::Choice::Stop) => post(WM_ENOUGH, 0),
+                    None => {}
+                },
+                _ => {}
+            }
+            return LRESULT(0);
+        }
         WM_NCDESTROY => {
             let p = unsafe { SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0) } as *mut Win;
             if !p.is_null() {
@@ -692,7 +730,7 @@ fn sent(lparam: LPARAM) -> Option<Begin> {
 /// in the middle of another; None leaves it to Windows.
 fn run(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     if BUSY.get() {
-        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | reader::WM_SPOKEN) {
+        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | WM_ENOUGH | reader::WM_SPOKEN) {
             // A text that comes with it is gone by then, so it isn't kept.
             LATER.with_borrow_mut(|q| q.push_back((msg, wparam, if msg == reader::WM_SPOKEN { lparam } else { LPARAM(0) })));
         }
@@ -818,6 +856,7 @@ impl Win {
             scrolled: Instant::now(),
             peeked: None,
             closing: false,
+            unseen: None,
             is_heard: false,
             told: None,
             measuring: HashMap::new(),
@@ -879,14 +918,27 @@ impl Win {
             self.forget_hint();
         }
         match msg {
+            // Whoever uses it closes the window, and nothing else.
+            WM_SYSCOMMAND if wparam.0 & 0xFFF0 == SC_CLOSE as usize && self.goes_on() => self.go_unseen(),
+            WM_ENOUGH => {
+                // A copy too: it leaves no half file.
+                if let Some(job) = &self.view.job {
+                    job.progress.stop.store(true, Ordering::Relaxed);
+                }
+                self.close();
+            }
             WM_CLOSE => {
                 self.keep_tabs();
+                self.hide_icon();
                 // Whoever closes it has chosen nothing.
                 if let Some(asker) = self.asker.take() {
                     asker.answer(&Answer::default());
                 }
                 // Out of sight nothing is offered, played or listened to.
-                (self.share, self.view.shared, self.wire) = (None, None, None);
+                (self.view.shared, self.wire) = (None, None);
+                if let Some(share) = self.share.take() {
+                    share.end();
+                }
                 self.end_sending();
                 self.stop_playing();
                 // Waits until the file it is at is whole, or gone again.
@@ -902,6 +954,10 @@ impl Win {
             }
             WM_ENDSESSION => {
                 self.keep_tabs();
+                self.hide_icon();
+                if let Some(share) = self.share.take() {
+                    share.end();
+                }
                 self.end_sending();
                 self.syncs = None;
                 // Windows ends us in a few seconds: time to clean up, not more.
@@ -952,6 +1008,7 @@ impl Win {
                 if self.syncs.is_none() {
                     self.keep_in_sync();
                 }
+                self.be_seen(wparam.0 == tray::PRESSED);
                 // A test never takes the keyboard from whoever is typing.
                 if !cfg!(test) {
                     self.come_forward();
@@ -1002,8 +1059,12 @@ impl Win {
             WM_TIMER if wparam.0 == TIMER_GONE => self.look_if_gone(),
             WM_TIMER if wparam.0 == TIMER_JOB => {
                 self.see_the_pace();
-                self.redraw();
+                self.rest_timer();
+                if self.unseen.is_none() {
+                    self.redraw();
+                }
             }
+            WM_TIMER if wparam.0 == TIMER_UNSEEN => self.see_to_the_icon(),
             // Only while it goes on is there something new to be seen.
             WM_TIMER if wparam.0 == TIMER_PLAY => {
                 if self.player.as_ref().is_some_and(|p| Some(p.state()) != self.view.playing) {
@@ -1600,6 +1661,8 @@ impl Win {
                 let post = self.post.clone();
                 shell::aside("leave", move || post.send(News::Left(setup::leave(all))));
             }
+            // The last tab was closed, and with it the window.
+            Want::Enough if self.goes_on() => self.go_unseen(),
             Want::Enough => self.close(),
             Want::PinBar => {
                 let post = self.post.clone();
@@ -1949,22 +2012,17 @@ impl Win {
             }
             Want::Server(task) => self.on_server(task),
             Want::Share(files) => {
-                let n = files.len();
-                let inbox = shell::downloads().unwrap_or_else(shell::home);
-                match share::start(files, inbox, move |n| post.send(News::Shared(n))) {
-                    Ok(s) => {
-                        self.view.shared = Some(Shared { code: share::code(&s.url), url: s.url.clone(), files: n, news: Vec::new() });
-                        self.share = Some(s);
-                    }
-                    Err(e) => self.view.file_trouble = Some(format!("Nothing can be sent now: {e}")),
-                }
+                let sends = !files.is_empty();
+                self.share_near(files, sends);
             }
             Want::SendAway(files) => self.send_away(files),
             // One that goes on is shown again.
-            Want::ChooseToSend(_) if self.view.sending.is_some() => self.send_away(Vec::new()),
-            Want::ChooseToSend(begin) => {
+            Want::ChooseToSend(_, Reach::Near) if self.shares() => self.share_near(Vec::new(), true),
+            Want::ChooseToSend(_, Reach::Far) if self.sends() => self.send_away(Vec::new()),
+            Want::ChooseToSend(begin, reach) => {
                 let hwnd = self.hwnd.0 as isize;
-                shell::aside("choose", move || post.send(News::ToSend(shell::choose_files(hwnd, begin.as_deref(), &lang::tr("Send to someone far away")))));
+                let title = lang::tr(if reach == Reach::Near { "Send to a phone or PC nearby" } else { "Send to someone far away" }).into_owned();
+                shell::aside("choose", move || post.send(News::ToSend(shell::choose_files(hwnd, begin.as_deref(), &title), reach)));
             }
             Want::ChooseInto(now) => {
                 let hwnd = self.hwnd.0 as isize;
@@ -2530,6 +2588,10 @@ impl Win {
 
     fn show_job(&mut self, job: Job) {
         self.view.job = Some(job);
+        self.start_timer();
+    }
+
+    fn start_timer(&self) {
         unsafe {
             SetTimer(Some(self.hwnd), TIMER_JOB, JOB_MS, None);
         }
@@ -2542,29 +2604,65 @@ impl Win {
 
     /// Nothing is drawn again and again when nothing moves.
     fn rest_timer(&self) {
-        if self.view.job.is_none() && self.view.sending.is_none() && !self.view.syncs.iter().any(Shown::is_at_work) {
+        let shares = self.view.shared.as_ref().is_some_and(|s| s.way.words().is_some());
+        if self.view.job.is_none() && self.view.sending.is_none() && !shares && !self.view.syncs.iter().any(Shown::is_at_work) {
             unsafe {
                 let _ = KillTimer(Some(self.hwnd), TIMER_JOB);
             }
         }
     }
 
-    /// Files for somebody far away. One lot at a time: that one is shown again.
-    fn send_away(&mut self, files: Vec<PathBuf>) {
-        if let Some(s) = &mut self.view.sending {
-            s.hidden = false;
+    /// Whether somebody on this network is taking or sending something, or did a
+    /// moment ago.
+    fn shares(&self) -> bool {
+        self.share.as_ref().is_some_and(|s| s.way.is_used(STILL_THERE))
+    }
+
+    /// Files for another device on this network, or none: to take some from it.
+    /// One lot at a time: that one is shown again, as another one would cut it off.
+    /// `sends`: it was wanted to send something, not only to take.
+    fn share_near(&mut self, files: Vec<PathBuf>, sends: bool) {
+        if self.shares()
+            && let Some(s) = &mut self.view.shared
+        {
+            // The one that goes on takes files, too: nothing has to be said then.
+            (s.hidden, s.again) = (false, sends);
             return;
         }
+        let (n, post) = (files.len(), self.post.clone());
+        let inbox = if cfg!(test) { std::env::temp_dir() } else { shell::downloads().unwrap_or_else(shell::home) };
+        match share::start(files, inbox, move |n| post.send(News::Shared(n))) {
+            Ok(s) => {
+                self.view.shared = Some(Shared { code: share::code(&s.url), url: s.url.clone(), files: n, news: Vec::new(), way: s.way.clone(), came: None, hidden: false, again: false, since: Instant::now() });
+                self.share = Some(s);
+            }
+            Err(e) => self.view.file_trouble = Some(format!("Nothing can be sent now: {e}")),
+        }
+    }
+
+    /// Whether something is offered to somebody far away who hasn't all of it yet.
+    fn sends(&self) -> bool {
+        self.away.is_some() && self.view.sending.as_ref().is_some_and(|s| s.step != Step::Arrived)
+    }
+
+    /// Files for somebody far away. One lot at a time: that one is shown again.
+    fn send_away(&mut self, files: Vec<PathBuf>) {
+        if self.sends()
+            && let Some(s) = &mut self.view.sending
+        {
+            (s.hidden, s.again) = (false, true);
+            return;
+        }
+        // They have the one before.
+        (self.away, self.view.sending) = (None, None);
         let post = self.post.clone();
         self.offers += 1;
-        let which = self.offers;
+        let (which, count) = (self.offers, files.len());
         match away::offer(files, move |n| post.send(News::Away(which, n))) {
             Ok(offer) => {
-                self.view.sending = Some(Sending { code: offer.code.text(), files: 0, progress: offer.progress.clone(), step: Step::Begins, pace: away::Pace::default(), hidden: false, since: Instant::now() });
+                self.view.sending = Some(Sending { code: offer.code.text(), files: count, progress: offer.progress.clone(), step: Step::Begins, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
                 self.away = Some(offer);
-                unsafe {
-                    SetTimer(Some(self.hwnd), TIMER_JOB, JOB_MS, None);
-                }
+                self.start_timer();
             }
             Err(e) => self.view.file_trouble = Some(format!("Nothing can be sent now: {e}")),
         }
@@ -2593,6 +2691,120 @@ impl Win {
                 return;
             }
         };
+    }
+
+    /// What would be cut off if the window went now, and how far it is, in words.
+    /// Whoever only looks for something doesn't need it without a window.
+    fn on_its_way(&self) -> Option<(String, String)> {
+        if let Some(s) = self.view.sending.as_ref().filter(|_| self.sends()) {
+            return Some(s.in_short());
+        }
+        let far = |job: &Job| (job.title.clone(), if job.progress.part() > 0.0 { format!("{:.0}%", job.progress.part() * 100.0) } else { String::new() });
+        if let Some(job) = self.view.job.as_ref().filter(|_| self.under_way.is_none()) {
+            return Some(far(job));
+        }
+        self.view.shared.as_ref().filter(|_| self.shares()).map(|s| far(&s.job()))
+    }
+
+    /// Whether closing the window lets something go on.
+    fn goes_on(&self) -> bool {
+        self.view.role == Role::Files && self.asker.is_none() && self.view.welcome.is_none() && self.on_its_way().is_some()
+    }
+
+    /// Closed by whoever uses it while something is on its way: that goes on, and
+    /// an icon by the clock says how far it is.
+    fn go_unseen(&mut self) {
+        if !cfg!(test) {
+            unsafe {
+                let _ = ShowWindow(self.hwnd, SW_HIDE);
+            }
+        }
+        self.keep_tabs();
+        self.forget_hint();
+        self.stop_playing();
+        // As when the window is gone: it waits until the file it is at is whole.
+        self.syncs = None;
+        // What was said before has nothing to do with this.
+        self.view.file_trouble = None;
+        self.unseen = Some(Unseen::default());
+        self.see_to_the_icon();
+        if let Some(u) = &self.unseen {
+            tray::say(self.hwnd, &u.what, "This goes on without the window. A click here shows it again.");
+        }
+        unsafe {
+            SetTimer(Some(self.hwnd), TIMER_UNSEEN, UNSEEN_MS, None);
+        }
+    }
+
+    /// Says how far it is what goes on without the window; and when nothing does any
+    /// more, that, and a little later the window goes for good.
+    fn see_to_the_icon(&mut self) {
+        let now = self.on_its_way();
+        let Some(u) = &mut self.unseen else { return };
+        if let Some((what, far)) = now {
+            // Each time: the taskbar may be a new one by now.
+            tray::show(self.hwnd, &if far.is_empty() { what.clone() } else { format!("{what} · {far}") });
+            (u.what, u.over) = (what, None);
+            return;
+        }
+        if self.view.files.ask.is_some() {
+            // It needs an answer, and that takes a window.
+            self.be_seen(false);
+            if !cfg!(test) {
+                self.come_forward();
+            }
+            return;
+        }
+        // Somebody began to send something, and never came back to it.
+        if u.over.is_none()
+            && let Some(name) = self.view.shared.as_ref().and_then(|s| s.way.half())
+        {
+            self.view.file_trouble = Some(format!("Only a part of {} came.", crate::lang::named(&name)));
+        }
+        match (u.over, &self.view.file_trouble) {
+            (None, trouble) => {
+                u.over = Some(Instant::now());
+                let has_all = self.view.sending.as_ref().is_some_and(|s| s.step == Step::Arrived);
+                let last = self.view.shared.as_ref().and_then(|s| s.news.last());
+                match (trouble, last) {
+                    (Some(why), _) => tray::say(self.hwnd, &u.what, why),
+                    _ if has_all => tray::say(self.hwnd, "They have everything.", &u.what),
+                    (None, Some(last)) => tray::say(self.hwnd, "Done", last),
+                    (None, None) => tray::say(self.hwnd, "Done", &u.what),
+                }
+            }
+            // What went wrong stays until somebody has seen it.
+            (Some(over), None) if over.elapsed() > READS => self.close(),
+            _ => {}
+        }
+    }
+
+    /// The window is wanted again. `pressed`: by the icon, so what it spoke of is shown.
+    fn be_seen(&mut self, pressed: bool) {
+        if !self.hide_icon() {
+            return;
+        }
+        if pressed {
+            if let Some(s) = &mut self.view.sending {
+                (s.hidden, s.again) = (false, false);
+            } else if let Some(s) = &mut self.view.shared {
+                (s.hidden, s.again) = (false, false);
+            }
+        }
+        // Nothing was drawn meanwhile.
+        self.redraw();
+    }
+
+    /// Whether there was one.
+    fn hide_icon(&mut self) -> bool {
+        let was = self.unseen.take().is_some();
+        if was {
+            tray::gone(self.hwnd);
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd), TIMER_UNSEEN);
+            }
+        }
+        was
     }
 
     /// The window goes: the other PC is to hear that it wasn't the line.
@@ -2902,12 +3114,18 @@ impl Win {
                     self.view.hear(None);
                 }
                 News::Flow(_, flow) => self.view.hear(flow),
+                // How far it is moves by itself.
+                News::Shared(share::News::Begins) => self.start_timer(),
                 News::Shared(what) => {
                     if let Some(s) = &mut self.view.shared {
-                        s.news.push(match &what {
-                            share::News::Sent(name) => format!("Sent: {}", crate::lang::named(name)),
-                            share::News::Came(path) => format!("Came: {}", crate::lang::named(&path.file_name().unwrap_or_default().to_string_lossy())),
-                            share::News::Trouble(why) => why.clone(),
+                        if let share::News::Came(path) = &what {
+                            s.came = Some(path.clone());
+                        }
+                        s.news.extend(match &what {
+                            share::News::Begins => None,
+                            share::News::Sent(name) => Some(format!("Sent: {}", crate::lang::named(name))),
+                            share::News::Came(path) => Some(format!("Came: {}", crate::lang::named(&path.file_name().unwrap_or_default().to_string_lossy()))),
+                            share::News::Trouble(why) => Some(why.clone()),
                         });
                     }
                 }
@@ -2922,8 +3140,9 @@ impl Win {
                     }
                     self.view.files.receive_into(dir);
                 }
-                News::ToSend(files) if files.is_empty() => {}
-                News::ToSend(files) => self.send_away(files),
+                News::ToSend(files, _) if files.is_empty() => {}
+                News::ToSend(files, Reach::Near) => self.share_near(files, true),
+                News::ToSend(files, Reach::Far) => self.send_away(files),
                 News::Coming(what) => {
                     if let Some(c) = &mut self.coming {
                         match what {
@@ -3103,6 +3322,11 @@ impl Win {
         if self.closing && self.may_close() {
             unsafe {
                 let _ = PostMessageW(Some(self.hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
+            }
+        } else if self.unseen.is_some() {
+            // Only when it is over: how far it is says the timer.
+            if self.on_its_way().is_none() {
+                self.see_to_the_icon();
             }
         } else if !self.rests && !unsafe { IsIconic(self.hwnd) }.as_bool() {
             self.redraw();
@@ -3669,6 +3893,181 @@ mod tests {
         win().waits = false;
         close();
         assert!(!unsafe { IsWindow(Some(w.0)) }.as_bool());
+    }
+
+    /// The explorer in this folder, and what the icon by the clock says is empty.
+    fn explorer_in(dir: &std::path::Path, rows: usize) -> Hidden {
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.to_path_buf()), shown: false, asker: None }).unwrap());
+        w.until("the folder is shown", |w| w.view.files.rows() == rows);
+        tray::said();
+        w
+    }
+
+    impl Hidden {
+        /// The button at the corner, Alt+F4, and the taskbar.
+        fn is_closed(&self) {
+            unsafe { SendMessageW(self.0, WM_SYSCOMMAND, Some(WPARAM(SC_CLOSE as usize)), None) };
+        }
+
+        /// It goes by itself.
+        fn goes(&self) {
+            let end = Instant::now() + Duration::from_secs(60);
+            while unsafe { IsWindow(Some(self.0)) }.as_bool() {
+                assert!(Instant::now() < end, "it is still there: {:?}", tray::said());
+                let mut msg = MSG::default();
+                unsafe {
+                    while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                        DispatchMessageW(&msg);
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "an icon is by the clock for a blink"]
+    fn live_icon() {
+        let dir = TestDir::new("window icon");
+        let _queue = crate::ui_thread().unwrap();
+        let w = explorer_in(&dir.0, 0);
+        assert_eq!(tray::live(w.0), [true; 4]);
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    #[test]
+    fn what_is_being_packed_is_finished_without_the_window() {
+        let dir = TestDir::new("window unseen");
+        let _queue = crate::ui_thread().unwrap();
+        let trip = dir.0.join("Trip");
+        std::fs::create_dir(&trip).unwrap();
+        let text = (0..2_000_000u32).flat_map(|i| (i ^ i << 7).to_string().into_bytes()).collect::<Vec<u8>>();
+        std::fs::write(trip.join("a.txt"), &text).unwrap();
+        let pack = || explorer::Want::Pack { files: vec![trip.clone()], dir: dir.0.clone(), plan: archive::Plan::new("Trip", archive::Kind::Zip) };
+        let w = explorer_in(&dir.0, 1);
+        let win = || state(w.0).unwrap();
+        win().explore(pack());
+        w.is_closed();
+        assert!(win().unseen.is_some() && !win().closing);
+        let said = tray::said();
+        assert!(said[0].starts_with("Packing Trip.zip") && said[1].starts_with("Packing Trip.zip: This goes on"), "{said:?}");
+        // Pressed, the window is there again, and stays when it is over.
+        unsafe { SendMessageW(w.0, WM_SHOW, Some(WPARAM(tray::PRESSED)), None) };
+        assert!(win().unseen.is_none() && tray::said().ends_with(&["gone".into()]));
+        w.until("it is packed", |w| w.view.job.is_none() && w.view.files.rows() == 2);
+        assert!(unsafe { IsWindow(Some(w.0)) }.as_bool());
+        // Once more, and nobody looks: it is finished, says so, and goes.
+        win().explore(pack());
+        w.is_closed();
+        w.goes();
+        let said = tray::said();
+        assert!(said.contains(&"Done: Packing Trip.zip".to_string()) && said.ends_with(&["gone".into()]), "{said:?}");
+        let made = dir.0.join("Trip (2).zip");
+        let out = archive::unpack(&made, &dir.0, None, None, &Progress::default()).unwrap();
+        assert!(std::fs::read(out.join("a.txt")).unwrap() == text);
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 4, "nothing half is left");
+    }
+
+    #[test]
+    fn a_phone_that_takes_a_film_gets_all_of_it_after_the_window_was_closed() {
+        use std::io::{Read, Write};
+        let dir = TestDir::new("window share");
+        let _queue = crate::ui_thread().unwrap();
+        let film = dir.0.join("film.mp4");
+        std::fs::write(&film, vec![5; 20 << 20]).unwrap();
+        let w = explorer_in(&dir.0, 1);
+        let win = || state(w.0).unwrap();
+        win().explore(explorer::Want::Share(vec![film.clone()]));
+        let url = win().view.shared.as_ref().unwrap().url.clone();
+        let (host, key) = url.strip_prefix("http://").unwrap().split_once('/').unwrap();
+        let mut phone = std::net::TcpStream::connect(host).unwrap();
+        write!(phone, "GET /{key}0/film.mp4 HTTP/1.1\r\n\r\n").unwrap();
+        w.until("it is on its way", |w| w.view.shared.as_ref().unwrap().way.words().is_some());
+        // Something else can wait: it isn't cut off for that, and it is said why.
+        win().explore(explorer::Want::Share(vec![dir.0.clone()]));
+        assert_eq!((win().view.shared.as_ref().unwrap().url == url, win().view.shared.as_ref().unwrap().again), (true, true));
+        w.is_closed();
+        assert!(win().unseen.is_some());
+        let mut all = Vec::new();
+        phone.read_to_end(&mut all).unwrap();
+        assert!(all.len() > 20 << 20 && all.ends_with(&[5; 1000]));
+        w.goes();
+        let said = tray::said();
+        assert!(said[0].starts_with("Sending ") && said.iter().any(|s| s.starts_with("Done: Sent: ")), "{said:?}");
+    }
+
+    #[test]
+    fn a_phone_that_never_comes_back_is_told_of_and_leaves_nothing_half() {
+        use std::io::Write;
+        let dir = TestDir::new("window half");
+        let _queue = crate::ui_thread().unwrap();
+        let w = explorer_in(&dir.0, 0);
+        let win = || state(w.0).unwrap();
+        win().explore(explorer::Want::Share(Vec::new()));
+        let url = win().view.shared.as_ref().unwrap().url.clone();
+        let (host, key) = url.strip_prefix("http://").unwrap().split_once('/').unwrap();
+        let mut phone = std::net::TcpStream::connect(host).unwrap();
+        let name = format!("pixelr-test-half-{}.bin", std::process::id());
+        write!(phone, "PUT /{key}in/{name}?id=0123456789abcdef&at=0&of=5000 HTTP/1.1\r\nContent-Length: 5000\r\n\r\n").unwrap();
+        phone.write_all(&[1; 1000]).unwrap();
+        w.until("a part of it is here", |w| w.view.shared.as_ref().unwrap().way.progress.part() > 0.1);
+        drop(phone);
+        w.is_closed();
+        let half = std::env::temp_dir().join(format!("{name}.part"));
+        assert!(win().unseen.is_some() && half.exists());
+        // It is waited for a while; then it is said, and that stays until somebody looks.
+        w.until("nobody came back", |w| w.view.file_trouble.is_some());
+        let then = Instant::now() + 2 * READS;
+        w.until("it stays", |_| Instant::now() > then);
+        let said = tray::said();
+        assert!(said.iter().any(|s| s.contains(": Only a part of ") && s.contains(&name)), "{said:?}");
+        unsafe { SendMessageW(w.0, WM_SHOW, Some(WPARAM(tray::PRESSED)), None) };
+        assert!(win().unseen.is_none() && win().view.file_trouble.is_some());
+        // Now nothing is on its way, so closing is closing, and the half file goes.
+        w.is_closed();
+        assert!(!unsafe { IsWindow(Some(w.0)) }.as_bool() && !half.exists());
+    }
+
+    #[test]
+    fn whoever_is_far_away_gets_all_of_it_after_the_window_was_closed() {
+        let dir = TestDir::new("window away");
+        let _queue = crate::ui_thread().unwrap();
+        std::fs::write(dir.0.join("a.txt"), "a").unwrap();
+        let w = explorer_in(&dir.0, 1);
+        let win = || state(w.0).unwrap();
+        // Without a line to anywhere: only what the window makes of the news.
+        let offer = |step: Step| {
+            let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
+            win().view.sending = Some(Sending { code: code.text(), files: 2, progress: Arc::default(), step, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
+            win().away = Some(away::Offer { code, progress: Arc::default() });
+        };
+        offer(Step::Waits);
+        w.is_closed();
+        assert_eq!(tray::said()[0], "Sending 2 files · Waiting for them");
+        // It waits as long as it takes.
+        let then = Instant::now() + 2 * READS;
+        w.until("nothing happens for a while", |_| Instant::now() > then);
+        assert!(win().unseen.is_some() && win().away.is_some());
+        // What is wanted from outside ends it at once: an update, or taking PixelR off.
+        let other = explorer_in(&dir.0, 1);
+        state(other.0).unwrap().show_job(Job { title: "Packing".into(), progress: Arc::default(), copies: true, since: Instant::now() });
+        other.is_closed();
+        assert!(state(other.0).unwrap().unseen.is_some());
+        unsafe { SendMessageW(other.0, WM_CLOSE, None, None) };
+        assert!(state(other.0).unwrap().closing && state(other.0).unwrap().unseen.is_none(), "only the copy is waited for");
+        state(other.0).unwrap().view.job = None;
+        unsafe { SendMessageW(other.0, WM_CLOSE, None, None) };
+        assert!(!unsafe { IsWindow(Some(other.0)) }.as_bool());
+        tray::said();
+        win().away_said(away::News::Here { straight: true });
+        win().away_said(away::News::Taken);
+        w.goes();
+        let said = tray::said();
+        assert!(said.contains(&"They have everything.: Sending 2 files".to_string()), "{said:?}");
+        // With nothing on its way it closes as ever.
+        let w = explorer_in(&dir.0, 1);
+        w.is_closed();
+        assert!(!unsafe { IsWindow(Some(w.0)) }.as_bool() && tray::said().is_empty());
     }
 
     #[test]

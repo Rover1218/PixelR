@@ -593,17 +593,12 @@ Asking the server	சர்வரிடம் கேட்கிறது
 Adding the drive. Sign in in your browser	டிரைவைச் சேர்க்கிறது. உங்கள் உலாவியில் உள்நுழையவும்
 rclone wasn't installed. It can be had from rclone.org.	rclone நிறுவப்படவில்லை. அதை rclone.org-இல் பெறலாம்.
 Cloud drives come through rclone, and that isn't on this PC any more.	கிளவுடு டிரைவ்கள் rclone வழியாக வருகின்றன, ஆனால் அது இப்போது இந்த PC-யில் இல்லை.
-Send to another device…	வேறு சாதனத்திற்கு அனுப்பு…
-Get files from another device…	வேறு சாதனத்திலிருந்து கோப்புகளைப் பெறு…
-Send to another device	வேறு சாதனத்திற்கு அனுப்பு
-Get files from another device	வேறு சாதனத்திலிருந்து கோப்புகளைப் பெறு
 Read this with the other device's camera,	மற்ற சாதனத்தின் கேமராவால் இதை ஸ்கேன் செய்யவும்,
 or type the address in its browser.	அல்லது அதன் உலாவியில் முகவரியை உள்ளிடவும்.
 Both have to be on the same network.	இரண்டும் ஒரே நெட்வொர்க்கில் இருக்க வேண்டும்.
 Nobody was here yet.	இன்னும் யாரும் வரவில்லை.
 If Windows asks, let PixelR through.	Windows கேட்டால், PixelR-ஐ அனுமதிக்கவும்.
 Whoever has this address can take these files	இந்த முகவரி உள்ளவர்கள் இந்தக் கோப்புகளை எடுக்கலாம்,
-until you close this window.	நீங்கள் இந்தச் சாளரத்தை மூடும் வரை.
 Sent: @	அனுப்பியது: @
 Came: @	வந்தது: @
 Close	மூடு
@@ -652,7 +647,6 @@ straight to their PC	நேராக அவரது பிசிக்கு
 through a relay, so it is slower	ரிலே வழியாக, அதனால் மெதுவாக
 through a relay	ரிலே வழியாக
 the line is gone, it is tried again	இணைப்பு துண்டித்தது, மீண்டும் முயல்கிறது
-Keep PixelR open until they have it.	அவருக்கு எல்லாம் கிடைக்கும் வரை PixelR-ஐத் திறந்து வைக்கவும்.
 Whoever has the code can take these files.	குறியீடு உள்ள எவரும் இந்தக் கோப்புகளைப் பெறலாம்.
 Looking for the other PC	மற்ற பிசியைத் தேடுகிறது
 This PC isn't online.	இந்தப் பிசி ஆன்லைனில் இல்லை.
@@ -670,7 +664,6 @@ Network speed of each app	ஒவ்வொரு ஆப்பின் நெட�
 Shows without asking each time. Comes on with Replace Task Manager.	ஒவ்வொரு முறையும் கேட்காமல் காட்டும். பணி நிர்வாகிக்குப் பதிலாக என்பதுடன் இயங்கும்.
 This works only where your own account is an administrator.	உங்கள் சொந்தக் கணக்கு நிர்வாகியாக இருந்தால் மட்டுமே இது வேலை செய்யும்.
 Change…	மாற்று…
-To someone far away, with a code	தூரத்தில் உள்ள ஒருவருக்கு, குறியீட்டுடன்
 There is nothing to undo	செயல்தவிர்க்க எதுவும் இல்லை
 How much room each folder takes	ஒவ்வொரு கோப்புறையும் எடுக்கும் இடம்
 Large pictures instead of a list	பட்டியலுக்குப் பதிலாகப் பெரிய படங்கள்
@@ -817,3 +810,29 @@ Converting # film	# வீடியோ மாற்றப்படுகிற�
 Converting # films	# வீடியோக்கள் மாற்றப்படுகின்றன
 Converting # sound file	# ஒலிக் கோப்பு மாற்றப்படுகிறது
 Converting # sound files	# ஒலிக் கோப்புகள் மாற்றப்படுகின்றன
+To a phone or PC nearby	அருகிலுள்ள தொலைபேசி அல்லது PC-க்கு
+To someone far away	தொலைவில் உள்ளவருக்கு
+From a phone or PC nearby	அருகிலுள்ள தொலைபேசி அல்லது PC-யிலிருந்து
+From someone far away	தொலைவில் உள்ளவரிடமிருந்து
+On the same Wi-Fi. They need no app.	ஒரே வைஃபையில். ஆப் எதுவும் தேவையில்லை.
+With a code. They need PixelR too.	ஒரு குறியீட்டுடன். அவருக்கும் PixelR தேவை.
+With the code they gave you.	அவர் கொடுத்த குறியீட்டால்.
+Get files	கோப்புகள் பெறு
+Send to a phone or PC nearby…	அருகிலுள்ள தொலைபேசி அல்லது PC-க்கு அனுப்பு…
+Get files from a phone or PC nearby…	அருகிலுள்ள தொலைபேசி அல்லது PC-யிலிருந்து கோப்புகள் பெறு…
+Send to a phone or PC nearby	அருகிலுள்ள தொலைபேசி அல்லது PC-க்கு அனுப்பு
+Get files from a phone or PC nearby	அருகிலுள்ள தொலைபேசி அல்லது PC-யிலிருந்து கோப்புகள் பெறு
+To a phone, or to someone far away	தொலைபேசிக்கு, அல்லது தொலைவில் உள்ளவருக்கு
+until you press Stop.	நீங்கள் நிறுத்து அழுத்தும் வரை.
+Whoever has this address can send files here	இந்த முகவரி உள்ளவர்கள் இங்கே கோப்புகளை அனுப்பலாம்,
+You can close PixelR: this goes on, with an icon by the clock.	PixelR-ஐ மூடலாம்: இது தொடரும், கடிகாரத்தின் அருகே ஒரு ஐகான் இருக்கும்.
+This still goes on. Stop it to send something else.	இது இன்னும் நடக்கிறது. வேறொன்றை அனுப்ப இதை நிறுத்தவும்.
+This goes on without the window. A click here shows it again.	சாளரம் இல்லாமலே இது தொடர்கிறது. இங்கே கிளிக் செய்தால் மீண்டும் தெரியும்.
+Show what came	வந்ததைக் காட்டு
+Waiting for the other device	மற்ற சாதனத்திற்காகக் காத்திருக்கிறது
+What comes goes into Downloads.	வருவது பதிவிறக்கங்களுக்குச் செல்லும்.
+Getting @	@ வருகிறது
+Sending @	@ அனுப்பப்படுகிறது
+Get	பெறு
+From a phone, or from someone far away	தொலைபேசியிலிருந்து, அல்லது தொலைவில் உள்ளவரிடமிருந்து
+Only a part of @ came.	@ இன் ஒரு பகுதி மட்டுமே வந்தது.

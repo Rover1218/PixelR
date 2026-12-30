@@ -26,6 +26,7 @@ mod signed;
 mod stand_in;
 mod start;
 mod taskmgr;
+mod tray;
 mod ui;
 mod update;
 mod window;

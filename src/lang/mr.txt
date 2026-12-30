@@ -593,17 +593,12 @@ Asking the server	सर्व्हरला विचारत आहे
 Adding the drive. Sign in in your browser	ड्राइव्ह जोडत आहे. तुमच्या ब्राउझरमध्ये साइन इन करा
 rclone wasn't installed. It can be had from rclone.org.	rclone इंस्टॉल झाला नाही. तो rclone.org वरून मिळू शकतो.
 Cloud drives come through rclone, and that isn't on this PC any more.	क्लाउड ड्राइव्ह rclone द्वारे येतात आणि तो आता या पीसीवर नाही.
-Send to another device…	दुसऱ्या डिव्हाइसवर पाठवा…
-Get files from another device…	दुसऱ्या डिव्हाइसवरून फाइल्स घ्या…
-Send to another device	दुसऱ्या डिव्हाइसवर पाठवा
-Get files from another device	दुसऱ्या डिव्हाइसवरून फाइल्स घ्या
 Read this with the other device's camera,	दुसऱ्या डिव्हाइसच्या कॅमेऱ्याने हे स्कॅन करा,
 or type the address in its browser.	किंवा त्याच्या ब्राउझरमध्ये पत्ता टाइप करा.
 Both have to be on the same network.	दोन्ही एकाच नेटवर्कवर असायला हवीत.
 Nobody was here yet.	अजून येथे कोणीही आलेले नाही.
 If Windows asks, let PixelR through.	Windows ने विचारल्यास PixelR ला परवानगी द्या.
 Whoever has this address can take these files	हा पत्ता असलेली कोणतीही व्यक्ती या फाइल्स घेऊ शकते
-until you close this window.	तुम्ही ही विंडो बंद करेपर्यंत.
 Sent: @	पाठवले: @
 Came: @	आले: @
 Close	बंद करा
@@ -652,7 +647,6 @@ straight to their PC	थेट त्यांच्या पीसीवर
 through a relay, so it is slower	रिलेमार्गे, म्हणून हळू
 through a relay	रिलेमार्गे
 the line is gone, it is tried again	कनेक्शन तुटले, पुन्हा प्रयत्न सुरू
-Keep PixelR open until they have it.	त्यांना सर्व मिळेपर्यंत PixelR उघडे ठेवा.
 Whoever has the code can take these files.	ज्याच्याकडे कोड आहे तो या फाइल्स घेऊ शकतो.
 Looking for the other PC	दुसरा पीसी शोधत आहे
 This PC isn't online.	हा पीसी ऑनलाइन नाही.
@@ -670,7 +664,6 @@ Network speed of each app	प्रत्येक ॲपचा नेटवर�
 Shows without asking each time. Comes on with Replace Task Manager.	दर वेळी न विचारता दिसतो. टास्क मॅनेजरऐवजी वापरा सोबत चालू होतो.
 This works only where your own account is an administrator.	तुमचे स्वतःचे खाते ॲडमिनिस्ट्रेटर असेल तरच हे चालते.
 Change…	बदला…
-To someone far away, with a code	दूरच्या व्यक्तीला, कोड वापरून
 There is nothing to undo	पूर्ववत करण्यासारखे काही नाही
 How much room each folder takes	प्रत्येक फोल्डर किती जागा घेते
 Large pictures instead of a list	यादीऐवजी मोठी चित्रे
@@ -817,3 +810,29 @@ Converting # film	# व्हिडिओ बदलत आहे
 Converting # films	# व्हिडिओ बदलत आहेत
 Converting # sound file	# ऑडिओ फाइल बदलत आहे
 Converting # sound files	# ऑडिओ फाइली बदलत आहेत
+To a phone or PC nearby	जवळच्या फोन किंवा पीसीवर
+To someone far away	दूर कोणाला तरी
+From a phone or PC nearby	जवळच्या फोन किंवा पीसीवरून
+From someone far away	दूर असलेल्या कोणाकडून
+On the same Wi-Fi. They need no app.	एकाच वाय-फायवर. कोणतेही ॲप लागत नाही.
+With a code. They need PixelR too.	एका कोडने. त्यांनाही PixelR लागेल.
+With the code they gave you.	त्यांनी दिलेल्या कोडने.
+Get files	फाइल्स घ्या
+Send to a phone or PC nearby…	जवळच्या फोन किंवा पीसीवर पाठवा…
+Get files from a phone or PC nearby…	जवळच्या फोन किंवा पीसीवरून फाइल्स घ्या…
+Send to a phone or PC nearby	जवळच्या फोन किंवा पीसीवर पाठवा
+Get files from a phone or PC nearby	जवळच्या फोन किंवा पीसीवरून फाइल्स घ्या
+To a phone, or to someone far away	फोनवर, किंवा दूर कोणाला तरी
+until you press Stop.	तुम्ही थांबवा दाबेपर्यंत.
+Whoever has this address can send files here	हा पत्ता असलेली कोणतीही व्यक्ती येथे फाइल्स पाठवू शकते
+You can close PixelR: this goes on, with an icon by the clock.	तुम्ही PixelR बंद करू शकता: हे चालू राहील, घड्याळाजवळ आयकॉन दिसेल.
+This still goes on. Stop it to send something else.	हे अजून चालू आहे. दुसरे काही पाठवण्यासाठी ते थांबवा.
+This goes on without the window. A click here shows it again.	हे विंडोशिवाय चालू आहे. येथे क्लिक केल्यावर ते पुन्हा दिसेल.
+Show what came	आलेले दाखवा
+Waiting for the other device	दुसऱ्या डिव्हाइसची वाट पाहत आहे
+What comes goes into Downloads.	जे येते ते डाउनलोडमध्ये जाते.
+Getting @	@ येत आहे
+Sending @	@ पाठवत आहे
+Get	घ्या
+From a phone, or from someone far away	फोनवरून, किंवा दूर असलेल्या कोणाकडून
+Only a part of @ came.	@ चा फक्त एक भाग आला.

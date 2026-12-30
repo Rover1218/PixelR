@@ -593,17 +593,12 @@ Asking the server	Der Server wird gefragt
 Adding the drive. Sign in in your browser	Laufwerk wird hinzugefügt. Melden Sie sich im Browser an
 rclone wasn't installed. It can be had from rclone.org.	rclone wurde nicht installiert. Sie bekommen es auf rclone.org.
 Cloud drives come through rclone, and that isn't on this PC any more.	Cloudlaufwerke kommen über rclone, und das ist nicht mehr auf diesem PC.
-Send to another device…	An anderes Gerät senden…
-Get files from another device…	Dateien von anderem Gerät holen…
-Send to another device	An anderes Gerät senden
-Get files from another device	Dateien von anderem Gerät holen
 Read this with the other device's camera,	Lesen Sie das mit der Kamera des anderen Geräts,
 or type the address in its browser.	oder geben Sie die Adresse in dessen Browser ein.
 Both have to be on the same network.	Beide müssen im selben Netzwerk sein.
 Nobody was here yet.	Es war noch niemand hier.
 If Windows asks, let PixelR through.	Wenn Windows fragt, lassen Sie PixelR durch.
 Whoever has this address can take these files	Wer diese Adresse hat, kann diese Dateien holen,
-until you close this window.	bis Sie dieses Fenster schließen.
 Sent: @	Gesendet: @
 Came: @	Empfangen: @
 Close	Schließen
@@ -652,7 +647,6 @@ straight to their PC	direkt zu deren PC
 through a relay, so it is slower	über ein Relais, daher langsamer
 through a relay	über ein Relais
 the line is gone, it is tried again	Verbindung weg, neuer Versuch läuft
-Keep PixelR open until they have it.	Lassen Sie PixelR offen, bis alles angekommen ist.
 Whoever has the code can take these files.	Wer den Code hat, kann diese Dateien holen.
 Looking for the other PC	Der andere PC wird gesucht
 This PC isn't online.	Dieser PC ist nicht online.
@@ -670,7 +664,6 @@ Network speed of each app	Netzwerktempo jeder App
 Shows without asking each time. Comes on with Replace Task Manager.	Wird ohne jedes Mal nachzufragen angezeigt. Geht mit „Task-Manager ersetzen“ an.
 This works only where your own account is an administrator.	Das geht nur, wenn Ihr eigenes Konto Administrator ist.
 Change…	Ändern…
-To someone far away, with a code	An jemanden weit weg, mit einem Code
 There is nothing to undo	Es gibt nichts rückgängig zu machen
 How much room each folder takes	Wie viel Platz jeder Ordner braucht
 Large pictures instead of a list	Große Bilder statt einer Liste
@@ -817,3 +810,29 @@ Converting # film	# Film wird umgewandelt
 Converting # films	# Filme werden umgewandelt
 Converting # sound file	# Tondatei wird umgewandelt
 Converting # sound files	# Tondateien werden umgewandelt
+To a phone or PC nearby	An ein Handy oder einen PC in der Nähe
+To someone far away	An jemanden weit weg
+From a phone or PC nearby	Von einem Handy oder PC in der Nähe
+From someone far away	Von jemandem weit weg
+On the same Wi-Fi. They need no app.	Im selben WLAN. Dort ist keine App nötig.
+With a code. They need PixelR too.	Mit einem Code. Dort ist auch PixelR nötig.
+With the code they gave you.	Mit dem Code, den Sie bekommen haben.
+Get files	Dateien holen
+Send to a phone or PC nearby…	An ein Handy oder einen PC in der Nähe senden…
+Get files from a phone or PC nearby…	Dateien von einem Handy oder PC in der Nähe holen…
+Send to a phone or PC nearby	An ein Handy oder einen PC in der Nähe senden
+Get files from a phone or PC nearby	Dateien von einem Handy oder PC in der Nähe holen
+To a phone, or to someone far away	An ein Handy oder an jemanden weit weg
+until you press Stop.	bis Sie Stoppen drücken.
+Whoever has this address can send files here	Wer diese Adresse hat, kann Dateien hierher senden,
+You can close PixelR: this goes on, with an icon by the clock.	Sie können PixelR schließen: Es geht weiter, mit einem Symbol neben der Uhr.
+This still goes on. Stop it to send something else.	Das läuft noch. Stoppen Sie es, um etwas anderes zu senden.
+This goes on without the window. A click here shows it again.	Das geht ohne das Fenster weiter. Ein Klick hier zeigt es wieder.
+Show what came	Zeigen, was ankam
+Waiting for the other device	Warten auf das andere Gerät
+What comes goes into Downloads.	Was ankommt, liegt in Downloads.
+Getting @	@ wird empfangen
+Sending @	@ wird gesendet
+Get	Holen
+From a phone, or from someone far away	Von einem Handy oder von jemandem weit weg
+Only a part of @ came.	Nur ein Teil von @ ist angekommen.

@@ -593,17 +593,12 @@ Asking the server	サーバーに問い合わせ中
 Adding the drive. Sign in in your browser	ドライブを追加しています。ブラウザーでサインインしてください
 rclone wasn't installed. It can be had from rclone.org.	rclone をインストールできませんでした。rclone.org から入手できます。
 Cloud drives come through rclone, and that isn't on this PC any more.	クラウド ドライブには rclone が必要ですが、この PC にはもうありません。
-Send to another device…	別のデバイスに送信…
-Get files from another device…	別のデバイスから受信…
-Send to another device	別のデバイスに送信
-Get files from another device	別のデバイスからファイルを受信
 Read this with the other device's camera,	別のデバイスのカメラでこれを読み取るか、
 or type the address in its browser.	そのブラウザーにアドレスを入力してください。
 Both have to be on the same network.	両方が同じネットワークに接続している必要があります。
 Nobody was here yet.	まだ誰もアクセスしていません。
 If Windows asks, let PixelR through.	Windows の確認が表示されたら、PixelR を許可してください。
-Whoever has this address can take these files	このアドレスを知っている人は誰でも、
-until you close this window.	このウィンドウを閉じるまでこれらのファイルを取得できます。
+Whoever has this address can take these files	このアドレスを知っている人は誰でもこれらのファイルを取得できます。
 Sent: @	送信済み: @
 Came: @	受信済み: @
 Close	閉じる
@@ -652,7 +647,6 @@ straight to their PC	相手の PC へ直接
 through a relay, so it is slower	中継経由のため低速
 through a relay	中継経由
 the line is gone, it is tried again	接続が切れました、再試行中
-Keep PixelR open until they have it.	相手が受け取り終えるまで PixelR を開いておいてください。
 Whoever has the code can take these files.	コードを知っている人は誰でもこれらのファイルを受け取れます。
 Looking for the other PC	相手の PC を探しています
 This PC isn't online.	この PC はオンラインではありません。
@@ -670,7 +664,6 @@ Network speed of each app	アプリごとのネットワーク速度
 Shows without asking each time. Comes on with Replace Task Manager.	毎回確認せずに表示します。「タスク マネージャーを置き換える」と一緒にオンになります。
 This works only where your own account is an administrator.	ご自身のアカウントが管理者の場合にのみ使えます。
 Change…	変更…
-To someone far away, with a code	遠くの人へ、コードで
 There is nothing to undo	元に戻すものはありません
 How much room each folder takes	各フォルダーが使っている容量
 Large pictures instead of a list	一覧の代わりに大きな画像
@@ -817,3 +810,29 @@ Converting # film	# 本の動画を変換中
 Converting # films	# 本の動画を変換中
 Converting # sound file	# 個の音声ファイルを変換中
 Converting # sound files	# 個の音声ファイルを変換中
+To a phone or PC nearby	近くのスマートフォンや PC へ
+To someone far away	離れた相手へ
+From a phone or PC nearby	近くのスマートフォンや PC から
+From someone far away	離れた相手から
+On the same Wi-Fi. They need no app.	同じ Wi-Fi で。相手にアプリは要りません。
+With a code. They need PixelR too.	コードを使います。相手にも PixelR が必要です。
+With the code they gave you.	相手からもらったコードで。
+Get files	ファイルを受け取る
+Send to a phone or PC nearby…	近くのスマートフォンや PC に送信…
+Get files from a phone or PC nearby…	近くのスマートフォンや PC からファイルを受け取る…
+Send to a phone or PC nearby	近くのスマートフォンや PC に送信
+Get files from a phone or PC nearby	近くのスマートフォンや PC からファイルを受け取る
+To a phone, or to someone far away	スマートフォンへ、または離れた相手へ
+until you press Stop.	「停止」を押すまで有効です。
+Whoever has this address can send files here	このアドレスを知っている人は誰でもここにファイルを送れます。
+You can close PixelR: this goes on, with an icon by the clock.	PixelR を閉じても続きます。時計のそばにアイコンが出ます。
+This still goes on. Stop it to send something else.	まだ続いています。別のものを送るには停止してください。
+This goes on without the window. A click here shows it again.	ウィンドウがなくても続きます。ここをクリックするとまた表示されます。
+Show what came	届いたものを表示
+Waiting for the other device	相手のデバイスを待っています
+What comes goes into Downloads.	届いたものは「ダウンロード」に入ります。
+Getting @	@ を受信中
+Sending @	@ を送信中
+Get	受け取る
+From a phone, or from someone far away	スマートフォンから、または離れた相手から
+Only a part of @ came.	@ は一部しか届きませんでした。
