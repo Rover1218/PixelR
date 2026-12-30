@@ -734,3 +734,38 @@ Bring it up to date	ನವೀಕರಿಸಿ
 This one only stands in for Task Manager. Open PixelR for that.	ಇದು ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಬದಲಿಗೆ ಮಾತ್ರ. ಅದಕ್ಕಾಗಿ PixelR ತೆರೆಯಿರಿ.
 Something is still running here. Let it finish first.	ಇಲ್ಲಿ ಇನ್ನೂ ಏನೋ ನಡೆಯುತ್ತಿದೆ. ಮೊದಲು ಅದು ಮುಗಿಯಲಿ.
 Still comparing. Press Stop to go on with what is found.	ಇನ್ನೂ ಹೋಲಿಸಲಾಗುತ್ತಿದೆ. ಸಿಕ್ಕಿದ್ದರೊಂದಿಗೆ ಮುಂದುವರಿಯಲು ನಿಲ್ಲಿಸಿ.
+Keep in sync with…	ಇದರೊಂದಿಗೆ ಸಿಂಕ್ ಇರಿಸಿ…
+Keep these two in sync…	ಈ ಎರಡನ್ನೂ ಸಿಂಕ್ ಇರಿಸಿ…
+Keep folders in sync…	ಫೋಲ್ಡರ್ ಸಿಂಕ್ ಇರಿಸಿ…
+Kept in sync	ಸಿಂಕ್‌ನಲ್ಲಿರುವವು
+Keep these two in sync?	ಈ ಎರಡನ್ನೂ ಸಿಂಕ್ ಇರಿಸಬೇಕೆ?
+This comes to each of them:	ಪ್ರತಿಯೊಂದಕ್ಕೂ ಬರುವುದು:
+They are the same already.	ಅವು ಈಗಾಗಲೇ ಒಂದೇ ಆಗಿವೆ.
+nothing	ಏನೂ ಇಲ್ಲ
+# files are in both and not the same: both versions stay.	# ಫೈಲ್‌ಗಳು ಎರಡರಲ್ಲೂ ಇವೆ, ಆದರೆ ಒಂದೇ ಅಲ್ಲ: ಎರಡೂ ಆವೃತ್ತಿ ಉಳಿಯುತ್ತವೆ.
+# file are in both and not the same: both versions stay.	# ಫೈಲ್ ಎರಡರಲ್ಲೂ ಇದೆ, ಆದರೆ ಒಂದೇ ಅಲ್ಲ: ಎರಡೂ ಆವೃತ್ತಿ ಉಳಿಯುತ್ತವೆ.
+From then on a change in one comes to the other, as long as PixelR is open.	ನಂತರ PixelR ತೆರೆದಿರುವವರೆಗೆ ಒಂದರ ಬದಲಾವಣೆ ಇನ್ನೊಂದಕ್ಕೂ ಬರುತ್ತದೆ.
+What is deleted in one goes to the Recycle Bin in the other.	ಒಂದರಲ್ಲಿ ಅಳಿಸಿದ್ದು ಇನ್ನೊಂದರಲ್ಲಿ ರೀಸೈಕಲ್ ಬಿನ್‌ಗೆ ಹೋಗುತ್ತದೆ.
+Not looked at yet	ಇನ್ನೂ ನೋಡಿಲ್ಲ
+Both are the same	ಎರಡೂ ಒಂದೇ ಆಗಿವೆ
+Looking what is new…	ಹೊಸದೇನಿದೆ ನೋಡಲಾಗುತ್ತಿದೆ…
+Copying what is new…	ಹೊಸದನ್ನು ನಕಲಿಸಲಾಗುತ್ತಿದೆ…
+Another window of PixelR sees to this	PixelR ನ ಇನ್ನೊಂದು ವಿಂಡೋ ಇದನ್ನು ನೋಡಿಕೊಳ್ಳುತ್ತಿದೆ
+@ isn't there. It goes on when it is back.	@ ಇಲ್ಲ. ಮರಳಿ ಬಂದಾಗ ಮುಂದುವರಿಯುತ್ತದೆ.
+# files are gone from @. Delete them in the other folder too?	{2} ನಿಂದ {1} ಫೈಲ್‌ಗಳು ಹೋಗಿವೆ. ಇನ್ನೊಂದು ಫೋಲ್ಡರ್‌ನಲ್ಲೂ ಅಳಿಸಬೇಕೆ?
+Delete them there too	ಅಲ್ಲಿಯೂ ಅಳಿಸಿ
+Bring them back	ಮರಳಿ ತನ್ನಿ
+Sync now	ಈಗ ಸಿಂಕ್ ಮಾಡಿ
+Stop keeping these in sync	ಸಿಂಕ್ ಇರಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ
+Both folders keep their files	ಎರಡೂ ಫೋಲ್ಡರ್ ತಮ್ಮ ಫೈಲ್ ಇಟ್ಟುಕೊಳ್ಳುತ್ತವೆ
+Open a folder in each of the two first.	ಮೊದಲು ಎರಡರಲ್ಲೂ ಒಂದೊಂದು ಫೋಲ್ಡರ್ ತೆರೆಯಿರಿ.
+One of the folders isn't there.	ಒಂದು ಫೋಲ್ಡರ್ ಇಲ್ಲ.
+That is the same folder.	ಅದು ಅದೇ ಫೋಲ್ಡರ್.
+One of them is in the other.	ಒಂದು ಇನ್ನೊಂದರ ಒಳಗಿದೆ.
+That is a whole drive. Choose a folder on it.	ಅದು ಇಡೀ ಡ್ರೈವ್. ಅದರಲ್ಲಿ ಒಂದು ಫೋಲ್ಡರ್ ಆರಿಸಿ.
+Folders of Windows and of programs are left alone.	Windows ಮತ್ತು ಪ್ರೋಗ್ರಾಂಗಳ ಫೋಲ್ಡರ್ ಮುಟ್ಟುವುದಿಲ್ಲ.
+It is a folder in one and a file in the other.	ಒಂದರಲ್ಲಿ ಅದು ಫೋಲ್ಡರ್, ಇನ್ನೊಂದರಲ್ಲಿ ಫೈಲ್.
+There are too many of that name.	ಆ ಹೆಸರಿನವು ತುಂಬಾ ಇವೆ.
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR ನ ಇನ್ನೊಂದು ವಿಂಡೋ ಸಿಂಕ್ ನೋಡಿಕೊಳ್ಳುತ್ತಿದೆ. ಅಲ್ಲಿ ಮಾಡಿ.
+Choose the first folder	ಮೊದಲ ಫೋಲ್ಡರ್ ಆರಿಸಿ
+Choose the folder it is kept in sync with	ಸಿಂಕ್ ಇರಿಸುವ ಫೋಲ್ಡರ್ ಆರಿಸಿ

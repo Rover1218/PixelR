@@ -56,6 +56,8 @@ use crate::files::remembered::Remembered;
 use crate::files::sizes::{self, Size};
 use crate::files::edit::{self, Edit};
 use crate::files::server::{self, Spot, Task as Errand};
+use crate::files::sync::{Pair as SyncPair, Sum};
+use crate::files::syncing::{self, Shown, Syncs};
 use crate::files::{eat, map, same, share, styles, tags};
 use crate::files::view::{self as explorer, Cmd, Files, Place};
 use crate::files::watch::Watch;
@@ -221,6 +223,10 @@ enum News {
     Plays(bool),
     /// All of a folder was looked through for this tab. None: it was stopped.
     Looked(u64, Place, Option<Listing>, Option<Arc<Progress>>),
+    /// How the folders that are kept the same are doing.
+    Syncs(Vec<Shown>),
+    /// What it would come to if these two were kept the same.
+    SyncSum(PathBuf, PathBuf, std::result::Result<Sum, String>, Arc<Progress>),
     /// What was found by now, while it is still being looked.
     SoFar(u64, Place, Listing),
     /// Last, whether the right pane had it done.
@@ -357,6 +363,8 @@ struct Win {
     finder: Option<Finder>,
     /// What was looked through for a map or for duplicates, the latest last.
     looked: Vec<(Place, Arc<Listing>, Instant)>,
+    /// Sees to the folders that are kept the same, while the explorer is open.
+    syncs: Option<Syncs>,
     /// What is being looked through now, for which tab, and what was found by now.
     under_way: Option<(u64, Place, Option<Listing>)>,
     /// What is played in the preview.
@@ -495,6 +503,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
             }
             if !start_ready && !installs {
                 win.look_for_update();
+                win.keep_in_sync();
             }
             match start.begin {
                 // The tab that is open anyway is still at Home: it goes there.
@@ -789,6 +798,7 @@ impl Win {
             keeps_tabs: false,
             finder: None,
             looked: Vec::new(),
+            syncs: None,
             under_way: None,
             player: None,
             plays: 0,
@@ -844,6 +854,8 @@ impl Win {
                 (self.share, self.view.shared, self.wire) = (None, None, None);
                 self.end_sending();
                 self.stop_playing();
+                // Waits until the file it is at is whole, or gone again.
+                self.syncs = None;
                 if self.may_close() {
                     return None;
                 }
@@ -856,6 +868,7 @@ impl Win {
             WM_ENDSESSION => {
                 self.keep_tabs();
                 self.end_sending();
+                self.syncs = None;
                 // Windows ends us in a few seconds: time to clean up, not more.
                 let until = Instant::now() + Duration::from_secs(4);
                 // A copy that is stopped leaves no half file; one that is cut off does.
@@ -964,6 +977,9 @@ impl Win {
                     let _ = KillTimer(Some(self.hwnd), TIMER_PLACES);
                 }
                 self.read_places();
+                if let Some(s) = &self.syncs {
+                    s.drives_changed();
+                }
             }
             // Something was plugged in or taken out. Windows says so many times.
             WM_DEVICECHANGE => {
@@ -1895,6 +1911,40 @@ impl Win {
                     }
                 });
             }
+            Want::SyncWith(..) | Want::KeepSame(..) if !self.syncs.as_ref().is_some_and(Syncs::is_ours) => {
+                self.view.file_trouble = Some("Another window of PixelR sees to the folders in sync. Do it there.".into());
+            }
+            Want::SyncWith(a, b) => {
+                let Some(progress) = self.job("Comparing".into()) else { return };
+                let hwnd = self.hwnd.0 as isize;
+                shell::aside("sync", move || {
+                    let home = std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_default();
+                    let a = a.or_else(|| shell::choose_folder(hwnd, &home, &lang::tr("Choose the first folder")));
+                    let b = b.or_else(|| shell::choose_folder(hwnd, a.as_ref()?.parent()?, &lang::tr("Choose the folder it is kept in sync with")).map(|b| syncing::meant(a.as_deref().unwrap_or(&home), b)));
+                    let sum = match (&a, &b) {
+                        (Some(a), Some(b)) => syncing::sum_of(a, b, &progress.stop),
+                        // None was chosen after all.
+                        _ => Err(String::new()),
+                    };
+                    post.send(News::SyncSum(a.unwrap_or_default(), b.unwrap_or_default(), sum, progress));
+                });
+            }
+            Want::KeepSame(a, b) => {
+                let made = if b.exists() { Ok(()) } else { std::fs::create_dir(&b) };
+                match (made, self.syncs.as_ref()) {
+                    (Ok(()), Some(s)) => match SyncPair::new(&a, &b) {
+                        Some(pair) => s.add(pair),
+                        None => self.view.file_trouble = Some("One of the folders isn't there.".into()),
+                    },
+                    (Err(e), _) => self.view.file_trouble = Some(format!("The folder couldn't be made: {e}")),
+                    _ => {}
+                }
+            }
+            Want::Sync(id, act) => {
+                if let Some(s) = &self.syncs {
+                    s.act(&id, act);
+                }
+            }
             Want::GetAway(code, dir) => {
                 let Some(progress) = self.job("Looking for the other PC".into()) else { return };
                 self.coming = Some(Coming::default());
@@ -2421,7 +2471,7 @@ impl Win {
 
     /// Nothing is drawn again and again when nothing moves.
     fn rest_timer(&self) {
-        if self.view.job.is_none() && self.view.sending.is_none() {
+        if self.view.job.is_none() && self.view.sending.is_none() && !self.view.syncs.iter().any(Shown::is_at_work) {
             unsafe {
                 let _ = KillTimer(Some(self.hwnd), TIMER_JOB);
             }
@@ -2871,6 +2921,24 @@ impl Win {
                     self.stop_playing();
                     self.view.file_trouble = Some("Windows can't play this one. Open it to have its own program play it.".into());
                 }
+                News::Syncs(all) => {
+                    self.view.syncs = all;
+                    if self.view.syncs.iter().any(Shown::is_at_work) {
+                        unsafe {
+                            SetTimer(Some(self.hwnd), TIMER_JOB, JOB_MS, None);
+                        }
+                    }
+                    self.rest_timer();
+                }
+                News::SyncSum(a, b, sum, progress) => {
+                    if self.view.job.as_ref().is_some_and(|job| Arc::ptr_eq(&job.progress, &progress)) {
+                        self.hide_job();
+                    }
+                    match sum {
+                        Ok(sum) => self.view.files.ask_sync(a, b, sum),
+                        Err(why) => self.view.file_trouble = Some(why).filter(|w| !w.is_empty()),
+                    }
+                }
                 News::SoFar(id, place, list) => {
                     self.view.looked_so_far(id, &place, list.clone());
                     if let Some(l) = self.under_way.as_mut().filter(|l| l.0 == id && l.1 == place) {
@@ -3108,6 +3176,14 @@ impl Win {
             // The other window may have changed something meanwhile.
             self.view.defaults = defaults::now();
             self.redraw();
+        }
+    }
+
+    /// The explorer sees to the folders that are kept the same.
+    fn keep_in_sync(&mut self) {
+        if self.view.role == Role::Files && self.view.welcome.is_none() && !cfg!(test) {
+            let post = self.post.clone();
+            self.syncs = Syncs::start(move |all| post.send(News::Syncs(all)));
         }
     }
 

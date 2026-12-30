@@ -734,3 +734,38 @@ Bring it up to date	最新にする
 This one only stands in for Task Manager. Open PixelR for that.	これはタスク マネージャーの代わりです。PixelR を開いてください。
 Something is still running here. Let it finish first.	まだ動いているものがあります。先に終わらせてください。
 Still comparing. Press Stop to go on with what is found.	まだ比較中です。見つかった分で進めるには停止してください。
+Keep in sync with…	同期する相手を選ぶ…
+Keep these two in sync…	この 2 つを同期する…
+Keep folders in sync…	フォルダーを同期する…
+Kept in sync	同期中のフォルダー
+Keep these two in sync?	この 2 つを同期しますか?
+This comes to each of them:	それぞれに入るもの:
+They are the same already.	すでに同じです。
+nothing	なし
+# files are in both and not the same: both versions stay.	# 個のファイルが両方にあり内容が違います。両方の版を残します。
+# file are in both and not the same: both versions stay.	# 個のファイルが両方にあり内容が違います。両方の版を残します。
+From then on a change in one comes to the other, as long as PixelR is open.	以後、PixelR が開いている間は片方の変更がもう片方にも入ります。
+What is deleted in one goes to the Recycle Bin in the other.	片方で削除したものは、もう片方ではごみ箱に入ります。
+Not looked at yet	まだ確認していません
+Both are the same	両方とも同じです
+Looking what is new…	新しいものを確認中…
+Copying what is new…	新しいものをコピー中…
+Another window of PixelR sees to this	PixelR の別のウィンドウが担当しています
+@ isn't there. It goes on when it is back.	@ がありません。戻ったら続けます。
+# files are gone from @. Delete them in the other folder too?	{2} から {1} 個のファイルがなくなりました。もう片方でも削除しますか?
+Delete them there too	そちらでも削除
+Bring them back	元に戻す
+Sync now	今すぐ同期
+Stop keeping these in sync	同期をやめる
+Both folders keep their files	どちらのフォルダーのファイルも残ります
+Open a folder in each of the two first.	先に両方のペインでフォルダーを開いてください。
+One of the folders isn't there.	フォルダーの 1 つがありません。
+That is the same folder.	同じフォルダーです。
+One of them is in the other.	片方がもう片方の中にあります。
+That is a whole drive. Choose a folder on it.	ドライブ全体です。その中のフォルダーを選んでください。
+Folders of Windows and of programs are left alone.	Windows とプログラムのフォルダーには触れません。
+It is a folder in one and a file in the other.	片方ではフォルダー、もう片方ではファイルです。
+There are too many of that name.	その名前のものが多すぎます。
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR の別のウィンドウが同期を担当しています。そちらで操作してください。
+Choose the first folder	最初のフォルダーを選択
+Choose the folder it is kept in sync with	同期する相手のフォルダーを選択

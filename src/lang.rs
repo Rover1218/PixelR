@@ -404,18 +404,25 @@ mod tests {
         }
     }
 
+    fn places(s: &str) -> String {
+        s.chars().filter(|c| "#@".contains(*c)).collect()
+    }
+
+    /// `#` and `@` in the same order, or all of them by number.
+    fn has_the_same_places(line: &str, en: &str) -> bool {
+        let n = places(en).len();
+        let numbered = || places(line).is_empty() && (1..=n).all(|i| line.matches(&format!("{{{i}}}")).count() == 1);
+        places(line) == places(en) && !line.contains('{') || n > 0 && numbered()
+    }
+
     #[test]
     fn every_language_has_every_line_once() {
-        // `#` and `@` in the same order, or all of them by number.
-        let places = |s: &str| s.chars().filter(|c| "#@".contains(*c)).collect::<String>();
-        let numbered = |s: &str, n: usize| places(s).is_empty() && (1..=n).all(|i| s.matches(&format!("{{{i}}}")).count() == 1);
         for t in LANGS.iter().filter(|t| !t.lines.is_empty()) {
             let all = words(t.lang).unwrap();
             assert_eq!(t.lines.lines().count(), all.len(), "{}: a line is there twice, or has no tab", t.name);
             for (en, ..) in words::WORDS.iter().chain(&words::MONTHS) {
                 let line = all.get(en).unwrap_or_else(|| panic!("{}: {en} is missing", t.name));
-                let n = places(en).len();
-                assert!(!line.trim().is_empty() && (places(line) == places(en) && !line.contains('{') || n > 0 && numbered(line, n)), "{}: {en}: {line}", t.name);
+                assert!(!line.trim().is_empty() && has_the_same_places(line, en), "{}: {en}: {line}", t.name);
             }
             assert_eq!(all.len(), words::WORDS.len() + words::MONTHS.len(), "{}: a line that no longer exists", t.name);
         }
@@ -426,10 +433,10 @@ mod tests {
         let mut seen = std::collections::HashSet::new();
         let twice: Vec<_> = words::WORDS.iter().filter(|w| !seen.insert(w.0)).map(|w| w.0).collect();
         assert!(twice.is_empty(), "{twice:?}");
-        let places = |s: &str| (s.matches('#').count(), s.matches('@').count());
         for (en, bn, hi) in words::WORDS.iter().chain(&words::MONTHS) {
-            assert_eq!((places(en), places(en)), (places(bn), places(hi)), "{en}: {bn}, {hi}");
             assert!(!bn.is_empty() && !hi.is_empty() && tr(en) == *en, "{en}");
         }
+        let mixed: Vec<_> = words::WORDS.iter().chain(&words::MONTHS).filter(|(en, bn, hi)| !has_the_same_places(bn, en) || !has_the_same_places(hi, en)).map(|w| w.0).collect();
+        assert!(mixed.is_empty(), "{mixed:#?}");
     }
 }

@@ -734,3 +734,38 @@ Bring it up to date	Auf den neuen Stand bringen
 This one only stands in for Task Manager. Open PixelR for that.	Dies vertritt nur den Task-Manager. Öffnen Sie dafür PixelR.
 Something is still running here. Let it finish first.	Hier läuft noch etwas. Lassen Sie es erst fertig werden.
 Still comparing. Press Stop to go on with what is found.	Es wird noch verglichen. Mit Anhalten geht es mit dem Gefundenen weiter.
+Keep in sync with…	Abgleichen mit…
+Keep these two in sync…	Diese beiden abgleichen…
+Keep folders in sync…	Ordner abgleichen…
+Kept in sync	Werden abgeglichen
+Keep these two in sync?	Diese beiden abgleichen?
+This comes to each of them:	Das kommt in jeden von ihnen:
+They are the same already.	Sie sind schon gleich.
+nothing	nichts
+# files are in both and not the same: both versions stay.	# Dateien sind in beiden und nicht gleich: Beide Fassungen bleiben.
+# file are in both and not the same: both versions stay.	# Datei ist in beiden und nicht gleich: Beide Fassungen bleiben.
+From then on a change in one comes to the other, as long as PixelR is open.	Von da an kommt eine Änderung auch in den anderen, solange PixelR offen ist.
+What is deleted in one goes to the Recycle Bin in the other.	Was in einem gelöscht wird, kommt beim anderen in den Papierkorb.
+Not looked at yet	Noch nicht angesehen
+Both are the same	Beide sind gleich
+Looking what is new…	Es wird nach Neuem gesehen…
+Copying what is new…	Neues wird kopiert…
+Another window of PixelR sees to this	Ein anderes Fenster von PixelR kümmert sich darum
+@ isn't there. It goes on when it is back.	@ ist nicht da. Es geht weiter, wenn er zurück ist.
+# files are gone from @. Delete them in the other folder too?	# Dateien fehlen in @. Auch im anderen Ordner löschen?
+Delete them there too	Dort auch löschen
+Bring them back	Zurückholen
+Sync now	Jetzt abgleichen
+Stop keeping these in sync	Nicht mehr abgleichen
+Both folders keep their files	Beide Ordner behalten ihre Dateien
+Open a folder in each of the two first.	Öffnen Sie erst in jedem der beiden einen Ordner.
+One of the folders isn't there.	Einer der Ordner ist nicht da.
+That is the same folder.	Das ist derselbe Ordner.
+One of them is in the other.	Einer liegt im anderen.
+That is a whole drive. Choose a folder on it.	Das ist ein ganzes Laufwerk. Wählen Sie einen Ordner darauf.
+Folders of Windows and of programs are left alone.	Ordner von Windows und von Programmen bleiben unberührt.
+It is a folder in one and a file in the other.	In einem ist es ein Ordner, im anderen eine Datei.
+There are too many of that name.	Es gibt zu viele mit diesem Namen.
+Another window of PixelR sees to the folders in sync. Do it there.	Ein anderes Fenster von PixelR gleicht die Ordner ab. Machen Sie es dort.
+Choose the first folder	Wählen Sie den ersten Ordner
+Choose the folder it is kept in sync with	Wählen Sie den Ordner zum Abgleichen

@@ -734,3 +734,38 @@ Bring it up to date	ਅੱਪਡੇਟ ਕਰੋ
 This one only stands in for Task Manager. Open PixelR for that.	ਇਹ ਸਿਰਫ਼ ਟਾਸਕ ਮੈਨੇਜਰ ਦੀ ਥਾਂ ਹੈ। ਇਸ ਲਈ PixelR ਖੋਲ੍ਹੋ।
 Something is still running here. Let it finish first.	ਇੱਥੇ ਹਾਲੇ ਕੁਝ ਚੱਲ ਰਿਹਾ ਹੈ। ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਪੂਰਾ ਹੋਣ ਦਿਓ।
 Still comparing. Press Stop to go on with what is found.	ਹਾਲੇ ਤੁਲਨਾ ਹੋ ਰਹੀ ਹੈ। ਜੋ ਲੱਭਿਆ ਹੈ ਉਸ ਨਾਲ ਅੱਗੇ ਵਧਣ ਲਈ ਰੋਕੋ।
+Keep in sync with…	ਇਸ ਨਾਲ ਸਿੰਕ ਰੱਖੋ…
+Keep these two in sync…	ਇਹ ਦੋਵੇਂ ਸਿੰਕ ਰੱਖੋ…
+Keep folders in sync…	ਫੋਲਡਰ ਸਿੰਕ ਰੱਖੋ…
+Kept in sync	ਸਿੰਕ ਵਿੱਚ ਰੱਖੇ
+Keep these two in sync?	ਇਹ ਦੋਵੇਂ ਸਿੰਕ ਰੱਖਣੇ ਹਨ?
+This comes to each of them:	ਹਰ ਇੱਕ ਵਿੱਚ ਇਹ ਆਵੇਗਾ:
+They are the same already.	ਇਹ ਪਹਿਲਾਂ ਹੀ ਇੱਕੋ ਜਿਹੇ ਹਨ।
+nothing	ਕੁਝ ਨਹੀਂ
+# files are in both and not the same: both versions stay.	# ਫਾਈਲਾਂ ਦੋਵਾਂ ਵਿੱਚ ਹਨ ਪਰ ਇੱਕੋ ਜਿਹੀਆਂ ਨਹੀਂ: ਦੋਵੇਂ ਵਰਜਨ ਰਹਿਣਗੇ।
+# file are in both and not the same: both versions stay.	# ਫਾਈਲ ਦੋਵਾਂ ਵਿੱਚ ਹੈ ਪਰ ਇੱਕੋ ਜਿਹੀ ਨਹੀਂ: ਦੋਵੇਂ ਵਰਜਨ ਰਹਿਣਗੇ।
+From then on a change in one comes to the other, as long as PixelR is open.	ਉਸ ਤੋਂ ਬਾਅਦ PixelR ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੱਕ ਇੱਕ ਦੀ ਤਬਦੀਲੀ ਦੂਜੇ ਵਿੱਚ ਆਵੇਗੀ।
+What is deleted in one goes to the Recycle Bin in the other.	ਇੱਕ ਵਿੱਚੋਂ ਮਿਟਾਇਆ ਦੂਜੇ ਦੇ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਜਾਂਦਾ ਹੈ।
+Not looked at yet	ਹਾਲੇ ਨਹੀਂ ਦੇਖਿਆ
+Both are the same	ਦੋਵੇਂ ਇੱਕੋ ਜਿਹੇ ਹਨ
+Looking what is new…	ਨਵਾਂ ਕੀ ਹੈ ਦੇਖਿਆ ਜਾ ਰਿਹਾ ਹੈ…
+Copying what is new…	ਨਵਾਂ ਕਾਪੀ ਹੋ ਰਿਹਾ ਹੈ…
+Another window of PixelR sees to this	PixelR ਦੀ ਦੂਜੀ ਵਿੰਡੋ ਇਸ ਨੂੰ ਦੇਖ ਰਹੀ ਹੈ
+@ isn't there. It goes on when it is back.	@ ਨਹੀਂ ਹੈ। ਵਾਪਸ ਆਉਣ 'ਤੇ ਅੱਗੇ ਚੱਲੇਗਾ।
+# files are gone from @. Delete them in the other folder too?	{2} ਵਿੱਚੋਂ {1} ਫਾਈਲਾਂ ਚਲੀਆਂ ਗਈਆਂ। ਦੂਜੇ ਫੋਲਡਰ ਵਿੱਚੋਂ ਵੀ ਮਿਟਾਉਣੀਆਂ ਹਨ?
+Delete them there too	ਉੱਥੋਂ ਵੀ ਮਿਟਾਓ
+Bring them back	ਵਾਪਸ ਲਿਆਓ
+Sync now	ਹੁਣੇ ਸਿੰਕ ਕਰੋ
+Stop keeping these in sync	ਸਿੰਕ ਰੱਖਣਾ ਬੰਦ ਕਰੋ
+Both folders keep their files	ਦੋਵੇਂ ਫੋਲਡਰ ਆਪਣੀਆਂ ਫਾਈਲਾਂ ਰੱਖਦੇ ਹਨ
+Open a folder in each of the two first.	ਪਹਿਲਾਂ ਦੋਵਾਂ ਵਿੱਚ ਇੱਕ-ਇੱਕ ਫੋਲਡਰ ਖੋਲ੍ਹੋ।
+One of the folders isn't there.	ਇੱਕ ਫੋਲਡਰ ਨਹੀਂ ਹੈ।
+That is the same folder.	ਇਹ ਉਹੀ ਫੋਲਡਰ ਹੈ।
+One of them is in the other.	ਇੱਕ ਦੂਜੇ ਦੇ ਅੰਦਰ ਹੈ।
+That is a whole drive. Choose a folder on it.	ਇਹ ਪੂਰੀ ਡਰਾਈਵ ਹੈ। ਉਸ 'ਤੇ ਇੱਕ ਫੋਲਡਰ ਚੁਣੋ।
+Folders of Windows and of programs are left alone.	Windows ਅਤੇ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਫੋਲਡਰ ਨਹੀਂ ਛੇੜੇ ਜਾਂਦੇ।
+It is a folder in one and a file in the other.	ਇੱਕ ਵਿੱਚ ਇਹ ਫੋਲਡਰ ਹੈ ਅਤੇ ਦੂਜੇ ਵਿੱਚ ਫਾਈਲ।
+There are too many of that name.	ਇਸ ਨਾਂ ਦੇ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹਨ।
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR ਦੀ ਦੂਜੀ ਵਿੰਡੋ ਸਿੰਕ ਦੇਖ ਰਹੀ ਹੈ। ਉੱਥੇ ਕਰੋ।
+Choose the first folder	ਪਹਿਲਾ ਫੋਲਡਰ ਚੁਣੋ
+Choose the folder it is kept in sync with	ਜਿਸ ਨਾਲ ਸਿੰਕ ਰਹੇਗਾ ਉਹ ਫੋਲਡਰ ਚੁਣੋ

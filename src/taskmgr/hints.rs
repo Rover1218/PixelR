@@ -8,6 +8,7 @@
 use super::draw::{Hits, name_of};
 use super::view::{Hit, Role, View};
 use crate::files::draw::{FileHit, PeekHit};
+use crate::files::syncing::Act;
 use crate::files::view::{Cmd, Panel};
 use crate::layout::RectF;
 use crate::ui::charts::sheet;
@@ -64,6 +65,13 @@ fn of(h: &Hit, can_undo: bool) -> Option<Words> {
         Hit::File(FileHit::Cmd(c)) | Hit::Other(FileHit::Cmd(c)) => return of_command(*c, can_undo),
         Hit::File(FileHit::Panel(Panel::Sieve)) | Hit::Other(FileHit::Panel(Panel::Sieve)) => ("Filter", "", "By kind, size, day or colour"),
         Hit::File(FileHit::Panel(Panel::Style)) | Hit::Other(FileHit::Panel(Panel::Style)) => ("View", "", "How this folder looks, and in which groups"),
+        Hit::File(FileHit::Sync(_, act)) | Hit::Other(FileHit::Sync(_, act)) => match act {
+            Act::Now => ("Sync now", "", ""),
+            Act::Pause(true) => ("Pause", "", ""),
+            Act::Pause(false) => ("Go on", "", ""),
+            Act::Remove => ("Stop keeping these in sync", "", "Both folders keep their files"),
+            Act::Open | Act::Gone(_) => return None,
+        },
         Hit::File(FileHit::TickAll) | Hit::Other(FileHit::TickAll) => ("Choose all", "Ctrl+A", ""),
         Hit::Peek(PeekHit::Close) => ("Close", "Ctrl+P", ""),
         Hit::Aim => ("Find by its window", "", "Pull this onto a window to see its process"),

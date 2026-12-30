@@ -27,8 +27,17 @@ const TOGETHER: Duration = Duration::from_millis(200);
 impl Watch {
     /// None: this folder can't be watched, as some network drives can't.
     pub fn start(dir: PathBuf, changed: impl Fn(PathBuf) + Send + 'static) -> Option<Watch> {
+        Watch::of(dir, false, changed)
+    }
+
+    /// The same for the folder and all that is below it.
+    pub fn start_deep(dir: PathBuf, changed: impl Fn(PathBuf) + Send + 'static) -> Option<Watch> {
+        Watch::of(dir, true, changed)
+    }
+
+    fn of(dir: PathBuf, deep: bool, changed: impl Fn(PathBuf) + Send + 'static) -> Option<Watch> {
         let what = FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE;
-        let handle = unsafe { FindFirstChangeNotificationW(&HSTRING::from(dir.as_path()), false, what) }.ok()?.0 as usize;
+        let handle = unsafe { FindFirstChangeNotificationW(&HSTRING::from(dir.as_path()), deep, what) }.ok()?.0 as usize;
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = stop.clone();
         let spawned = std::thread::Builder::new().name("watch".into()).spawn(move || unsafe {

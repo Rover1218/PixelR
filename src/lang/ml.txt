@@ -734,3 +734,38 @@ Bring it up to date	പുതുക്കുക
 This one only stands in for Task Manager. Open PixelR for that.	ഇത് ടാസ്ക് മാനേജറിന് പകരം മാത്രം. അതിന് PixelR തുറക്കുക.
 Something is still running here. Let it finish first.	ഇവിടെ എന്തോ ഇപ്പോഴും നടക്കുന്നു. ആദ്യം അത് തീരട്ടെ.
 Still comparing. Press Stop to go on with what is found.	ഇപ്പോഴും താരതമ്യം ചെയ്യുന്നു. കണ്ടെത്തിയവയുമായി തുടരാൻ നിർത്തുക.
+Keep in sync with…	ഇതുമായി സിങ്ക് ചെയ്യുക…
+Keep these two in sync…	ഇവ രണ്ടും സിങ്ക് ചെയ്യുക…
+Keep folders in sync…	ഫോൾഡറുകൾ സിങ്ക് ചെയ്യുക…
+Kept in sync	സിങ്കിലുള്ളവ
+Keep these two in sync?	ഇവ രണ്ടും സിങ്ക് ചെയ്യണോ?
+This comes to each of them:	ഓരോന്നിലേക്കും വരുന്നത്:
+They are the same already.	രണ്ടും ഇപ്പോഴേ ഒരുപോലെയാണ്.
+nothing	ഒന്നുമില്ല
+# files are in both and not the same: both versions stay.	# ഫയലുകൾ രണ്ടിലുമുണ്ട്, ഒരുപോലെയല്ല: രണ്ട് പതിപ്പും നിലനിൽക്കും.
+# file are in both and not the same: both versions stay.	# ഫയൽ രണ്ടിലുമുണ്ട്, ഒരുപോലെയല്ല: രണ്ട് പതിപ്പും നിലനിൽക്കും.
+From then on a change in one comes to the other, as long as PixelR is open.	പിന്നീട് PixelR തുറന്നിരിക്കുമ്പോൾ ഒന്നിലെ മാറ്റം മറ്റേതിലും വരും.
+What is deleted in one goes to the Recycle Bin in the other.	ഒന്നിൽ നീക്കിയത് മറ്റേതിൽ റീസൈക്കിൾ ബിന്നിലേക്ക് പോകും.
+Not looked at yet	ഇതുവരെ നോക്കിയില്ല
+Both are the same	രണ്ടും ഒരുപോലെയാണ്
+Looking what is new…	പുതിയത് നോക്കുന്നു…
+Copying what is new…	പുതിയത് പകർത്തുന്നു…
+Another window of PixelR sees to this	PixelR-ന്റെ മറ്റൊരു വിൻഡോ ഇത് നോക്കുന്നു
+@ isn't there. It goes on when it is back.	@ ഇല്ല. തിരിച്ചുവരുമ്പോൾ തുടരും.
+# files are gone from @. Delete them in the other folder too?	{2}-ൽ നിന്ന് {1} ഫയലുകൾ പോയി. മറ്റേ ഫോൾഡറിലും നീക്കണോ?
+Delete them there too	അവിടെയും നീക്കുക
+Bring them back	തിരികെ കൊണ്ടുവരിക
+Sync now	ഇപ്പോൾ സിങ്ക് ചെയ്യുക
+Stop keeping these in sync	സിങ്ക് നിർത്തുക
+Both folders keep their files	രണ്ട് ഫോൾഡറും ഫയലുകൾ സൂക്ഷിക്കും
+Open a folder in each of the two first.	ആദ്യം രണ്ടിലും ഓരോ ഫോൾഡർ തുറക്കുക.
+One of the folders isn't there.	ഒരു ഫോൾഡർ ഇല്ല.
+That is the same folder.	അത് അതേ ഫോൾഡറാണ്.
+One of them is in the other.	ഒന്ന് മറ്റേതിനുള്ളിലാണ്.
+That is a whole drive. Choose a folder on it.	അത് മുഴുവൻ ഡ്രൈവാണ്. അതിലെ ഒരു ഫോൾഡർ തിരഞ്ഞെടുക്കുക.
+Folders of Windows and of programs are left alone.	Windows-ന്റെയും പ്രോഗ്രാമുകളുടെയും ഫോൾഡറുകൾ തൊടില്ല.
+It is a folder in one and a file in the other.	ഒന്നിൽ അത് ഫോൾഡർ, മറ്റേതിൽ ഫയൽ.
+There are too many of that name.	ആ പേരിൽ വളരെയധികം ഉണ്ട്.
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR-ന്റെ മറ്റൊരു വിൻഡോ സിങ്ക് നോക്കുന്നു. അവിടെ ചെയ്യുക.
+Choose the first folder	ആദ്യ ഫോൾഡർ തിരഞ്ഞെടുക്കുക
+Choose the folder it is kept in sync with	സിങ്ക് ചെയ്യേണ്ട ഫോൾഡർ തിരഞ്ഞെടുക്കുക

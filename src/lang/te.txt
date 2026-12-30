@@ -734,3 +734,38 @@ Bring it up to date	తాజాగా చేయండి
 This one only stands in for Task Manager. Open PixelR for that.	ఇది టాస్క్ మేనేజర్ బదులు మాత్రమే. దానికి PixelR తెరవండి.
 Something is still running here. Let it finish first.	ఇక్కడ ఇంకా ఏదో జరుగుతోంది. ముందు దాన్ని పూర్తి కానివ్వండి.
 Still comparing. Press Stop to go on with what is found.	ఇంకా పోలుస్తోంది. దొరికిన వాటితో కొనసాగడానికి ఆపండి.
+Keep in sync with…	దీనితో సింక్ ఉంచండి…
+Keep these two in sync…	ఈ రెండింటిని సింక్ ఉంచండి…
+Keep folders in sync…	ఫోల్డర్‌లను సింక్ ఉంచండి…
+Kept in sync	సింక్‌లో ఉన్నవి
+Keep these two in sync?	ఈ రెండింటిని సింక్ ఉంచాలా?
+This comes to each of them:	ఒక్కొక్క దానికి వచ్చేది:
+They are the same already.	అవి ఇప్పటికే ఒకేలా ఉన్నాయి.
+nothing	ఏమీ లేదు
+# files are in both and not the same: both versions stay.	# ఫైల్‌లు రెండింటిలో ఉన్నాయి, ఒకేలా లేవు: రెండు వెర్షన్‌లు ఉంటాయి.
+# file are in both and not the same: both versions stay.	# ఫైల్ రెండింటిలో ఉంది, ఒకేలా లేదు: రెండు వెర్షన్‌లు ఉంటాయి.
+From then on a change in one comes to the other, as long as PixelR is open.	ఆ తర్వాత PixelR తెరిచి ఉన్నంత వరకు ఒకదానిలో మార్పు మరోదానికి వస్తుంది.
+What is deleted in one goes to the Recycle Bin in the other.	ఒకదానిలో తొలగించినది మరోదానిలో రీసైకిల్ బిన్‌కు వెళ్తుంది.
+Not looked at yet	ఇంకా చూడలేదు
+Both are the same	రెండూ ఒకేలా ఉన్నాయి
+Looking what is new…	కొత్తది ఏమిటో చూస్తోంది…
+Copying what is new…	కొత్తది కాపీ అవుతోంది…
+Another window of PixelR sees to this	PixelR మరో విండో దీన్ని చూసుకుంటోంది
+@ isn't there. It goes on when it is back.	@ లేదు. తిరిగి వచ్చినప్పుడు కొనసాగుతుంది.
+# files are gone from @. Delete them in the other folder too?	{2} నుండి {1} ఫైల్‌లు పోయాయి. మరో ఫోల్డర్‌లోనూ తొలగించాలా?
+Delete them there too	అక్కడ కూడా తొలగించండి
+Bring them back	తిరిగి తీసుకురండి
+Sync now	ఇప్పుడే సింక్ చేయండి
+Stop keeping these in sync	సింక్ ఉంచడం ఆపండి
+Both folders keep their files	రెండు ఫోల్డర్‌లు తమ ఫైల్‌లను ఉంచుకుంటాయి
+Open a folder in each of the two first.	ముందు రెండింటిలో ఒక్కో ఫోల్డర్ తెరవండి.
+One of the folders isn't there.	ఒక ఫోల్డర్ లేదు.
+That is the same folder.	అది అదే ఫోల్డర్.
+One of them is in the other.	ఒకటి మరోదాని లోపల ఉంది.
+That is a whole drive. Choose a folder on it.	అది మొత్తం డ్రైవ్. దానిలో ఒక ఫోల్డర్ ఎంచుకోండి.
+Folders of Windows and of programs are left alone.	Windows, ప్రోగ్రామ్‌ల ఫోల్డర్‌లను తాకము.
+It is a folder in one and a file in the other.	ఒకదానిలో అది ఫోల్డర్, మరోదానిలో ఫైల్.
+There are too many of that name.	ఆ పేరుతో చాలా ఎక్కువ ఉన్నాయి.
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR మరో విండో సింక్ చూసుకుంటోంది. అక్కడ చేయండి.
+Choose the first folder	మొదటి ఫోల్డర్ ఎంచుకోండి
+Choose the folder it is kept in sync with	సింక్ ఉంచే ఫోల్డర్ ఎంచుకోండి

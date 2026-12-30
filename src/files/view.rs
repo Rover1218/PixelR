@@ -24,6 +24,8 @@ use super::rename;
 use super::same::{self, Fact};
 use super::server::{self, Spot, Task};
 use super::away::Code;
+use super::sync::Sum;
+use super::syncing::Act;
 use super::styles::{self, Chosen, Group, HEADINGS, Style, Styles, Wish};
 use super::tags::{Tag, Tags};
 use crate::layout::RectF;
@@ -204,6 +206,10 @@ pub enum Cmd {
     PickDoubles,
     /// What takes the room here, as a picture.
     Map,
+    /// Keeps this folder and another one the same.
+    SyncWith,
+    /// The same with the folders of the two panes.
+    SyncPanes,
     /// Adds a server or a cloud drive.
     Connect,
     /// Another device on this network can take these, or send some.
@@ -272,6 +278,11 @@ pub enum Want {
     ChooseInto(PathBuf),
     /// Takes what waits behind a code into this folder.
     GetAway(Code, PathBuf),
+    /// Asks for those of the two that aren't said, and says what it comes to.
+    SyncWith(Option<PathBuf>, Option<PathBuf>),
+    /// From now on these are kept the same.
+    KeepSame(PathBuf, PathBuf),
+    Sync(String, Act),
 }
 
 impl Ask {
@@ -328,6 +339,8 @@ pub enum Asked {
     Connect(Option<usize>),
     /// The code of somebody who sends something, for this folder.
     Code(PathBuf),
+    /// Whether these are to be kept the same, and what that comes to.
+    Sync { a: PathBuf, b: PathBuf, sum: Sum },
 }
 
 pub struct Tab {
@@ -1450,6 +1463,8 @@ impl Files {
                 let Some(folder) = self.meant_folder() else { return Want::Nothing };
                 return self.go(Place::Map(folder));
             }
+            // From Home both are asked for.
+            Cmd::SyncWith => return Want::SyncWith(self.meant_folder(), None),
             Cmd::PickDoubles => {
                 // The first under each heading stays.
                 let more = |r: &usize| self.heading(*r).is_none() && *r > 0 && self.heading(*r - 1).is_none();
@@ -1479,7 +1494,7 @@ impl Files {
                 self.arrange();
             }
             // These take both panes: `View` does them.
-            Cmd::TwoPanes | Cmd::OtherPane | Cmd::CopyOver | Cmd::MoveOver | Cmd::Compare => {}
+            Cmd::TwoPanes | Cmd::OtherPane | Cmd::CopyOver | Cmd::MoveOver | Cmd::Compare | Cmd::SyncPanes => {}
             Cmd::PickNews => {
                 let news = |r: &usize| self.entry(*r).is_some_and(|(n, _)| self.mark(n).is_some_and(Mark::is_news));
                 let all: BTreeSet<String> = (0..self.rows()).filter(news).filter_map(|r| self.key(r)).collect();
@@ -1555,7 +1570,7 @@ impl Files {
             Asked::Rename(_) | Asked::NewFolder(_) | Asked::NewFile(_) => bad_name(&text).map(str::to_string),
             Asked::RenameMany(files) => self.names_for(files, &ask.field.text).err(),
             // Spaces may belong to a password.
-            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) => None,
+            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } => None,
             Asked::ServerFolder(_) | Asked::ServerRename(..) => (text.is_empty() || text.contains(['/', '\\'])).then(|| "This name can't be used on the server.".to_string()),
             Asked::SignIn(_) => text.is_empty().then(|| "Type your name on that server.".to_string()),
             Asked::Connect(None) => connects_to(&text).is_none().then(|| "Type its address, like ftp://example.com".to_string()),
@@ -1592,6 +1607,7 @@ impl Files {
                 Want::Pack { files, dir, plan: Plan { stem: text, password: Some(ask.secret.text).filter(|p| !p.is_empty() && plan.kind.is_full()), split: plan.split.filter(|_| plan.kind.is_full()), ..plan } }
             }
             Asked::Delete(files) => self.checked(Op::Delete(files)),
+            Asked::Sync { a, b, .. } => Want::KeepSame(a, b),
             Asked::SignIn(spot) => Want::SignIn(spot.with_user(&text), ask.secret.text),
             Asked::ServerFolder(at) => {
                 self.tab_mut().seek = Some(text.clone());
@@ -1614,6 +1630,11 @@ impl Files {
                 if all.is_empty() { Want::Nothing } else { Want::Do(Op::Rename(all)) }
             }
         }
+    }
+
+    /// What it comes to if these two are kept the same.
+    pub fn ask_sync(&mut self, a: PathBuf, b: PathBuf, sum: Sum) {
+        self.ask = Some(Ask::new(Asked::Sync { a, b, sum }, ""));
     }
 
     /// A server wants to know who is there.

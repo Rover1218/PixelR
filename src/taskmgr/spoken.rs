@@ -7,6 +7,7 @@
 
 use super::list::Pick;
 use super::view::{Hit, Page, View};
+use crate::files::syncing::Act;
 use crate::files::draw::{FileHit, PeekHit};
 use crate::files::query::TAG;
 use crate::files::tags::Tag;
@@ -54,6 +55,13 @@ fn of_file(h: &FileHit) -> Option<(Kind, &'static str)> {
         FileHit::Box(secret) => (Kind::Edit, if *secret { "Password" } else { "Answer" }),
         FileHit::Sort(_) => (Kind::Button, "sort"),
         FileHit::TickAll => (Kind::Button, "Choose all"),
+        FileHit::Sync(_, act) => (Kind::Button, match act {
+            Act::Now => "Sync now",
+            Act::Pause(true) => "Pause",
+            Act::Pause(false) => "Go on",
+            Act::Remove => "Stop keeping these in sync",
+            Act::Open | Act::Gone(_) => "",
+        }),
         FileHit::Panel(Panel::Sieve) => (Kind::Button, "Filter"),
         FileHit::Panel(Panel::Style) => (Kind::Button, "View"),
         FileHit::Only(TAG, value) => (Kind::Button, value.and_then(Tag::named).map_or("No colour", Tag::words)),
@@ -140,7 +148,7 @@ impl View {
     fn focused(&self) -> Option<Hit> {
         if self.page == Page::Files {
             if let Some(ask) = &self.files.ask {
-                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::ServerDelete(..));
+                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::Sync { .. } | crate::files::view::Asked::ServerDelete(..));
                 return Some(Hit::File(if typed { FileHit::Box(ask.in_secret) } else { FileHit::Answer }));
             }
             if self.address.is_some() {

@@ -148,6 +148,19 @@ pub fn is_quick(path: &Path) -> bool {
     fixed && seeks == Some(0)
 }
 
+/// Whether the drive `path` is on stays in the PC: not one that is plugged in
+/// from outside, a card, or one of another computer.
+pub fn is_built_in(path: &Path) -> bool {
+    const FIXED: u32 = 3;
+    // How it is connected: USB, FireWire, SD and MMC.
+    const OUTSIDE: [u32; 4] = [7, 4, 12, 13];
+    let text = path.to_string_lossy();
+    let Some(letter) = text.trim_start_matches(r"\\?\").get(..2).filter(|l| l.ends_with(':')) else { return false };
+    let fixed = unsafe { GetDriveTypeW(&HSTRING::from(format!("{letter}\\"))) } == FIXED;
+    let way = Device::open(&format!(r"\\.\{letter}")).and_then(|d| d.ask(QUERY_PROPERTY, &[0, 0, 0], 1024)).and_then(|b| u32_at(&b, 28));
+    fixed && way.is_some_and(|w| !OUTSIDE.contains(&w))
+}
+
 fn disk(number: u32, letters: String) -> Option<Disk> {
     let d = Device::open(&format!(r"\\.\PhysicalDrive{number}"))?;
     let about = d.ask(QUERY_PROPERTY, &[0, 0, 0], 1024)?;

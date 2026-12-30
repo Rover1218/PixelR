@@ -734,3 +734,38 @@ Bring it up to date	La mettre à jour
 This one only stands in for Task Manager. Open PixelR for that.	Celui-ci remplace seulement le Gestionnaire des tâches. Ouvrez PixelR pour cela.
 Something is still running here. Let it finish first.	Quelque chose est encore en cours ici. Laissez-le finir d’abord.
 Still comparing. Press Stop to go on with what is found.	La comparaison continue. Arrêtez-la pour travailler avec ce qui est trouvé.
+Keep in sync with…	Synchroniser avec…
+Keep these two in sync…	Synchroniser ces deux-là…
+Keep folders in sync…	Synchroniser des dossiers…
+Kept in sync	Synchronisés
+Keep these two in sync?	Synchroniser ces deux dossiers ?
+This comes to each of them:	Voici ce qui arrive dans chacun :
+They are the same already.	Ils sont déjà identiques.
+nothing	rien
+# files are in both and not the same: both versions stay.	# fichiers sont dans les deux et diffèrent : les deux versions restent.
+# file are in both and not the same: both versions stay.	# fichier est dans les deux et diffère : les deux versions restent.
+From then on a change in one comes to the other, as long as PixelR is open.	Ensuite, un changement dans l’un arrive dans l’autre tant que PixelR est ouvert.
+What is deleted in one goes to the Recycle Bin in the other.	Ce qui est supprimé dans l’un va dans la Corbeille de l’autre.
+Not looked at yet	Pas encore vérifié
+Both are the same	Les deux sont identiques
+Looking what is new…	Recherche de nouveautés…
+Copying what is new…	Copie des nouveautés…
+Another window of PixelR sees to this	Une autre fenêtre de PixelR s’en occupe
+@ isn't there. It goes on when it is back.	@ n’est pas là. Cela reprendra à son retour.
+# files are gone from @. Delete them in the other folder too?	# fichiers ont disparu de @. Les supprimer aussi dans l’autre dossier ?
+Delete them there too	Les supprimer là aussi
+Bring them back	Les récupérer
+Sync now	Synchroniser maintenant
+Stop keeping these in sync	Ne plus synchroniser
+Both folders keep their files	Les deux dossiers gardent leurs fichiers
+Open a folder in each of the two first.	Ouvrez d’abord un dossier dans chaque volet.
+One of the folders isn't there.	L’un des dossiers n’est pas là.
+That is the same folder.	C’est le même dossier.
+One of them is in the other.	L’un est dans l’autre.
+That is a whole drive. Choose a folder on it.	C’est un disque entier. Choisissez un dossier dessus.
+Folders of Windows and of programs are left alone.	Les dossiers de Windows et des programmes ne sont pas touchés.
+It is a folder in one and a file in the other.	C’est un dossier dans l’un et un fichier dans l’autre.
+There are too many of that name.	Il y en a trop avec ce nom.
+Another window of PixelR sees to the folders in sync. Do it there.	Une autre fenêtre de PixelR gère la synchronisation. Faites-le là-bas.
+Choose the first folder	Choisissez le premier dossier
+Choose the folder it is kept in sync with	Choisissez le dossier à synchroniser avec lui

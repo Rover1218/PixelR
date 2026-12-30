@@ -734,3 +734,38 @@ Bring it up to date	Perbarui
 This one only stands in for Task Manager. Open PixelR for that.	Yang ini hanya menggantikan Pengelola Tugas. Buka PixelR untuk itu.
 Something is still running here. Let it finish first.	Masih ada yang berjalan di sini. Biarkan selesai dulu.
 Still comparing. Press Stop to go on with what is found.	Masih membandingkan. Hentikan untuk lanjut dengan yang sudah ditemukan.
+Keep in sync with…	Selaraskan dengan…
+Keep these two in sync…	Selaraskan keduanya…
+Keep folders in sync…	Selaraskan folder…
+Kept in sync	Diselaraskan
+Keep these two in sync?	Selaraskan keduanya?
+This comes to each of them:	Ini yang masuk ke masing-masing:
+They are the same already.	Keduanya sudah sama.
+nothing	tidak ada
+# files are in both and not the same: both versions stay.	# file ada di keduanya dan berbeda: kedua versi tetap ada.
+# file are in both and not the same: both versions stay.	# file ada di keduanya dan berbeda: kedua versi tetap ada.
+From then on a change in one comes to the other, as long as PixelR is open.	Setelah itu perubahan di satu folder masuk ke yang lain selama PixelR terbuka.
+What is deleted in one goes to the Recycle Bin in the other.	Yang dihapus di satu folder masuk ke Keranjang Sampah di yang lain.
+Not looked at yet	Belum diperiksa
+Both are the same	Keduanya sama
+Looking what is new…	Mencari yang baru…
+Copying what is new…	Menyalin yang baru…
+Another window of PixelR sees to this	Jendela PixelR lain mengurus ini
+@ isn't there. It goes on when it is back.	@ tidak ada. Dilanjutkan saat kembali.
+# files are gone from @. Delete them in the other folder too?	# file hilang dari @. Hapus juga di folder lain?
+Delete them there too	Hapus di sana juga
+Bring them back	Kembalikan
+Sync now	Selaraskan sekarang
+Stop keeping these in sync	Berhenti menyelaraskan
+Both folders keep their files	Kedua folder tetap menyimpan filenya
+Open a folder in each of the two first.	Buka dulu folder di masing-masing panel.
+One of the folders isn't there.	Salah satu folder tidak ada.
+That is the same folder.	Itu folder yang sama.
+One of them is in the other.	Yang satu ada di dalam yang lain.
+That is a whole drive. Choose a folder on it.	Itu seluruh drive. Pilih folder di dalamnya.
+Folders of Windows and of programs are left alone.	Folder Windows dan program tidak disentuh.
+It is a folder in one and a file in the other.	Di satu folder ini folder, di yang lain file.
+There are too many of that name.	Terlalu banyak dengan nama itu.
+Another window of PixelR sees to the folders in sync. Do it there.	Jendela PixelR lain mengurus penyelarasan. Lakukan di sana.
+Choose the first folder	Pilih folder pertama
+Choose the folder it is kept in sync with	Pilih folder yang diselaraskan dengannya

@@ -734,3 +734,38 @@ Bring it up to date	Ponerla al día
 This one only stands in for Task Manager. Open PixelR for that.	Esta solo sustituye al Administrador de tareas. Abra PixelR para eso.
 Something is still running here. Let it finish first.	Aquí todavía hay algo en marcha. Deje que termine primero.
 Still comparing. Press Stop to go on with what is found.	Aún se está comparando. Deténgalo para seguir con lo encontrado.
+Keep in sync with…	Sincronizar con…
+Keep these two in sync…	Sincronizar estas dos…
+Keep folders in sync…	Sincronizar carpetas…
+Kept in sync	Sincronizadas
+Keep these two in sync?	¿Sincronizar estas dos?
+This comes to each of them:	Esto llega a cada una:
+They are the same already.	Ya son iguales.
+nothing	nada
+# files are in both and not the same: both versions stay.	# archivos están en ambas y no son iguales: quedan las dos versiones.
+# file are in both and not the same: both versions stay.	# archivo está en ambas y no es igual: quedan las dos versiones.
+From then on a change in one comes to the other, as long as PixelR is open.	Desde entonces, un cambio en una llega a la otra mientras PixelR esté abierto.
+What is deleted in one goes to the Recycle Bin in the other.	Lo que se elimina en una va a la Papelera en la otra.
+Not looked at yet	Aún sin revisar
+Both are the same	Las dos son iguales
+Looking what is new…	Buscando novedades…
+Copying what is new…	Copiando lo nuevo…
+Another window of PixelR sees to this	Otra ventana de PixelR se ocupa de esto
+@ isn't there. It goes on when it is back.	@ no está. Seguirá cuando vuelva.
+# files are gone from @. Delete them in the other folder too?	Faltan # archivos en @. ¿Eliminarlos también en la otra carpeta?
+Delete them there too	Eliminarlos allí también
+Bring them back	Recuperarlos
+Sync now	Sincronizar ahora
+Stop keeping these in sync	Dejar de sincronizar
+Both folders keep their files	Las dos carpetas conservan sus archivos
+Open a folder in each of the two first.	Abra primero una carpeta en cada panel.
+One of the folders isn't there.	Una de las carpetas no está.
+That is the same folder.	Es la misma carpeta.
+One of them is in the other.	Una está dentro de la otra.
+That is a whole drive. Choose a folder on it.	Es una unidad entera. Elija una carpeta en ella.
+Folders of Windows and of programs are left alone.	Las carpetas de Windows y de programas no se tocan.
+It is a folder in one and a file in the other.	En una es una carpeta y en la otra un archivo.
+There are too many of that name.	Hay demasiados con ese nombre.
+Another window of PixelR sees to the folders in sync. Do it there.	Otra ventana de PixelR se ocupa de la sincronización. Hágalo allí.
+Choose the first folder	Elija la primera carpeta
+Choose the folder it is kept in sync with	Elija la carpeta con la que se sincroniza

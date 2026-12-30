@@ -734,3 +734,38 @@ Bring it up to date	புதுப்பி
 This one only stands in for Task Manager. Open PixelR for that.	இது பணி நிர்வாகிக்குப் பதில் மட்டுமே. அதற்கு PixelR-ஐத் திறக்கவும்.
 Something is still running here. Let it finish first.	இங்கே இன்னும் ஏதோ நடக்கிறது. முதலில் அது முடியட்டும்.
 Still comparing. Press Stop to go on with what is found.	இன்னும் ஒப்பிடுகிறது. கிடைத்தவற்றுடன் தொடர நிறுத்தவும்.
+Keep in sync with…	இதனுடன் ஒத்திசை…
+Keep these two in sync…	இவ்விரண்டையும் ஒத்திசை…
+Keep folders in sync…	கோப்புறைகளை ஒத்திசை…
+Kept in sync	ஒத்திசைவில் உள்ளவை
+Keep these two in sync?	இவ்விரண்டையும் ஒத்திசைக்கவா?
+This comes to each of them:	ஒவ்வொன்றிலும் வருவது:
+They are the same already.	அவை ஏற்கெனவே ஒன்றே.
+nothing	எதுவுமில்லை
+# files are in both and not the same: both versions stay.	# கோப்புகள் இரண்டிலும் உள்ளன, ஒன்றல்ல: இரு பதிப்பும் இருக்கும்.
+# file are in both and not the same: both versions stay.	# கோப்பு இரண்டிலும் உள்ளது, ஒன்றல்ல: இரு பதிப்பும் இருக்கும்.
+From then on a change in one comes to the other, as long as PixelR is open.	பின் PixelR திறந்திருக்கும் வரை ஒன்றின் மாற்றம் மற்றதிலும் வரும்.
+What is deleted in one goes to the Recycle Bin in the other.	ஒன்றில் நீக்கியது மற்றதில் மறுசுழற்சித் தொட்டிக்குச் செல்லும்.
+Not looked at yet	இன்னும் பார்க்கவில்லை
+Both are the same	இரண்டும் ஒன்றே
+Looking what is new…	புதியதைப் பார்க்கிறது…
+Copying what is new…	புதியதை நகலெடுக்கிறது…
+Another window of PixelR sees to this	PixelR-இன் வேறு சாளரம் இதைக் கவனிக்கிறது
+@ isn't there. It goes on when it is back.	@ இல்லை. திரும்பியதும் தொடரும்.
+# files are gone from @. Delete them in the other folder too?	{2}-இலிருந்து {1} கோப்புகள் போய்விட்டன. மற்ற கோப்புறையிலும் நீக்கவா?
+Delete them there too	அங்கும் நீக்கு
+Bring them back	திரும்பக் கொண்டுவா
+Sync now	இப்போதே ஒத்திசை
+Stop keeping these in sync	ஒத்திசைவை நிறுத்து
+Both folders keep their files	இரு கோப்புறைகளும் கோப்புகளை வைத்திருக்கும்
+Open a folder in each of the two first.	முதலில் இரண்டிலும் ஒரு கோப்புறையைத் திறக்கவும்.
+One of the folders isn't there.	ஒரு கோப்புறை இல்லை.
+That is the same folder.	அது அதே கோப்புறை.
+One of them is in the other.	ஒன்று மற்றதன் உள்ளே உள்ளது.
+That is a whole drive. Choose a folder on it.	அது முழு இயக்ககம். அதில் ஒரு கோப்புறையைத் தேர்வுசெய்க.
+Folders of Windows and of programs are left alone.	Windows, நிரல்களின் கோப்புறைகள் தொடப்படாது.
+It is a folder in one and a file in the other.	ஒன்றில் கோப்புறை, மற்றதில் கோப்பு.
+There are too many of that name.	அந்தப் பெயரில் மிக அதிகம் உள்ளன.
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR-இன் வேறு சாளரம் ஒத்திசைவைக் கவனிக்கிறது. அங்கே செய்யவும்.
+Choose the first folder	முதல் கோப்புறையைத் தேர்வுசெய்க
+Choose the folder it is kept in sync with	ஒத்திசைக்கும் கோப்புறையைத் தேர்வுசெய்க

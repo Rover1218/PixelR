@@ -734,3 +734,38 @@ Bring it up to date	અપડેટ કરો
 This one only stands in for Task Manager. Open PixelR for that.	આ ફક્ત ટાસ્ક મેનેજરની જગ્યાએ છે. તે માટે PixelR ખોલો.
 Something is still running here. Let it finish first.	અહીં હજી કંઈક ચાલે છે. પહેલાં તેને પૂરું થવા દો.
 Still comparing. Press Stop to go on with what is found.	હજી સરખામણી ચાલે છે. જે મળ્યું છે તેની સાથે આગળ વધવા રોકો દબાવો.
+Keep in sync with…	આની સાથે સિંક રાખો…
+Keep these two in sync…	આ બંનેને સિંક રાખો…
+Keep folders in sync…	ફોલ્ડર સિંક રાખો…
+Kept in sync	સિંકમાં રાખેલાં
+Keep these two in sync?	આ બંનેને સિંક રાખવાં?
+This comes to each of them:	દરેકમાં આ આવશે:
+They are the same already.	બંને પહેલેથી સરખાં છે.
+nothing	કંઈ નહીં
+# files are in both and not the same: both versions stay.	# ફાઇલો બંનેમાં છે પણ સરખી નથી: બંને આવૃત્તિ રહેશે.
+# file are in both and not the same: both versions stay.	# ફાઇલ બંનેમાં છે પણ સરખી નથી: બંને આવૃત્તિ રહેશે.
+From then on a change in one comes to the other, as long as PixelR is open.	ત્યાર પછી PixelR ખુલ્લું હોય ત્યાં સુધી એકનો ફેરફાર બીજામાં આવશે.
+What is deleted in one goes to the Recycle Bin in the other.	એકમાં કાઢી નાખેલું બીજામાં રિસાઇકલ બિનમાં જાય છે.
+Not looked at yet	હજી જોયું નથી
+Both are the same	બંને સરખાં છે
+Looking what is new…	નવું શું છે તે જોવાય છે…
+Copying what is new…	નવું કૉપિ થાય છે…
+Another window of PixelR sees to this	PixelR ની બીજી વિન્ડો આ સંભાળે છે
+@ isn't there. It goes on when it is back.	@ નથી. પાછું આવે ત્યારે ચાલશે.
+# files are gone from @. Delete them in the other folder too?	{2} માંથી {1} ફાઇલો ગઈ છે. બીજા ફોલ્ડરમાં પણ કાઢવી?
+Delete them there too	ત્યાં પણ કાઢો
+Bring them back	પાછી લાવો
+Sync now	હમણાં સિંક કરો
+Stop keeping these in sync	સિંક રાખવાનું બંધ કરો
+Both folders keep their files	બંને ફોલ્ડર પોતાની ફાઇલો રાખે છે
+Open a folder in each of the two first.	પહેલાં બંનેમાં એક-એક ફોલ્ડર ખોલો.
+One of the folders isn't there.	એક ફોલ્ડર નથી.
+That is the same folder.	આ એ જ ફોલ્ડર છે.
+One of them is in the other.	એક બીજાની અંદર છે.
+That is a whole drive. Choose a folder on it.	આ આખી ડ્રાઇવ છે. તેના પર ફોલ્ડર પસંદ કરો.
+Folders of Windows and of programs are left alone.	Windows અને પ્રોગ્રામનાં ફોલ્ડર અડાતાં નથી.
+It is a folder in one and a file in the other.	એકમાં તે ફોલ્ડર છે અને બીજામાં ફાઇલ.
+There are too many of that name.	આ નામનાં ઘણાં બધાં છે.
+Another window of PixelR sees to the folders in sync. Do it there.	PixelR ની બીજી વિન્ડો સિંક સંભાળે છે. ત્યાં કરો.
+Choose the first folder	પહેલું ફોલ્ડર પસંદ કરો
+Choose the folder it is kept in sync with	જેની સાથે સિંક રહેશે તે ફોલ્ડર પસંદ કરો

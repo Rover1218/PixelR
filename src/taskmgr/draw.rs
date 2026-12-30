@@ -229,7 +229,7 @@ impl View {
         let nothing = Field::default();
         let still = Pointer::default();
         if let (Some(other), Some(r)) = (&self.other, there) {
-            let around = Around { icons, ptr: if self.files.ask.is_some() || self.file_menu.is_some() { &still } else { &self.ptr }, focused: false, typed: &nothing, address: None, job: None, trouble: None, menu: None, cut: &self.cut, drop: None, two: true, places: &self.shortcuts };
+            let around = Around { icons, ptr: if self.files.ask.is_some() || self.file_menu.is_some() { &still } else { &self.ptr }, focused: false, typed: &nothing, address: None, job: None, trouble: None, menu: None, cut: &self.cut, drop: None, two: true, places: &self.shortcuts, syncs: &self.syncs };
             let mut own = Vec::new();
             crate::files::draw::draw(other, p, r, &around, &mut own);
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Other(h))));
@@ -242,7 +242,7 @@ impl View {
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Peek(h))));
         }
         let sending = self.sending.as_ref().filter(|s| s.hidden).map(crate::files::draw::Sending::job);
-        let around = Around { icons, ptr: &self.ptr, focused: self.searching, typed: &self.search, address: self.address.as_ref(), job: self.job.as_ref().or(sending.as_ref()), trouble: self.file_trouble.as_deref(), menu: self.file_menu, cut: &self.cut, drop: self.drop_on, two: self.other.is_some(), places: &self.shortcuts };
+        let around = Around { icons, ptr: &self.ptr, focused: self.searching, typed: &self.search, address: self.address.as_ref(), job: self.job.as_ref().or(sending.as_ref()), trouble: self.file_trouble.as_deref(), menu: self.file_menu, cut: &self.cut, drop: self.drop_on, two: self.other.is_some(), places: &self.shortcuts, syncs: &self.syncs };
         let mut own = Vec::new();
         crate::files::draw::draw(&self.files, p, here, &around, &mut own);
         hits.extend(own.into_iter().map(|(r, h)| (r, Hit::File(h))));

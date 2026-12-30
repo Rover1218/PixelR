@@ -734,3 +734,38 @@ Bring it up to date	Güncelle
 This one only stands in for Task Manager. Open PixelR for that.	Bu yalnızca Görev Yöneticisi'nin yerine geçer. Bunun için PixelR'ı açın.
 Something is still running here. Let it finish first.	Burada hâlâ bir şey çalışıyor. Önce bitmesini bekleyin.
 Still comparing. Press Stop to go on with what is found.	Hâlâ karşılaştırılıyor. Bulunanlarla sürdürmek için durdurun.
+Keep in sync with…	Şununla eşitle…
+Keep these two in sync…	Bu ikisini eşitle…
+Keep folders in sync…	Klasörleri eşitle…
+Kept in sync	Eşitlenenler
+Keep these two in sync?	Bu ikisi eşitlensin mi?
+This comes to each of them:	Her birine gelecekler:
+They are the same already.	Zaten aynılar.
+nothing	hiçbir şey
+# files are in both and not the same: both versions stay.	# dosya ikisinde de var ve farklı: iki sürüm de kalır.
+# file are in both and not the same: both versions stay.	# dosya ikisinde de var ve farklı: iki sürüm de kalır.
+From then on a change in one comes to the other, as long as PixelR is open.	Bundan sonra PixelR açıkken birindeki değişiklik diğerine gelir.
+What is deleted in one goes to the Recycle Bin in the other.	Birinde silinen, diğerinde Geri Dönüşüm Kutusu'na gider.
+Not looked at yet	Henüz bakılmadı
+Both are the same	İkisi de aynı
+Looking what is new…	Yeni ne var bakılıyor…
+Copying what is new…	Yeniler kopyalanıyor…
+Another window of PixelR sees to this	Bununla PixelR'ın başka bir penceresi ilgileniyor
+@ isn't there. It goes on when it is back.	@ yerinde değil. Geri gelince sürer.
+# files are gone from @. Delete them in the other folder too?	{2} içinden {1} dosya gitti. Diğer klasörde de silinsin mi?
+Delete them there too	Orada da sil
+Bring them back	Geri getir
+Sync now	Şimdi eşitle
+Stop keeping these in sync	Eşitlemeyi bırak
+Both folders keep their files	İki klasör de dosyalarını korur
+Open a folder in each of the two first.	Önce iki bölmenin her birinde bir klasör açın.
+One of the folders isn't there.	Klasörlerden biri yok.
+That is the same folder.	Bu aynı klasör.
+One of them is in the other.	Biri diğerinin içinde.
+That is a whole drive. Choose a folder on it.	Bu bütün bir sürücü. İçinden bir klasör seçin.
+Folders of Windows and of programs are left alone.	Windows ve program klasörlerine dokunulmaz.
+It is a folder in one and a file in the other.	Birinde klasör, diğerinde dosya.
+There are too many of that name.	Bu adda çok fazla var.
+Another window of PixelR sees to the folders in sync. Do it there.	Eşitlemeyle PixelR'ın başka bir penceresi ilgileniyor. Orada yapın.
+Choose the first folder	İlk klasörü seçin
+Choose the folder it is kept in sync with	Eşitleneceği klasörü seçin

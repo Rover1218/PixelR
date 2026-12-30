@@ -46,6 +46,7 @@ use crate::files::peek::Peek;
 use crate::render::play::Playing;
 use crate::files::draw::{PeekHit, Sending, Shared};
 use crate::files::sizes::Size;
+use crate::files::syncing::Act as SyncAct;
 use crate::files::view::Files;
 use crate::lang::Lang;
 use crate::layout::RectF;
@@ -471,6 +472,8 @@ pub struct View {
     /// The explorer's menu, where the pointer was.
     pub file_menu: Option<(f32, f32)>,
     pub shortcuts: Vec<Shortcut>,
+    /// The folders that are kept the same, and how they are doing.
+    pub syncs: Vec<crate::files::syncing::Shown>,
     pub role: Role,
     /// The scroll bar the mouse has hold of, and how far below its top.
     held: Option<(Hit, f32)>,
@@ -560,6 +563,7 @@ impl View {
             drop_on: None,
             file_menu: None,
             shortcuts: Vec::new(),
+            syncs: Vec::new(),
             job: None,
             cut: Vec::new(),
             file_trouble: None,
@@ -1113,7 +1117,7 @@ impl View {
         let c = self.panes().0;
         let r = files::list_rect(c);
         self.files.in_line = files::in_line(r);
-        self.files.home_h = files::home_h(r.w, &self.shortcuts);
+        self.files.home_h = files::home_h(r.w, &self.shortcuts, &self.syncs);
         self.files.room = if self.files.is_home() { files::home_rect(c).h } else { r.h };
     }
 
@@ -1330,6 +1334,14 @@ impl View {
                     return want;
                 }
             }
+            (files::Cmd::SyncPanes, Some(other)) => {
+                let folders = [&self.files, other].map(|f| f.tab().place.folder().map(PathBuf::from));
+                let [Some(a), Some(b)] = folders else {
+                    self.file_trouble = Some("Open a folder in each of the two first.".into());
+                    return Want::Nothing;
+                };
+                return Want::File(files::Want::SyncWith(Some(a), Some(b)));
+            }
             (files::Cmd::OtherPane, Some(_)) => {
                 self.swap_panes();
                 let want = self.files.refresh();
@@ -1482,12 +1494,29 @@ impl View {
                 files::Want::Nothing
             }
             FileHit::CloseMenu => files::Want::Nothing,
+            FileHit::Sync(id, SyncAct::Open) => return self.open_both(&id),
+            FileHit::Sync(id, act) => files::Want::Sync(id, act),
             FileHit::Fills(path) => {
                 self.search.clear();
                 self.files.go(files::Place::Map(path))
             }
         };
         self.file_want(want)
+    }
+
+    /// The two folders that are kept the same, side by side.
+    fn open_both(&mut self, id: &str) -> Want {
+        let Some([a, b]) = self.syncs.iter().find(|s| s.id == id).map(|s| s.paths.clone().map(files::Place::Folder)) else { return Want::Nothing };
+        self.search.clear();
+        let other = match &mut self.other {
+            Some(other) => other.go(b),
+            None => {
+                self.add_pane(vec![b], 0);
+                self.other.as_mut().map_or(files::Want::Nothing, Files::refresh)
+            }
+        };
+        let here = self.files.go(a);
+        Want::Many(vec![self.file_want(here), self.file_want(other)])
     }
 
     /// Changes how something is to be packed.
@@ -1723,7 +1752,7 @@ impl View {
         if self.page != Page::Files || self.files.ask.is_some() || self.shared.is_some() || self.shows_sending() {
             return Want::Nothing;
         }
-        if matches!(cmd, files::Cmd::TwoPanes | files::Cmd::OtherPane | files::Cmd::CopyOver | files::Cmd::MoveOver | files::Cmd::Compare) {
+        if matches!(cmd, files::Cmd::TwoPanes | files::Cmd::OtherPane | files::Cmd::CopyOver | files::Cmd::MoveOver | files::Cmd::Compare | files::Cmd::SyncPanes) {
             return self.both_panes(cmd);
         }
         self.fit_files();
@@ -3274,7 +3303,7 @@ pub mod tests {
         v.shortcuts = (0..9).map(|i| Shortcut { name: i.to_string(), path: "x".into(), glyph: ' ', drive: None, pinned: false }).collect();
         v.click(Hit::Page(Page::Files));
         let area = files::home_rect(v.panes().0);
-        let bar = Bar { area, all: files::home_h(area.w, &v.shortcuts) };
+        let bar = Bar { area, all: files::home_h(area.w, &v.shortcuts, &v.syncs) };
         assert!(bar.all > area.h);
         v.hold(&Hit::File(FileHit::Scroll(bar)), area.y + 2.0);
         v.pull((0.0, area.bottom() + 50.0));

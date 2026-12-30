@@ -21,6 +21,8 @@ use super::kinds::Genre;
 use super::map;
 use super::query;
 use super::styles::Group;
+use super::sync_draw;
+use super::syncing::{Act, Shown};
 use super::tags::Tag;
 use super::peek::Peek;
 use super::code::Shade;
@@ -69,6 +71,8 @@ pub enum FileHit {
     Side(Option<u32>),
     /// What takes the room on this drive.
     Fills(PathBuf),
+    /// Something with two folders that are kept the same.
+    Sync(String, Act),
     /// The box for the password, or the one for the name.
     Box(bool),
     /// Opens or closes what lies below the search or the buttons.
@@ -123,6 +127,8 @@ pub struct Around<'a> {
     pub two: bool,
     /// The user's folders and the drives.
     pub places: &'a [Shortcut],
+    /// The folders that are kept the same.
+    pub syncs: &'a [Shown],
 }
 
 const TAB_H: f32 = 32.0;
@@ -178,6 +184,11 @@ fn glyph_button(p: &mut Painter, ptr: &Pointer, r: RectF, glyph: char, works: bo
     p.icon(glyph, r, 14.0, if works { ink() } else { faint(0x50) });
 }
 
+/// Not a whole drive, and nothing of Windows or of programs.
+fn may_sync(dir: &std::path::Path) -> bool {
+    dir.parent().is_some() && super::same::may_look(dir)
+}
+
 /// The menu for what is chosen.
 pub fn offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
     if f.on_server().is_some() {
@@ -225,10 +236,12 @@ pub fn offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
         all.extend([(Cmd::NewFolder, "New folder"), (Cmd::NewFile, "New file"), (Cmd::Paste, "Paste"), (Cmd::Undo, "Undo")]);
         all.extend(f.can_redo().then_some((Cmd::Redo, "Redo")));
         all.extend([(Cmd::SelectAll, "Select all"), (Cmd::Grid, if f.is_grid() { "As a list" } else { "As pictures" }), (Cmd::Preview, "Preview"), (Cmd::Sizes, if f.sized { "Without folder sizes" } else { "Folder sizes" }), (Cmd::TwoPanes, "Two panes"), (Cmd::Compare, if f.marks.is_some() { "Stop comparing" } else { "Compare two folders" })]);
+        all.extend(two.then_some((Cmd::SyncPanes, "Keep these two in sync…")));
         all.push((Cmd::Hidden, if f.hidden { "Hide hidden files" } else { "Show hidden files" }));
         if let Some(dir) = f.tab().place.folder() {
             all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
             all.extend(super::same::may_look(dir).then_some((Cmd::Doubles, "Find duplicates")));
+            all.extend(may_sync(dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
             all.extend([(Cmd::Share, "Get files from another device…"), (Cmd::GetAway, "Get files with a code…")]);
             all.push((Cmd::More, "More options…"));
         }
@@ -252,6 +265,7 @@ pub fn offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
         if let Some(dir) = f.meant_folder() {
             all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(&dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
             all.extend(super::same::may_look(&dir).then_some((Cmd::Doubles, "Find duplicates")));
+            all.extend(may_sync(&dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
         }
         all.extend([(Cmd::Share, "Send to another device…"), (Cmd::SendAway, "Send to someone far away…"), (Cmd::CopyPath, "Copy path"), (Cmd::Recycle, "Delete"), (Cmd::More, "More options…")]);
     }
@@ -606,8 +620,8 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
 /// A tile of the Home page, and the room between two.
 const FOLDER_TILE: (f32, f32) = (176.0, 60.0);
 const DRIVE_TILE: (f32, f32) = (250.0, 100.0);
-const TILE_GAP: f32 = 10.0;
-const SECTION_H: f32 = 34.0;
+pub const TILE_GAP: f32 = 10.0;
+pub const SECTION_H: f32 = 34.0;
 
 /// Where Home's tiles go in `w`, and how high they are together.
 fn home_places(w: f32, all: &[Shortcut]) -> (Vec<RectF>, f32) {
@@ -629,8 +643,8 @@ fn home_places(w: f32, all: &[Shortcut]) -> (Vec<RectF>, f32) {
     (places, y)
 }
 
-pub fn home_h(w: f32, all: &[Shortcut]) -> f32 {
-    home_places(w, all).1
+pub fn home_h(w: f32, all: &[Shortcut], syncs: &[Shown]) -> f32 {
+    home_places(w, all).1 + sync_draw::height(syncs)
 }
 
 /// Where Home's tiles are seen: there are no columns above them.
@@ -662,6 +676,13 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         p.round_rect(get, R_CONTROL, line_fill(false, a.ptr.look(get)));
         p.text("Get files with a code…", get, &add);
         hits.push((get.clipped(area), FileHit::Cmd(Cmd::GetAway)));
+    }
+    let w = p.text_width("Keep folders in sync…", &add).ceil() + 18.0;
+    let sync = RectF { x: get.x - w - 6.0, w, ..b };
+    if sync.x >= area.x + 100.0 {
+        p.round_rect(sync, R_CONTROL, line_fill(false, a.ptr.look(sync)));
+        p.text("Keep folders in sync…", sync, &add);
+        hits.push((sync.clipped(area), FileHit::Cmd(Cmd::SyncWith)));
     }
     let mut fills = Vec::new();
     for (s, at) in a.places.iter().zip(&places) {
@@ -699,7 +720,9 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         // Over the tile it is on.
         hits.append(&mut fills);
     }
+    sync_draw::draw(p, a, area, area.y + all - scroll, hits);
     p.pop_clip();
+    let all = all + sync_draw::height(a.syncs);
     hits.extend(scrollbar(p, a.ptr, area, scroll, all).map(|(r, bar)| (r, FileHit::Scroll(bar))));
 }
 
@@ -1456,6 +1479,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         Asked::ServerDelete(..) => ("Delete for good?", "Delete"),
         Asked::Connect(_) => ("Add a server or a cloud drive", "Add"),
         Asked::Code(_) => ("Get files with a code", "Get them"),
+        Asked::Sync { .. } => ("Keep these two in sync?", "Start"),
     };
     let (w, more) = match (&ask.what, &ask.plan) {
         (_, Some(_)) => (520.0, 208.0),
@@ -1465,6 +1489,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         (Asked::SignIn(_), _) => (420.0, 86.0),
         (Asked::Connect(_), _) => (500.0, 126.0),
         (Asked::Code(_), _) => (460.0, 78.0),
+        (Asked::Sync { .. }, _) => sync_draw::ASK,
         _ => (400.0, 0.0),
     };
     let w = f32::min(w, c.w - 16.0);
@@ -1492,6 +1517,9 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         return p.text("A server has no Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
     }
     p.round_rect_stroke(ok, R_CONTROL, 1.5, p.theme.accent);
+    if let Asked::Sync { a, b: other, sum } = &ask.what {
+        return sync_draw::draw_ask(p, b, [a, other], sum);
+    }
     if let Asked::SignIn(spot) = &ask.what {
         return draw_sign_in(p, b, ask, spot, hits);
     }
@@ -1566,7 +1594,7 @@ fn typed_box(p: &mut Painter, r: RectF, label: &str, typed: &crate::ui::field::F
     b
 }
 
-const WRONG: crate::config::Rgba = crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF);
+pub const WRONG: crate::config::Rgba = crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF);
 
 fn draw_sign_in(p: &mut Painter, b: RectF, ask: &super::view::Ask, spot: &super::server::Spot, hits: &mut Hits) {
     p.name(&spot.server.host, RectF { y: b.y - 6.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xC0), ..TextStyle::default() });
@@ -1777,7 +1805,7 @@ mod tests {
                 assert!(places[i + 1..].iter().all(|b| { let c = a.clipped(*b); c.w * c.h < 0.5 }), "{w}");
             }
         }
-        assert_eq!(home_h(500.0, &[]), 0.0);
+        assert_eq!(home_h(500.0, &[], &[]), 0.0);
     }
 
     #[test]

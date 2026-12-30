@@ -734,3 +734,38 @@ Bring it up to date	Atualizar
 This one only stands in for Task Manager. Open PixelR for that.	Este só substitui o Gerenciador de Tarefas. Abra o PixelR para isso.
 Something is still running here. Let it finish first.	Ainda há algo em andamento aqui. Deixe terminar primeiro.
 Still comparing. Press Stop to go on with what is found.	Ainda comparando. Pare para continuar com o que foi encontrado.
+Keep in sync with…	Sincronizar com…
+Keep these two in sync…	Sincronizar estas duas…
+Keep folders in sync…	Sincronizar pastas…
+Kept in sync	Sincronizadas
+Keep these two in sync?	Sincronizar estas duas?
+This comes to each of them:	Isto chega a cada uma:
+They are the same already.	Já são iguais.
+nothing	nada
+# files are in both and not the same: both versions stay.	# arquivos estão nas duas e são diferentes: as duas versões ficam.
+# file are in both and not the same: both versions stay.	# arquivo está nas duas e é diferente: as duas versões ficam.
+From then on a change in one comes to the other, as long as PixelR is open.	A partir daí, uma mudança em uma chega à outra enquanto o PixelR estiver aberto.
+What is deleted in one goes to the Recycle Bin in the other.	O que é excluído em uma vai para a Lixeira na outra.
+Not looked at yet	Ainda não verificado
+Both are the same	As duas são iguais
+Looking what is new…	Vendo o que há de novo…
+Copying what is new…	Copiando o que é novo…
+Another window of PixelR sees to this	Outra janela do PixelR cuida disso
+@ isn't there. It goes on when it is back.	@ não está lá. Continua quando voltar.
+# files are gone from @. Delete them in the other folder too?	# arquivos sumiram de @. Excluir também na outra pasta?
+Delete them there too	Excluir lá também
+Bring them back	Trazer de volta
+Sync now	Sincronizar agora
+Stop keeping these in sync	Parar de sincronizar
+Both folders keep their files	As duas pastas mantêm seus arquivos
+Open a folder in each of the two first.	Abra primeiro uma pasta em cada painel.
+One of the folders isn't there.	Uma das pastas não está lá.
+That is the same folder.	É a mesma pasta.
+One of them is in the other.	Uma está dentro da outra.
+That is a whole drive. Choose a folder on it.	É uma unidade inteira. Escolha uma pasta nela.
+Folders of Windows and of programs are left alone.	Pastas do Windows e de programas não são tocadas.
+It is a folder in one and a file in the other.	Em uma é uma pasta e na outra um arquivo.
+There are too many of that name.	Há muitos com esse nome.
+Another window of PixelR sees to the folders in sync. Do it there.	Outra janela do PixelR cuida da sincronização. Faça lá.
+Choose the first folder	Escolha a primeira pasta
+Choose the folder it is kept in sync with	Escolha a pasta para sincronizar com ela

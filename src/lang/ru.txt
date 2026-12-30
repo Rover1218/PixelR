@@ -734,3 +734,38 @@ Bring it up to date	Обновить
 This one only stands in for Task Manager. Open PixelR for that.	Это только замена диспетчера задач. Откройте для этого PixelR.
 Something is still running here. Let it finish first.	Здесь ещё что-то выполняется. Сначала дайте закончить.
 Still comparing. Press Stop to go on with what is found.	Сравнение ещё идёт. Остановите его, чтобы продолжить с найденным.
+Keep in sync with…	Синхронизировать с…
+Keep these two in sync…	Синхронизировать эти две…
+Keep folders in sync…	Синхронизировать папки…
+Kept in sync	Синхронизируются
+Keep these two in sync?	Синхронизировать эти две?
+This comes to each of them:	Вот что придёт в каждую:
+They are the same already.	Они уже одинаковы.
+nothing	ничего
+# files are in both and not the same: both versions stay.	Файлы (#) есть в обеих и отличаются: останутся обе версии.
+# file are in both and not the same: both versions stay.	Файл (#) есть в обеих и отличается: останутся обе версии.
+From then on a change in one comes to the other, as long as PixelR is open.	После этого изменение в одной попадёт в другую, пока PixelR открыт.
+What is deleted in one goes to the Recycle Bin in the other.	Удалённое в одной попадает в Корзину в другой.
+Not looked at yet	Ещё не проверено
+Both are the same	Обе одинаковы
+Looking what is new…	Поиск нового…
+Copying what is new…	Копируется новое…
+Another window of PixelR sees to this	Этим занимается другое окно PixelR
+@ isn't there. It goes on when it is back.	@ нет на месте. Продолжится, когда вернётся.
+# files are gone from @. Delete them in the other folder too?	Из {2} пропали файлы ({1}). Удалить и в другой папке?
+Delete them there too	Удалить и там
+Bring them back	Вернуть их
+Sync now	Синхронизировать сейчас
+Stop keeping these in sync	Больше не синхронизировать
+Both folders keep their files	В обеих папках файлы остаются
+Open a folder in each of the two first.	Сначала откройте папку в каждой из панелей.
+One of the folders isn't there.	Одной из папок нет.
+That is the same folder.	Это та же папка.
+One of them is in the other.	Одна находится в другой.
+That is a whole drive. Choose a folder on it.	Это целый диск. Выберите папку на нём.
+Folders of Windows and of programs are left alone.	Папки Windows и программ не затрагиваются.
+It is a folder in one and a file in the other.	В одной это папка, а в другой файл.
+There are too many of that name.	Слишком много с таким именем.
+Another window of PixelR sees to the folders in sync. Do it there.	Синхронизацией занимается другое окно PixelR. Сделайте это там.
+Choose the first folder	Выберите первую папку
+Choose the folder it is kept in sync with	Выберите папку для синхронизации с ней
