@@ -451,6 +451,14 @@ mod com {
             let front = if has_owner { unsafe { GetAncestor(owner, GA_ROOT) } } else { owner };
             // (it says whether the window was off already: then the app wants it so, and it stays off)
             let was_off = has_owner && unsafe { EnableWindow(front, false) }.as_bool();
+            // (from here until Show returns the app may ask for the dialog's window, WPF does in OnFileOk, see `IOleWindow_Impl`; and
+            // it may close the dialog, see `Close`)
+            self.st.borrow_mut().showing_owner = Some(owner.0 as isize);
+            // From then on it is Windows' dialog that is asked and closed.
+            let windows_own = || {
+                self.st.borrow_mut().showing_owner = None;
+                unsafe { self.real.Show(Some(owner)) }
+            };
             // Windows' dialog tells its event sinks that its first folder is in place (OnFolderChange) as it opens. Firefox's input
             // protection (FileDialogInputProtector) refuses any OnFileOk that comes before that, or within its delay after it, with
             // S_FALSE: without this every pick in Firefox was refused (issue 116). Told now, before the user is asked.
@@ -467,12 +475,10 @@ mod com {
                     }
                 }
             }
-            // (from here until Show returns the app may ask for the dialog's window: WPF does in OnFileOk, see `IOleWindow_Impl`)
-            self.st.borrow_mut().showing_owner = Some(owner.0 as isize);
             #[cfg(test)]
             let answer = tests::CANNED.with(|c| c.borrow_mut().take());
             #[cfg(not(test))]
-            let answer = crate::ipc::pick(&req, owner);
+            let answer = if self.st.borrow().closing.is_some() { None } else { crate::ipc::pick(&req, owner) };
             if has_owner {
                 unsafe {
                     if !was_off {
@@ -481,14 +487,15 @@ mod com {
                     let _ = SetForegroundWindow(front);
                 }
             }
-            if let Some(hr) = self.st.borrow_mut().closing.take() {
+            let closed = self.st.borrow_mut().closing.take();
+            if let Some(hr) = closed {
                 crate::log("show: the app closed it");
                 return Err(hr.into());
             }
             let Some(resp) = answer else {
                 // PixelR couldn't help: Windows' dialog, set up as the app asked
                 crate::log(&format!("show: no answer from PixelR ({:?}), Windows' dialog", req.mode));
-                return unsafe { self.real.Show(Some(owner)) };
+                return windows_own();
             };
             // A cancel is only the user's dismissal, and a success with no path is no answer at all (see `proto::pick_end`):
             // neither may drop a selection as ERROR_CANCELLED (issue 2251).
@@ -500,7 +507,7 @@ mod com {
                     } else {
                         crate::log("show: the answer named no file, Windows' dialog");
                     }
-                    return unsafe { self.real.Show(Some(owner)) };
+                    return windows_own();
                 }
                 crate::proto::PickEnd::Cancelled => {
                     crate::log("show: cancelled");
@@ -565,11 +572,17 @@ mod com {
                     crate::log(&format!("show: OnFileOk answered {hr:?}, taken as accepted"));
                 }
             }
+            let closed = self.st.borrow_mut().closing.take();
+            if let Some(hr) = closed {
+                crate::log("show: the app closed it while it looked at the choice");
+                self.st.borrow_mut().result = None;
+                return Err(hr.into());
+            }
             if crate::proto::pick_end(Some(&resp), refused) == crate::proto::PickEnd::Refused {
                 // Windows' dialog stays open on a refusal: the pick is not ended as the user's cancel
                 self.st.borrow_mut().result = None;
                 crate::log("show: the app refused the pick, Windows' dialog");
-                return unsafe { self.real.Show(Some(owner)) };
+                return windows_own();
             }
             Ok(())
         }
@@ -1261,6 +1274,21 @@ mod com {
             assert_eq!(path, picked, "the app gets the path picked in PixelR, not its own default name");
             // outside Show, Windows' dialog answers (it has no window: an error, not a stale owner)
             let _ = unsafe { dialog.cast::<IOleWindow>().unwrap().GetWindow() };
+        }
+
+        #[test]
+        fn what_was_picked_before_is_no_answer_to_a_dialog_shown_again() {
+            unsafe {
+                let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            }
+            let dialog: IFileSaveDialog = Dialog::new(true).unwrap().into();
+            let picked = std::env::temp_dir().join("pixelr-dialog-again-test.txt").to_string_lossy().into_owned();
+            CANNED.with(|c| *c.borrow_mut() = Some(crate::proto::Response { ok: true, paths: vec![picked], filter_index: 1, windows: false }));
+            unsafe { dialog.Show(None).unwrap() };
+            assert!(unsafe { dialog.GetResult() }.is_ok());
+            CANNED.with(|c| *c.borrow_mut() = Some(crate::proto::Response { ok: false, paths: Vec::new(), filter_index: 1, windows: false }));
+            assert!(unsafe { dialog.Show(None) }.is_err());
+            assert!(unsafe { dialog.GetResult() }.is_err(), "the app would write over what was picked the first time");
         }
 
         /// A Qt 6 app's sink: it keeps the folder only from OnFolderChanging, and reads it in OnFileOk (issue 1107).

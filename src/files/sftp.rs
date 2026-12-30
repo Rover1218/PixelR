@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use russh::client::{self, KeyboardInteractiveAuthResponse as Asked};
-use russh::keys::{HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate, known_hosts, load_secret_key};
+use russh::keys::{Algorithm, HashAlg, PrivateKeyWithHashAlg, PublicKey, PublicKeyOrCertificate, known_hosts, load_secret_key};
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::error::Error;
 use russh_sftp::protocol::{OpenFlags, StatusCode};
@@ -33,10 +33,10 @@ type Shown = Arc<Mutex<Option<(String, bool)>>>;
 
 /// Looks at the key the server shows.
 struct Door {
-    host: String,
-    port: u16,
     /// What is known of this server.
     known: Option<String>,
+    /// What `ssh` has kept of it, for when we don't; None: that can't be read.
+    ssh: Option<Vec<PublicKey>>,
     shown: Shown,
 }
 
@@ -49,7 +49,7 @@ impl client::Handler for Door {
         // Whoever uses `ssh` has said so there already.
         let (known, is_other) = match &self.known {
             Some(k) => (*k == print, *k != print),
-            None => said_to_ssh(known_hosts::known_host_keys(&self.host.to_lowercase(), self.port).ok().map(|all| all.into_iter().map(|k| k.1 == key).collect::<Vec<_>>()).as_deref()),
+            None => said_to_ssh(self.ssh.as_deref(), &key),
         };
         if let Ok(mut shown) = self.shown.lock() {
             *shown = Some((print, is_other));
@@ -58,14 +58,17 @@ impl client::Handler for Door {
     }
 }
 
-/// `is_it`: of each key `ssh` has kept for this server, whether it is this one;
-/// None: they can't be read. Answers with whether it is known, and whether
-/// another one is.
-fn said_to_ssh(is_it: Option<&[bool]>) -> (bool, bool) {
-    match is_it {
-        Some(all) => (all.contains(&true), !all.is_empty() && !all.contains(&true)),
-        None => (false, true),
-    }
+fn is_same_kind(a: &Algorithm, b: &Algorithm) -> bool {
+    matches!((a, b), (Algorithm::Rsa { .. }, Algorithm::Rsa { .. })) || a == b
+}
+
+/// Whether `ssh` knows this key, and whether it knows another one that this one
+/// should be. A server has one of each kind; those `ssh` knows are asked for
+/// first, so a kind it doesn't know only comes when the others are gone.
+fn said_to_ssh(kept: Option<&[PublicKey]>, key: &PublicKey) -> (bool, bool) {
+    let Some(kept) = kept else { return (false, true) };
+    let is_known = kept.iter().any(|k| k.key_data() == key.key_data());
+    (is_known, !is_known && kept.iter().any(|k| is_same_kind(&k.algorithm(), &key.algorithm())))
 }
 
 pub struct Sftp {
@@ -117,15 +120,26 @@ impl Sftp {
         let run = tokio::runtime::Builder::new_multi_thread().worker_threads(1).thread_name("sftp").enable_all().build()?;
         let host = server.host.trim_matches(['[', ']']).to_string();
         let shown: Shown = Arc::default();
-        let door = Door { host: host.clone(), port: server.port, known, shown: shown.clone() };
+        let ssh = if known.is_some() { Some(Vec::new()) } else { known_hosts::known_host_keys(&host.to_lowercase(), server.port).ok().map(|all| all.into_iter().map(|k| k.1).collect()) };
         let mut config = client::Config::default();
+        if let Some(kept) = ssh.as_deref().filter(|k: &&[PublicKey]| !k.is_empty()) {
+            let (first, then): (Vec<_>, Vec<_>) = config.preferred.key.iter().cloned().partition(|a| kept.iter().any(|k| is_same_kind(&k.algorithm(), a)));
+            config.preferred.key = [first, then].concat().into();
+        }
+        let is_ours = known.is_some();
+        let door = Door { known, ssh, shown: shown.clone() };
         (config.keepalive_interval, config.nodelay) = (Some(WAIT), true);
         let line = run.block_on(async { tokio::time::timeout(WAIT / 2, client::connect(Arc::new(config), (host.as_str(), server.port), door)).await });
         let mut line = match line {
             Err(_) => return Err(Fail::Other("The server doesn't answer.".into())),
             Ok(Err(russh::Error::UnknownKey)) => {
                 let (print, is_other) = shown.lock().ok().and_then(|mut s| s.take()).unwrap_or_default();
-                return Err(if is_other { Fail::OtherKey } else { Fail::NewKey(print) });
+                let name = if server.port == 22 { host } else { format!("[{host}]:{}", server.port) };
+                return Err(match (is_other, is_ours) {
+                    (true, true) => Fail::OtherKey,
+                    (true, false) => Fail::Other(format!("This server shows another key than the one ssh knows on this PC: somebody may be in between. If you know why, take the old one away with: ssh-keygen -R {name}")),
+                    _ => Fail::NewKey(print),
+                });
             }
             Ok(Err(e)) => return Err(plain(e)),
             Ok(Ok(line)) => line,
@@ -465,7 +479,12 @@ pub mod tests {
 
     #[test]
     fn a_server_ssh_knows_by_another_key_is_no_new_one() {
-        assert_eq!([said_to_ssh(Some(&[])), said_to_ssh(Some(&[false, true])), said_to_ssh(Some(&[false])), said_to_ssh(None)], [(false, false), (true, false), (false, true), (false, true)]);
+        let key = |line: &str| PublicKey::from_openssh(line).unwrap();
+        let a = key("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJdD7y3aLq454yWBdwLWbieU1ebz9/cu7/QEXn9OIeZJ");
+        let b = key("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILM+rvN+ot98qgEN796jTiQfZfG1KaT0PtFDJ/XFSqti me");
+        let other_kind = key("ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHwf2HMM5TRXvo2SQJjsNkiDD5KqiiNjrGVv3UUh+mMT5RHxiRtOnlqvjhQtBq0VpmpCV/PwUdhOig4vkbqAcEc=");
+        let said = |kept: Option<&[PublicKey]>| said_to_ssh(kept, &a);
+        assert_eq!([said(Some(&[])), said(Some(&[b.clone(), a.clone()])), said(Some(&[b])), said(Some(&[other_kind])), said(None)], [(false, false), (true, false), (false, true), (false, false), (false, true)]);
     }
 
     #[test]

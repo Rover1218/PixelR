@@ -16,7 +16,7 @@ use std::sync::mpsc::sync_channel;
 use std::time::{Duration, Instant, SystemTime};
 
 use rarchive::{Entry, Sink};
-use windows::Win32::Foundation::ERROR_ACCESS_DENIED;
+use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION};
 use windows::Win32::Storage::FileSystem::{MOVE_FILE_FLAGS, MoveFileExW};
 use windows::core::HSTRING;
 
@@ -398,7 +398,7 @@ pub fn renamed(from: &Path, to: &Path, patience: Duration) -> bool {
         // Unlike the usual call this one never takes the place of a file.
         match unsafe { MoveFileExW(&HSTRING::from(from), &HSTRING::from(to), MOVE_FILE_FLAGS(0)) } {
             Ok(()) => return true,
-            Err(e) if e.code() == ERROR_ACCESS_DENIED.to_hresult() && Instant::now() < until => std::thread::sleep(Duration::from_millis(50)),
+            Err(e) if [ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION].iter().any(|w| e.code() == w.to_hresult()) && Instant::now() < until => std::thread::sleep(Duration::from_millis(50)),
             Err(e) => {
                 crate::log::debug(&format!("what was unpacked stays in its folder: {e}"));
                 return false;
@@ -1250,6 +1250,26 @@ mod tests {
             std::fs::write(root.join("Large").join(name(1)), "").unwrap();
             assert!(!is_whole(&a, &root), "another size");
         }
+    }
+
+    #[test]
+    fn a_seven_z_that_is_damaged_is_not_taken_for_whole_by_the_helper() {
+        let dir = TestDir::new("damaged 7z");
+        let from = dir.0.join("Large");
+        std::fs::create_dir(&from).unwrap();
+        (0..9).for_each(|i| std::fs::write(from.join(format!("{i}.txt")), format!("this is the line of {i}")).unwrap());
+        let made = pack(&[from], &dir.0, &Plan { level: Level::Store, ..Plan::new("Large", Kind::SevenZ) }, &Progress::default()).unwrap();
+        let mut bytes = std::fs::read(&made).unwrap();
+        let at = bytes.windows(8).position(|w| w == b"the line").unwrap();
+        bytes[at] ^= 1;
+        std::fs::write(&made, bytes).unwrap();
+        let a = rarchive::Archive::open_with_password(&made, None).unwrap();
+        let root = dir.0.join("root");
+        std::fs::create_dir(&root).unwrap();
+        // Each file has its right size, and one a wrong letter.
+        assert!(!by_helper(&made, &a, &root, None, None, &Progress::default()).unwrap());
+        assert!(leftovers(&root).is_empty());
+        assert!(unpack(&made, &dir.0, None, None, &Progress::default()).is_err());
     }
 
     #[test]

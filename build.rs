@@ -19,7 +19,8 @@ fn main() {
     library();
 }
 
-/// Only a release carries it: a test never changes what other programs load.
+/// Only a release carries it: a test never changes what other programs load. And only one for
+/// x64: on a PC with an ARM processor it can't be used (see `pickers::is_here`).
 fn library() {
     let var = |name: &str| std::env::var(name).unwrap_or_default();
     let out = PathBuf::from(var("OUT_DIR"));
@@ -27,7 +28,7 @@ fn library() {
     for file in ["dialog/src/lib.rs", "dialog/src/ipc.rs", "dialog/src/proto.rs", "dialog/Cargo.toml", "dialog/Cargo.lock"] {
         println!("cargo:rerun-if-changed={file}");
     }
-    if var("PROFILE") != "release" {
+    if var("PROFILE") != "release" || var("CARGO_CFG_TARGET_ARCH") != "x86_64" {
         return std::fs::write(to, []).expect("no room for the library");
     }
     let target = var("TARGET");

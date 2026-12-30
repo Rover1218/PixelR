@@ -53,13 +53,11 @@ pub enum Subject {
 impl Subject {
     fn of_one(path: &Path) -> Option<Subject> {
         const PICTURES: [&str; 14] = ["jpg", "jpeg", "jfif", "png", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "ico", "jxr"];
-        const FILMS: [&str; 14] = ["mp4", "m4v", "mkv", "mov", "avi", "wmv", "webm", "mpg", "mpeg", "m2ts", "mts", "ts", "3gp", "flv"];
+        const FILMS: [&str; 13] = ["mp4", "m4v", "mkv", "mov", "avi", "wmv", "webm", "mpg", "mpeg", "m2ts", "mts", "3gp", "flv"];
         const SOUNDS: [&str; 11] = ["mp3", "wav", "flac", "m4a", "aac", "ogg", "opus", "wma", "amr", "aiff", "aif"];
         let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
         let end = ending(&name);
-        // Code has this ending, too: a film of that kind isn't small.
-        let is_code = end == "ts" && std::fs::metadata(folder::long(path)).is_ok_and(|m| m.len() < 4 << 20);
-        [(Subject::Picture, &PICTURES[..]), (Subject::Film, &FILMS), (Subject::Sound, &SOUNDS)].into_iter().find(|(_, all)| all.contains(&end)).map(|s| s.0).filter(|_| !is_code)
+        [(Subject::Picture, &PICTURES[..]), (Subject::Film, &FILMS), (Subject::Sound, &SOUNDS)].into_iter().find(|(_, all)| all.contains(&end)).map(|s| s.0)
     }
 
     /// None: these aren't all of one kind, or nothing Windows can usually read.
@@ -195,21 +193,28 @@ fn film(file: &Path, into: Into, far: impl FnMut(f32) -> bool) -> std::result::R
     const PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
     let (dir, stem) = (file.parent().unwrap_or(Path::new("")), file.file_stem().unwrap_or_default().to_string_lossy());
     let part = unused(dir, &format!("{stem}{}", into.format.end()), ".part");
+    // It has no other way to say which file is meant.
+    const LONGEST: usize = 259;
+    if folder::is_mistaken(file) || file.as_os_str().len().max(part.as_os_str().len()) > LONGEST {
+        return Err("Windows can't convert files with such a long path, or one with a name that ends in a dot.".into());
+    }
     std::fs::File::create_new(folder::long(&part)).map_err(|e| e.to_string())?;
     let made = crate::render::film::make(file, &part, into, far).and_then(|()| {
         let out = std::fs::File::options().write(true).open(folder::long(&part)).map_err(|e| e.to_string())?;
         // From when it is stays what it was.
         let _ = std::fs::metadata(folder::long(file)).and_then(|m| m.modified()).and_then(|when| out.set_modified(when));
         out.sync_all().map_err(|e| e.to_string())?;
-        drop(out);
-        // Somebody else may take the name just now: then the next one.
-        (0..3).map(|_| unused(dir, &stem, into.format.end())).find(|new| renamed(&part, new, PATIENCE)).ok_or_else(|| "It couldn't get its name.".to_string())
+        Ok(())
     });
-    if made.is_err() {
+    if let Err(why) = made {
         // Half a film, and ours.
         let _ = std::fs::remove_file(folder::long(&part));
+        return Err(why);
     }
-    made
+    // Somebody else may take the name just now: then the next one.
+    let name = (0..3).map(|_| unused(dir, &stem, into.format.end())).find(|new| renamed(&part, new, PATIENCE));
+    // What took so long isn't thrown away for that.
+    name.ok_or_else(|| format!("It is ready, but another program holds it, so it is called “{}”.", part.file_name().unwrap_or_default().to_string_lossy()))
 }
 
 fn pictures(files: &[PathBuf], into: Into, progress: &Progress) -> Done {

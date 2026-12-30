@@ -124,6 +124,10 @@ fn turn(from: &Path, to: &Path, into: Into) -> std::result::Result<(), String> {
     let source = StorageFile::GetFileFromPathAsync(&HSTRING::from(from)).and_then(|f| f.join()).map_err(plain)?;
     let target = StorageFile::GetFileFromPathAsync(&HSTRING::from(to)).and_then(|f| f.join()).map_err(plain)?;
     let is = MediaEncodingProfile::CreateFromFileAsync(&source).and_then(|p| p.join()).map_err(|_| "Windows can't read this file.".to_string())?;
+    let is_film = matches!(into.format, Format::Mp4 | Format::Hevc);
+    if !is_film && is.Audio().is_err() {
+        return Err("There is no sound in it.".into());
+    }
     let wanted = profile(&is, into).map_err(plain)?;
     let ready = MediaTranscoder::new().and_then(|t| {
         t.SetHardwareAccelerationEnabled(true)?;
@@ -144,8 +148,10 @@ fn turn(from: &Path, to: &Path, into: Into) -> std::result::Result<(), String> {
     let _ = work.SetProgress(&heard);
     work.join().map_err(plain)?;
     let (was, became) = (length(&source), length(&target));
-    // A film that is damaged somewhere may end there without a word.
-    if was > 0 && became > 0 && became * 100 < was * 95 {
+    // One that is damaged somewhere may end there without a word. The sound of a
+    // film may end long before its pictures.
+    let least = if is_film || is.Video().is_err() { was * 95 } else { 0 };
+    if (was > 0 && became == 0) || became * 100 < least {
         return Err("Only a part of it could be read.".into());
     }
     Ok(())
@@ -255,6 +261,10 @@ pub mod tests {
 
     /// Two seconds: red on the left, blue on the right. None: this Windows can't.
     pub fn film(dir: &Path) -> Option<PathBuf> {
+        film_with(dir, "ছবি film.mp4", true)
+    }
+
+    fn film_with(dir: &Path, name: &str, has_sound: bool) -> Option<PathBuf> {
         const SECONDS: i64 = 2;
         let picture = dir.join("half.bmp");
         let (w, h) = (640i32, 360i32);
@@ -267,7 +277,7 @@ pub mod tests {
         [0, bytes, 0, 0, 0, 0].iter().for_each(|v: &u32| bmp.extend(v.to_le_bytes()));
         (0..h).flat_map(|_| 0..w).for_each(|x| bmp.extend(if x < w / 2 { [0u8, 0, 220, 255] } else { [220, 0, 0, 255] }));
         std::fs::write(&picture, bmp).unwrap();
-        let to = dir.join("ছবি film.mp4");
+        let to = dir.join(name);
         std::fs::write(&to, b"").unwrap();
         let of = |p: &Path| StorageFile::GetFileFromPathAsync(&HSTRING::from(p))?.join();
         let made = || -> Result<bool> {
@@ -276,6 +286,9 @@ pub mod tests {
             let p = MediaEncodingProfile::CreateMp4(VideoEncodingQuality::HD720p)?;
             p.Video()?.SetWidth(w as u32)?;
             p.Video()?.SetHeight(h as u32)?;
+            if !has_sound {
+                p.SetAudio(None)?;
+            }
             Ok(all.RenderToFileWithProfileAsync(&of(&to)?, MediaTrimmingPreference::Precise, &p)?.join()? == TranscodeFailureReason::None)
         };
         let made = made();
@@ -326,6 +339,10 @@ pub mod tests {
         assert!(is_red(left) && is_blue(right), "{left:?} {right:?}");
         assert!(far.is_sorted() && far.iter().all(|p| (0.0..=1.0).contains(p)));
 
+        assert_eq!(make(&from, &empty(&dir.0, "c.mp3.part"), Into { format: Format::Mp3, size: None }, |_| true), Ok(()));
+        let silent = film_with(&dir.0, "silent.mp4", false).unwrap();
+        assert_eq!(make(&silent, &empty(&dir.0, "d.mp3.part"), Into { format: Format::Mp3, size: None }, |_| true), Err("There is no sound in it.".into()));
+        assert_eq!(make(&silent, &empty(&dir.0, "e.mp4.part"), Into { format: Format::Mp4, size: Some(320) }, |_| true), Ok(()));
         assert_eq!(make(&from, &empty(&dir.0, "stopped"), Into { format: Format::Mp4, size: None }, |_| false), Err(String::new()));
         assert!(length(&StorageFile::GetFileFromPathAsync(&HSTRING::from(to.as_path())).unwrap().join().unwrap()) > 19_000_000);
 
@@ -360,6 +377,7 @@ pub mod tests {
             let file = StorageFile::GetFileFromPathAsync(&HSTRING::from(to.as_path())).unwrap().join().unwrap();
             assert!(MediaEncodingProfile::CreateFromFileAsync(&file).unwrap().join().unwrap().Audio().unwrap().SampleRate().unwrap() > 0, "{format:?}");
             assert!(std::fs::read(&to).unwrap().starts_with(start), "{format:?}");
+            assert!(length(&file) > 19_000_000, "{format:?}: its length is known");
         }
     }
 
