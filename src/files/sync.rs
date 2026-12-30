@@ -13,7 +13,7 @@
 //! - a change beats a deletion, and when both sides have changed both stay;
 //! - a file comes under another name first, and gets its own when it is whole.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::c_void;
 use std::fs::File;
 use std::hash::{BuildHasher, Hasher, RandomState};
@@ -132,14 +132,24 @@ fn serial_of(path: &Path) -> Option<u32> {
 
 /// It leads elsewhere.
 fn is_link(p: &Path) -> bool {
-    std::fs::symlink_metadata(long(p)).is_ok_and(|m| m.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0)
+    // Not every mark leads away: OneDrive has one of its own on its folders.
+    std::fs::symlink_metadata(long(p)).is_ok_and(|m| m.file_type().is_symlink())
+}
+
+/// As people write it, without what Windows puts before it.
+fn plain(p: &Path) -> Option<PathBuf> {
+    let text = p.to_str()?;
+    Some(match text.strip_prefix(r"\\?\UNC\") {
+        Some(share) => format!(r"\\{share}").into(),
+        None => text.strip_prefix(r"\\?\").unwrap_or(text).into(),
+    })
 }
 
 impl Side {
     /// The folder itself, also when a link on the way leads to it.
     fn new(path: &Path) -> Option<Side> {
         let real = if path.ancestors().any(is_link) {
-            PathBuf::from(std::fs::canonicalize(path).ok()?.to_str()?.trim_start_matches(r"\\?\").to_string())
+            plain(&std::fs::canonicalize(path).ok()?)?
         } else {
             path.to_path_buf()
         };
@@ -150,7 +160,7 @@ impl Side {
     /// isn't there, or the folder is gone.
     pub fn now(&self) -> Option<PathBuf> {
         // A link in its place leads to something else: that one was never meant.
-        let is_it = |p: &Path| p.is_dir() && !is_link(p) && serial_of(p) == Some(self.serial);
+        let is_it = |p: &Path| p.is_dir() && !p.ancestors().any(is_link) && serial_of(p) == Some(self.serial);
         if is_it(&self.path) {
             return Some(self.path.clone());
         }
@@ -425,22 +435,41 @@ impl Plan {
     }
 }
 
-/// Files that would go on one side, by the side and their key.
+/// What would go on one side, by the side and its key.
 pub type Going = BTreeSet<(usize, String)>;
 
 /// So much is gone from one side that it may be a mistake: what would go on the
-/// other one too. Those in `sure` the user has agreed to. What was only moved to
+/// other one too, and how many files that is. Those in `sure` the user has agreed to. What was only moved to
 /// another folder isn't gone.
-pub fn is_much(plan: &Plan, base: &Base, sure: &Going) -> Option<(usize, Going)> {
+pub fn is_much(plan: &Plan, base: &Base, sure: &Going) -> Option<(usize, usize, Going)> {
     const FEW: usize = 10;
     let had = base.values().filter(|k| matches!(k, Known::File(_))).count();
+    let last = |k: &str| k[k.rfind('\\').map_or(0, |i| i + 1)..].to_string();
     (0..2).find_map(|on| {
-        let new: HashSet<Fact> = plan.works.iter().filter_map(|w| if let Work::Copy { from, fact, over: None, .. } = w { (*from == 1 - on).then_some(*fact) } else { None }).collect();
-        let is_moved = |k: &String| matches!(base.get(k), Some(Known::File(f)) if new.contains(&f[1 - on]));
-        let files = plan.removes.iter().filter(|r| r.on == on).flat_map(|r| &r.all).filter(|(k, f)| f.is_some() && !is_moved(k));
-        let going: Going = files.map(|(k, _)| (on, k.clone())).filter(|g| !sure.contains(g)).collect();
-        let n = going.len();
-        (n == had && n > 1 || n > 3 && n * 2 > had || n > FEW && n * 4 >= had).then_some((on, going))
+        // Each new file explains one that is gone, if it is called the same.
+        let mut new: HashMap<(Fact, String), usize> = HashMap::new();
+        for w in &plan.works {
+            if let Work::Copy { from, fact, over: None, name } = w
+                && *from == 1 - on
+            {
+                *new.entry((*fact, last(&key(name)))).or_default() += 1;
+            }
+        }
+        let mut is_moved = |k: &str| {
+            let Some(Known::File(f)) = base.get(k) else { return false };
+            new.get_mut(&(f[1 - on], last(k))).filter(|n| **n > 0).map(|n| *n -= 1).is_some()
+        };
+        let (mut going, mut files) = (Going::new(), 0);
+        for r in plan.removes.iter().filter(|r| r.on == on) {
+            let these: Vec<&String> = r.all.iter().filter(|(k, f)| f.is_some() && !is_moved(k)).map(|a| &a.0).filter(|k| !sure.contains(&(on, k.to_string()))).collect();
+            if these.is_empty() {
+                continue;
+            }
+            files += these.len();
+            // The folders they are in go, or come back, with them.
+            going.extend(these.into_iter().chain(r.all.iter().filter(|a| a.1.is_none()).map(|a| &a.0)).map(|k| (on, k.clone())));
+        }
+        (files == had && files > 1 || files > 3 && files * 2 > had || files > FEW && files * 4 >= had).then_some((on, files, going))
     })
 }
 
@@ -810,10 +839,7 @@ impl Doing<'_> {
         }
         // On the drive itself, before it takes anybody's place: after a power cut
         // it would have the right size, and nothing in it.
-        if let Ok(f) = File::options().write(true).open(long(&part))
-            && let Err(e) = f.sync_all()
-        {
-            drop(f);
+        if let Err(e) = put_on_drive(&part) {
             drop_part(&part);
             return Err(Not::Failed(e.to_string()));
         }
@@ -901,15 +927,29 @@ fn put_aside(file: &Path, place: &Path, name: &str) -> Result<(), String> {
 /// A half file of our own.
 fn drop_part(part: &Path) {
     let part = long(part);
-    if let Ok(m) = std::fs::symlink_metadata(&part)
-        && m.permissions().readonly()
-    {
-        let mut p = m.permissions();
-        #[allow(clippy::permissions_set_readonly_false)]
-        p.set_readonly(false);
-        let _ = std::fs::set_permissions(&part, p);
-    }
+    let _ = set_readonly(&part, false);
     let _ = std::fs::remove_file(&part);
+}
+
+/// Answers with whether it was.
+fn set_readonly(file: &Path, on: bool) -> std::io::Result<bool> {
+    let mut p = std::fs::symlink_metadata(file)?.permissions();
+    let was = p.readonly();
+    if was != on {
+        p.set_readonly(on);
+        std::fs::set_permissions(file, p)?;
+    }
+    Ok(was)
+}
+
+/// Waits until a file is on the drive itself. One that can only be read has to
+/// be opened to be written to for that.
+fn put_on_drive(file: &Path) -> std::io::Result<()> {
+    let file = long(file);
+    let was = set_readonly(&file, false)?;
+    let done = File::options().write(true).open(&file).and_then(|f| f.sync_all());
+    set_readonly(&file, was)?;
+    done
 }
 
 /// None: it isn't there, or it is no file.
@@ -1206,7 +1246,7 @@ mod tests {
         for i in 0..9 {
             t.delete(1, &format!("in/{i}.txt"));
         }
-        let much = |t: &Two, sure: &Going| is_much(&t.plan(), &t.base, sure).map(|m| (m.0, m.1.len()));
+        let much = |t: &Two, sure: &Going| is_much(&t.plan(), &t.base, sure).map(|m| (m.0, m.1));
         let mut sure = Going::new();
         assert_eq!(much(&t, &sure), None);
         for i in 9..12 {
@@ -1214,7 +1254,7 @@ mod tests {
         }
         assert_eq!(much(&t, &sure), Some((0, 12)));
         // The user agrees to those twelve; then many more go, and on the other side too.
-        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().1);
+        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().2);
         assert_eq!(much(&t, &sure), None);
         for i in 12..25 {
             t.delete(1, &format!("in/{i}.txt"));
@@ -1223,10 +1263,10 @@ mod tests {
         for i in 25..39 {
             t.delete(0, &format!("in/{i}.txt"));
         }
-        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().1);
+        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().2);
         assert_eq!(much(&t, &sure), Some((1, 14)), "each side is asked for by itself");
         // They can come back instead.
-        let (_, going) = is_much(&t.plan(), &t.base, &sure).unwrap();
+        let (.., going) = is_much(&t.plan(), &t.base, &sure).unwrap();
         bring_back(&going, &mut t.base);
         let out = t.sync();
         assert_eq!((out.came, out.went, t.all(1).len()), ([14, 0], [25, 0], 16), "{out:?}");
@@ -1235,6 +1275,19 @@ mod tests {
         assert_eq!(much(&t, &Going::new()), None);
         let out = t.sync();
         assert_eq!((out.came, out.went, t.all(0) == t.all(1)), ([0, 15], [0, 15], true), "{out:?}");
+        // One new file explains one that is gone, not all that are like it.
+        for i in 0..20 {
+            t.write_at(0, &format!("pack/{i}/read me.txt"), "x", 1_600_000_000);
+        }
+        std::fs::create_dir(t.roots[0].join("pack/empty")).unwrap();
+        t.sync();
+        t.delete(0, "pack");
+        t.write_at(0, "one/read me.txt", "x", 1_600_000_000);
+        assert_eq!(much(&t, &Going::new()), Some((1, 19)));
+        let (.., going) = is_much(&t.plan(), &t.base, &Going::new()).unwrap();
+        bring_back(&going, &mut t.base);
+        t.sync();
+        assert!(t.roots.iter().all(|r| r.join("pack/empty").is_dir()), "empty folders come back too");
     }
 
     #[test]
@@ -1251,6 +1304,15 @@ mod tests {
         assert_eq!((t.text(1, "a.txt").as_deref(), t.text(1, "b.txt").as_deref()), (Some("one"), Some("two")));
         drop(held);
         assert_eq!(t.sync().came, [0, 1]);
+        // One that can only be read comes over as it is, and goes again.
+        t.write(0, "fixed.txt", "one");
+        let fixed = [0, 1].map(|i| t.roots[i].join("fixed.txt"));
+        set_readonly(&fixed[0], true).unwrap();
+        assert_eq!(t.sync().came, [0, 1]);
+        assert!(set_readonly(&fixed[1], true).unwrap(), "it was already");
+        set_readonly(&fixed[0], false).unwrap();
+        t.write(0, "fixed.txt", "two");
+        assert_eq!((t.sync().came, t.text(1, "fixed.txt").as_deref(), t.aside(1).last().map(String::as_str)), ([0, 1], Some("two"), Some("fixed.txt")));
         // Written this very moment: somebody may be at it still.
         std::fs::write(t.roots[0].join("new.txt"), "half").unwrap();
         let found = [0, 1].map(|i| scan(&t.roots[i], now(), &AtomicBool::new(false)).unwrap());
@@ -1346,6 +1408,8 @@ mod tests {
         assert_eq!(pair.sides[1].now(), None);
         std::fs::remove_dir(at("b")).unwrap();
         std::fs::remove_dir(at("way")).unwrap();
+        let of = |p: &str| plain(Path::new(p)).unwrap();
+        assert_eq!((of(r"\\?\UNC\server\share\x"), of(r"\\?\C:\x"), of(r"C:\x")), (PathBuf::from(r"\\server\share\x"), PathBuf::from(r"C:\x"), PathBuf::from(r"C:\x")));
     }
 
     #[test]

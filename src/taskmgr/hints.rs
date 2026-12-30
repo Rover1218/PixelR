@@ -70,7 +70,7 @@ fn of(h: &Hit, can_undo: bool) -> Option<Words> {
             Act::Pause(true) => ("Pause", "", ""),
             Act::Pause(false) => ("Go on", "", ""),
             Act::Remove => ("Stop keeping these in sync", "", "Both folders keep their files"),
-            Act::Open | Act::Gone(_) => return None,
+            Act::Open | Act::Gone(..) => return None,
         },
         Hit::File(FileHit::TickAll) | Hit::Other(FileHit::TickAll) => ("Choose all", "Ctrl+A", ""),
         Hit::Peek(PeekHit::Close) => ("Close", "Ctrl+P", ""),

@@ -73,8 +73,9 @@ pub enum Act {
     Pause(bool),
     /// They are no longer kept the same; both keep their files.
     Remove,
-    /// What is gone on one side: is it to go on the other too, or to come back?
-    Gone(bool),
+    /// So many files are gone on one side: are they to go on the other too, or to
+    /// come back?
+    Gone(bool, usize),
     /// Shows both, side by side.
     Open,
 }
@@ -305,8 +306,9 @@ impl Keeper {
                         sync::forget_base(&gone.pair.id);
                         self.save();
                     }
-                    Act::Gone(too) => {
-                        if let State::Asks { .. } = r.state {
+                    // Another number by now is another question.
+                    Act::Gone(too, shown) => {
+                        if matches!(r.state, State::Asks { files, .. } if files == shown) {
                             let asked = std::mem::take(&mut r.asked);
                             if too { r.sure.extend(asked) } else { r.bring_back(&asked) }
                             r.at_once();
@@ -384,8 +386,7 @@ impl Keeper {
             Err(e) => return Done::Trouble { name: String::new(), why: e.to_string(), more: 0 },
         };
         let plan = sync::plan(&base, [&found[0], &found[1]]);
-        if let Some((on, going)) = sync::is_much(&plan, &base, &self.runs[i].sure) {
-            let files = going.len();
+        if let Some((on, files, going)) = sync::is_much(&plan, &base, &self.runs[i].sure) {
             self.runs[i].asked = going;
             return Done::Asks { on, files };
         }
@@ -578,7 +579,8 @@ mod tests {
         syncs.act(&id, Act::Now);
         until(&told, "it asks", |s| s.id == id && matches!(s.state, State::Asks { on: 1, files: 2 }));
         assert!(b.join("one.txt").is_file());
-        syncs.act(&id, Act::Gone(false));
+        syncs.act(&id, Act::Gone(true, 1));
+        syncs.act(&id, Act::Gone(false, 2));
         until(&told, "they are back", |s| done(s) && a.join("in/two.txt").is_file() && a.join("one.txt").is_file());
         // The other folder isn't there: nothing goes.
         std::fs::rename(&b, dir.0.join("elsewhere")).unwrap_or_else(|_| std::fs::remove_dir_all(&b).unwrap());

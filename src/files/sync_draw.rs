@@ -100,11 +100,11 @@ fn tile(p: &mut Painter, a: &Around, area: RectF, r: RectF, s: &Shown, hits: &mu
         p.round_rect(bar, 2.0, faint(0x20));
         p.round_rect(RectF { w: (bar.w * progress.part()).max(4.0), ..bar }, 2.0, p.theme.accent);
     }
-    if let State::Asks { .. } = s.state {
+    if let State::Asks { files, .. } = s.state {
         let back = button(p, a.ptr, r.right() - 14.0, r.bottom() - 24.0, "Bring them back", false);
         let too = button(p, a.ptr, back.x - 8.0, r.bottom() - 24.0, "Delete them there too", true);
-        hits.push((back.clipped(area), hit(Act::Gone(false))));
-        hits.push((too.clipped(area), hit(Act::Gone(true))));
+        hits.push((back.clipped(area), hit(Act::Gone(false, files))));
+        hits.push((too.clipped(area), hit(Act::Gone(true, files))));
     }
 }
 
@@ -178,7 +178,7 @@ mod tests {
             let has = |id: &str, act: Act| hits.iter().any(|(_, h)| *h == Hit::File(FileHit::Sync(id.into(), act)));
             assert!(has("a", Act::Open) && has("a", Act::Now) && has("a", Act::Pause(true)) && has("a", Act::Remove));
             assert!(!has("b", Act::Now) && has("b", Act::Pause(true)), "it is at it");
-            assert!(has("c", Act::Gone(true)) && has("c", Act::Gone(false)) && !has("a", Act::Gone(true)));
+            assert!(has("c", Act::Gone(true, 412)) && has("c", Act::Gone(false, 412)) && !hits.iter().any(|(_, h)| matches!(h, Hit::File(FileHit::Sync(id, Act::Gone(..))) if id != "c")));
             assert!(has("e", Act::Pause(false)) && !has("e", Act::Now));
             let area = v.size;
             assert!(hits.iter().filter(|h| matches!(h.1, Hit::File(FileHit::Sync(..)))).all(|(r, _)| r.x >= 0.0 && r.right() <= area.0), "{name}");

@@ -60,7 +60,7 @@ fn of_file(h: &FileHit) -> Option<(Kind, &'static str)> {
             Act::Pause(true) => "Pause",
             Act::Pause(false) => "Go on",
             Act::Remove => "Stop keeping these in sync",
-            Act::Open | Act::Gone(_) => "",
+            Act::Open | Act::Gone(..) => "",
         }),
         FileHit::Panel(Panel::Sieve) => (Kind::Button, "Filter"),
         FileHit::Panel(Panel::Style) => (Kind::Button, "View"),
