@@ -18,7 +18,7 @@ use std::time::{Duration, SystemTime};
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::JobObjects::{
-    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_ACTIVE_PROCESS, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_OBJECT_LIMIT_PROCESS_MEMORY, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
 };
 use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows::core::w;
@@ -57,14 +57,25 @@ pub fn seven_zip() -> Option<PathBuf> {
 
 /// Ends a helper when we end, however that happens: it must not go on writing
 /// into a folder nobody checks any more.
-struct Leash(HANDLE);
+pub struct Leash(HANDLE);
 
 impl Leash {
     fn on(child: &std::process::Child) -> Option<Leash> {
+        Leash::with(child, None)
+    }
+
+    /// `memory`: it may take no more than that, and start nothing itself.
+    pub fn with(child: &std::process::Child, memory: Option<usize>) -> Option<Leash> {
+        // SAFETY: plain calls; the job is closed when it is dropped.
         unsafe {
             let job = Leash(CreateJobObjectW(None, None).ok()?);
             let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
             limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            if let Some(memory) = memory {
+                limits.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
+                limits.BasicLimitInformation.ActiveProcessLimit = 1;
+                limits.ProcessMemoryLimit = memory;
+            }
             SetInformationJobObject(job.0, JobObjectExtendedLimitInformation, (&raw const limits).cast(), size_of_val(&limits) as u32).ok()?;
             AssignProcessToJobObject(job.0, HANDLE(child.as_raw_handle())).ok()?;
             Some(job)

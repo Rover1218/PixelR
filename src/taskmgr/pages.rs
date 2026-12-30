@@ -83,6 +83,8 @@ const TASKS: &[Col] = &[col("Task", 0.0, false), col("State", 80.0, false), col(
 const DISKS: &[Col] = &[col("Drive", 0.0, false), col("Letters", 90.0, false), col("Kind", 90.0, false), col("Size", 90.0, true), col("Health", 170.0, false), col("Warm", 70.0, true)];
 
 pub struct Pages {
+    /// Which file answers for a row of the startup list.
+    answers: HashMap<String, String>,
     pub sockets: Table<Act>,
     pub holders: Table<Act>,
     /// What `holders` is about. None: all that is held.
@@ -146,6 +148,7 @@ fn is_users(h: &Held, program: Option<&str>, windows_dir: &str) -> bool {
 impl Pages {
     pub fn new(admin: bool) -> Pages {
         Pages {
+            answers: HashMap::new(),
             sockets: Table::new(SOCKETS, 0),
             holders: Table::new(ALL_HELD, 0),
             asked: None,
@@ -376,15 +379,19 @@ impl Pages {
     }
 
     pub fn set_startup(&mut self, all: &[Entry], signers: &Signers) {
+        let key = |e: &Entry| format!("{:?} {}", e.place, e.name);
+        self.answers = all.iter().filter_map(|e| Some((key(e), startup::answers_for(&e.command)?))).collect();
+        let answers = &self.answers;
         let rows = all.iter().map(|e| {
             let program = startup::program_of(&e.command);
+            let who = answers.get(&key(e)).and_then(|p| signers.get(p));
             let can = e.place.is_mine() || self.admin;
             let switch = Act::Startup { place: e.place, name: e.name.clone(), on: !e.on };
             let first = if can { (if e.on { "Switch off" } else { "Switch on" }, switch, false) } else { ("Restart PixelR as administrator", Act::Elevate, false) };
             Row {
-                key: format!("{:?} {}", e.place, e.name),
+                key: key(e),
                 icon: Some(program.clone()),
-                cells: vec![Cell::text(e.name.trim_end_matches(".lnk")), Cell::text(signers.get(&program).map(publisher).unwrap_or_default()), Cell::text(if e.on { "On" } else { "Off" }), Cell::text(if e.place.is_mine() { "You" } else { "All users" })],
+                cells: vec![Cell::text(e.name.trim_end_matches(".lnk")), Cell::text(who.map(publisher).unwrap_or_default()), Cell::text(if e.on { "On" } else { "Off" }), Cell::text(if e.place.is_mine() { "You" } else { "All users" })],
                 about: e.command.clone(),
                 acts: vec![first, ("Show in folder", Act::Show(program), false)],
             }
@@ -393,11 +400,16 @@ impl Pages {
         self.startup.set(rows);
     }
 
+    /// The files that have to answer for what starts by itself.
+    pub fn answering(&self) -> impl Iterator<Item = &String> {
+        self.answers.values()
+    }
+
     /// Who stands for the programs that start by themselves is known by now.
     pub fn name_publishers(&mut self, signers: &Signers) {
         let mut rows = std::mem::take(&mut self.startup.rows);
         for row in &mut rows {
-            if let (Some(who), Some(cell)) = (row.icon.as_ref().and_then(|p| signers.get(p)), row.cells.get_mut(1)) {
+            if let (Some(who), Some(cell)) = (self.answers.get(&row.key).and_then(|p| signers.get(p)), row.cells.get_mut(1)) {
                 *cell = Cell::text(publisher(who));
             }
         }

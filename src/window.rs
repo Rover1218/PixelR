@@ -2653,7 +2653,10 @@ impl Win {
                 News::Inside(id, threads, modules) => self.view.pages.set_inside(id, threads, modules),
                 News::Details(id, details, files, sockets) => self.view.pages.set_details(id, details, files, &sockets),
                 News::Tasks(all) => self.view.pages.set_tasks(all),
-                News::Startup(all) => self.view.set_startup(&all),
+                News::Startup(all) => {
+                    self.asked_signers.clear();
+                    self.view.set_startup(&all);
+                }
                 News::Signed(program, who) => self.view.signed(program, who),
                 News::Listing(id, place, list) => {
                     if let Some(other) = self.view.other.as_mut().filter(|o| o.tabs.iter().any(|t| t.id == id)) {
@@ -2906,6 +2909,9 @@ impl Win {
     /// Who stands for the programs that show: each is read once, one after the other.
     fn ask_signers(&mut self) {
         let mut all = self.view.unknown_signers();
+        if all.is_empty() {
+            return;
+        }
         all.retain(|p| self.asked_signers.insert(p.clone()));
         if all.is_empty() || cfg!(test) {
             return;
@@ -2913,7 +2919,10 @@ impl Win {
         let post = self.post.clone();
         shell::aside("signers", move || {
             for program in all {
-                let who = crate::signed::of(std::path::Path::new(&program));
+                // A link says nothing about what it leads to.
+                let path = std::path::Path::new(&program);
+                let is_link = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
+                let who = if is_link { links::leads_to(path).map_or(crate::signed::Signed::Unknown, |to| crate::signed::of(&to)) } else { crate::signed::of(path) };
                 post.send(News::Signed(program, who));
             }
         });
@@ -2972,6 +2981,7 @@ impl Win {
         let want = self.view.click(Hit::Page(Page::Processes));
         self.carry_out(want);
         self.view.forget();
+        self.asked_signers.clear();
         self.redraw();
         if !cfg!(test)
             && let Err(e) = ready::hold_memory()

@@ -720,13 +720,14 @@ impl View {
         self.picked = None;
         self.also.clear();
         (self.menu, self.ending, self.scroll) = (None, None, 0.0);
+        self.signers.clear();
     }
 
     /// The programs that show now and of which it isn't known who has signed them.
     pub fn unknown_signers(&self) -> Vec<String> {
         let mut all: Vec<String> = match self.page {
             Page::Processes => self.picked.as_ref().and_then(|p| self.app_of(p)).and_then(|a| a.path.clone()).into_iter().collect(),
-            Page::Startup => self.pages.startup.rows.iter().filter_map(|r| r.icon.clone()).collect(),
+            Page::Startup => self.pages.answering().cloned().collect(),
             _ => Vec::new(),
         };
         all.retain(|p| !self.signers.contains_key(p));
@@ -742,6 +743,8 @@ impl View {
     }
 
     pub fn set_startup(&mut self, all: &[super::startup::Entry]) {
+        // Read again: the files may be others by now.
+        self.signers.clear();
         self.pages.set_startup(all, &self.signers);
     }
 
@@ -2651,7 +2654,7 @@ pub mod tests {
         assert_eq!(notes(&v), path, "nothing is said where nothing is known");
         v.click(Hit::Page(Page::Startup));
         v.set_startup(&[Entry { place: Starts::Mine, name: "Chat".into(), command: r"C:\Chat.exe".into(), on: true }, Entry { place: Starts::Mine, name: "Notes".into(), command: path, on: true }]);
-        assert_eq!(v.unknown_signers(), [r"C:\Chat.exe"]);
+        assert_eq!(v.unknown_signers(), [r"C:\Apps\Notes.exe", r"C:\Chat.exe"], "a file may be another one the next time");
     }
 
     #[test]

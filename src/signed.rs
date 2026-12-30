@@ -3,19 +3,20 @@
 // Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
 
 //! Who has signed a program, as Windows checks it: with a signature in the file
-//! itself, or in one of Windows' catalogs. Nothing is asked for on the internet,
-//! so a certificate that was called back since isn't noticed.
+//! itself, or in one of Windows' catalogs. Nothing is asked for on the internet:
+//! that a certificate was called back is only noticed where Windows knows it.
 
 use std::fs::File;
 use std::os::windows::io::AsRawHandle;
-use std::path::Path;
+use std::path::{Component, Path, Prefix};
 
-use windows::Win32::Foundation::{HANDLE, HWND, TRUST_E_NOSIGNATURE, TRUST_E_PROVIDER_UNKNOWN, TRUST_E_SUBJECT_FORM_UNKNOWN};
+use windows::Win32::Foundation::{CERT_E_REVOCATION_FAILURE, CRYPT_E_NO_REVOCATION_CHECK, CRYPT_E_NO_REVOCATION_DLL, CRYPT_E_REVOCATION_OFFLINE, HANDLE, HWND, TRUST_E_NOSIGNATURE, TRUST_E_PROVIDER_UNKNOWN, TRUST_E_SUBJECT_FORM_UNKNOWN};
 use windows::Win32::Security::Cryptography::Catalog::{
     CATALOG_INFO, CryptCATAdminAcquireContext2, CryptCATAdminCalcHashFromFileHandle2, CryptCATAdminEnumCatalogFromHash, CryptCATAdminReleaseCatalogContext, CryptCATAdminReleaseContext, CryptCATCatalogInfoFromContext,
 };
 use windows::Win32::Security::Cryptography::{CERT_NAME_SIMPLE_DISPLAY_TYPE, CertGetNameStringW};
 use windows::Win32::Security::WinTrust::*;
+use windows::Win32::Storage::FileSystem::{FILE_TYPE_DISK, GetDriveTypeW, GetFileType};
 use windows::core::{HRESULT, HSTRING, PCWSTR, w};
 
 use crate::lang::named;
@@ -50,7 +51,11 @@ pub fn is_program(name: &str) -> bool {
 
 /// Who has signed this file. All of it is read for that: not on the UI thread.
 pub fn of(path: &Path) -> Signed {
-    let Ok(file) = File::open(path) else { return Signed::Unknown };
+    let Some(file) = Some(path).filter(|p| is_here(p)).and_then(|p| File::open(p).ok()) else { return Signed::Unknown };
+    // SAFETY: the file is open.
+    if unsafe { GetFileType(HANDLE(file.as_raw_handle())) } != FILE_TYPE_DISK {
+        return Signed::Unknown;
+    }
     let name = HSTRING::from(path);
     let mut this = WINTRUST_FILE_INFO { cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32, pcwszFilePath: PCWSTR(name.as_ptr()), hFile: HANDLE(file.as_raw_handle()), ..Default::default() };
     match check(WTD_CHOICE_FILE, WINTRUST_DATA_0 { pFile: &mut this }) {
@@ -61,17 +66,40 @@ pub fn of(path: &Path) -> Signed {
     }
 }
 
+/// On a drive of this PC. No other computer is asked for a file only to look at
+/// who has signed it: the path may be anybody's idea.
+fn is_here(path: &Path) -> bool {
+    const REMOTE: u32 = 4;
+    let Some(Component::Prefix(p)) = path.components().next() else { return false };
+    let (Prefix::Disk(letter) | Prefix::VerbatimDisk(letter)) = p.kind() else { return false };
+    // SAFETY: a plain call.
+    path.is_absolute() && unsafe { GetDriveTypeW(&HSTRING::from(format!("{}:\\", letter as char))) } != REMOTE
+}
+
 /// Asks Windows, and who it was when all is well.
 fn check(what: WINTRUST_DATA_UNION_CHOICE, of: WINTRUST_DATA_0) -> Result<String, HRESULT> {
+    // First with what Windows knows about certificates that were called back.
+    match ask(what, of, true) {
+        Err(why) if knows_nothing(why) => ask(what, of, false),
+        other => other,
+    }
+}
+
+/// Whether it is only that nobody could say if a certificate was called back.
+fn knows_nothing(why: HRESULT) -> bool {
+    [CERT_E_REVOCATION_FAILURE, CRYPT_E_REVOCATION_OFFLINE, CRYPT_E_NO_REVOCATION_CHECK, CRYPT_E_NO_REVOCATION_DLL].contains(&why)
+}
+
+fn ask(what: WINTRUST_DATA_UNION_CHOICE, of: WINTRUST_DATA_0, revoked: bool) -> Result<String, HRESULT> {
     let mut data = WINTRUST_DATA {
         cbStruct: size_of::<WINTRUST_DATA>() as u32,
         dwUIChoice: WTD_UI_NONE,
-        fdwRevocationChecks: WTD_REVOKE_NONE,
+        fdwRevocationChecks: if revoked { WTD_REVOKE_WHOLECHAIN } else { WTD_REVOKE_NONE },
         dwUnionChoice: what,
         Anonymous: of,
         dwStateAction: WTD_STATEACTION_VERIFY,
         // Only what is on this PC already.
-        dwProvFlags: WTD_CACHE_ONLY_URL_RETRIEVAL | WTD_REVOCATION_CHECK_NONE | WTD_DISABLE_MD2_MD4,
+        dwProvFlags: WTD_CACHE_ONLY_URL_RETRIEVAL | WTD_DISABLE_MD2_MD4 | if revoked { WTD_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT } else { WTD_REVOCATION_CHECK_NONE },
         ..Default::default()
     };
     let mut how = WINTRUST_ACTION_GENERIC_VERIFY_V2;
@@ -181,6 +209,24 @@ mod tests {
         std::fs::write(&text, "no program at all").unwrap();
         assert_eq!((of(&text), of(&dir.0.join("none.exe"))), (Signed::Not, Signed::Unknown));
         std::fs::remove_file(&text).expect("nobody holds it");
+    }
+
+    #[test]
+    fn no_other_computer_is_asked_and_no_device() {
+        for path in [r"\\nobody.invalid\share\x.exe", r"\\?\UNC\nobody.invalid\share\x.exe", r"\\.\pipe\x", "x.exe", r"\x.exe", r"C:x.exe", ""] {
+            assert!(!is_here(Path::new(path)), "{path}");
+            assert_eq!(of(Path::new(path)), Signed::Unknown);
+        }
+        assert!(is_here(Path::new(r"C:\Windows\notepad.exe")));
+        assert_eq!(of(Path::new(r"C:\NUL")), Signed::Unknown);
+    }
+
+    #[test]
+    fn a_certificate_that_was_called_back_is_no_good() {
+        use windows::Win32::Foundation::{CERT_E_REVOKED, CRYPT_E_REVOKED};
+        // Only where nobody knows it goes on without.
+        assert!(knows_nothing(CERT_E_REVOCATION_FAILURE) && knows_nothing(CRYPT_E_REVOCATION_OFFLINE));
+        assert!(!knows_nothing(CERT_E_REVOKED) && !knows_nothing(CRYPT_E_REVOKED) && !knows_nothing(TRUST_E_NOSIGNATURE));
     }
 
     #[test]

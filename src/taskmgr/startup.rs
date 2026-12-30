@@ -79,8 +79,28 @@ pub fn program_of(command: &str) -> String {
     if let Some(rest) = command.strip_prefix('"') {
         return rest.split('"').next().unwrap_or_default().to_string();
     }
+    // Only where the name ends there: `a.exe.old\b.exe` is one path.
     let lower = command.to_ascii_lowercase();
-    lower.find(".exe").map_or_else(|| command.split_whitespace().next().unwrap_or_default().to_string(), |i| command[..i + 4].to_string())
+    let end = lower.match_indices(".exe").map(|(i, _)| i + 4).find(|i| lower[*i..].chars().next().is_none_or(char::is_whitespace));
+    end.map_or_else(|| command.split_whitespace().next().unwrap_or_default().to_string(), |i| command[..i].to_string())
+}
+
+/// The file that has to answer for a command. Some programs only carry out what
+/// another file says: then it is that one, and None where it can't be told.
+pub fn answers_for(command: &str) -> Option<String> {
+    const CARRY_OUT: [&str; 20] = [
+        "rundll32", "regsvr32", "cmd", "powershell", "pwsh", "wscript", "cscript", "mshta", "msiexec", "conhost", "forfiles", "java", "javaw", "python", "pythonw", "py", "node", "bash", "wsl", "explorer",
+    ];
+    let program = program_of(command);
+    let name = program.rsplit('\\').next().unwrap_or_default().to_lowercase();
+    if !CARRY_OUT.contains(&name.trim_end_matches(".exe")) {
+        return Some(program).filter(|p| !p.is_empty());
+    }
+    let rest = command.trim().trim_start_matches('"').strip_prefix(program.as_str())?.trim_start_matches('"');
+    // Every other piece was in quotes; the others end with a space or a comma.
+    let pieces = rest.split('"').enumerate().flat_map(|(i, piece)| if i % 2 == 1 { vec![piece] } else { piece.split([' ', ',', '\t']).collect() });
+    let is_path = |p: &&str| matches!(p.as_bytes(), [d, b':', b'\\' | b'/', ..] if d.is_ascii_alphabetic());
+    pieces.map(|p| p.split(".dll,").next().map_or(p, |first| if first.len() < p.len() { &p[..first.len() + 4] } else { p })).find(is_path).map(str::to_string)
 }
 
 /// Windows' mark: an even first number is on, an odd one off; none is on.
@@ -185,6 +205,19 @@ mod tests {
         assert_eq!(program_of(r"C:\My Apps\a.EXE -x"), r"C:\My Apps\a.EXE");
         assert_eq!(program_of("rundll32 thing"), "rundll32");
         assert_eq!(program_of(""), "");
+    }
+
+    #[test]
+    fn who_answers_for_a_command_is_the_file_it_carries_out() {
+        assert_eq!(program_of(r"C:\a.exe.old\b.exe -x"), r"C:\a.exe.old\b.exe");
+        let of = |c: &str| answers_for(c);
+        assert_eq!(of(r#""C:\My Apps\a.exe" --quiet"#).as_deref(), Some(r"C:\My Apps\a.exe"));
+        assert_eq!(of(r"C:\Windows\System32\rundll32.exe C:\Odd\x.dll,Start 5").as_deref(), Some(r"C:\Odd\x.dll"));
+        assert_eq!(of(r#"rundll32.exe "C:\My Things\x.dll",Start"#).as_deref(), Some(r"C:\My Things\x.dll"));
+        assert_eq!(of(r#""C:\Windows\System32\rundll32.exe" "C:\My Things\x.dll,Start""#).as_deref(), Some(r"C:\My Things\x.dll"));
+        assert_eq!(of(r#"powershell -WindowStyle Hidden -File "D:\go on.ps1""#).as_deref(), Some(r"D:\go on.ps1"));
+        assert_eq!(of(r"cmd /c start C:\x\run.bat").as_deref(), Some(r"C:\x\run.bat"));
+        assert_eq!((of("powershell -enc SQBFAFgA"), of("mshta http://x.example/a"), of("")), (None, None, None), "it isn't said that Microsoft stands for it");
     }
 
     #[test]

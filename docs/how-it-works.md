@@ -36,7 +36,8 @@ does what, and on the traps that were already found.
   while the Performance page shows. A sleeping card says its last temperature for ever, so
   only one that is busy is asked. One figure an hour is kept in `Load::heat`.
 - **Preview** (`peek.rs`): code gets its colours from `code.rs` (a small reader of our own, pure), the pages of a PDF are drawn by
-  Windows (`render/pdf.rs`), one at a time, and the file isn't held. The wheel over it scrolls lines or turns pages.
+  Windows (`render/pdf.rs`), one at a time, in a process of its own (`pixelr --page`) that ends the hard way: Windows' part for it
+  keeps a graphics device, and with Intel's driver a program that had loaded it never ended. Never load it into the window's process. The wheel over it scrolls lines or turns pages.
 - **Who has signed a program** (`signed.rs`): Windows' own check, in the file or in a catalog, without the internet. Shown in the
   bar of a chosen app, in the Startup list and in the preview; asked on a thread, once for each program.
 - **Hints** (`hints.rs`): what a button without words is for, 450 ms after the pointer rests. A new symbol needs a line there.

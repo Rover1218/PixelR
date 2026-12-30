@@ -148,8 +148,6 @@ mod tests {
 
     #[test]
     fn a_pdf_shows_its_pages() {
-        use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
-        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let dir = TestDir::new("peek pdf");
         let file = dir.0.join("Bill.PDF");
         std::fs::write(&file, crate::render::pdf::made_up(&["One", "Two"])).unwrap();

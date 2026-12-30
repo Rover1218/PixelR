@@ -74,6 +74,14 @@ pub fn has_lost_icon(folder: &std::path::Path) -> bool {
     on_a_drive && file.is_absolute() && !file.exists()
 }
 
+/// More than any screen shows isn't worth its memory.
+pub const MOST_BYTES: usize = 256 << 20;
+
+/// How much memory a picture takes. None: too much, or it has no size.
+pub fn bytes_of(w: u32, h: u32) -> Option<usize> {
+    (w as usize).checked_mul(h as usize)?.checked_mul(4).filter(|n| (1..=MOST_BYTES).contains(n))
+}
+
 /// A picture in any format Windows can read.
 pub fn decoded(from: &IStream) -> Result<Pixels> {
     unsafe {
@@ -83,10 +91,7 @@ pub fn decoded(from: &IStream) -> Result<Pixels> {
         conv.Initialize(&first, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeMedianCut)?;
         let (mut w, mut h) = (0u32, 0u32);
         conv.GetSize(&mut w, &mut h)?;
-        // More than any screen shows isn't worth its memory.
-        const MOST: usize = 256 << 20;
-        let bytes = (w as usize).checked_mul(h as usize).and_then(|n| n.checked_mul(4)).filter(|n| *n <= MOST).ok_or(E_OUTOFMEMORY)?;
-        let mut bgra = vec![0u8; bytes];
+        let mut bgra = vec![0u8; bytes_of(w, h).ok_or(E_OUTOFMEMORY)?];
         conv.CopyPixels(std::ptr::null(), w * 4, &mut bgra)?;
         Ok(Pixels { w, h, bgra })
     }
