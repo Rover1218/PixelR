@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	ഈ സെർവറിൽ �
 That is a shortcut. Choose the file it leads to.	അതൊരു കുറുക്കുവഴിയാണ്. അത് നയിക്കുന്ന ഫയൽ തിരഞ്ഞെടുക്കുക.
 Start PixelR without an administrator's rights for that.	അതിന് അഡ്മിനിസ്ട്രേറ്റർ അവകാശമില്ലാതെ PixelR തുടങ്ങുക.
 This PC or this PixelR can't do that.	ഈ PC-ക്കോ ഈ PixelR-നോ അത് കഴിയില്ല.
+MP4, smaller	MP4, കൂടുതൽ ചെറുത്
+Only the sound	ശബ്ദം മാത്രം
+Quality	ഗുണനിലവാരം
+Best	ഏറ്റവും മികച്ചത്
+Good	നല്ലത്
+Small	ചെറുത്
+# new file beside the old one	പഴയതിനടുത്ത് # പുതിയ ഫയൽ
+# new files beside the old ones	പഴയവയ്ക്കടുത്ത് # പുതിയ ഫയലുകൾ
+Converting # film	# വീഡിയോ മാറ്റുന്നു
+Converting # films	# വീഡിയോകൾ മാറ്റുന്നു
+Converting # sound file	# ശബ്ദ ഫയൽ മാറ്റുന്നു
+Converting # sound files	# ശബ്ദ ഫയലുകൾ മാറ്റുന്നു

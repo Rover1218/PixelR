@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	Этому серверу �
 That is a shortcut. Choose the file it leads to.	Это ярлык. Выберите файл, на который он ведёт.
 Start PixelR without an administrator's rights for that.	Запустите для этого PixelR без прав администратора.
 This PC or this PixelR can't do that.	Этот ПК или этот PixelR так не умеет.
+MP4, smaller	MP4, меньше
+Only the sound	Только звук
+Quality	Качество
+Best	Лучшее
+Good	Хорошее
+Small	Маленькое
+# new file beside the old one	# новый файл рядом со старым
+# new files beside the old ones	# новых файлов рядом со старыми
+Converting # film	Преобразуется # видео
+Converting # films	Преобразуется # видео
+Converting # sound file	Преобразуется # звуковой файл
+Converting # sound files	Преобразуется # звуковых файлов

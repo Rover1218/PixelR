@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	या सर्व्ह�
 That is a shortcut. Choose the file it leads to.	तो शॉर्टकट आहे. तो ज्या फाइलकडे जातो ती निवडा.
 Start PixelR without an administrator's rights for that.	त्यासाठी PixelR प्रशासक अधिकारांशिवाय सुरू करा.
 This PC or this PixelR can't do that.	हा PC किंवा हे PixelR ते करू शकत नाही.
+MP4, smaller	MP4, आणखी लहान
+Only the sound	फक्त आवाज
+Quality	गुणवत्ता
+Best	सर्वोत्तम
+Good	चांगली
+Small	लहान
+# new file beside the old one	जुन्या फाइलशेजारी # नवी फाइल
+# new files beside the old ones	जुन्या फाइलींशेजारी # नव्या फाइली
+Converting # film	# व्हिडिओ बदलत आहे
+Converting # films	# व्हिडिओ बदलत आहेत
+Converting # sound file	# ऑडिओ फाइल बदलत आहे
+Converting # sound files	# ऑडिओ फाइली बदलत आहेत

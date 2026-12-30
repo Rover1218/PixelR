@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	このサーバーには表
 That is a shortcut. Choose the file it leads to.	ショートカットです。元のファイルを選んでください。
 Start PixelR without an administrator's rights for that.	PixelR を管理者権限なしで起動してください。
 This PC or this PixelR can't do that.	この PC またはこの PixelR ではできません。
+MP4, smaller	MP4 (小さめ)
+Only the sound	音声のみ
+Quality	品質
+Best	最高
+Good	良い
+Small	小さい
+# new file beside the old one	元のファイルの隣に新しいファイル # 個
+# new files beside the old ones	元のファイルの隣に新しいファイル # 個
+Converting # film	# 本の動画を変換中
+Converting # films	# 本の動画を変換中
+Converting # sound file	# 個の音声ファイルを変換中
+Converting # sound files	# 個の音声ファイルを変換中

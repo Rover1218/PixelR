@@ -2086,7 +2086,7 @@ impl Win {
             }),
             Want::Apart(folder) => start::another(Role::Files, &Begin::Alone(folder)),
             Want::Convert { files, into } => {
-                let Some(progress) = self.job(format!("Converting {}", crate::taskmgr::words::count(files.len(), "picture", "pictures"))) else { return };
+                let Some(progress) = self.job(format!("Converting {}", convert::Subject::of(&files).unwrap_or(convert::Subject::Picture).count(files.len()))) else { return };
                 self.changing += 1;
                 let right = self.view.right;
                 shell::aside("convert", move || post.send(News::FilesDone(Ok(convert::run(&files, into, &progress)), Some(progress), ops::Turn::New, right)));

@@ -2,8 +2,9 @@
 // Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
 // Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
 
-//! Pictures into another format, and smaller if that is wanted: with what
-//! Windows itself can read and write. Always as new files, whole or not at all.
+//! Pictures, films and sound into another format, and smaller if that is wanted:
+//! with what Windows itself can read and write (films: `render/film.rs`). Always
+//! as new files, whole or not at all.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -22,7 +23,7 @@ use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Shell::SHCreateMemStream;
 use windows::core::{GUID, HSTRING, Interface, PWSTR, Result, w};
 
-use super::archive::{Progress, unused};
+use super::archive::{Progress, renamed, unused};
 use super::folder::{self, ending};
 use super::ops::{Done, Undo};
 
@@ -32,18 +33,67 @@ pub enum Format {
     Png,
     Tiff,
     Bmp,
+    Mp4,
+    /// An MP4 of about half the size, which older players can't show.
+    Hevc,
+    Mp3,
+    M4a,
+    Flac,
+    Wav,
 }
 
-pub const FORMATS: [(Format, &str); 4] = [(Format::Jpg, "JPG"), (Format::Png, "PNG"), (Format::Tiff, "TIFF"), (Format::Bmp, "BMP")];
+/// What something is that can become something else.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Subject {
+    Picture,
+    Film,
+    Sound,
+}
 
-/// The longest side a picture may have then. None: it stays as large as it is.
-pub const SIDES: [(Option<u32>, &str); 5] = [(None, "As it is"), (Some(3840), "3840"), (Some(1920), "1920"), (Some(1280), "1280"), (Some(800), "800")];
+impl Subject {
+    fn of_one(path: &Path) -> Option<Subject> {
+        const PICTURES: [&str; 14] = ["jpg", "jpeg", "jfif", "png", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "ico", "jxr"];
+        const FILMS: [&str; 14] = ["mp4", "m4v", "mkv", "mov", "avi", "wmv", "webm", "mpg", "mpeg", "m2ts", "mts", "ts", "3gp", "flv"];
+        const SOUNDS: [&str; 11] = ["mp3", "wav", "flac", "m4a", "aac", "ogg", "opus", "wma", "amr", "aiff", "aif"];
+        let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+        let end = ending(&name);
+        // Code has this ending, too: a film of that kind isn't small.
+        let is_code = end == "ts" && std::fs::metadata(folder::long(path)).is_ok_and(|m| m.len() < 4 << 20);
+        [(Subject::Picture, &PICTURES[..]), (Subject::Film, &FILMS), (Subject::Sound, &SOUNDS)].into_iter().find(|(_, all)| all.contains(&end)).map(|s| s.0).filter(|_| !is_code)
+    }
 
-/// What pictures are to become.
+    /// None: these aren't all of one kind, or nothing Windows can usually read.
+    pub fn of(files: &[PathBuf]) -> Option<Subject> {
+        let first = Subject::of_one(files.first()?)?;
+        files.iter().all(|f| Subject::of_one(f) == Some(first)).then_some(first)
+    }
+
+    pub fn formats(self) -> &'static [(Format, &'static str)] {
+        match self {
+            Subject::Picture => &[(Format::Jpg, "JPG"), (Format::Png, "PNG"), (Format::Tiff, "TIFF"), (Format::Bmp, "BMP")],
+            Subject::Film => &[(Format::Mp4, "MP4"), (Format::Hevc, "MP4, smaller"), (Format::Mp3, "Only the sound")],
+            Subject::Sound => &[(Format::Mp3, "MP3"), (Format::M4a, "M4A"), (Format::Flac, "FLAC"), (Format::Wav, "WAV")],
+        }
+    }
+
+    /// So many of them, in words.
+    pub fn count(self, n: usize) -> String {
+        let (one, many) = match self {
+            Subject::Picture => ("picture", "pictures"),
+            Subject::Film => ("film", "films"),
+            Subject::Sound => ("sound file", "sound files"),
+        };
+        crate::taskmgr::words::count(n, one, many)
+    }
+}
+
+/// What they are to become.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Into {
     pub format: Format,
-    pub side: Option<u32>,
+    /// The longest side a picture or film may have then, or how many thousand
+    /// bits a second a sound may take. None: as it is, or as good as can be.
+    pub size: Option<u32>,
 }
 
 const HEIF: GUID = GUID::from_u128(0xe1e62521_6787_405b_a339_500715b5763f);
@@ -55,6 +105,32 @@ impl Format {
             Format::Png => ".png",
             Format::Tiff => ".tif",
             Format::Bmp => ".bmp",
+            Format::Mp4 | Format::Hevc => ".mp4",
+            Format::Mp3 => ".mp3",
+            Format::M4a => ".m4a",
+            Format::Flac => ".flac",
+            Format::Wav => ".wav",
+        }
+    }
+
+    /// How it is called between our own processes.
+    pub fn word(self) -> &'static str {
+        if self == Format::Hevc { "hevc" } else { &self.end()[1..] }
+    }
+
+    pub fn of_word(word: &str) -> Option<Format> {
+        [Format::Mp4, Format::Hevc, Format::Mp3, Format::M4a, Format::Flac, Format::Wav].into_iter().find(|f| f.word() == word)
+    }
+
+    /// What can be chosen besides the format, and what that is called.
+    pub fn sizes(self) -> (&'static str, &'static [(Option<u32>, &'static str)]) {
+        match self {
+            Format::Jpg | Format::Png | Format::Tiff | Format::Bmp => ("Longest side", &[(None, "As it is"), (Some(3840), "3840"), (Some(1920), "1920"), (Some(1280), "1280"), (Some(800), "800")]),
+            Format::Mp4 | Format::Hevc => ("Size", &[(None, "As it is"), (Some(3840), "4K"), (Some(1920), "1080p"), (Some(1280), "720p"), (Some(854), "480p")]),
+            Format::Mp3 => ("Quality", &[(None, "Best"), (Some(192), "Good"), (Some(128), "Small")]),
+            Format::M4a => ("Quality", &[(None, "Best"), (Some(128), "Small")]),
+            // Nothing is lost in these.
+            Format::Flac | Format::Wav => ("", &[]),
         }
     }
 
@@ -63,7 +139,7 @@ impl Format {
             Format::Jpg => GUID_ContainerFormatJpeg,
             Format::Png => GUID_ContainerFormatPng,
             Format::Tiff => GUID_ContainerFormatTiff,
-            Format::Bmp => GUID_ContainerFormatBmp,
+            _ => GUID_ContainerFormatBmp,
         }
     }
 
@@ -73,11 +149,11 @@ impl Format {
     }
 }
 
-/// Whether Windows can usually read it as a picture.
-pub fn is_picture(path: &Path) -> bool {
-    const PICTURES: [&str; 14] = ["jpg", "jpeg", "jfif", "png", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "ico", "jxr"];
-    let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
-    PICTURES.contains(&ending(&name))
+impl Into {
+    /// The same in another format, for which not every size may be there.
+    pub fn with(self, format: Format) -> Into {
+        Into { format, size: self.size.filter(|_| format.sizes().1.iter().any(|s| s.0 == self.size)) }
+    }
 }
 
 /// Each picture takes much memory while it is worked on.
@@ -88,8 +164,55 @@ const MOST: u64 = 250_000_000;
 const LARGE: u64 = 40_000_000;
 static ONE_LARGE: Mutex<()> = Mutex::new(());
 
-/// Makes new pictures beside the old ones.
+/// Makes new ones beside the old ones.
 pub fn run(files: &[PathBuf], into: Into, progress: &Progress) -> Done {
+    if matches!(into.format, Format::Jpg | Format::Png | Format::Tiff | Format::Bmp) { pictures(files, into, progress) } else { films(files, into, progress) }
+}
+
+/// One after the other: each takes all there is.
+fn films(files: &[PathBuf], into: Into, progress: &Progress) -> Done {
+    const WHOLE: u64 = 1000;
+    progress.total.store(files.len() as u64 * WHOLE, Ordering::Relaxed);
+    let (mut made, mut failed) = (Vec::new(), Vec::new());
+    for (n, file) in (0u64..).zip(files) {
+        if progress.stop.load(Ordering::Relaxed) {
+            break;
+        }
+        match film(file, into, |part| {
+            progress.done.store(n * WHOLE + (part * WHOLE as f32) as u64, Ordering::Relaxed);
+            !progress.stop.load(Ordering::Relaxed)
+        }) {
+            Ok(new) => made.push(new),
+            Err(_) if progress.stop.load(Ordering::Relaxed) => break,
+            Err(why) => failed.push((file.clone(), why)),
+        }
+        progress.done.store((n + 1) * WHOLE, Ordering::Relaxed);
+    }
+    ended(made, &failed, progress)
+}
+
+fn film(file: &Path, into: Into, far: impl FnMut(f32) -> bool) -> std::result::Result<PathBuf, String> {
+    const PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
+    let (dir, stem) = (file.parent().unwrap_or(Path::new("")), file.file_stem().unwrap_or_default().to_string_lossy());
+    let part = unused(dir, &format!("{stem}{}", into.format.end()), ".part");
+    std::fs::File::create_new(folder::long(&part)).map_err(|e| e.to_string())?;
+    let made = crate::render::film::make(file, &part, into, far).and_then(|()| {
+        let out = std::fs::File::options().write(true).open(folder::long(&part)).map_err(|e| e.to_string())?;
+        // From when it is stays what it was.
+        let _ = std::fs::metadata(folder::long(file)).and_then(|m| m.modified()).and_then(|when| out.set_modified(when));
+        out.sync_all().map_err(|e| e.to_string())?;
+        drop(out);
+        // Somebody else may take the name just now: then the next one.
+        (0..3).map(|_| unused(dir, &stem, into.format.end())).find(|new| renamed(&part, new, PATIENCE)).ok_or_else(|| "It couldn't get its name.".to_string())
+    });
+    if made.is_err() {
+        // Half a film, and ours.
+        let _ = std::fs::remove_file(folder::long(&part));
+    }
+    made
+}
+
+fn pictures(files: &[PathBuf], into: Into, progress: &Progress) -> Done {
     progress.total.store(files.len() as u64, Ordering::Relaxed);
     let next = AtomicUsize::new(0);
     let all = Mutex::new((Vec::new(), Vec::new()));
@@ -111,9 +234,13 @@ pub fn run(files: &[PathBuf], into: Into, progress: &Progress) -> Done {
     };
     std::thread::scope(|s| (0..THREADS.min(files.len())).for_each(|_| drop(s.spawn(work))));
     let (made, failed) = all.into_inner().unwrap_or_default();
+    ended(made, &failed, progress)
+}
+
+fn ended(made: Vec<PathBuf>, failed: &[(PathBuf, String)], progress: &Progress) -> Done {
     let trouble = failed.first().map(|(file, why)| {
         let name = file.file_name().unwrap_or_default().to_string_lossy();
-        if failed.len() == 1 { format!("“{name}” wasn't converted: {why}") } else { format!("{} pictures weren't converted. The first is “{name}”: {why}", failed.len()) }
+        if failed.len() == 1 { format!("“{name}” wasn't converted: {why}") } else { format!("{} files weren't converted. The first is “{name}”: {why}", failed.len()) }
     });
     Done { whole: !progress.stop.load(Ordering::Relaxed), undo: (!made.is_empty()).then_some(Undo::Remove(made)), trouble }
 }
@@ -174,7 +301,7 @@ fn orientation(frame: &IWICBitmapFrameDecode) -> u16 {
 }
 
 /// How large it becomes when its longest side is to be `side`.
-fn fitted((w, h): (u32, u32), side: Option<u32>) -> (u32, u32) {
+pub fn fitted((w, h): (u32, u32), side: Option<u32>) -> (u32, u32) {
     match side.filter(|s| *s < w.max(h)) {
         Some(s) => {
             let part = f64::from(s) / f64::from(w.max(h));
@@ -201,7 +328,7 @@ fn converted(file: &Path, into: Into) -> Result<Vec<u8>> {
             c.cast()
         };
         let mut picture: IWICBitmapSource = frame.cast()?;
-        let small = fitted((w, h), into.side);
+        let small = fitted((w, h), into.size);
         if small != (w, h) {
             // Multiplied, or the colour of what is see-through would bleed into
             // its edges; and not by a palette, which can't be mixed.
@@ -318,7 +445,7 @@ fn on_white(bgra: &mut [u8]) {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use crate::kept::TestDir;
 
@@ -358,10 +485,60 @@ mod tests {
         }
     }
 
+    /// The pixels of a picture that Windows hands over.
+    pub fn pixels(picture: &windows::Graphics::Imaging::ImageStream) -> (u32, u32, Vec<u8>) {
+        unsafe {
+            let from: IStream = windows::Win32::System::WinRT::CreateStreamOverRandomAccessStream(picture).unwrap();
+            let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
+            let frame = wic.CreateDecoderFromStream(&from, std::ptr::null(), WICDecodeMetadataCacheOnDemand).unwrap().GetFrame(0).unwrap();
+            let (mut w, mut h) = (0, 0);
+            frame.GetSize(&mut w, &mut h).unwrap();
+            let conv = wic.CreateFormatConverter().unwrap();
+            conv.Initialize(&frame, &GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom).unwrap();
+            let mut all = vec![0; (w * h * 4) as usize];
+            conv.CopyPixels(std::ptr::null(), w * 4, &mut all).unwrap();
+            (w, h, all)
+        }
+    }
+
     fn com() {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
+    }
+
+    #[test]
+    fn films_become_others_and_the_old_ones_stay() {
+        com();
+        let dir = TestDir::new("convert films");
+        let Some(a) = crate::render::film::tests::film(&dir.0) else { return };
+        let (bad, there) = (dir.0.join("bad.mkv"), a.with_extension("mp3"));
+        std::fs::write(&bad, "no film").unwrap();
+        std::fs::write(&there, "mine").unwrap();
+        let old = std::fs::read(&a).unwrap();
+        let progress = Progress::default();
+        let done = run(&[a.clone(), bad.clone()], Into { format: Format::Mp4, size: Some(320) }, &progress);
+        let new = dir.0.join("ছবি film (2).mp4");
+        assert_eq!((done.whole, done.undo, progress.part()), (true, Some(Undo::Remove(vec![new.clone()])), 1.0));
+        assert!(done.trouble.unwrap().contains("bad.mkv"));
+        assert_eq!((std::fs::read(&a).unwrap(), std::fs::read_to_string(&there).unwrap()), (old, "mine".into()));
+        assert_eq!(std::fs::metadata(&new).unwrap().modified().unwrap(), std::fs::metadata(&a).unwrap().modified().unwrap());
+        // Stopped, nothing is left of it.
+        let stopped = Progress::default();
+        stopped.stop.store(true, Ordering::Relaxed);
+        assert_eq!(run(&[a.clone()], Into { format: Format::Hevc, size: None }, &stopped).undo, None);
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 4);
+    }
+
+    #[test]
+    fn what_can_become_what() {
+        let of = |names: &[&str]| Subject::of(&names.iter().map(PathBuf::from).collect::<Vec<_>>());
+        assert_eq!([of(&["a.JPG", "b.png"]), of(&["a.mkv", "b.mp4"]), of(&["a.wav"]), of(&["a.wav", "b.mp4"]), of(&["a.txt"]), of(&[])], [Some(Subject::Picture), Some(Subject::Film), Some(Subject::Sound), None, None, None]);
+        for sort in [Subject::Film, Subject::Sound] {
+            assert!(sort.formats().iter().all(|(f, _)| Format::of_word(f.word()) == Some(*f)));
+        }
+        let small = Into { format: Format::Mp4, size: Some(1280) };
+        assert_eq!((small.with(Format::Hevc).size, small.with(Format::Mp3).size), (Some(1280), None));
     }
 
     #[test]
@@ -374,7 +551,7 @@ mod tests {
         std::fs::write(&bad, "no picture").unwrap();
         std::fs::write(&there, "mine").unwrap();
         let old = std::fs::read(&a).unwrap();
-        let done = run(&[a.clone(), bad.clone()], Into { format: Format::Jpg, side: Some(100) }, &Progress::default());
+        let done = run(&[a.clone(), bad.clone()], Into { format: Format::Jpg, size: Some(100) }, &Progress::default());
         let new = dir.0.join("ছবি (2).jpg");
         assert_eq!((done.whole, done.undo), (true, Some(Undo::Remove(vec![new.clone()]))));
         assert!(done.trouble.unwrap().contains("bad.png"));
@@ -385,14 +562,14 @@ mod tests {
         assert_eq!(size, (100, 50));
         assert!(at(20, 25).iter().all(|c| *c > 245) && at(80, 25)[0] > 235 && at(80, 25)[2] < 20, "{:?} {:?}", at(20, 25), at(80, 25));
         for format in [Format::Png, Format::Tiff, Format::Bmp] {
-            assert_eq!(run(&[a.clone()], Into { format, side: None }, &Progress::default()).trouble, None, "{format:?}");
+            assert_eq!(run(&[a.clone()], Into { format, size: None }, &Progress::default()).trouble, None, "{format:?}");
         }
         // Smaller, and in a folder most of Windows takes for another one.
         let odd = dir.0.join("odd.");
         std::fs::create_dir(folder::long(&odd)).unwrap();
         std::fs::copy(&a, folder::long(&odd.join("a.png"))).unwrap();
         for _ in 0..2 {
-            let made = run(&[odd.join("a.png")], Into { format: Format::Png, side: Some(40) }, &Progress::default());
+            let made = run(&[odd.join("a.png")], Into { format: Format::Png, size: Some(40) }, &Progress::default());
             assert!(made.trouble.is_none() && made.undo.is_some());
         }
         assert_eq!(std::fs::read_dir(folder::long(&odd)).unwrap().count(), 3);
@@ -406,6 +583,6 @@ mod tests {
     fn a_picture_is_turned_as_the_camera_was_held() {
         assert_eq!([1, 2, 3, 4, 5, 6, 7, 8, 9].map(turned), [0, 8, 2, 16, 9, 1, 11, 3, 0]);
         assert_eq!((fitted((4000, 3000), Some(1920)), fitted((800, 600), Some(1920)), fitted((3000, 1), Some(100)), fitted((9, 9), None)), ((1920, 1440), (800, 600), (100, 1), (9, 9)));
-        assert!(is_picture(Path::new(r"C:\a.HEIC")) && !is_picture(Path::new(r"C:\a.txt")) && !is_picture(Path::new(r"C:\jpg")));
+        assert_eq!([r"C:\a.HEIC", r"C:\a.txt", r"C:\jpg"].map(|p| Subject::of_one(Path::new(p))), [Some(Subject::Picture), None, None]);
     }
 }

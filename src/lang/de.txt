@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	Dieser Server zeigt keine D
 That is a shortcut. Choose the file it leads to.	Das ist eine Verknüpfung. Wählen Sie die Datei, zu der sie führt.
 Start PixelR without an administrator's rights for that.	Starten Sie PixelR dafür ohne Administratorrechte.
 This PC or this PixelR can't do that.	Dieser PC oder dieses PixelR kann das nicht.
+MP4, smaller	MP4, kleiner
+Only the sound	Nur der Ton
+Quality	Qualität
+Best	Beste
+Good	Gut
+Small	Klein
+# new file beside the old one	# neue Datei neben der alten
+# new files beside the old ones	# neue Dateien neben den alten
+Converting # film	# Film wird umgewandelt
+Converting # films	# Filme werden umgewandelt
+Converting # sound file	# Tondatei wird umgewandelt
+Converting # sound files	# Tondateien werden umgewandelt

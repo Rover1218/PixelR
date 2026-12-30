@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	Bu sunucunun gösterecek do
 That is a shortcut. Choose the file it leads to.	Bu bir kısayol. Götürdüğü dosyayı seçin.
 Start PixelR without an administrator's rights for that.	Bunun için PixelR'ı yönetici hakları olmadan başlatın.
 This PC or this PixelR can't do that.	Bu bilgisayar ya da bu PixelR bunu yapamaz.
+MP4, smaller	MP4, daha küçük
+Only the sound	Yalnızca ses
+Quality	Kalite
+Best	En iyi
+Good	İyi
+Small	Küçük
+# new file beside the old one	Eskisinin yanında # yeni dosya
+# new files beside the old ones	Eskilerinin yanında # yeni dosya
+Converting # film	# video dönüştürülüyor
+Converting # films	# video dönüştürülüyor
+Converting # sound file	# ses dosyası dönüştürülüyor
+Converting # sound files	# ses dosyası dönüştürülüyor

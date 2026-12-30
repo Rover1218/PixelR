@@ -839,6 +839,19 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("That is a shortcut. Choose the file it leads to.", "এটি একটি শর্টকাট। যে ফাইলে যায় সেটি বাছুন।", "यह एक शॉर्टकट है। जिस फ़ाइल पर जाता है उसे चुनें।"),
     ("Start PixelR without an administrator's rights for that.", "এর জন্য অ্যাডমিনিস্ট্রেটর অধিকার ছাড়া PixelR চালু করুন।", "इसके लिए PixelR को एडमिनिस्ट्रेटर अधिकार के बिना शुरू करें।"),
     ("This PC or this PixelR can't do that.", "এই PC বা এই PixelR এটি পারে না।", "यह PC या यह PixelR ऐसा नहीं कर सकता।"),
+    // Films and sound into other formats.
+    ("MP4, smaller", "MP4, আরও ছোট", "MP4, और छोटा"),
+    ("Only the sound", "শুধু শব্দ", "सिर्फ़ आवाज़"),
+    ("Quality", "মান", "गुणवत्ता"),
+    ("Best", "সেরা", "सबसे अच्छी"),
+    ("Good", "ভালো", "अच्छी"),
+    ("Small", "ছোট", "छोटी"),
+    ("# new file beside the old one", "পুরোনোটির পাশে #টি নতুন ফাইল", "पुरानी के पास # नई फ़ाइल"),
+    ("# new files beside the old ones", "পুরোনোগুলোর পাশে #টি নতুন ফাইল", "पुरानी फ़ाइलों के पास # नई फ़ाइलें"),
+    ("Converting # film", "#টি ভিডিও বদলানো হচ্ছে", "# वीडियो बदला जा रहा है"),
+    ("Converting # films", "#টি ভিডিও বদলানো হচ্ছে", "# वीडियो बदले जा रहे हैं"),
+    ("Converting # sound file", "#টি শব্দের ফাইল বদলানো হচ্ছে", "# ऑडियो फ़ाइल बदली जा रही है"),
+    ("Converting # sound files", "#টি শব্দের ফাইল বদলানো হচ্ছে", "# ऑडियो फ़ाइलें बदली जा रही हैं"),
 ];
 
 /// The months as dates here write them.

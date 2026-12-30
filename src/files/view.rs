@@ -13,7 +13,7 @@ use super::archive::{self, Kind, Plan};
 use super::edit::{self, Edit};
 use super::eat;
 use super::compare::{Mark, Marks};
-use super::convert::{self, Format, Into};
+use super::convert::{Into, Subject};
 use super::far::{self, Far};
 use super::folder::{By, Entry, Listing, Sort};
 use super::more::About;
@@ -298,7 +298,7 @@ impl Ask {
         Ask::new(what, "")
     }
 
-    fn new(what: Asked, text: &str) -> Ask {
+    pub fn new(what: Asked, text: &str) -> Ask {
         Ask { what, field: Field::holding(text, 1024), plan: None, into: None, secret: Field::with_room(1024), in_secret: false, trouble: None }
     }
 
@@ -1540,8 +1540,11 @@ impl Files {
                 self.pick_nothing();
                 self.tab_mut().picked = all;
             }
-            Cmd::Convert if chosen.iter().any(|f| !convert::is_picture(f)) => {}
-            Cmd::Convert if !chosen.is_empty() => self.ask = Some(Ask { into: Some(Into { format: Format::Jpg, side: None }), ..Ask::new(Asked::Convert(chosen), "") }),
+            Cmd::Convert => {
+                if let Some(subject) = Subject::of(&chosen) {
+                    self.ask = Some(Ask { into: Some(Into { format: subject.formats()[0].0, size: None }), ..Ask::new(Asked::Convert(chosen), "") });
+                }
+            }
             Cmd::NewFolder => self.ask = dir.and_then(|d| ask(Asked::NewFolder(d), "New folder")),
             Cmd::More if chosen.is_empty() => return dir.map_or(Want::Nothing, |d| Want::More(About::Space(d))),
             Cmd::More => return Want::More(About::These(chosen)),
@@ -1571,7 +1574,7 @@ impl Files {
             }
             Cmd::WhoHolds => return Want::WhoHolds(chosen[0].clone()),
             Cmd::CopyPath => return Want::CopyText(chosen.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\r\n")),
-            Cmd::CloseTab | Cmd::Convert => {}
+            Cmd::CloseTab => {}
         }
         Want::Nothing
     }

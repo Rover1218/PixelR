@@ -127,6 +127,8 @@ does what, and on the traps that were already found.
 - **Changing a ZIP** (`edit.rs`): always a new file, checked, then the old one to the Recycle Bin. **Freeing
   unpacking** (`eat.rs`): sync the file, note it, sync the note, then give its part back, never in another
   order; an archive that holds anything its list doesn't name is refused.
+- **Films and sound** (`render/film.rs`, `convert.rs`): Windows' MediaTranscoder in a process of its own (`pixelr --film`), which says
+  line by line how far it is and is ended to stop it. It writes into a new `.part`, which gets its name only when it is whole.
 - **SFTP** (`sftp.rs`, russh): the server's key comes before the password. A key nobody said yes to is a question (`Fail::NewKey`,
   `Asked::Trust`), another one than last time is a refusal (`Fail::OtherKey`). Links are shown and never followed when deleting.
 - **Packing** (`archive.rs`, `squeeze.rs`): a large file is cut into pieces of 1 MB that are squeezed side by side and are one stream

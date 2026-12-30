@@ -88,13 +88,15 @@ All pictures show made-up files and programs.
 - Picture map of a drive, folder sizes, duplicates compared byte for byte
 - Colour tags that stay when a file is renamed or moved
 - Compare two folders and copy what is new
-- Convert pictures to JPG, PNG, TIFF or BMP
+- Convert pictures (JPG, PNG, TIFF, BMP), films (MP4, a smaller MP4, only the sound) and sound (MP3, M4A, FLAC, WAV)
+- Two folders kept in sync, both ways
 - Says which app holds a file that can't be moved or deleted
 - Archives: look inside, pack, unpack, add to and delete from a ZIP, passwords, parts
 - Unpack an archive and free its room at the same time, where the drive is nearly full
 - Send files to a phone or PC on the same network, or to someone far away with a code
 - SFTP, FTPS and FTP servers, Google Drive, OneDrive, Dropbox, Box and pCloud
 - Phones, network computers, drag and drop in and out
+- PixelR's own window where other programs open or save a file, as a switch in Settings
 
 </details>
 

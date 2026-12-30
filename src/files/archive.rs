@@ -428,7 +428,7 @@ fn unpack_into(archive: &Path, root: &Path, only: Option<&BTreeSet<String>>, pas
 
 /// How long a scanner is waited for.
 pub const PATIENCE: Duration = Duration::from_secs(8);
-/// From this many files on Windows' own tar, or 7-Zip, unpacks a ZIP. Windows Defender
+/// From this many files on Windows' own tar, or 7-Zip, unpacks a ZIP or 7z. Windows Defender
 /// lets a program it doesn't know make a thousand files, and then holds it back
 /// at each: 20,000 took a minute, and tar needs 7 seconds. All are scanned
 /// either way.
@@ -449,7 +449,13 @@ pub fn is_zip(path: &Path) -> bool {
     File::open(path).and_then(|mut f| f.read_exact(&mut first)).is_ok() && first == *b"PK\x03\x04"
 }
 
-/// Unpacks a large ZIP with a program Windows Defender knows. False: it didn't, or not all of it came out
+/// By what it begins with, too.
+fn is_seven_z(path: &Path) -> bool {
+    let mut first = [0u8; 6];
+    File::open(path).and_then(|mut f| f.read_exact(&mut first)).is_ok() && first == *b"7z\xBC\xAF\x27\x1C"
+}
+
+/// Unpacks a large archive with a program Windows Defender knows. False: it didn't, or not all of it came out
 /// as it should have; then `root` is empty again.
 fn by_helper(archive: &Path, a: &rarchive::Archive, root: &Path, password: Option<&str>, zone: Option<&[u8]>, progress: &Progress) -> Done<bool> {
     // Only names that Windows takes as they are, and no links.
@@ -461,7 +467,7 @@ fn by_helper(archive: &Path, a: &rarchive::Archive, root: &Path, password: Optio
     // Windows' tar only takes names in plain letters.
     let done = if !a.needs_password() && a.entries().iter().all(|e| e.name.is_ascii()) && foreign::windows_tar().is_some() {
         progress.total.store(files.max(1), Ordering::Relaxed);
-        side_by_side(archive, root, files, progress)
+        if is_zip(archive) { side_by_side(archive, root, files, progress) } else { foreign::tar_out(archive, root, progress) }
     } else if foreign::seven_zip().is_some() {
         foreign::unpack(archive, root, None, password, progress)
     } else {
@@ -683,7 +689,7 @@ fn unpack_ourselves(archive: &Path, root: &Path, only: Option<&BTreeSet<String>>
     if free_room(root).is_some_and(|free| total > free) {
         return Err(Fail::NoRoom);
     }
-    let is_large = a.entries().len() > LARGE && only.is_none() && is_zip(archive);
+    let is_large = a.entries().len() > LARGE && only.is_none() && (is_zip(archive) || is_seven_z(archive));
     if is_large && by_helper(archive, &a, root, password, zone.as_deref(), progress)? {
         return Ok(());
     }
@@ -891,7 +897,8 @@ fn pack_zip(jobs: &[Job], to: &Path, level: Level, password: Option<&str>, progr
 /// such a one can lie until it is whole.
 pub fn add_to_zip<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, jobs: &[Job], level: Level, password: Option<&str>, progress: &Progress, beside: &Path) -> Done<()> {
     const SMALL: u64 = 16 << 20;
-    const LARGE: u64 = 4 << 30;
+    // Below what fits into the short form: one that can't be squeezed gets larger.
+    const LARGE: u64 = 0xF000_0000;
     let options = |j: &Job| {
         let o = SimpleFileOptions::default().large_file(j.size >= LARGE);
         let o = match level {
@@ -971,9 +978,26 @@ fn add_large<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, j: &Job, level: L
         let mut to = BufWriter::with_capacity(1 << 20, &mut out);
         squeeze::alone(&mut to, &j.name, time, |to| squeeze::squeeze(&mut from, &mut &mut *to, level.number(), |n| progress.add(n)))?;
     }
-    let mut one = zip::ZipArchive::new(BufReader::with_capacity(1 << 20, out))?;
+    // All of it is counted already; only stopping is heard.
+    let mut one = zip::ZipArchive::new(BufReader::with_capacity(1 << 20, Heard(out, progress)))?;
     let entry = one.by_index_raw(0)?;
     Ok(zip.raw_copy_file(entry)?)
+}
+
+/// A file that can't be read any more once the job is stopped.
+struct Heard<'a>(File, &'a Progress);
+
+impl Read for Heard<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.1.add(0).map_err(|_| io::Error::other(STOPPED))?;
+        self.0.read(buf)
+    }
+}
+
+impl io::Seek for Heard<'_> {
+    fn seek(&mut self, to: io::SeekFrom) -> io::Result<u64> {
+        self.0.seek(to)
+    }
 }
 
 /// A file that is only opened when it is its turn: a block can have thousands.
@@ -1008,12 +1032,16 @@ fn pack_7z(jobs: &[Job], to: &Path, level: Level, password: Option<&str>, progre
     let mut z = sevenz_rust2::ArchiveWriter::create(to).map_err(other)?;
     const LARGE: u64 = 32 << 20;
     const LEAST: u64 = 4 << 20;
+    // Each takes some hundred MB with the largest dictionary.
+    const BEST: u32 = 4;
     let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
     let methods = |squeeze: sevenz_rust2::EncoderConfiguration| match password {
         Some(p) => vec![AesEncoderOptions::new(p.into()).into(), squeeze],
         None => vec![squeeze],
     };
-    // The names are nobody's business either.
+    // The names are nobody's business either, also when there are only folders:
+    // the list is encrypted as what is set here says.
+    z.set_content_methods(methods(Lzma2Options::from_level(level.number()).into()));
     z.set_encrypt_header(password.is_some());
     let entry = |j: &Job| sevenz_rust2::ArchiveEntry::from_path(super::folder::long(&j.path), j.name.clone());
     for j in jobs.iter().filter(|j| j.is_dir) {
@@ -1052,7 +1080,7 @@ fn pack_7z(jobs: &[Job], to: &Path, level: Level, password: Option<&str>, progre
     }
     for j in large {
         let is_stored = level == Level::Store || (level != Level::Best && !is_worth(j)?);
-        z.set_content_methods(methods(if is_stored { sevenz_rust2::EncoderMethod::COPY.into() } else { Lzma2Options::from_level_mt(level.number(), cores as u32, 16 << 20).into() }));
+        z.set_content_methods(methods(if is_stored { sevenz_rust2::EncoderMethod::COPY.into() } else { Lzma2Options::from_level_mt(level.number(), if level == Level::Best { BEST } else { cores as u32 }, 16 << 20).into() }));
         let data = Counted(BufReader::with_capacity(1 << 20, File::open(super::folder::long(&j.path))?), progress);
         z.push_archive_entry(entry(j), Some(data)).map_err(other)?;
     }
@@ -1186,8 +1214,9 @@ mod tests {
 
     #[test]
     fn a_large_zip_comes_out_the_same_with_help() {
-        for (word, there) in [("photo", foreign::windows_tar().is_some()), ("ছবি", foreign::seven_zip().is_some())] {
-            let dir = TestDir::new(&format!("large {}", word.len()));
+        let (tar, seven) = (foreign::windows_tar().is_some(), foreign::seven_zip().is_some());
+        for (word, there, kind) in [("photo", tar, Kind::Zip), ("ছবি", seven, Kind::Zip), ("photo", tar, Kind::SevenZ), ("ছবি", seven, Kind::SevenZ)] {
+            let dir = TestDir::new(&format!("large {} {kind:?}", word.len()));
             let from = dir.0.join("Large");
             std::fs::create_dir_all(from.join("empty")).unwrap();
             let name = |i: usize| format!("{}/{word} {i}.txt", i % 3);
@@ -1195,7 +1224,8 @@ mod tests {
                 std::fs::create_dir_all(from.join(format!("{}", i % 3))).unwrap();
                 std::fs::write(from.join(name(i)), format!("{i} ").repeat(i * 9)).unwrap();
             }
-            let zip = pack(&[from.clone()], &dir.0, &Plan::new("Large", Kind::Zip), &Progress::default()).unwrap();
+            let zip = pack(&[from.clone()], &dir.0, &Plan::new("Large", kind), &Progress::default()).unwrap();
+            assert_eq!((is_zip(&zip), is_seven_z(&zip)), (kind == Kind::Zip, kind == Kind::SevenZ));
             let a = rarchive::Archive::open_with_password(&zip, None).unwrap();
             let root = dir.0.join("root");
             std::fs::create_dir(&root).unwrap();
@@ -1279,6 +1309,18 @@ mod tests {
         let all = ["setup.exe", "a.LNK", "x.js", "book.xlsm", "noending", "page.html", "in.zip"];
         assert!(all.iter().all(|n| may_harm(n)));
         assert!(["photo.JPG", "notes.txt", "song.mp3", "film.mkv", "font.ttf", "data.json"].iter().all(|n| !may_harm(n)));
+    }
+
+    #[test]
+    fn a_seven_z_of_folders_alone_hides_their_names_too() {
+        let dir = TestDir::new("7z names");
+        let from = dir.0.join("things");
+        std::fs::create_dir_all(from.join("very secret name")).unwrap();
+        let made = pack(&[from], &dir.0, &Plan { password: Some("x".into()), ..Plan::new("p", Kind::SevenZ) }, &Progress::default()).unwrap();
+        let bytes = std::fs::read(&made).unwrap();
+        let name: Vec<u8> = "secret".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert!(!bytes.windows(name.len()).any(|w| w == name));
+        assert!(matches!(unpack(&made, &dir.0, None, None, &Progress::default()), Err(Fail::NeedsPassword)));
     }
 
     #[test]

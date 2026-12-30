@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	ఈ సర్వర్‌�
 That is a shortcut. Choose the file it leads to.	అది షార్ట్‌కట్. అది వెళ్లే ఫైల్ ఎంచుకోండి.
 Start PixelR without an administrator's rights for that.	దానికి అడ్మినిస్ట్రేటర్ హక్కులు లేకుండా PixelR ప్రారంభించండి.
 This PC or this PixelR can't do that.	ఈ PC లేదా ఈ PixelR అది చేయలేదు.
+MP4, smaller	MP4, ఇంకా చిన్నది
+Only the sound	శబ్దం మాత్రమే
+Quality	నాణ్యత
+Best	ఉత్తమం
+Good	మంచిది
+Small	చిన్నది
+# new file beside the old one	పాతదాని పక్కన # కొత్త ఫైల్
+# new files beside the old ones	పాతవాటి పక్కన # కొత్త ఫైళ్లు
+Converting # film	# వీడియో మారుతోంది
+Converting # films	# వీడియోలు మారుతున్నాయి
+Converting # sound file	# శబ్ద ఫైల్ మారుతోంది
+Converting # sound files	# శబ్ద ఫైళ్లు మారుతున్నాయి

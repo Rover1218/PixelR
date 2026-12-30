@@ -1321,6 +1321,10 @@ pub mod tests {
         v.click(Hit::File(FileHit::Row(3)));
         v.file_cmd(Cmd::Convert);
         picture("files-convert", &v, false);
+        for (name, file, format) in [("film", "film.mkv", crate::files::convert::Format::Hevc), ("sound", "song.wav", crate::files::convert::Format::Mp3)] {
+            v.files.ask = Some(crate::files::view::Ask { into: Some(crate::files::convert::Into { format, size: None }), ..crate::files::view::Ask::new(crate::files::view::Asked::Convert(vec![file.into()]), "") });
+            picture(&format!("files-convert-{name}"), &v, false);
+        }
         v.click(Hit::File(FileHit::CancelAsk));
         v.file_cmd(Cmd::Preview);
         v.file_cmd(Cmd::Grid);

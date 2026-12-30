@@ -200,6 +200,8 @@ mod com {
         result: Option<Vec<String>>,
         /// While the app's event sinks are asked what they do with a selection (`folder_label`): the path that is "selected".
         probe: Option<String>,
+        /// What the app closed it with, while `Show` runs.
+        closing: Option<HRESULT>,
         /// While `Show` runs: the window that owns it, which is what the dialog's window is as far as the app can tell (`IOleWindow`).
         showing_owner: Option<isize>,
     }
@@ -420,6 +422,11 @@ mod com {
                 }
             }
             let _shown = Shown(&self.st);
+            // An app may show the same dialog again: what was picked the last time is no answer to this one.
+            {
+                let mut st = self.st.borrow_mut();
+                (st.result, st.closing) = (None, None);
+            }
             let off = std::env::var_os("PIXELR_DIALOG_OFF").is_some();
             let controls = self.st.borrow().customized.join(", ");
             if off || !controls.is_empty() {
@@ -442,11 +449,8 @@ mod com {
             }
             // (the whole window: an app may name only a part of it)
             let front = if has_owner { unsafe { GetAncestor(owner, GA_ROOT) } } else { owner };
-            if has_owner {
-                unsafe {
-                    let _ = EnableWindow(front, false);
-                }
-            }
+            // (it says whether the window was off already: then the app wants it so, and it stays off)
+            let was_off = has_owner && unsafe { EnableWindow(front, false) }.as_bool();
             // Windows' dialog tells its event sinks that its first folder is in place (OnFolderChange) as it opens. Firefox's input
             // protection (FileDialogInputProtector) refuses any OnFileOk that comes before that, or within its delay after it, with
             // S_FALSE: without this every pick in Firefox was refused (issue 116). Told now, before the user is asked.
@@ -471,9 +475,15 @@ mod com {
             let answer = crate::ipc::pick(&req, owner);
             if has_owner {
                 unsafe {
-                    let _ = EnableWindow(front, true);
+                    if !was_off {
+                        let _ = EnableWindow(front, true);
+                    }
                     let _ = SetForegroundWindow(front);
                 }
+            }
+            if let Some(hr) = self.st.borrow_mut().closing.take() {
+                crate::log("show: the app closed it");
+                return Err(hr.into());
             }
             let Some(resp) = answer else {
                 // PixelR couldn't help: Windows' dialog, set up as the app asked
@@ -499,13 +509,15 @@ mod com {
                 _ => {}
             }
             crate::log(&format!("show: {:?} picked {} item(s), {} event sink(s)", req.mode, resp.paths.len(), self.st.borrow().sinks.len()));
-            {
+            let kind_changed = {
                 let mut st = self.st.borrow_mut();
+                let before = st.type_index.max(1);
                 // (an app that set no file types gets 0, as from Windows' dialog: Flutter reads 1 as the first entry of its empty list, issue 5705)
                 st.type_index = if st.filters.is_empty() { 0 } else { resp.filter_index.max(1) };
                 st.file_name = std::path::Path::new(&resp.paths[0]).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 st.result = Some(resp.paths.clone());
-            }
+                st.type_index.max(1) != before
+            };
             // The app may still refuse the choice: only S_FALSE from OnFileOk does that. Anything else accepts, as in Windows'
             // dialog: Chrome's sinks answer E_NOTIMPL, which windows-rs would report as an error.
             let me: IFileDialog = self.to_interface::<IFileOpenDialog>().cast()?;
@@ -525,6 +537,12 @@ mod com {
             {
                 for s in &sinks {
                     let _ = unsafe { (Interface::vtable(s).OnFolderChanging)(Interface::as_raw(s), Interface::as_raw(&me), Interface::as_raw(&item)) };
+                }
+            }
+            // Some apps learn only from this in which format they are to save.
+            if kind_changed {
+                for s in &sinks {
+                    let _ = unsafe { (Interface::vtable(s).OnTypeChange)(Interface::as_raw(s), Interface::as_raw(&me)) };
                 }
             }
             let mut refused = false;
@@ -741,6 +759,13 @@ mod com {
         }
         fn Close(&self, hr: HRESULT) -> Result<()> {
             trace("Close");
+            let mut st = self.st.borrow_mut();
+            if st.showing_owner.is_some() {
+                st.closing = Some(if hr.is_err() { hr } else { ERROR_CANCELLED.to_hresult() });
+                crate::ipc::close();
+                return Ok(());
+            }
+            drop(st);
             unsafe { self.real.Close(hr) }
         }
         fn SetClientGuid(&self, guid: *const GUID) -> Result<()> {

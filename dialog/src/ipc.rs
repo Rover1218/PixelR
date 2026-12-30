@@ -5,6 +5,7 @@
 //! Inside the calling app: hand the request to PixelR and wait for the answer without
 //! freezing the app (its messages keep being pumped while the user picks).
 
+use std::os::windows::io::AsRawHandle;
 use std::ffi::c_void;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -63,19 +64,22 @@ impl Drop for Handle {
 }
 
 /// Waits for `event` while dispatching the thread's messages. `false` on timeout or WM_QUIT.
-fn pump_until(event: HANDLE, timeout: Option<Duration>) -> bool {
+///
+/// `child`: when this process ends first, nothing will come any more.
+fn pump_until(event: HANDLE, child: Option<HANDLE>, timeout: Option<Duration>) -> bool {
     let start = Instant::now();
+    let both: Vec<HANDLE> = [event].into_iter().chain(child).collect();
     loop {
         let left = timeout.map(|t| t.saturating_sub(start.elapsed()));
         if left == Some(Duration::ZERO) {
             return false;
         }
         let ms = left.map_or(u32::MAX, |l| l.as_millis().min(u32::MAX as u128 - 1) as u32);
-        let r = unsafe { MsgWaitForMultipleObjectsEx(Some(&[event]), ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
+        let r = unsafe { MsgWaitForMultipleObjectsEx(Some(&both), ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
         if r == WAIT_OBJECT_0 {
             return true;
         }
-        if r.0 == WAIT_OBJECT_0.0 + 1 {
+        if r.0 == WAIT_OBJECT_0.0 + both.len() as u32 {
             let mut msg = MSG::default();
             unsafe {
                 while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
@@ -88,10 +92,22 @@ fn pump_until(event: HANDLE, timeout: Option<Duration>) -> bool {
                     DispatchMessageW(&msg);
                 }
             }
+            if CLOSED.get() {
+                return false;
+            }
             continue;
         }
-        return false; // timeout or failure
+        return false; // timeout, failure, or PixelR has ended
     }
+}
+
+thread_local! {
+    static CLOSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The app closes its dialog itself, from something that was called while it waits: `pick` ends without an answer.
+pub fn close() {
+    CLOSED.set(true);
 }
 
 /// Takes back an overlapped operation on `pipe` that is still running, and waits until the system is done with `ov` (and with the
@@ -127,7 +143,7 @@ fn io(pipe: HANDLE, event: HANDLE, buf: &mut [u8], write: bool) -> bool {
         match r {
             Ok(()) => {}
             Err(e) if e.code() == ERROR_IO_PENDING.to_hresult() => {
-                if !pump_until(event, None) {
+                if !pump_until(event, None, None) {
                     // (the app is quitting, or the wait failed: the read or write still holds `ov` and `buf`, see `abandon`)
                     abandon(pipe, &ov);
                     return false;
@@ -205,6 +221,7 @@ mod tests {
 /// Asks PixelR. `None`: it couldn't be reached or broke off (the caller shows Windows'
 /// own dialog instead).
 pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
+    CLOSED.set(false);
     static N: AtomicU32 = AtomicU32::new(0);
     let name = format!(r"\\.\pipe\PixelR-pick-{}-{}-{}", unsafe { GetCurrentProcessId() }, N.fetch_add(1, Ordering::Relaxed), unguessable());
     let Some(exe) = program() else {
@@ -231,17 +248,20 @@ pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
         let event = Handle(CreateEventW(None, true, false, None).ok()?);
         // PixelR' window has to come to the front over this app
         let _ = AllowSetForegroundWindow(ASFW_ANY);
-        if let Err(e) = std::process::Command::new(&exe).args(["--pick", &name]).spawn() {
-            crate::log(&format!("pick: can't start {}: {e}", exe.display()));
-            return None;
-        }
+        let child = match std::process::Command::new(&exe).args(["--pick", &name]).spawn() {
+            Ok(c) => c,
+            Err(e) => {
+                crate::log(&format!("pick: can't start {}: {e}", exe.display()));
+                return None;
+            }
+        };
 
         let mut ov = OVERLAPPED { hEvent: event.0, ..Default::default() };
         match ConnectNamedPipe(pipe.0, Some(&mut ov)) {
             Ok(()) => {}
             Err(e) if e.code() == ERROR_PIPE_CONNECTED.to_hresult() => {}
             Err(e) if e.code() == ERROR_IO_PENDING.to_hresult() => {
-                if !pump_until(event.0, Some(CONNECT_TIMEOUT)) {
+                if !pump_until(event.0, Some(HANDLE(child.as_raw_handle())), Some(CONNECT_TIMEOUT)) {
                     crate::log("pick: PixelR didn't connect");
                     // (the connect still holds `ov` on this stack, see `abandon`)
                     abandon(pipe.0, &ov);

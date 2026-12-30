@@ -584,7 +584,7 @@ fn link(server: &Server) -> Done<Box<dyn Link>> {
         return Ok(Box::new(Cloud { exe, name: server.host.clone() }));
     }
     if server.kind == Kind::Sftp {
-        return Ok(Box::new(Sftp::connect(server, password(server).as_deref(), known_key(server))?));
+        return Ok(Box::new(Sftp::connect(server, password(server).as_deref(), known_key(server)?)?));
     }
     Ok(Box::new(Ftp::connect(server, password(server).as_deref())?))
 }
@@ -634,6 +634,7 @@ struct Item {
 fn gather(link: &mut dyn Link, path: String, to: PathBuf, one: &One, progress: &Progress, all: &mut Vec<Item>) -> Done<()> {
     // Links on a server may go round and round.
     const DEEPEST: usize = 64;
+    const MOST: usize = 1_000_000;
     if progress.stop.load(Ordering::Relaxed) {
         return Err(Fail::Stopped);
     }
@@ -643,6 +644,9 @@ fn gather(link: &mut dyn Link, path: String, to: PathBuf, one: &One, progress: &
     }
     if to.components().count() > DEEPEST {
         return Err(Fail::Other("The folders there go too deep.".into()));
+    }
+    if all.len() > MOST {
+        return Err(Fail::Other("That are more than a million files. Choose fewer of them.".into()));
     }
     for o in link.list(&path)?.iter().filter(|o| !["", ".", ".."].contains(&o.name.as_str())) {
         let name = safe(&o.name).ok_or_else(|| Fail::Other(format!("“{}” has a name that isn't safe here.", o.name)))?;
@@ -940,13 +944,23 @@ fn door(server: &Server) -> String {
     format!("{}:{}", server.host.to_lowercase(), server.port)
 }
 
-fn known_key(server: &Server) -> Option<String> {
-    crate::kept::load::<Keys>(&keys_file()).ok()?.0.remove(&door(server))
+/// Unlike other things that are kept, these aren't begun anew when their file is
+/// damaged: every server would be a new one then, a wrong one too.
+fn keys() -> io::Result<Keys> {
+    match std::fs::read(keys_file()) {
+        Ok(b) => serde_json::from_slice(&b).map_err(|_| io::Error::other(format!("PixelR's list of servers it knows is damaged, so it can't tell whether this is the right one. Delete it to begin a new one: {}", keys_file().display()))),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Keys::default()),
+        Err(e) => Err(e),
+    }
+}
+
+fn known_key(server: &Server) -> io::Result<Option<String>> {
+    Ok(keys()?.0.remove(&door(server)))
 }
 
 /// This is the server's key from now on; None: it is asked again.
 pub fn trust(server: &Server, key: Option<&str>) -> io::Result<()> {
-    let mut all: Keys = crate::kept::load(&keys_file())?;
+    let mut all = keys()?;
     match key {
         Some(k) => drop(all.0.insert(door(server), k.into())),
         None => drop(all.0.remove(&door(server))),
@@ -1182,7 +1196,10 @@ mod tests {
         assert_eq!(std::fs::read_to_string(there.join("precious/keep.txt")).unwrap(), "never delete me");
         keep_password(&server, None).unwrap();
         trust(&server, None).unwrap();
-        assert_eq!(known_key(&server), None);
+        assert_eq!(known_key(&server).unwrap(), None);
+        std::fs::write(keys_file(), "{\"a").unwrap();
+        assert!(known_key(&server).is_err() && trust(&server, Some("x")).is_err(), "a damaged list isn't an empty one");
+        std::fs::remove_file(keys_file()).unwrap();
     }
 
     #[test]

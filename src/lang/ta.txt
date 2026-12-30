@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	இந்தச் சே�
 That is a shortcut. Choose the file it leads to.	அது குறுக்குவழி. அது செல்லும் கோப்பைத் தேர்வுசெய்க.
 Start PixelR without an administrator's rights for that.	அதற்கு நிர்வாகி உரிமை இல்லாமல் PixelR-ஐத் தொடங்கவும்.
 This PC or this PixelR can't do that.	இந்த PC அல்லது இந்த PixelR அதைச் செய்ய முடியாது.
+MP4, smaller	MP4, இன்னும் சிறியது
+Only the sound	ஒலி மட்டும்
+Quality	தரம்
+Best	மிகச் சிறந்தது
+Good	நல்லது
+Small	சிறியது
+# new file beside the old one	பழையதன் அருகில் # புதிய கோப்பு
+# new files beside the old ones	பழையவற்றின் அருகில் # புதிய கோப்புகள்
+Converting # film	# வீடியோ மாற்றப்படுகிறது
+Converting # films	# வீடியோக்கள் மாற்றப்படுகின்றன
+Converting # sound file	# ஒலிக் கோப்பு மாற்றப்படுகிறது
+Converting # sound files	# ஒலிக் கோப்புகள் மாற்றப்படுகின்றன

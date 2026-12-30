@@ -1455,7 +1455,7 @@ impl View {
                 }
                 Key::Delete | Key::ForceDelete => {
                     if pick.name.chosen {
-                        pick.name.clear();
+                        pick.clear();
                     }
                     Some(Want::Nothing)
                 }
@@ -1591,8 +1591,8 @@ impl View {
             FileHit::Kind(kind) => return self.plan(|p| p.kind = kind),
             FileHit::Level(level) => return self.plan(|p| p.level = level),
             FileHit::Split(size) => return self.plan(|p| p.split = size),
-            FileHit::Format(format) => return self.into(|i| Into { format, ..i }),
-            FileHit::Side(side) => return self.into(|i| Into { side, ..i }),
+            FileHit::Format(format) => return self.into(|i| i.with(format)),
+            FileHit::Side(size) => return self.into(|i| Into { size, ..i }),
             FileHit::Box(secret) => {
                 if let Some(ask) = &mut self.files.ask {
                     ask.in_secret = secret;
@@ -1909,8 +1909,9 @@ impl View {
         }
         if self.files.ask.is_some() {
             return match key {
-                // Pressed twice it would write over a file nobody has thought about.
-                Key::Enter if matches!(self.files.ask.as_ref().map(|a| &a.what), Some(Asked::Replace(_))) => self.click_file(FileHit::CancelAsk),
+                // Pressed twice it would write over a file nobody has thought about, or
+                // take any server for the right one.
+                Key::Enter if matches!(self.files.ask.as_ref().map(|a| &a.what), Some(Asked::Replace(_) | Asked::Trust { .. })) => self.click_file(FileHit::CancelAsk),
                 Key::Enter => self.click_file(FileHit::Answer),
                 Key::Escape => self.click_file(FileHit::CancelAsk),
                 _ => Want::Nothing,
@@ -2032,7 +2033,7 @@ impl View {
             return Want::Nothing;
         }
         if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) {
-            p.name.delete(word);
+            p.delete(word);
             return Want::Nothing;
         }
         // With nothing typed, Backspace leads out of the folder.
@@ -3134,7 +3135,22 @@ pub mod tests {
         v.file_cmd(files::Cmd::Convert);
         v.click(Hit::File(FileHit::Format(Format::Png)));
         v.click(Hit::File(FileHit::Side(Some(800))));
-        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::Convert { files: vec![r"C:\Work\a.jpg".into()], into: Into { format: Format::Png, side: Some(800) } }));
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::Convert { files: vec![r"C:\Work\a.jpg".into()], into: Into { format: Format::Png, size: Some(800) } }));
+
+        // Films and sound have formats of their own, and not each size goes with each.
+        v.files.read(id, &place, Ok(crate::files::view::tests::listing(&["a.jpg", "b.mkv", "c.mp4", "d.wav"])));
+        v.files.pick(1, false, false);
+        v.files.pick(2, false, true);
+        v.file_cmd(files::Cmd::Convert);
+        v.click(Hit::File(FileHit::Side(Some(1280))));
+        v.click(Hit::File(FileHit::Format(Format::Hevc)));
+        assert_eq!(v.files.ask.as_ref().unwrap().into, Some(Into { format: Format::Hevc, size: Some(1280) }));
+        v.click(Hit::File(FileHit::Format(Format::Mp3)));
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::Convert { files: vec![r"C:\Work\b.mkv".into(), r"C:\Work\c.mp4".into()], into: Into { format: Format::Mp3, size: None } }));
+        v.files.pick(0, false, false);
+        v.files.pick(3, true, false);
+        v.file_cmd(files::Cmd::Convert);
+        assert!(v.files.ask.is_none(), "a picture and a sound have nothing in common");
     }
 
     #[test]

@@ -130,7 +130,7 @@ impl Drop for Player {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use crate::kept::TestDir;
     use std::sync::Arc;
@@ -138,7 +138,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     /// Two seconds of silence, as a WAV file.
-    fn silence() -> Vec<u8> {
+    pub fn silence() -> Vec<u8> {
         const RATE: u32 = 8000;
         let data = vec![0x80u8; 2 * RATE as usize];
         let mut wav = Vec::new();

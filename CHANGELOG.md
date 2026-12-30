@@ -25,6 +25,8 @@
 - Servers with **SFTP**: PixelR asks once whether a server is the right one, and refuses it when its key changes.
 - Large files go into a ZIP on every processor at once, thousands of small ones into a 7z in a few
   seconds, and films and pictures aren't squeezed for nothing.
+- **Films and sound into other formats**: right-click, Convert: MP4, a smaller MP4, only the sound,
+  MP3, M4A, FLAC or WAV, with what Windows and the graphics card bring along. The old file stays.
 - What is chosen can be let go again: a second click on it, a click beside it, or Esc.
 
 ## 0.1.0 (30 December 2026)

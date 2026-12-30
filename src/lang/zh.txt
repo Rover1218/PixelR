@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	这个服务器没有可显
 That is a shortcut. Choose the file it leads to.	这是快捷方式。请选择它指向的文件。
 Start PixelR without an administrator's rights for that.	请在没有管理员权限的情况下启动 PixelR。
 This PC or this PixelR can't do that.	这台电脑或这个 PixelR 做不到。
+MP4, smaller	MP4，更小
+Only the sound	仅声音
+Quality	质量
+Best	最佳
+Good	良好
+Small	小
+# new file beside the old one	在旧文件旁生成 # 个新文件
+# new files beside the old ones	在旧文件旁生成 # 个新文件
+Converting # film	正在转换 # 个视频
+Converting # films	正在转换 # 个视频
+Converting # sound file	正在转换 # 个声音文件
+Converting # sound files	正在转换 # 个声音文件

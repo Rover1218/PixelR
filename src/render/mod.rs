@@ -4,6 +4,7 @@
 
 pub mod device;
 pub mod image;
+pub mod film;
 pub mod pdf;
 pub mod play;
 

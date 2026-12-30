@@ -28,7 +28,8 @@ use super::server::{Done, Fail, Link, One, Server};
 const WAIT: Duration = Duration::from_secs(30);
 const PIECE: usize = 256 << 10;
 
-type Shown = Arc<Mutex<Option<String>>>;
+/// The key, and whether another one is known for this server.
+type Shown = Arc<Mutex<Option<(String, bool)>>>;
 
 /// Looks at the key the server shows.
 struct Door {
@@ -46,14 +47,24 @@ impl client::Handler for Door {
         let key = key.public_key();
         let print = key.fingerprint(HashAlg::Sha256).to_string();
         // Whoever uses `ssh` has said so there already.
-        let known = match &self.known {
-            Some(k) => *k == print,
-            None => matches!(known_hosts::check_known_hosts(&self.host, self.port, &key), Ok(true)),
+        let (known, is_other) = match &self.known {
+            Some(k) => (*k == print, *k != print),
+            None => said_to_ssh(known_hosts::known_host_keys(&self.host.to_lowercase(), self.port).ok().map(|all| all.into_iter().map(|k| k.1 == key).collect::<Vec<_>>()).as_deref()),
         };
         if let Ok(mut shown) = self.shown.lock() {
-            *shown = Some(print);
+            *shown = Some((print, is_other));
         }
         Ok(known)
+    }
+}
+
+/// `is_it`: of each key `ssh` has kept for this server, whether it is this one;
+/// None: they can't be read. Answers with whether it is known, and whether
+/// another one is.
+fn said_to_ssh(is_it: Option<&[bool]>) -> (bool, bool) {
+    match is_it {
+        Some(all) => (all.contains(&true), !all.is_empty() && !all.contains(&true)),
+        None => (false, true),
     }
 }
 
@@ -105,7 +116,7 @@ impl Sftp {
         // It goes on by itself between two things that are asked of it.
         let run = tokio::runtime::Builder::new_multi_thread().worker_threads(1).thread_name("sftp").enable_all().build()?;
         let host = server.host.trim_matches(['[', ']']).to_string();
-        let (shown, was_known): (Shown, bool) = (Arc::default(), known.is_some());
+        let shown: Shown = Arc::default();
         let door = Door { host: host.clone(), port: server.port, known, shown: shown.clone() };
         let mut config = client::Config::default();
         (config.keepalive_interval, config.nodelay) = (Some(WAIT), true);
@@ -113,20 +124,21 @@ impl Sftp {
         let mut line = match line {
             Err(_) => return Err(Fail::Other("The server doesn't answer.".into())),
             Ok(Err(russh::Error::UnknownKey)) => {
-                let print = shown.lock().ok().and_then(|mut s| s.take()).unwrap_or_default();
-                return Err(if was_known { Fail::OtherKey } else { Fail::NewKey(print) });
+                let (print, is_other) = shown.lock().ok().and_then(|mut s| s.take()).unwrap_or_default();
+                return Err(if is_other { Fail::OtherKey } else { Fail::NewKey(print) });
             }
             Ok(Err(e)) => return Err(plain(e)),
             Ok(Ok(line)) => line,
         };
-        let signed_in = run.block_on(sign_in(&mut line, &server.user, password, keys)).map_err(plain)?;
+        let silent = |_| Fail::Other("The server doesn't answer.".into());
+        let signed_in = run.block_on(async { tokio::time::timeout(2 * WAIT, sign_in(&mut line, &server.user, password, keys)).await }).map_err(silent)?.map_err(plain)?;
         if !signed_in {
             return Err(Fail::SignIn { wrong: password.is_some() });
         }
         let files = run.block_on(async {
-            let way = line.channel_open_session().await.map_err(plain)?;
-            way.request_subsystem(true, "sftp").await.map_err(plain)?;
-            tokio::time::timeout(WAIT, SftpSession::new(way.into_stream())).await.map_err(|_| Fail::Other("The server doesn't answer.".into()))?.map_err(|_| Fail::Other("This server has no files to show: SFTP is off there.".into()))
+            let way = tokio::time::timeout(WAIT, line.channel_open_session()).await.map_err(silent)?.map_err(plain)?;
+            tokio::time::timeout(WAIT, way.request_subsystem(true, "sftp")).await.map_err(silent)?.map_err(plain)?;
+            tokio::time::timeout(WAIT, SftpSession::new(way.into_stream())).await.map_err(silent)?.map_err(|_| Fail::Other("This server has no files to show: SFTP is off there.".into()))
         })?;
         files.set_timeout(WAIT.as_secs());
         let home = run.block_on(files.canonicalize(".")).map(|h| h.trim_end_matches('/').to_string()).unwrap_or_default();
@@ -449,6 +461,11 @@ pub mod tests {
 
     fn at(port: u16, user: &str) -> Server {
         Server { kind: Kind::Sftp, host: "127.0.0.1".into(), port, user: user.into() }
+    }
+
+    #[test]
+    fn a_server_ssh_knows_by_another_key_is_no_new_one() {
+        assert_eq!([said_to_ssh(Some(&[])), said_to_ssh(Some(&[false, true])), said_to_ssh(Some(&[false])), said_to_ssh(None)], [(false, false), (true, false), (false, true), (false, true)]);
     }
 
     #[test]

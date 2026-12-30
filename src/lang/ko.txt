@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	이 서버에는 보여 줄
 That is a shortcut. Choose the file it leads to.	바로 가기입니다. 가리키는 파일을 고르세요.
 Start PixelR without an administrator's rights for that.	관리자 권한 없이 PixelR을 시작하세요.
 This PC or this PixelR can't do that.	이 PC나 이 PixelR에서는 할 수 없습니다.
+MP4, smaller	MP4, 더 작게
+Only the sound	소리만
+Quality	품질
+Best	최고
+Good	좋음
+Small	작게
+# new file beside the old one	기존 파일 옆에 새 파일 #개
+# new files beside the old ones	기존 파일 옆에 새 파일 #개
+Converting # film	동영상 #개 변환 중
+Converting # films	동영상 #개 변환 중
+Converting # sound file	소리 파일 #개 변환 중
+Converting # sound files	소리 파일 #개 변환 중

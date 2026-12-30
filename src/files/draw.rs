@@ -15,7 +15,7 @@ use super::away::Pace;
 use super::archive::{self, KINDS, Kind, LEVELS, Level, Plan, Progress};
 use super::compare::Mark;
 use super::eat;
-use super::convert::{self, FORMATS, Format, Into, SIDES};
+use super::convert::{Format, Into, Subject};
 use super::folder::{By, ending};
 use super::kinds::Genre;
 use super::map;
@@ -263,7 +263,7 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
             all.extend([(Cmd::CopyOver, "Copy to the other pane"), (Cmd::MoveOver, "Move to the other pane")]);
         }
         all.push((Cmd::Rename, if chosen.len() > 1 { "Rename all…" } else { "Rename" }));
-        if chosen.iter().all(|c| convert::is_picture(c)) {
+        if Subject::of(&chosen).is_some() {
             all.push((Cmd::Convert, "Convert…"));
         }
         if chosen.len() == 1 {
@@ -1566,7 +1566,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         return line(p, 3.0, "In the end only the files are left. This can't be undone.");
     }
     if let (Asked::Convert(files), Some(into)) = (&ask.what, ask.into) {
-        return draw_into(p, b, files.len(), into, a, hits);
+        return draw_into(p, b, files, into, a, hits);
     }
     p.round_rect(b, R_CONTROL, faint(0x0B));
     p.round_rect_stroke(b, R_CONTROL, 1.0, faint(0x20));
@@ -1660,16 +1660,26 @@ fn draw_connect(p: &mut Painter, b: RectF, ask: &super::view::Ask, kind: Option<
 }
 
 /// What pictures are to become, and how large at most.
-fn draw_into(p: &mut Painter, b: RectF, n: usize, into: Into, a: &Around, hits: &mut Hits) {
+fn draw_into(p: &mut Painter, b: RectF, files: &[PathBuf], into: Into, a: &Around, hits: &mut Hits) {
     const LINE: f32 = 46.0;
     let label = |p: &mut Painter, y: f32, words: &str| p.text(words, RectF { y, w: 110.0, h: 34.0, ..b }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
     label(p, b.y, "Format");
-    let at = segments(p, a.ptr, b.right(), b.y + 17.0, &FORMATS.map(|f| f.1), FORMATS.iter().position(|f| f.0 == into.format).unwrap_or(0));
-    hits.extend(at.into_iter().zip(FORMATS).map(|(r, (f, _))| (r, FileHit::Format(f))));
-    label(p, b.y + LINE, "Longest side");
-    let at = segments(p, a.ptr, b.right(), b.y + LINE + 17.0, &SIDES.map(|s| s.1), SIDES.iter().position(|s| s.0 == into.side).unwrap_or(0));
-    hits.extend(at.into_iter().zip(SIDES).map(|(r, (s, _))| (r, FileHit::Side(s))));
-    let words = format!("{} beside the old {}", words::count(n, "new picture", "new pictures"), if n == 1 { "one" } else { "ones" });
+    let subject = Subject::of(files).unwrap_or(Subject::Picture);
+    let formats = subject.formats();
+    let at = segments(p, a.ptr, b.right(), b.y + 17.0, &formats.iter().map(|f| f.1).collect::<Vec<_>>(), formats.iter().position(|f| f.0 == into.format).unwrap_or(0));
+    hits.extend(at.into_iter().zip(formats).map(|(r, (f, _))| (r, FileHit::Format(*f))));
+    let (what, sizes) = into.format.sizes();
+    if !sizes.is_empty() {
+        label(p, b.y + LINE, what);
+        let at = segments(p, a.ptr, b.right(), b.y + LINE + 17.0, &sizes.iter().map(|s| s.1).collect::<Vec<_>>(), sizes.iter().position(|s| s.0 == into.size).unwrap_or(0));
+        hits.extend(at.into_iter().zip(sizes).map(|(r, (s, _))| (r, FileHit::Side(*s))));
+    }
+    let n = files.len();
+    let new = match subject {
+        Subject::Picture => words::count(n, "new picture", "new pictures"),
+        _ => words::count(n, "new file", "new files"),
+    };
+    let words = format!("{new} beside the old {}", if n == 1 { "one" } else { "ones" });
     p.text(&words, RectF { y: b.y + 2.0 * LINE + 2.0, h: 20.0, ..b }, &TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() });
 }
 

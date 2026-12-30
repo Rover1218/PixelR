@@ -230,6 +230,17 @@ impl Pick {
         self.name.insert(text);
     }
 
+    /// What is left of a name after this is what was typed, not what was clicked.
+    pub fn delete(&mut self, word: bool) {
+        self.follows = false;
+        self.name.delete(word);
+    }
+
+    pub fn clear(&mut self) {
+        self.follows = false;
+        self.name.clear();
+    }
+
     pub fn choose_kind(&mut self, kind: usize) {
         self.shows_kinds = false;
         self.kind = kind.min(self.ask.filters.len().saturating_sub(1));
@@ -398,6 +409,24 @@ mod tests {
         assert!(!p.answer(&[]).ok);
         // What isn't said is as if it weren't wanted.
         assert_eq!(serde_json::from_str::<Request>("{}").unwrap(), Request::default());
+    }
+
+    #[test]
+    fn a_name_that_was_changed_is_what_counts_and_not_what_was_clicked() {
+        let clicked = [(PathBuf::from(r"C:\Work\a.txt"), false)];
+        let decide = |p: &Pick| p.decide(Some(Path::new(r"C:\Work")), &clicked, look, |e| e == "txt", leads);
+        let mut p = pick(Mode::Save, |a| a.overwrite_prompt = false);
+        p.follow(Some(Path::new(r"C:\Work")), &clicked);
+        assert_eq!(decide(&p), answer(&[r"C:\Work\a.txt"]));
+        // "a.txt" becomes "a.t", and then nothing.
+        p.name.choose_all();
+        p.name.chosen = false;
+        p.delete(false);
+        p.delete(false);
+        assert_ne!(decide(&p), answer(&[r"C:\Work\a.txt"]));
+        p.follow(Some(Path::new(r"C:\Work")), &clicked);
+        p.clear();
+        assert_ne!(decide(&p), answer(&[r"C:\Work\a.txt"]));
     }
 
     #[test]

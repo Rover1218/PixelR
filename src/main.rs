@@ -74,7 +74,7 @@ fn run() -> Result<()> {
         }
         args = vec![start::TASKS.into()];
     }
-    if render::pdf::asked(&args).is_some() {
+    if render::pdf::asked(&args).is_some() || render::film::asked(&args).is_some() {
         return Ok(());
     }
     if args.first().is_some_and(|a| a == autostart::COUNT) {

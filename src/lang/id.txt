@@ -805,3 +805,15 @@ This server has no files to show: SFTP is off there.	Server ini tidak punya file
 That is a shortcut. Choose the file it leads to.	Itu pintasan. Pilih file yang ditujunya.
 Start PixelR without an administrator's rights for that.	Mulai PixelR tanpa hak administrator untuk itu.
 This PC or this PixelR can't do that.	PC ini atau PixelR ini tidak bisa melakukannya.
+MP4, smaller	MP4, lebih kecil
+Only the sound	Suaranya saja
+Quality	Kualitas
+Best	Terbaik
+Good	Bagus
+Small	Kecil
+# new file beside the old one	# file baru di samping yang lama
+# new files beside the old ones	# file baru di samping yang lama
+Converting # film	Mengonversi # film
+Converting # films	Mengonversi # film
+Converting # sound file	Mengonversi # file suara
+Converting # sound files	Mengonversi # file suara

@@ -55,20 +55,20 @@ fn piece(data: &[u8], before: &[u8], level: u32, is_last: bool) -> io::Result<(V
 }
 
 /// Whether it would get smaller: films, pictures and archives hardly do, and
-/// squeezing them takes long for nothing. Looks at some places all over it.
+/// squeezing them takes long for nothing. Looks at some places all over it: a
+/// film has a list somewhere that would, but that is little of it.
 pub fn is_worth(from: &mut (impl Read + Seek), size: u64) -> io::Result<bool> {
     const LOOKS: u64 = 16;
     const LOOK: u64 = 64 << 10;
-    let mut buf = Vec::new();
+    let (mut buf, mut seen, mut packed) = (Vec::new(), 0, 0);
     for i in 0..LOOKS {
         from.seek(SeekFrom::Start(size.saturating_sub(LOOK) / (LOOKS - 1) * i))?;
         buf.clear();
         from.by_ref().take(LOOK).read_to_end(&mut buf)?;
-        if piece(&buf, &[], 1, true)?.0.len() * 100 < buf.len() * 97 {
-            return Ok(true);
-        }
+        seen += buf.len();
+        packed += piece(&buf, &[], 1, true)?.0.len();
     }
-    Ok(false)
+    Ok(packed * 100 < seen * 95)
 }
 
 /// Squeezes all of `from` into `to`. `done` hears how much was read, and can stop it.
@@ -191,6 +191,7 @@ mod tests {
         let worth = |data: &[u8]| is_worth(&mut io::Cursor::new(data), data.len() as u64).unwrap();
         assert!(!worth(&noise));
         assert!(!worth(&[]));
+        assert!(!worth(&[&noise[..], &text(PIECE / 4)].concat()), "a film with its list");
         assert!(worth(&text(20 * PIECE)));
         // A film with a lot of text behind it is worth it.
         assert!(worth(&[&noise[..], &text(5 * PIECE)].concat()));
