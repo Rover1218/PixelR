@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	त्याचा 
 Bring it up to date	अद्ययावत करा
 This one only stands in for Task Manager. Open PixelR for that.	हे फक्त टास्क मॅनेजरच्या जागी आहे. त्यासाठी PixelR उघडा.
 Something is still running here. Let it finish first.	इथे अजून काहीतरी चालू आहे. आधी ते पूर्ण होऊ द्या.
+Still comparing. Press Stop to go on with what is found.	अजून तुलना चालू आहे. जे सापडले त्यासह पुढे जाण्यासाठी थांबवा.

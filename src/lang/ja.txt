@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	管理者用の部�
 Bring it up to date	最新にする
 This one only stands in for Task Manager. Open PixelR for that.	これはタスク マネージャーの代わりです。PixelR を開いてください。
 Something is still running here. Let it finish first.	まだ動いているものがあります。先に終わらせてください。
+Still comparing. Press Stop to go on with what is found.	まだ比較中です。見つかった分で進めるには停止してください。

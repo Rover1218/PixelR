@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	അഡ്മിന�
 Bring it up to date	പുതുക്കുക
 This one only stands in for Task Manager. Open PixelR for that.	ഇത് ടാസ്ക് മാനേജറിന് പകരം മാത്രം. അതിന് PixelR തുറക്കുക.
 Something is still running here. Let it finish first.	ഇവിടെ എന്തോ ഇപ്പോഴും നടക്കുന്നു. ആദ്യം അത് തീരട്ടെ.
+Still comparing. Press Stop to go on with what is found.	ഇപ്പോഴും താരതമ്യം ചെയ്യുന്നു. കണ്ടെത്തിയവയുമായി തുടരാൻ നിർത്തുക.

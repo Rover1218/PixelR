@@ -14,6 +14,8 @@
 - PixelR looks for a newer version once a day and puts it in place when you say so.
   Only what is signed with the project's own key is taken.
 - An About page with Discord, support, the wiki and the place to report problems.
+- Duplicates show while they are still being looked for, what wins the most first, and
+  Stop keeps what was found. Looking through a whole drive takes seconds instead of minutes.
 - What is chosen can be let go again: a second click on it, a click beside it, or Esc.
 
 ## 0.1.0 (30 December 2026)

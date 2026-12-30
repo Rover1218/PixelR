@@ -9,21 +9,34 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::os::windows::ffi::OsStringExt;
+use std::os::windows::fs::FileExt;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_SYSTEM};
 
 use super::archive::Progress;
 use super::folder::{self, Listing};
 use super::sizes::is_away;
+use crate::taskmgr::disks::is_quick;
 
 /// Smaller ones take hardly any room, and there are very many.
 const LEAST: u64 = 100 << 10;
-const THREADS: usize = 4;
-/// So much of each is read at a time.
+const THREADS: usize = 16;
+const THREADS_TURNING: usize = 2;
+/// So much of a file is looked at in a few places first.
+const LOOK: usize = 32 << 10;
+/// So much of each is read at a time, and of all that are read side by side.
 const PIECE: usize = 1 << 20;
+const PIECES: usize = 8 << 20;
+/// Opening a file takes as long as reading so much of it.
+const OPENING: u64 = 8 << 20;
+/// How often it is told what was found.
+const TELLS: Duration = Duration::from_millis(700);
+/// With this in it a folder only keeps what can be made again.
+const CACHE_TAG: &str = "CACHEDIR.TAG";
 /// What Windows and programs need twice, they need twice.
 const LEFT_OUT: [&str; 9] = ["windows", "windows.old", "program files", "program files (x86)", "programdata", "$recycle.bin", "system volume information", "$windows.~bt", "recovery"];
 const LEFT_OUT_BELOW: [&str; 3] = ["appdata", "node_modules", ".git"];
@@ -54,35 +67,52 @@ pub fn may_look(folder: &Path) -> bool {
     !names.next().is_some_and(|n| is_left_out(&n, true)) && !names.any(|n| is_left_out(&n, false))
 }
 
+/// Whether what lies here can be made again at any time, as the program it is
+/// for says itself: <https://bford.info/cachedir/>
+fn is_made_again(folder: &Path) -> bool {
+    const SAYS: &[u8] = b"Signature: 8a477f597d28d172789f06886806bc55";
+    let mut begin = [0; SAYS.len()];
+    File::open(folder::long(&folder.join(CACHE_TAG))).is_ok_and(|mut f| f.read_exact(&mut begin).is_ok() && begin == SAYS)
+}
+
 /// All files under `root` that may have a twin, by their size.
 fn collect(root: &Path, progress: &Progress) -> Vec<Vec<One>> {
-    let mut by_size: HashMap<u64, Vec<One>> = HashMap::new();
-    let mut todo = vec![root.to_path_buf()];
-    let mut room = folder::room();
-    while let Some(dir) = todo.pop() {
-        if progress.stop.load(Ordering::Relaxed) {
-            return Vec::new();
-        }
+    let by_size = Mutex::new(HashMap::<u64, Vec<One>>::new());
+    folder::walk(root, &progress.stop, |dir, room| {
+        let (mut inside, mut files, mut has_tag) = (Vec::new(), Vec::new(), false);
         let at_top = dir.parent().is_none();
         // One that can't be read has nothing to compare.
-        let _ = folder::each(&dir, &mut room, |e, name| {
+        let _ = folder::each(dir, room, |e, name| {
             let has = |a: u32| e.FileAttributes & a != 0;
             if has(FILE_ATTRIBUTE_REPARSE_POINT.0) && has(FILE_ATTRIBUTE_DIRECTORY.0) || is_away(e.FileAttributes) {
                 return;
             }
-            let path = dir.join(std::ffi::OsString::from_wide(name));
+            let name = std::ffi::OsString::from_wide(name);
+            has_tag |= name.eq_ignore_ascii_case(CACHE_TAG);
+            let path = dir.join(&name);
             if has(FILE_ATTRIBUTE_DIRECTORY.0) {
-                if !is_left_out(&String::from_utf16_lossy(name), at_top) {
-                    todo.push(path);
+                if !is_left_out(&name.to_string_lossy(), at_top) {
+                    inside.push(path);
                 }
             } else if e.EndOfFile as u64 >= LEAST && !(has(FILE_ATTRIBUTE_HIDDEN.0) && has(FILE_ATTRIBUTE_SYSTEM.0)) {
-                by_size.entry(e.EndOfFile as u64).or_default().push(One { path, size: e.EndOfFile as u64, modified: e.LastWriteTime, created: e.CreationTime, attributes: e.FileAttributes, id: e.FileId as u64 });
+                files.push(One { path, size: e.EndOfFile as u64, modified: e.LastWriteTime, created: e.CreationTime, attributes: e.FileAttributes, id: e.FileId as u64 });
             }
         });
+        // Who asks for such a folder itself wants to know.
+        if has_tag && dir != root && is_made_again(dir) {
+            return Vec::new();
+        }
+        if let Ok(mut by_size) = by_size.lock() {
+            files.into_iter().for_each(|f| by_size.entry(f.size).or_default().push(f));
+        }
+        inside
+    });
+    if progress.stop.load(Ordering::Relaxed) {
+        return Vec::new();
     }
-    let mut all: Vec<Vec<One>> = by_size.into_values().map(apart).filter(|g| g.len() > 1).collect();
-    // The large ones first: they are what matters, should it be stopped.
-    all.sort_by_key(|g| std::cmp::Reverse(g[0].size));
+    let mut all: Vec<Vec<One>> = by_size.into_inner().unwrap_or_default().into_values().map(apart).filter(|g| g.len() > 1).collect();
+    // What may win the most first: that is shown first, and there should it be stopped.
+    all.sort_by_key(|g| std::cmp::Reverse(g[0].size * (g.len() as u64 - 1)));
     all
 }
 
@@ -104,6 +134,8 @@ fn alike(group: Vec<One>, progress: &Progress) -> Vec<Vec<One>> {
         // is compared with those later.
         let later = if class.len() > AT_ONCE { class.split_off(AT_ONCE) } else { Vec::new() };
         let mut found = read_apart(class, progress);
+        // None of the first ones could be read.
+        found.retain(|c| !c.is_empty());
         if progress.stop.load(Ordering::Relaxed) {
             return Vec::new();
         }
@@ -129,95 +161,173 @@ fn alike(group: Vec<One>, progress: &Progress) -> Vec<Vec<One>> {
     done.into_iter().filter(|c| c.len() > 1).collect()
 }
 
+type Opened = Vec<(File, One)>;
+
+/// Reads the same piece of each of these, and puts those together where it is
+/// the same; with how much that was. One that can't be read is left out.
+fn part(class: Opened, at: u64, len: usize, bufs: &mut Vec<Vec<u8>>) -> Vec<(usize, Opened)> {
+    bufs.resize_with(bufs.len().max(class.len()), Vec::new);
+    let mut parts: Vec<(usize, Opened)> = Vec::new();
+    // Where the first one's piece of each part lies.
+    let mut firsts: Vec<usize> = Vec::new();
+    let mut n = 0;
+    for f in class {
+        let buf = &mut bufs[n];
+        buf.resize(len, 0);
+        let Ok(read) = fill(&f.0, at, buf) else { continue };
+        buf.truncate(read);
+        match firsts.iter().position(|first| bufs[*first] == bufs[n]) {
+            Some(p) => parts[p].1.push(f),
+            None => {
+                firsts.push(n);
+                parts.push((read, vec![f]));
+            }
+        }
+        n += 1;
+    }
+    parts
+}
+
+/// Fills `buf` from there on, as far as the file goes.
+fn fill(file: &File, at: u64, buf: &mut [u8]) -> std::io::Result<usize> {
+    let mut n = 0;
+    while n < buf.len() {
+        match file.seek_read(&mut buf[n..], at + n as u64)? {
+            0 => break,
+            more => n += more,
+        }
+    }
+    Ok(n)
+}
+
 /// Reads these side by side, and puts those that are the same together. One
 /// that can't be read is left out.
 fn read_apart(group: Vec<One>, progress: &Progress) -> Vec<Vec<One>> {
-    let open = |f: One| Some((File::open(folder::long(&f.path)).ok()?, f));
-    let mut classes: Vec<Vec<(File, One)>> = vec![group.into_iter().filter_map(open).collect()];
-    let mut bufs: Vec<Vec<u8>> = Vec::new();
-    let mut whole = Vec::new();
-    while let Some(mut class) = classes.pop() {
-        loop {
-            if progress.stop.load(Ordering::Relaxed) {
-                return Vec::new();
-            }
-            if class.len() < 2 {
-                // Alone it needn't be read any further.
-                whole.push(class.into_iter().map(|c| c.1).collect());
-                break;
-            }
-            bufs.resize_with(bufs.len().max(class.len()), Vec::new);
-            let mut kept = Vec::new();
-            for (i, (mut file, one)) in class.into_iter().enumerate() {
-                let buf = &mut bufs[kept.len()];
-                buf.clear();
-                let _ = i;
-                if (&mut file).take(PIECE as u64).read_to_end(buf).is_ok() {
-                    progress.done.fetch_add(buf.len() as u64, Ordering::Relaxed);
-                    kept.push((file, one));
-                }
-            }
-            if kept.is_empty() {
-                break;
-            }
-            let over = bufs[0].is_empty();
-            // Those that begin with the same go on together.
-            let mut parts: Vec<(usize, Vec<(File, One)>)> = Vec::new();
-            for (i, f) in kept.into_iter().enumerate() {
-                match parts.iter_mut().find(|(first, _)| bufs[*first] == bufs[i]) {
-                    Some((_, part)) => part.push(f),
-                    None => parts.push((i, vec![f])),
-                }
-            }
-            if parts.len() == 1 && over {
-                whole.push(parts.remove(0).1.into_iter().map(|c| c.1).collect());
-                break;
-            }
-            let mut parts = parts.into_iter().map(|p| p.1);
-            class = parts.next().unwrap_or_default();
-            classes.extend(parts);
+    let size = group.first().map_or(0, |f| f.size);
+    let count = |bytes: u64| drop(progress.done.fetch_add(bytes, Ordering::Relaxed));
+    let stopped = || progress.stop.load(Ordering::Relaxed);
+    let mut opened = Opened::new();
+    for f in group {
+        // Opening is what takes long where there are many: Windows Defender looks at each.
+        if stopped() {
+            return Vec::new();
         }
+        count(OPENING);
+        match File::open(folder::long(&f.path)) {
+            Ok(file) => opened.push((file, f)),
+            Err(_) => count(size),
+        }
+    }
+    let mut bufs: Vec<Vec<u8>> = Vec::new();
+    // Most that aren't the same differ in one of these places; then the rest
+    // of them needn't be read.
+    let mut classes = vec![opened];
+    for at in [0, size / 2, size.saturating_sub(LOOK as u64)] {
+        classes = classes.into_iter().flat_map(|c| if c.len() < 2 { vec![c] } else { part(c, at, LOOK, &mut bufs).into_iter().map(|p| p.1).collect() }).collect();
+    }
+    let mut classes: Vec<(u64, Opened)> = classes.into_iter().map(|c| (0, c)).collect();
+    let mut whole = Vec::new();
+    while let Some((at, class)) = classes.pop() {
+        if stopped() {
+            return Vec::new();
+        }
+        if class.len() < 2 {
+            // Alone it needn't be read any further.
+            count(size.saturating_sub(at) * class.len() as u64);
+            whole.push(class.into_iter().map(|c| c.1).collect());
+            continue;
+        }
+        let piece = (PIECES / class.len()).clamp(PIECE / 4, PIECE);
+        let mut parts = part(class, at, piece, &mut bufs);
+        if parts.len() == 1 && parts[0].0 == 0 {
+            whole.push(parts.remove(0).1.into_iter().map(|c| c.1).collect());
+            continue;
+        }
+        count(parts.iter().map(|(read, p)| (*read * p.len()) as u64).sum());
+        // Those that go on with the same go on together.
+        classes.extend(parts.into_iter().map(|(read, p)| (at + read as u64, p)));
     }
     whole
 }
 
-/// Looks through `root`. What is there more than once stands together, what
-/// takes the most room first, and in each group the oldest first.
-pub fn find(root: &Path, progress: &Progress) -> Listing {
+/// Looks through `root`. What is there more than once stands together, in each
+/// group the oldest first. `so_far` is told now and then what was found by then:
+/// more comes only below it. In the end what wins the most stands first.
+pub fn find(root: &Path, progress: &Progress, so_far: impl Fn(Listing)) -> Listing {
     let groups = collect(root, progress);
-    progress.total.store(groups.iter().flatten().map(|f| f.size).sum(), Ordering::Relaxed);
+    progress.total.store(groups.iter().flatten().map(|f| f.size + OPENING).sum(), Ordering::Relaxed);
     let next = AtomicUsize::new(0);
     let groups: Vec<Mutex<Option<Vec<One>>>> = groups.into_iter().map(|g| Mutex::new(Some(g))).collect();
     let found = Mutex::new(Vec::new());
+    // A drive that turns is slower the more is asked of it at once.
+    let threads = if is_quick(root) { THREADS } else { THREADS_TURNING };
+    let (here, busy) = (std::thread::current(), AtomicUsize::new(threads));
     std::thread::scope(|s| {
-        for _ in 0..THREADS {
-            s.spawn(|| {
-                while let Some(group) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
-                    let Some(group) = group.lock().ok().and_then(|mut g| g.take()) else { continue };
-                    let same = alike(group, progress);
-                    if let Ok(mut found) = found.lock() {
-                        found.extend(same);
-                    }
+        let work = || {
+            while let Some(group) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
+                let Some(group) = group.lock().ok().and_then(|mut g| g.take()) else { continue };
+                let mut same = alike(group, progress);
+                same.iter_mut().for_each(|g| oldest_first(g));
+                if let Ok(mut found) = found.lock() {
+                    found.extend(same);
                 }
-            });
+            }
+            busy.fetch_sub(1, Ordering::Release);
+            here.unpark();
+        };
+        (0..threads).for_each(|_| drop(s.spawn(work)));
+        let (mut told, mut when) = (0, Instant::now());
+        while busy.load(Ordering::Acquire) > 0 {
+            std::thread::park_timeout(TELLS.saturating_sub(when.elapsed()).max(Duration::from_millis(5)));
+            if when.elapsed() < TELLS {
+                continue;
+            }
+            when = Instant::now();
+            let list = found.lock().ok().filter(|f| f.len() > told).map(|f| (f.len(), listed(&f)));
+            if let Some((n, list)) = list {
+                told = n;
+                so_far(list);
+            }
         }
     });
-    listed(found.into_inner().unwrap_or_default())
+    let mut found = found.into_inner().unwrap_or_default();
+    let waste = |g: &Vec<One>| g[0].size * (g.len() as u64 - 1);
+    found.sort_by(|a, b| waste(b).cmp(&waste(a)).then_with(|| a[0].path.cmp(&b[0].path)));
+    listed(&found).only_a_part(progress.stop.load(Ordering::Relaxed))
+}
+
+fn oldest_first(group: &mut [One]) {
+    group.sort_by(|a, b| a.modified.min(a.created).cmp(&b.modified.min(b.created)).then_with(|| a.path.cmp(&b.path)));
 }
 
 /// The groups as rows, each under a heading.
-fn listed(mut groups: Vec<Vec<One>>) -> Listing {
-    for g in &mut groups {
-        g.sort_by(|a, b| a.modified.min(a.created).cmp(&b.modified.min(b.created)).then_with(|| a.path.cmp(&b.path)));
-    }
-    let waste = |g: &Vec<One>| g[0].size * (g.len() as u64 - 1);
-    groups.sort_by(|a, b| waste(b).cmp(&waste(a)).then_with(|| a[0].path.cmp(&b[0].path)));
+fn listed(groups: &[Vec<One>]) -> Listing {
     let mut list = Listing::scattered(false);
     for g in groups {
         list.heads.push((list.entries.len() as u32, head(g.len(), g[0].size)));
         g.iter().for_each(|f| list.push_whole(&f.path, f.size, f.modified, f.created, f.attributes));
     }
     list
+}
+
+/// Where each group begins and ends.
+fn groups_of(list: &Listing) -> impl Iterator<Item = std::ops::Range<usize>> {
+    let ends = list.heads.iter().skip(1).map(|h| h.0 as usize).chain([list.entries.len()]);
+    list.heads.iter().map(|h| h.0 as usize).zip(ends).map(|(from, to)| from..to)
+}
+
+/// The groups of `list` in the order they have in `shown`, and new ones below:
+/// nothing moves away under the hand of who is choosing.
+pub fn as_before(shown: &Listing, list: &Listing) -> Listing {
+    let place: HashMap<&str, usize> = groups_of(shown).enumerate().flat_map(|(n, g)| g.map(move |i| (shown.far[i].as_str(), n))).collect();
+    let mut all: Vec<_> = groups_of(list).enumerate().collect();
+    all.sort_by_key(|(_, g)| g.clone().filter_map(|i| place.get(list.far[i].as_str())).min().copied().unwrap_or(usize::MAX));
+    let mut out = Listing::scattered(false).only_a_part(list.part);
+    for (n, g) in all {
+        out.heads.push((out.entries.len() as u32, list.heads[n].1.clone()));
+        g.for_each(|i| out.push_like(list, i));
+    }
+    out
 }
 
 fn head(n: usize, size: u64) -> String {
@@ -242,9 +352,7 @@ pub struct Fact {
 pub fn facts(list: &Listing, going: &[PathBuf]) -> Vec<Fact> {
     let going: std::collections::HashSet<&Path> = going.iter().map(PathBuf::as_path).collect();
     let fact = |i: usize| Fact { path: PathBuf::from(&list.far[i]), size: list.entries[i].size, modified: list.entries[i].modified };
-    let ends = list.heads.iter().skip(1).map(|h| h.0 as usize).chain([list.entries.len()]);
-    let groups = list.heads.iter().map(|h| h.0 as usize).zip(ends);
-    groups.filter(|(from, to)| (*from..*to).any(|i| going.contains(Path::new(&list.far[i])))).flat_map(|(from, to)| from..to).map(fact).collect()
+    groups_of(list).filter(|g| g.clone().any(|i| going.contains(Path::new(&list.far[i])))).flatten().map(fact).collect()
 }
 
 /// Which of these is another one by now. None: all is as it was.
@@ -255,10 +363,10 @@ pub fn changed(facts: &[Fact]) -> Option<&Path> {
 /// The same without what is gone or was written since; and without what is
 /// alone then.
 pub fn without_gone(list: &Listing) -> Listing {
-    let mut left = Listing::scattered(false);
-    let ends = list.heads.iter().skip(1).map(|h| h.0 as usize).chain([list.entries.len()]);
-    for (from, to) in list.heads.iter().map(|h| h.0 as usize).zip(ends) {
-        let there: Vec<usize> = (from..to).filter(|i| std::fs::symlink_metadata(folder::long(Path::new(&list.far[*i]))).is_ok_and(|m| is_as_it_was(&m, list.entries[*i].size, list.entries[*i].modified))).collect();
+    let mut left = Listing::scattered(false).only_a_part(list.part);
+    for group in groups_of(list) {
+        let from = group.start;
+        let there: Vec<usize> = group.filter(|i| std::fs::symlink_metadata(folder::long(Path::new(&list.far[*i]))).is_ok_and(|m| is_as_it_was(&m, list.entries[*i].size, list.entries[*i].modified))).collect();
         if there.len() > 1 {
             left.heads.push((left.entries.len() as u32, head(there.len(), list.entries[from].size)));
             there.iter().for_each(|i| left.push_like(list, *i));
@@ -277,10 +385,14 @@ pub fn waste(list: &Listing) -> u64 {
 mod tests {
     use super::*;
     use crate::kept::TestDir;
+    use std::os::windows::fs::OpenOptionsExt;
 
     fn told(l: &Listing) -> Vec<Vec<String>> {
-        let ends = l.heads.iter().skip(1).map(|h| h.0 as usize).chain([l.entries.len()]);
-        l.heads.iter().zip(ends).map(|(h, end)| (h.0 as usize..end).map(|i| l.name(&l.entries[i]).to_string()).collect()).collect()
+        groups_of(l).map(|g| g.map(|i| l.name(&l.entries[i]).to_string()).collect()).collect()
+    }
+
+    fn find_all(root: &Path, progress: &Progress) -> Listing {
+        find(root, progress, |_| ())
     }
 
     #[test]
@@ -311,7 +423,9 @@ mod tests {
         // A second name for the same file takes no room.
         std::fs::hard_link(dir.0.join("film.bin"), dir.0.join("same file.bin")).unwrap();
         let progress = Progress::default();
-        let list = find(&dir.0, &progress);
+        let list = find_all(&dir.0, &progress);
+        let (done, total) = (progress.done.load(Ordering::Relaxed), progress.total.load(Ordering::Relaxed));
+        assert!(done == total && total > 0, "how far it is ends at the end: {done} of {total}");
         let mut groups = told(&list);
         let first: Vec<&str> = groups.iter().map(|g| g[0].as_str()).collect();
         assert!(first[2] == "a.bin" && groups[2] == ["a.bin", "b.bin", "c.bin"], "what wins least comes last: {groups:?}");
@@ -328,7 +442,7 @@ mod tests {
         assert_eq!(told(&without_gone(&list)).last().unwrap(), &["a.bin", "b.bin"]);
         std::fs::remove_file(dir.0.join("c.bin")).unwrap();
         write("c.bin", 200_000, None);
-        let list = find(&dir.0, &Progress::default());
+        let list = find_all(&dir.0, &Progress::default());
         // One of two is deleted, and one of three.
         std::fs::remove_file(dir.0.join("third.bin")).unwrap();
         std::fs::remove_file(dir.0.join("b.bin")).unwrap();
@@ -336,7 +450,68 @@ mod tests {
         assert_eq!((told(&left).len(), told(&left)[1].clone(), left.heads[1].1.starts_with("2 times")), (2, vec!["a.bin".to_string(), "c.bin".into()], true));
         let stopped = Progress::default();
         stopped.stop.store(true, Ordering::Relaxed);
-        assert!(find(&dir.0, &stopped).entries.is_empty());
+        let none = find_all(&dir.0, &stopped);
+        assert!(none.entries.is_empty() && none.part);
+    }
+
+    #[test]
+    fn what_differs_only_between_the_places_looked_at_first_is_not_the_same() {
+        let dir = TestDir::new("same between");
+        let size = 3 << 20;
+        for (name, at) in [("one", None), ("two", Some(size / 4)), ("three", Some(size - LOOK - 1)), ("four", None)] {
+            let mut all = vec![7u8; size];
+            if let Some(at) = at {
+                all[at] = 8;
+            }
+            std::fs::write(dir.0.join(name), all).unwrap();
+        }
+        let groups = told(&find_all(&dir.0, &Progress::default()));
+        assert_eq!(groups.len(), 1);
+        assert!(groups[0].len() == 2 && groups[0].contains(&"one".into()) && groups[0].contains(&"four".into()), "{groups:?}");
+    }
+
+    #[test]
+    fn what_a_program_can_make_again_is_left_alone() {
+        let dir = TestDir::new("same cache");
+        let (cache, liar) = (dir.0.join("target"), dir.0.join("mine"));
+        for d in [&dir.0, &cache, &cache.join("deep"), &liar] {
+            std::fs::create_dir_all(d).unwrap();
+            std::fs::write(d.join("a.bin"), vec![3; LEAST as usize]).unwrap();
+        }
+        std::fs::write(cache.join(CACHE_TAG), "Signature: 8a477f597d28d172789f06886806bc55\n# made by a test").unwrap();
+        std::fs::write(liar.join(CACHE_TAG), "my own notes").unwrap();
+        assert_eq!(told(&find_all(&dir.0, &Progress::default())).iter().map(Vec::len).collect::<Vec<_>>(), [2], "one above, one in the other folder");
+        assert_eq!(told(&find_all(&cache, &Progress::default())).iter().map(Vec::len).collect::<Vec<_>>(), [2], "asked for itself");
+    }
+
+    #[test]
+    fn many_that_cant_be_read_are_only_left_out() {
+        let dir = TestDir::new("same closed");
+        let path = |i: usize| dir.0.join(format!("{i:03}.bin"));
+        (0..40).for_each(|i| std::fs::write(path(i), vec![5; LEAST as usize]).unwrap());
+        // Somebody writes to these and lets nobody else in.
+        let held: Vec<File> = (0..38).map(|i| File::options().write(true).share_mode(0).open(path(i)).unwrap()).collect();
+        let group = |from: usize| -> Vec<One> { (from..40).map(|i| One { path: path(i), size: LEAST, modified: 0, created: 0, attributes: 0, id: 0 }).collect() };
+        assert_eq!(alike(group(0), &Progress::default()).iter().map(Vec::len).collect::<Vec<_>>(), [2]);
+        drop(held);
+        assert_eq!(alike(group(0), &Progress::default()).iter().map(Vec::len).collect::<Vec<_>>(), [40]);
+    }
+
+    #[test]
+    fn rows_stay_where_they_are_when_more_is_found() {
+        let of = |groups: &[&[&str]]| {
+            let mut l = Listing::scattered(false);
+            for g in groups {
+                l.heads.push((l.entries.len() as u32, g.concat()));
+                g.iter().for_each(|p| l.push_whole(Path::new(p), 5, 0, 0, 0));
+            }
+            l
+        };
+        let shown = of(&[&["b1", "b2"], &["a1", "a2", "a3"]]);
+        // The first of the second group is gone by now, and a larger one was found.
+        let list = as_before(&shown, &of(&[&["c1", "c2"], &["a2", "a3"], &["b1", "b2"]]));
+        assert_eq!(told(&list), [vec!["b1", "b2"], vec!["a2", "a3"], vec!["c1", "c2"]]);
+        assert_eq!(list.heads[1], (2, "a2a3".to_string()));
     }
 
     #[test]
@@ -346,7 +521,7 @@ mod tests {
         for i in 0..120usize {
             std::fs::write(dir.0.join(format!("{i:03}.bin")), vec![(i % 3) as u8; LEAST as usize]).unwrap();
         }
-        let list = find(&dir.0, &Progress::default());
+        let list = find_all(&dir.0, &Progress::default());
         let groups = told(&list);
         assert_eq!(groups.iter().map(Vec::len).collect::<Vec<_>>(), [40, 40, 40]);
         assert!(groups.iter().all(|g| g.iter().map(|n| n[..3].parse::<usize>().unwrap() % 3).collect::<std::collections::HashSet<_>>().len() == 1));
@@ -357,5 +532,33 @@ mod tests {
         let may = |p: &str| may_look(Path::new(p));
         assert!(may(r"C:\") && may(r"C:\Users\Me\Pictures") && may(r"D:\Films\Windows"));
         assert!(!may(r"C:\Windows\System32") && !may(r"C:\Program Files\App") && !may(r"C:\Users\Me\AppData\Local"));
+    }
+
+    /// How long it takes on this PC, and when the first are there. Prints only numbers.
+    #[test]
+    #[ignore = "reads whole drives"]
+    fn live_how_long_it_takes() {
+        for root in std::env::var("PIXELR_LOOK").unwrap_or_else(|_| "D:\\".into()).split(';') {
+            let (began, first) = (Instant::now(), Mutex::new(None));
+            let progress = Progress::default();
+            let list = std::thread::scope(|s| {
+                s.spawn(|| {
+                    while began.elapsed() < Duration::from_secs(50) && first.lock().unwrap().is_none_or(|f| f != Duration::ZERO) {
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    progress.stop.store(true, Ordering::Relaxed);
+                });
+                let list = find(Path::new(root), &progress, |l| {
+                    first.lock().unwrap().get_or_insert_with(|| {
+                        println!("  the first {} groups after {:.1} s", l.heads.len(), began.elapsed().as_secs_f32());
+                        began.elapsed()
+                    });
+                });
+                println!("{root} {} groups, {:.1} GB to win back, after {:.1} s; {:.0} % of {:.1} GB", list.heads.len(), waste(&list) as f64 / 1e9, began.elapsed().as_secs_f32(), progress.part() * 100.0, progress.total.load(Ordering::Relaxed) as f64 / 1e9);
+                *first.lock().unwrap() = Some(Duration::ZERO);
+                list
+            });
+            println!("  {}", if list.part { "stopped" } else { "all of it" });
+        }
     }
 }

@@ -762,6 +762,8 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("Bring it up to date", "হালনাগাদ করুন", "अपडेट करें"),
     ("This one only stands in for Task Manager. Open PixelR for that.", "এটি শুধু টাস্ক ম্যানেজারের জায়গায় কাজ করে। এর জন্য PixelR খুলুন।", "यह सिर्फ़ टास्क मैनेजर की जगह काम करता है। इसके लिए PixelR खोलें।"),
     ("Something is still running here. Let it finish first.", "এখানে এখনও কিছু চলছে। আগে সেটি শেষ হতে দিন।", "यहाँ अभी कुछ चल रहा है। पहले उसे पूरा होने दें।"),
+    // Duplicates while they are still being compared.
+    ("Still comparing. Press Stop to go on with what is found.", "এখনও মেলানো হচ্ছে। যা পাওয়া গেছে তা নিয়ে এগোতে থামান চাপুন।", "अभी मिलान चल रहा है। जो मिला है उसी के साथ आगे बढ़ने के लिए रोकें दबाएँ।"),
 ];
 
 /// The months as dates here write them.

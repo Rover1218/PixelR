@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	Bagiannya untuk adm
 Bring it up to date	Perbarui
 This one only stands in for Task Manager. Open PixelR for that.	Yang ini hanya menggantikan Pengelola Tugas. Buka PixelR untuk itu.
 Something is still running here. Let it finish first.	Masih ada yang berjalan di sini. Biarkan selesai dulu.
+Still comparing. Press Stop to go on with what is found.	Masih membandingkan. Hentikan untuk lanjut dengan yang sudah ditemukan.

@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	તેનો ઍડ
 Bring it up to date	અપડેટ કરો
 This one only stands in for Task Manager. Open PixelR for that.	આ ફક્ત ટાસ્ક મેનેજરની જગ્યાએ છે. તે માટે PixelR ખોલો.
 Something is still running here. Let it finish first.	અહીં હજી કંઈક ચાલે છે. પહેલાં તેને પૂરું થવા દો.
+Still comparing. Press Stop to go on with what is found.	હજી સરખામણી ચાલે છે. જે મળ્યું છે તેની સાથે આગળ વધવા રોકો દબાવો.

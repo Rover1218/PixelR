@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	它的管理员部�
 Bring it up to date	更新它
 This one only stands in for Task Manager. Open PixelR for that.	这个窗口只是代替任务管理器。请打开 PixelR。
 Something is still running here. Let it finish first.	这里还有任务在运行。请先等它完成。
+Still comparing. Press Stop to go on with what is found.	仍在比较。要处理已找到的，请先停止。

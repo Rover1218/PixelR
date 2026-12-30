@@ -108,7 +108,9 @@ does what, and on the traps that were already found.
 - **Search** (`query.rs`): the text is the only truth, the buttons write into it. The index keeps sizes in
   two bytes and days; files are asked themselves before they are shown.
 - **Colours** (`tags.rs`) go by the drive's number for a file and by path; `Files::tagged_here` follows them.
-- **Duplicates** (`same.rs`) are compared to the last byte, and once more by size and time right before
+- **Duplicates** (`same.rs`) come in while it is looked (`News::SoFar`, `Files::read_so_far`): rows only come below, nothing can be deleted until
+  it is over or stopped (`Tab::finding`), and what is chosen stays where it is (`as_before`). Opening is what takes long, as Windows Defender
+  looks at each file. Folders with a CACHEDIR.TAG are left out. They are compared to the last byte, and once more by size and time right before
   they are deleted (`Want::DoIf`). **Map** (`map.rs`): the first entry is the folder itself and no row.
 - **Changing a ZIP** (`edit.rs`): always a new file, checked, then the old one to the Recycle Bin. **Freeing
   unpacking** (`eat.rs`): sync the file, note it, sync the note, then give its part back, never in another

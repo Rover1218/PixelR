@@ -221,6 +221,8 @@ enum News {
     Plays(bool),
     /// All of a folder was looked through for this tab. None: it was stopped.
     Looked(u64, Place, Option<Listing>, Option<Arc<Progress>>),
+    /// What was found by now, while it is still being looked.
+    SoFar(u64, Place, Listing),
     /// Last, whether the right pane had it done.
     FilesDone(std::result::Result<ops::Done, String>, Option<Arc<Progress>>, ops::Turn, bool),
     /// We copy files ourselves: what it is called, and how far it is.
@@ -355,6 +357,8 @@ struct Win {
     finder: Option<Finder>,
     /// What was looked through for a map or for duplicates, the latest last.
     looked: Vec<(Place, Arc<Listing>, Instant)>,
+    /// What is being looked through now, for which tab, and what was found by now.
+    under_way: Option<(u64, Place, Option<Listing>)>,
     /// What is played in the preview.
     player: Option<play::Player>,
     /// Counts what was to be played.
@@ -785,6 +789,7 @@ impl Win {
             keeps_tabs: false,
             finder: None,
             looked: Vec::new(),
+            under_way: None,
             player: None,
             plays: 0,
             share: None,
@@ -1765,6 +1770,7 @@ impl Win {
         let post = self.post.clone();
         match want {
             Want::Nothing => {}
+            Want::Say(why) => self.view.file_trouble = Some(why.into()),
             Want::Again(id, place) => {
                 self.looked.retain(|l| l.0 != place);
                 self.look_through(id, place);
@@ -2249,6 +2255,13 @@ impl Win {
     /// far it is. What was looked through before is only checked for what has
     /// gone since.
     fn look_through(&mut self, id: u64, place: Place) {
+        // It is at it: whoever comes back to that tab finds what is there.
+        if let Some((_, _, found)) = self.under_way.as_ref().filter(|l| self.view.job.is_some() && l.0 == id && l.1 == place) {
+            if let Some(found) = found.clone() {
+                self.view.looked_so_far(id, &place, found);
+            }
+            return;
+        }
         let (post, is_map) = (self.post.clone(), matches!(place, Place::Map(_)));
         if let Some((_, list)) = self.looked.iter().find(|(p, _, when)| *p == place && when.elapsed() < STILL_TRUE).map(|l| (&l.0, &l.1)) {
             let list = list.clone();
@@ -2267,11 +2280,13 @@ impl Win {
             // About so much will be read: what the drive has in use.
             progress.total.store(shell::used_on(&root).unwrap_or(0), Ordering::Relaxed);
         }
+        self.under_way = Some((id, place.clone(), None));
         self.show_job(Job { title: if is_map { "Measuring".into() } else { "Comparing".into() }, progress: progress.clone(), copies: false, since: Instant::now() });
         shell::aside("look", move || {
-            let list = if is_map { map::read(&root, &progress) } else { same::find(&root, &progress) };
-            let stopped = progress.stop.load(Ordering::Relaxed);
-            post.send(News::Looked(id, place, (!stopped).then_some(list), Some(progress)));
+            let list = if is_map { map::read(&root, &progress) } else { same::find(&root, &progress, |l| post.send(News::SoFar(id, place.clone(), l))) };
+            // Of duplicates what was found until it was stopped is as good as all.
+            let is_good = !progress.stop.load(Ordering::Relaxed) || (!is_map && !list.entries.is_empty());
+            post.send(News::Looked(id, place, is_good.then_some(list), Some(progress)));
         });
     }
 
@@ -2856,9 +2871,16 @@ impl Win {
                     self.stop_playing();
                     self.view.file_trouble = Some("Windows can't play this one. Open it to have its own program play it.".into());
                 }
+                News::SoFar(id, place, list) => {
+                    self.view.looked_so_far(id, &place, list.clone());
+                    if let Some(l) = self.under_way.as_mut().filter(|l| l.0 == id && l.1 == place) {
+                        l.2 = Some(list);
+                    }
+                }
                 News::Looked(id, place, list, progress) => {
                     if self.view.job.as_ref().zip(progress).is_some_and(|(job, p)| Arc::ptr_eq(&job.progress, &p)) {
                         self.hide_job();
+                        self.under_way = None;
                     }
                     if let Some(list) = &list {
                         // A few of them: they can be large.
@@ -3630,6 +3652,33 @@ mod tests {
             SendMessageW(w.0, WM_MOUSEMOVE, Some(WPARAM(MK_LBUTTON)), at((from.0 + 2.0, from.1 + 9.0)));
             SendMessageW(w.0, WM_MOUSEMOVE, Some(WPARAM(MK_LBUTTON)), at(to));
         }
+    }
+
+    #[test]
+    fn duplicates_stay_there_when_one_goes_to_another_tab_and_back() {
+        let dir = TestDir::new("window same");
+        let _queue = crate::ui_thread().unwrap();
+        ["a", "b"].iter().for_each(|n| std::fs::write(dir.0.join(n), vec![1; 200_000]).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        w.until("the folder is shown", |w| w.view.files.rows() == 2);
+        // It is still at it, and has found these two by now.
+        let win = state(w.0).unwrap();
+        let place = Place::Same(dir.0.clone());
+        let want = win.view.files.go(place.clone());
+        let id = win.view.files.tab().id;
+        let found = same::find(&dir.0, &Progress::default(), |_| ());
+        win.view.job = Some(Job { title: "Comparing".into(), progress: Arc::default(), copies: false, since: Instant::now() });
+        win.under_way = Some((id, place.clone(), Some(found)));
+        for _ in 0..2 {
+            win.explore(want.clone());
+            let f = &state(w.0).unwrap().view.files;
+            assert_eq!((f.count(), f.tab().finding, f.tab().trouble.clone()), (2, true, None));
+        }
+        // Another folder has to wait for its turn.
+        win.explore(crate::files::view::Want::Read(id, Place::Same(dir.0.join("other"))));
+        assert_eq!(state(w.0).unwrap().view.files.count(), 2);
+        state(w.0).unwrap().view.job = None;
+        unsafe { DestroyWindow(w.0) }.unwrap();
     }
 
     #[test]

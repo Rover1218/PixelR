@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	Der Teil für Admin
 Bring it up to date	Auf den neuen Stand bringen
 This one only stands in for Task Manager. Open PixelR for that.	Dies vertritt nur den Task-Manager. Öffnen Sie dafür PixelR.
 Something is still running here. Let it finish first.	Hier läuft noch etwas. Lassen Sie es erst fertig werden.
+Still comparing. Press Stop to go on with what is found.	Es wird noch verglichen. Mit Anhalten geht es mit dem Gefundenen weiter.

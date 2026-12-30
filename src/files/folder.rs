@@ -7,6 +7,8 @@
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+use std::sync::{Condvar, Mutex};
 
 use serde::{Deserialize, Serialize};
 use windows::Win32::Foundation::{CloseHandle, ERROR_NO_MORE_FILES, HANDLE};
@@ -93,6 +95,8 @@ pub struct Listing {
     pub heads: Vec<(u32, String)>,
     /// For a map: the place of the folder each entry is in; none for the first.
     pub above: Vec<u32>,
+    /// It was stopped before everything was looked at.
+    pub part: bool,
 }
 
 impl Listing {
@@ -125,6 +129,10 @@ impl Listing {
     /// sizes too.
     pub fn scattered(sized: bool) -> Listing {
         Listing { whole: true, sized, ..Listing::default() }
+    }
+
+    pub fn only_a_part(self, part: bool) -> Listing {
+        Listing { part, ..self }
     }
 
     /// One that lies in a folder of its own.
@@ -246,6 +254,46 @@ pub fn read_with(path: &Path, buf: &mut [u64]) -> Result<Listing> {
         list.came(e.CreationTime, e.FileId as u64);
     })?;
     Ok(list)
+}
+
+/// Goes through `root` and what is below it, many folders side by side. `look`
+/// is given each folder and room to read it with, and answers with the folders
+/// in it that are to be looked into as well.
+pub fn walk(root: &Path, stop: &AtomicBool, look: impl Fn(&Path, &mut [u64]) -> Vec<PathBuf> + Sync) {
+    const THREADS: usize = 12;
+    // The folders that wait, and how many threads may still find more.
+    let todo = Mutex::new((vec![root.to_path_buf()], 0usize));
+    let more = Condvar::new();
+    let work = || {
+        // Most folders are small.
+        let mut room = vec![0u64; 8 * 1024];
+        loop {
+            let dir = {
+                let Ok(mut t) = todo.lock() else { return };
+                loop {
+                    if stop.load(std::sync::atomic::Ordering::Relaxed) || (t.1 == 0 && t.0.is_empty()) {
+                        more.notify_all();
+                        return;
+                    }
+                    if let Some(next) = t.0.pop() {
+                        t.1 += 1;
+                        break next;
+                    }
+                    let Ok(woken) = more.wait(t) else { return };
+                    t = woken;
+                }
+            };
+            let inside = look(&dir, &mut room);
+            let Ok(mut t) = todo.lock() else { return };
+            t.1 -= 1;
+            if !inside.is_empty() || t.1 == 0 {
+                more.notify_all();
+            }
+            t.0.extend(inside);
+        }
+    };
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).min(THREADS);
+    std::thread::scope(|s| (0..threads).for_each(|_| drop(s.spawn(work))));
 }
 
 /// Hands over all that is in a folder, one after the other, as Windows tells it.

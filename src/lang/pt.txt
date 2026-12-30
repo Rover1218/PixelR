@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	A parte para admini
 Bring it up to date	Atualizar
 This one only stands in for Task Manager. Open PixelR for that.	Este só substitui o Gerenciador de Tarefas. Abra o PixelR para isso.
 Something is still running here. Let it finish first.	Ainda há algo em andamento aqui. Deixe terminar primeiro.
+Still comparing. Press Stop to go on with what is found.	Ainda comparando. Pare para continuar com o que foi encontrado.

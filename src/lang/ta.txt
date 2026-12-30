@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	நிர்வா�
 Bring it up to date	புதுப்பி
 This one only stands in for Task Manager. Open PixelR for that.	இது பணி நிர்வாகிக்குப் பதில் மட்டுமே. அதற்கு PixelR-ஐத் திறக்கவும்.
 Something is still running here. Let it finish first.	இங்கே இன்னும் ஏதோ நடக்கிறது. முதலில் அது முடியட்டும்.
+Still comparing. Press Stop to go on with what is found.	இன்னும் ஒப்பிடுகிறது. கிடைத்தவற்றுடன் தொடர நிறுத்தவும்.

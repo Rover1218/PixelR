@@ -1205,6 +1205,11 @@ impl View {
         pane.read(id, place, list);
     }
 
+    /// The same while it is still being looked through.
+    pub fn looked_so_far(&mut self, id: u64, place: &files::Place, list: crate::files::folder::Listing) {
+        std::iter::once(&mut self.files).chain(&mut self.other).for_each(|f| if f.tabs.iter().any(|t| t.id == id) { f.read_so_far(id, place, list.clone()) });
+    }
+
     /// Both panes know the colours.
     pub fn set_tags(&mut self, tags: crate::files::tags::Tags) {
         std::iter::once(&mut self.files).chain(&mut self.other).for_each(|f| f.set_tags(tags.clone()));

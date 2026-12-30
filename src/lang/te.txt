@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	దీని అడ
 Bring it up to date	తాజాగా చేయండి
 This one only stands in for Task Manager. Open PixelR for that.	ఇది టాస్క్ మేనేజర్ బదులు మాత్రమే. దానికి PixelR తెరవండి.
 Something is still running here. Let it finish first.	ఇక్కడ ఇంకా ఏదో జరుగుతోంది. ముందు దాన్ని పూర్తి కానివ్వండి.
+Still comparing. Press Stop to go on with what is found.	ఇంకా పోలుస్తోంది. దొరికిన వాటితో కొనసాగడానికి ఆపండి.

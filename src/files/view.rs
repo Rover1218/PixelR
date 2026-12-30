@@ -220,6 +220,8 @@ pub enum Want {
     Read(u64, Place),
     /// The same from the beginning, though it was looked through before.
     Again(u64, Place),
+    /// Why that isn't done.
+    Say(&'static str),
     Open(PathBuf),
     Do(Op),
     /// The same, if all of these are as they were when they were compared.
@@ -341,6 +343,8 @@ pub struct Tab {
     pub shown: Vec<u32>,
     heads: Vec<String>,
     pub reading: bool,
+    /// What is there now was found by now: more is still being looked for.
+    pub finding: bool,
     pub trouble: Option<String>,
     /// By name, so it stays when the folder is read again.
     pub picked: BTreeSet<String>,
@@ -350,6 +354,21 @@ pub struct Tab {
     pub scroll: f32,
     /// To be chosen once it is there: what one came from, or was just made.
     seek: Option<String>,
+}
+
+impl Tab {
+    /// The files the keyboard and a longer selection are at.
+    fn rows_kept(&self) -> [Option<String>; 2] {
+        [self.cursor, self.anchor].map(|row| self.list.key(*self.shown.get(row?)? as usize).map(str::to_string))
+    }
+
+    /// The same files stay chosen, in whatever row they are now.
+    fn go_back_to(&mut self, at: [Option<String>; 2]) {
+        let rows: HashMap<&str, usize> = self.shown.iter().enumerate().filter_map(|(row, i)| Some((self.list.key(*i as usize)?, row))).collect();
+        let [cursor, anchor] = at.map(|key| rows.get(key?.as_str()).copied());
+        self.picked.retain(|p| rows.contains_key(p.as_str()));
+        (self.cursor, self.anchor) = (cursor, anchor);
+    }
 }
 
 /// A box drawn around files with the mouse, measured from the left edge of the
@@ -506,6 +525,7 @@ impl Files {
             shown: Vec::new(),
             heads: Vec::new(),
             reading: true,
+            finding: false,
             trouble: None,
             picked: BTreeSet::new(),
             cursor: None,
@@ -573,8 +593,32 @@ impl Files {
         self.panel = None;
         let t = self.tab_mut();
         // The old rows stay until the new ones are there: nothing flickers.
-        *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
+        *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, finding: false, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
         self.refresh()
+    }
+
+    /// Of what takes long: what was found by now. It is still being looked, and
+    /// what is there already stays where it is.
+    pub fn read_so_far(&mut self, id: u64, place: &Place, list: Listing) {
+        let (style, hidden) = (self.style_at(place), self.hidden);
+        let typed = if self.everywhere { String::new() } else { self.typed.clone() };
+        let open = self.tab().id == id;
+        let searching = open && self.shows_found();
+        let Some(t) = self.tabs.iter_mut().find(|t| t.id == id && t.place == *place && t.reading) else { return };
+        let at = t.rows_kept();
+        t.listed = Some(place.clone());
+        t.finding = true;
+        (t.shown, t.heads) = arranged(&list, place, style, if open { &typed } else { "" }, hidden, &self.tags);
+        t.list = Arc::new(list);
+        t.trouble = None;
+        // What is chosen among files found everywhere isn't in this list.
+        if searching {
+            return;
+        }
+        t.go_back_to(at);
+        if open {
+            self.wheel(0.0);
+        }
     }
 
     /// A tab's place was read.
@@ -584,9 +628,13 @@ impl Files {
         // It may be a tab behind the open one; or it has gone somewhere else since.
         let open = self.tab().id == id;
         let Some(t) = self.tabs.iter_mut().find(|t| t.id == id && t.place == *place) else { return };
-        t.reading = false;
+        (t.reading, t.finding) = (false, false);
+        let at = t.rows_kept();
+        // Who has begun to choose among what was found so far goes on there.
+        let goes_on = matches!(place, Place::Same(_)) && t.listed.as_ref() == Some(place) && (!t.picked.is_empty() || t.scroll > 0.0);
         t.listed = Some(place.clone());
         let (list, trouble) = match list {
+            Ok(l) if goes_on => (same::as_before(&t.list, &l), None),
             Ok(l) => (l, None),
             Err(e) => (Listing::default(), Some(e)),
         };
@@ -604,8 +652,11 @@ impl Files {
         t.cursor = names.iter().position(|n| n.is_some_and(|n| there.contains(n)));
         t.anchor = t.cursor;
         t.picked = there;
+        if goes_on {
+            t.go_back_to(at);
+        }
         let cursor = t.cursor;
-        if let (true, Some(row)) = (open, cursor) {
+        if let (true, Some(row), false) = (open, cursor, goes_on) {
             self.show(row);
         } else if open {
             self.wheel(0.0);
@@ -1236,6 +1287,9 @@ impl Files {
         let (Op::Recycle(files) | Op::Delete(files)) = &op else { return Want::Do(op) };
         if !matches!(self.tab().place, Place::Same(_)) || self.shows_found() {
             return Want::Do(op);
+        }
+        if self.tab().finding {
+            return Want::Say("Still comparing. Press Stop to go on with what is found.");
         }
         let facts = same::facts(&self.tab().list, files);
         Want::DoIf(op, facts)
@@ -2043,6 +2097,69 @@ pub mod tests {
         assert!(matches!(f.run(Cmd::Refresh), Want::Again(..)), "looked through once more");
         assert!(matches!(f.refresh(), Want::Read(..)), "but not after each change");
         assert_eq!((f.run(Cmd::NewFolder), f.ask.is_none(), f.tab().place.up()), (Want::Nothing, true, Some(folder(r"C:\Work"))));
+    }
+
+    #[test]
+    fn what_is_found_shows_while_more_is_looked_for() {
+        let of = |groups: &[&[&str]]| {
+            let mut l = hits(&groups.concat());
+            let mut at = 0;
+            for g in groups {
+                l.heads.push((at, "some".into()));
+                at += g.len() as u32;
+            }
+            l
+        };
+        let mut f = at(&["a.txt"]);
+        f.run(Cmd::Doubles);
+        let (id, place) = (f.tab().id, f.tab().place.clone());
+        let (b, c, d): (&[&str], &[&str], &[&str]) = (&[r"C:\Work\b", r"C:\Work\b 2"], &[r"C:\Work\c", r"C:\Work\c 2"], &[r"C:\Work\d", r"C:\Work\d 2"]);
+        f.read_so_far(id, &place, of(&[b]));
+        assert_eq!((f.count(), f.tab().reading, f.entry(1).unwrap().0), (2, true, "b"));
+        f.run(Cmd::PickDoubles);
+        assert_eq!(f.run(Cmd::Recycle), Want::Say("Still comparing. Press Stop to go on with what is found."));
+        f.read_so_far(id, &place, of(&[b, c]));
+        assert_eq!((f.count(), f.chosen()), (4, vec![PathBuf::from(r"C:\Work\b 2")]), "what is chosen stays so");
+        // In the end the one that wins the most comes first, but not under the hand of who is choosing.
+        f.read(id, &place, Ok(of(&[d, c, b])));
+        assert_eq!((f.entry(1).unwrap().0, f.entry(4).unwrap().0, f.entry(7).unwrap().0, f.tab().reading), ("b", "c", "d", false));
+        assert_eq!(f.chosen(), [PathBuf::from(r"C:\Work\b 2")]);
+        assert!(matches!(f.run(Cmd::Recycle), Want::DoIf(..)), "now it may go");
+        f.read_so_far(id, &place, of(&[b]));
+        assert_eq!(f.count(), 6, "one that comes too late says nothing new");
+        f.run(Cmd::Refresh);
+        f.pick_nothing();
+        f.read_so_far(id, &place, of(&[b]));
+        f.read(id, &place, Ok(of(&[d, c, b])));
+        assert_eq!(f.entry(1).unwrap().0, "d", "nobody has touched it");
+        // Looked through once more, the files come in another order: a longer
+        // selection still begins at the file it was begun at.
+        f.pick(4, false, false);
+        assert_eq!(f.chosen(), [PathBuf::from(r"C:\Work\c")]);
+        f.run(Cmd::Refresh);
+        f.read_so_far(id, &place, of(&[c, b]));
+        f.pick(2, false, true);
+        assert_eq!(f.chosen(), [r"C:\Work\c", r"C:\Work\c 2"].map(PathBuf::from));
+        f.pick(4, false, false);
+        f.pick(5, true, false);
+        f.read(id, &place, Ok(of(&[d, c, b])));
+        f.pick(4, false, true);
+        assert_eq!(f.chosen(), [r"C:\Work\b", r"C:\Work\b 2"].map(PathBuf::from), "from the last one that was clicked");
+    }
+
+    #[test]
+    fn what_is_chosen_among_all_files_stays_while_duplicates_are_looked_for() {
+        let mut f = at(&["a.txt"]);
+        f.run(Cmd::Doubles);
+        let (id, place) = (f.tab().id, f.tab().place.clone());
+        f.set_everywhere(true);
+        f.search("x");
+        f.set_found("x".into(), hits(&[r"D:\x1", r"D:\x2"]), None);
+        f.pick(0, false, false);
+        let mut l = hits(&[r"C:\Work\b", r"C:\Work\b 2"]);
+        l.heads = vec![(0, "two".into())];
+        f.read_so_far(id, &place, l);
+        assert_eq!(f.chosen(), [PathBuf::from(r"D:\x1")]);
     }
 
     #[test]

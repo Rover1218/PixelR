@@ -1382,6 +1382,11 @@ fn draw_foot(f: &Files, p: &mut Painter, r: RectF, a: &Around, hits: &mut Hits) 
     }
     if matches!(f.tab().place, Place::Same(_)) && !f.shows_found() && chosen == 0 && !f.tab().list.heads.is_empty() {
         words = format!("{words} · {} can be won back", words::size(super::same::waste(&f.tab().list)));
+        if f.tab().finding {
+            words.push_str(" · Comparing…");
+        } else if f.tab().list.part {
+            words.push_str(" · It was stopped.");
+        }
     }
     if let Some(n) = f.reading.filter(|_| f.shows_found()) {
         words = format!("{words} · {}", still_reading(n));

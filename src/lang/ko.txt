@@ -733,3 +733,4 @@ Its part for administrators is older. Windows asks you once.	관리자용 부분
 Bring it up to date	최신으로 바꾸기
 This one only stands in for Task Manager. Open PixelR for that.	이 창은 작업 관리자를 대신할 뿐입니다. PixelR을 여세요.
 Something is still running here. Let it finish first.	아직 실행 중인 작업이 있습니다. 먼저 끝나게 두세요.
+Still comparing. Press Stop to go on with what is found.	아직 비교 중입니다. 찾은 것으로 계속하려면 중지하세요.
