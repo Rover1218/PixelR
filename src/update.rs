@@ -81,7 +81,7 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     s.chunks(2).map(|c| u8::from_str_radix(std::str::from_utf8(c).ok()?, 16).ok()).collect()
 }
 
-fn sha256(data: &[u8]) -> Option<[u8; 32]> {
+pub fn sha256(data: &[u8]) -> Option<[u8; 32]> {
     let mut out = [0u8; 32];
     // SAFETY: a plain call on slices that live until the end.
     unsafe { BCryptHash(BCRYPT_ALG_HANDLE(BCRYPT_SHA256_ALG_HANDLE.0), None, data, &mut out) }.is_ok().then_some(out)

@@ -34,6 +34,8 @@ pub enum What {
     Tasks,
     /// The network speed of each app, without being asked each time.
     Network,
+    /// Where other programs open and save their files.
+    Pickers,
     /// The last two, when PixelR goes: Windows asks once for both.
     Both,
 }
@@ -48,6 +50,8 @@ pub struct Defaults {
     pub tasks_astray: bool,
     /// The copy that does this with more rights is from another version.
     pub old_copy: bool,
+    /// Other programs choose their files in this window.
+    pub pickers: bool,
 }
 
 /// `pixelr --default folders on` does what the switch in Settings does.
@@ -102,12 +106,12 @@ const NOT_THEIRS: &str = "This works only where your own account is an administr
 const NOT_THEIRS_CODE: i32 = 4;
 
 /// A part of the registry; tests have one of their own.
-struct Keys {
+pub struct Keys {
     root: HKEY,
     base: String,
 }
 
-fn classes() -> Keys {
+pub fn classes() -> Keys {
     Keys { root: HKEY_CURRENT_USER, base: r"Software\Classes".into() }
 }
 
@@ -122,7 +126,7 @@ impl Keys {
 
     /// A text; empty also for what is there but isn't one we can read, so that
     /// it is never taken for free.
-    fn read(&self, key: &str, name: &str) -> Option<String> {
+    pub fn read(&self, key: &str, name: &str) -> Option<String> {
         let mut buf = [0u16; 2048];
         let mut len = size_of_val(&buf) as u32;
         match unsafe { RegGetValueW(self.root, &self.path(key), &HSTRING::from(name), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) } {
@@ -132,32 +136,32 @@ impl Keys {
         }
     }
 
-    fn write(&self, key: &str, name: &str, text: &str) -> Result<()> {
+    pub fn write(&self, key: &str, name: &str, text: &str) -> Result<()> {
         let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
         unsafe { RegSetKeyValueW(self.root, &self.path(key), &HSTRING::from(name), REG_SZ.0, Some(wide.as_ptr().cast()), (wide.len() * 2) as u32) }.ok()
     }
 
     /// Whether there is a value of this name, whatever it is.
-    fn has(&self, key: &str, name: &str) -> bool {
+    pub fn has(&self, key: &str, name: &str) -> bool {
         unsafe { RegGetValueW(self.root, &self.path(key), &HSTRING::from(name), RRF_RT_ANY, None, None, None) == ERROR_SUCCESS }
     }
 
     /// Takes a value away; it is no trouble if it isn't there.
-    fn forget(&self, key: &str, name: &str) -> Result<()> {
+    pub fn forget(&self, key: &str, name: &str) -> Result<()> {
         gone(unsafe { RegDeleteKeyValueW(self.root, &self.path(key), &HSTRING::from(name)) })
     }
 
-    fn put(&self, key: &str, name: &str, text: &str) -> Result<()> {
+    pub fn put(&self, key: &str, name: &str, text: &str) -> Result<()> {
         self.write(key, MARK, text)?;
         self.write(key, name, text)
     }
 
-    fn is_ours(&self, key: &str, name: &str) -> bool {
+    pub fn is_ours(&self, key: &str, name: &str) -> bool {
         self.read(key, name).is_some_and(|text| !text.is_empty() && self.read(key, MARK).as_ref() == Some(&text))
     }
 
     /// Takes away what `put` wrote, and the keys that are empty then.
-    fn take_back(&self, key: &str, name: &str) -> Result<()> {
+    pub fn take_back(&self, key: &str, name: &str) -> Result<()> {
         if self.is_ours(key, name) {
             self.forget(key, name)?;
         }
@@ -166,7 +170,7 @@ impl Keys {
         Ok(())
     }
 
-    fn is_empty(&self, key: &str) -> bool {
+    pub fn is_empty(&self, key: &str) -> bool {
         matches!(self.inside(key), None | Some(0))
     }
 
@@ -368,7 +372,7 @@ fn depends(folders: &Keys, tasks: &Keys, own: Option<&Path>, exe: &Path) -> Defa
 pub fn depends_on(exe: &Path) -> Defaults {
     let own = own_program();
     let network = listens_freely() && own.as_deref().is_none_or(|p| same(p, exe) || !p.exists());
-    Defaults { network, ..depends(&classes(), &stand_ins(), own.as_deref(), exe) }
+    Defaults { network, pickers: crate::pickers::depends_on(exe), ..depends(&classes(), &stand_ins(), own.as_deref(), exe) }
 }
 
 /// Folders that opened in another copy of PixelR open in this one from now on.
@@ -534,7 +538,7 @@ pub fn now() -> Defaults {
     // on once more, and is safe then.
     let here = tasks.as_ref().is_some_and(|p| stand_in::is_it(p)) && own_program().is_some_and(|p| same(&p, &exe));
     let network = listens_freely();
-    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network, tasks_astray: tasks.is_some() && !here, old_copy: (here || network) && stand_in::is_outdated(&exe) }
+    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network, tasks_astray: tasks.is_some() && !here, old_copy: (here || network) && stand_in::is_outdated(&exe), pickers: crate::pickers::is_on(&exe) }
 }
 
 /// When the program was moved.
@@ -545,6 +549,7 @@ pub fn repoint() {
             note_own_program(&exe);
         }
         follow(&classes(), &exe);
+        crate::pickers::follow();
         // Also for those who switched it on in a version before.
         let here = folders_on(&classes(), &exe);
         // Where they open in another copy, that one sees to it.
@@ -574,6 +579,7 @@ pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
             unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
             Ok(())
         }
+        What::Pickers => crate::pickers::switch(on),
         _ => {
             // The administrator may be somebody else, so it is said here.
             if on && what != What::Network {
@@ -697,7 +703,7 @@ pub fn run((what, on): (What, bool)) -> i32 {
     // The scheduler is asked through COM.
     let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
     // What is noted belongs to who asked, and is noted there.
-    let done = if what != What::Folders && crate::shell::is_admin() { change(what, on) } else { switch(what, on).map(|()| Done::All) };
+    let done = if !matches!(what, What::Folders | What::Pickers) && crate::shell::is_admin() { change(what, on) } else { switch(what, on).map(|()| Done::All) };
     if let Err(e) = &done {
         crate::log::debug(&format!("{what:?} stays as it was: {e}"));
     }
@@ -710,6 +716,7 @@ impl What {
             What::Folders => "folders",
             What::Tasks => "tasks",
             What::Network => "network",
+            What::Pickers => "pickers",
             What::Both => "both",
         }
     }
@@ -718,7 +725,7 @@ impl What {
 /// What the command line asks for.
 pub fn asked(args: &[String]) -> Option<(What, bool)> {
     let [first, what, on] = args else { return None };
-    let what = [What::Folders, What::Tasks, What::Network, What::Both].into_iter().find(|w| w.word() == what)?;
+    let what = [What::Folders, What::Tasks, What::Network, What::Pickers, What::Both].into_iter().find(|w| w.word() == what)?;
     let on = match on.as_str() {
         // Each is switched on by itself.
         "on" if what != What::Both => true,
@@ -734,15 +741,15 @@ pub fn folder_in(arg: &str) -> PathBuf {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use windows::Win32::System::Registry::RegDeleteTreeW;
 
     /// A place of the test's own, gone when it ends.
-    struct Trial(Keys);
+    pub struct Trial(pub Keys);
 
     impl Trial {
-        fn new(name: &str) -> Trial {
+        pub fn new(name: &str) -> Trial {
             Trial(Keys { root: HKEY_CURRENT_USER, base: format!(r"Software\PixelR test {} {name}", std::process::id()) })
         }
     }

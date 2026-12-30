@@ -771,3 +771,23 @@ Choose the first folder	Pilih folder pertama
 Choose the folder it is kept in sync with	Pilih folder yang diselaraskan dengannya
 These two are kept in sync already.	Keduanya sudah diselaraskan.
 One of them is in a folder that is kept in sync already, or holds one.	Salah satunya ada di folder yang sudah diselaraskan, atau berisi yang begitu.
+Open and save files in PixelR	Buka dan simpan file di PixelR
+Where other programs open or save a file, this window comes up.	Saat program lain membuka atau menyimpan file, jendela ini muncul.
+Windows doesn't let programs load it, so everything is as it was.	Windows tidak mengizinkan program memuatnya, jadi semuanya tetap seperti semula.
+Use Windows' window here	Pakai jendela Windows di sini
+Name of the file	Nama file
+Choose this folder	Pilih folder ini
+Open a file	Buka file
+Save as	Simpan sebagai
+Choose a folder	Pilih folder
+Save	Simpan
+Replace it?	Ganti?
+Replace	Ganti
+There is a file with this name already.	Sudah ada file dengan nama ini.
+Open a folder on this PC first.	Buka dulu folder di PC ini.
+Only one can be chosen here.	Hanya satu yang bisa dipilih di sini.
+Folders and files can't be chosen together.	Folder dan file tidak bisa dipilih bersama.
+The folder for it isn't there.	Foldernya tidak ada.
+There is a folder with this name.	Ada folder dengan nama ini.
+There is nothing called @ here	Tidak ada yang bernama @ di sini
+@ is a file	@ adalah file

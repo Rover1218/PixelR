@@ -286,9 +286,6 @@ impl Found {
         !self.closed.is_empty() && (self.closed.contains(key) || above(key).any(|k| self.closed.contains(k)))
     }
 
-    fn files(&self) -> usize {
-        self.all.values().filter(|h| h.fact.is_some()).count()
-    }
 }
 
 /// Looks through one of the folders. `now`: what time it is, as Windows counts.
@@ -475,7 +472,9 @@ pub fn is_much(plan: &Plan, base: &Base, sure: &Going) -> Option<(usize, usize, 
 
 /// These come back instead of going: nothing is remembered of them.
 pub fn bring_back(going: &Going, base: &mut Base) {
-    going.iter().for_each(|(_, k)| drop(base.remove(k)));
+    for (_, k) in going {
+        base.remove(k);
+    }
 }
 
 /// Decides what is to be done so that both are the same.

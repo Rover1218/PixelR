@@ -24,6 +24,7 @@ use super::rename;
 use super::same::{self, Fact};
 use super::server::{self, Spot, Task};
 use super::away::Code;
+use super::pick::{Outcome, Pick};
 use super::sync::Sum;
 use super::syncing::Act;
 use super::styles::{self, Chosen, Group, HEADINGS, Style, Styles, Wish};
@@ -227,7 +228,11 @@ pub enum Want {
     /// The same from the beginning, though it was looked through before.
     Again(u64, Place),
     /// Why that isn't done.
-    Say(&'static str),
+    Say(String),
+    /// What the other program gets; nothing: it is told that it was cancelled.
+    Picked(Vec<PathBuf>),
+    /// This program gets Windows' own window from now on.
+    WindowsPick,
     Open(PathBuf),
     Do(Op),
     /// The same, if all of these are as they were when they were compared.
@@ -286,6 +291,11 @@ pub enum Want {
 }
 
 impl Ask {
+    #[cfg(test)]
+    pub fn of(what: Asked) -> Ask {
+        Ask::new(what, "")
+    }
+
     fn new(what: Asked, text: &str) -> Ask {
         Ask { what, field: Field::holding(text, 1024), plan: None, into: None, secret: Field::with_room(1024), in_secret: false, trouble: None }
     }
@@ -339,6 +349,8 @@ pub enum Asked {
     Connect(Option<usize>),
     /// The code of somebody who sends something, for this folder.
     Code(PathBuf),
+    /// Whether this one is to be written over.
+    Replace(PathBuf),
     /// Whether these are to be kept the same, and what that comes to.
     Sync { a: PathBuf, b: PathBuf, sum: Sum },
 }
@@ -464,6 +476,8 @@ pub struct Files {
     /// `begun` when the last taking back started.
     back_at: u64,
     pub pins: Pins,
+    /// Another program asks for a file, and this is where it is chosen.
+    pub pick: Option<Pick>,
 }
 
 impl Files {
@@ -506,6 +520,7 @@ impl Files {
             marks: None,
             undo: Vec::new(),
             again: Vec::new(),
+            pick: None,
             changing: false,
             begun: 0,
             back_at: 0,
@@ -604,6 +619,9 @@ impl Files {
         self.everywhere = false;
         self.found = None;
         self.panel = None;
+        if let Some(p) = &mut self.pick {
+            p.went();
+        }
         let t = self.tab_mut();
         // The old rows stay until the new ones are there: nothing flickers.
         *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, finding: false, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
@@ -621,7 +639,7 @@ impl Files {
         let at = t.rows_kept();
         t.listed = Some(place.clone());
         t.finding = true;
-        (t.shown, t.heads) = arranged(&list, place, style, if open { &typed } else { "" }, hidden, &self.tags);
+        (t.shown, t.heads) = arranged(&list, place, style, if open { &typed } else { "" }, hidden, &self.tags, self.pick.as_ref());
         t.list = Arc::new(list);
         t.trouble = None;
         // What is chosen among files found everywhere isn't in this list.
@@ -652,7 +670,7 @@ impl Files {
             Err(e) => (Listing::default(), Some(e)),
         };
         t.trouble = trouble;
-        (t.shown, t.heads) = arranged(&list, place, style, if open { &typed } else { "" }, hidden, &self.tags);
+        (t.shown, t.heads) = arranged(&list, place, style, if open { &typed } else { "" }, hidden, &self.tags, self.pick.as_ref());
         t.list = Arc::new(list);
         if let Some(name) = t.seek.take() {
             // By the name people see; on a phone it is known by another one.
@@ -681,7 +699,7 @@ impl Files {
         let (style, hidden) = (self.style(), self.hidden);
         let typed = if self.everywhere { String::new() } else { self.typed.clone() };
         let t = &mut self.tabs[self.at];
-        (t.shown, t.heads) = arranged(&t.list, &t.place, style, &typed, hidden, &self.tags);
+        (t.shown, t.heads) = arranged(&t.list, &t.place, style, &typed, hidden, &self.tags, self.pick.as_ref());
         t.cursor = None;
         t.anchor = None;
         t.scroll = 0.0;
@@ -712,7 +730,7 @@ impl Files {
         }
         let of = |row: Option<usize>, t: &Tab| t.shown.get(row?).copied();
         let (cursor, anchor) = (of(t.cursor, t), of(t.anchor, t));
-        (t.shown, t.heads) = arranged(&t.list, &t.place, style, &typed, hidden, &self.tags);
+        (t.shown, t.heads) = arranged(&t.list, &t.place, style, &typed, hidden, &self.tags, self.pick.as_ref());
         let row = |i: Option<u32>| t.shown.iter().position(|s| Some(*s) == i);
         (t.cursor, t.anchor) = (row(cursor), row(anchor));
     }
@@ -883,6 +901,9 @@ impl Files {
         if let Some(f) = &mut self.found {
             // What is hidden was asked for by its name.
             f.shown = f.list.shown(sort, &[], true, |_, _, _| true);
+            if let Some(pick) = &self.pick {
+                f.shown.retain(|i| f.list.entries.get(*i as usize).is_some_and(|e| pick.shows(f.list.name(e), e.is_dir())));
+            }
             self.back_to(at);
         }
     }
@@ -1247,6 +1268,14 @@ impl Files {
     /// Opens a row: a folder or an archive here, a file with its program.
     pub fn open(&mut self, row: usize) -> Want {
         let Some((name, is_dir)) = self.entry(row).map(|(n, e)| (n.to_string(), e.is_dir())) else { return Want::Nothing };
+        if self.pick.is_some() && !is_dir {
+            // It is what the other program has asked for.
+            if !self.is_picked(row) {
+                self.pick(row, false, false);
+            }
+            self.tell_pick();
+            return self.press_pick();
+        }
         if self.is_scattered() {
             let Some(path) = self.path_of(row) else { return Want::Nothing };
             return if is_dir {
@@ -1302,7 +1331,7 @@ impl Files {
             return Want::Do(op);
         }
         if self.tab().finding {
-            return Want::Say("Still comparing. Press Stop to go on with what is found.");
+            return Want::Say("Still comparing. Press Stop to go on with what is found.".into());
         }
         let facts = same::facts(&self.tab().list, files);
         Want::DoIf(op, facts)
@@ -1570,7 +1599,7 @@ impl Files {
             Asked::Rename(_) | Asked::NewFolder(_) | Asked::NewFile(_) => bad_name(&text).map(str::to_string),
             Asked::RenameMany(files) => self.names_for(files, &ask.field.text).err(),
             // Spaces may belong to a password.
-            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } => None,
+            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } | Asked::Replace(_) => None,
             Asked::ServerFolder(_) | Asked::ServerRename(..) => (text.is_empty() || text.contains(['/', '\\'])).then(|| "This name can't be used on the server.".to_string()),
             Asked::SignIn(_) => text.is_empty().then(|| "Type your name on that server.".to_string()),
             Asked::Connect(None) => connects_to(&text).is_none().then(|| "Type its address, like ftp://example.com".to_string()),
@@ -1608,6 +1637,7 @@ impl Files {
             }
             Asked::Delete(files) => self.checked(Op::Delete(files)),
             Asked::Sync { a, b, .. } => Want::KeepSame(a, b),
+            Asked::Replace(file) => Want::Picked(vec![file]),
             Asked::SignIn(spot) => Want::SignIn(spot.with_user(&text), ask.secret.text),
             Asked::ServerFolder(at) => {
                 self.tab_mut().seek = Some(text.clone());
@@ -1630,6 +1660,50 @@ impl Files {
                 if all.is_empty() { Want::Nothing } else { Want::Do(Op::Rename(all)) }
             }
         }
+    }
+
+    /// What is chosen, with whether each is a folder.
+    fn chosen_kinds(&self) -> Vec<(PathBuf, bool)> {
+        (0..self.rows()).filter(|r| self.is_picked(*r)).filter_map(|r| Some((self.path_of(r)?, self.entry(r)?.1.is_dir()))).collect()
+    }
+
+    /// The name another program gets says what is chosen.
+    pub fn tell_pick(&mut self) {
+        let chosen = self.chosen_kinds();
+        let here = self.tab().place.folder().map(Path::to_path_buf);
+        if let Some(pick) = &mut self.pick {
+            pick.follow(here.as_deref(), &chosen);
+        }
+    }
+
+    /// The button that gives another program what it has asked for.
+    pub fn press_pick(&mut self) -> Want {
+        let Some(pick) = &self.pick else { return Want::Nothing };
+        let look = |p: &Path| std::fs::metadata(super::folder::long(p)).ok().map(|m| m.is_dir());
+        match pick.decide(self.tab().place.folder(), &self.chosen_kinds(), look, crate::shell::knows_ending) {
+            Outcome::Nothing => Want::Nothing,
+            Outcome::Go(folder) => {
+                if let Some(p) = &mut self.pick {
+                    p.name.clear();
+                }
+                self.go(Place::Folder(folder))
+            }
+            Outcome::Answer(files) => Want::Picked(files),
+            Outcome::Replaces(file) => {
+                self.ask = Some(Ask::new(Asked::Replace(file), ""));
+                Want::Nothing
+            }
+            Outcome::Trouble(why) => Want::Say(why),
+        }
+    }
+
+    /// Only files of another kind are shown.
+    pub fn choose_kind(&mut self, kind: usize) {
+        if let Some(p) = &mut self.pick {
+            p.choose_kind(kind);
+        }
+        self.arrange();
+        self.arrange_found();
     }
 
     /// What it comes to if these two are kept the same.
@@ -1671,7 +1745,7 @@ impl Files {
 
 /// The rows of a list in order, with headings between them where there are
 /// groups, and the words of those.
-fn arranged(list: &Listing, place: &Place, style: Style, typed: &str, hidden: bool, tags: &Tags) -> (Vec<u32>, Vec<String>) {
+fn arranged(list: &Listing, place: &Place, style: Style, typed: &str, hidden: bool, tags: &Tags, pick: Option<&Pick>) -> (Vec<u32>, Vec<String>) {
     let today = counter::today();
     let dir = place.folder();
     let tag = |i: usize, e: &Entry| if tags.is_empty() { None } else if list.whole { tags.of(Path::new(list.far.get(i)?), e.id) } else { tags.of(&dir?.join(list.name(e)), e.id) };
@@ -1679,6 +1753,12 @@ fn arranged(list: &Listing, place: &Place, style: Style, typed: &str, hidden: bo
     if !list.above.is_empty() {
         // The first is the folder the map is of: nothing can be done with that.
         rows.retain(|r| *r != 0);
+    }
+    if let Some(pick) = pick {
+        rows.retain(|r| *r >= styles::HEADINGS || list.entries.get(*r as usize).is_some_and(|e| pick.shows(list.name(e), e.is_dir())));
+        // A heading with nothing left below it goes too.
+        let is_head = |r: Option<&u32>| r.is_none_or(|r| *r >= styles::HEADINGS);
+        rows = (0..rows.len()).filter(|i| !(is_head(rows.get(*i)) && is_head(rows.get(i + 1)))).map(|i| rows[i]).collect();
     }
     (rows, heads)
 }
@@ -2138,7 +2218,7 @@ pub mod tests {
         f.read_so_far(id, &place, of(&[b]));
         assert_eq!((f.count(), f.tab().reading, f.entry(1).unwrap().0), (2, true, "b"));
         f.run(Cmd::PickDoubles);
-        assert_eq!(f.run(Cmd::Recycle), Want::Say("Still comparing. Press Stop to go on with what is found."));
+        assert_eq!(f.run(Cmd::Recycle), Want::Say("Still comparing. Press Stop to go on with what is found.".into()));
         f.read_so_far(id, &place, of(&[b, c]));
         assert_eq!((f.count(), f.chosen()), (4, vec![PathBuf::from(r"C:\Work\b 2")]), "what is chosen stays so");
         // In the end the one that wins the most comes first, but not under the hand of who is choosing.

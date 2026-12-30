@@ -19,6 +19,7 @@ use super::convert::{self, FORMATS, Format, Into, SIDES};
 use super::folder::{By, ending};
 use super::kinds::Genre;
 use super::map;
+use super::pick::is_out_of_place;
 use super::query;
 use super::styles::Group;
 use super::sync_draw;
@@ -136,7 +137,7 @@ const BAR_Y: f32 = 54.0;
 const CMD_Y: f32 = 96.0;
 const HEAD_Y: f32 = 136.0;
 pub const LIST_Y: f32 = 164.0;
-const FOOT_H: f32 = 34.0;
+pub const FOOT_H: f32 = 34.0;
 /// The room for the boxes before the files.
 const TICK_W: f32 = 26.0;
 const TICK: f32 = 16.0;
@@ -191,6 +192,12 @@ fn may_sync(dir: &std::path::Path) -> bool {
 
 /// The menu for what is chosen.
 pub fn offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
+    let mut all = all_offers(f, two);
+    all.retain(|o| f.pick.is_none() || !is_out_of_place(o.0));
+    all
+}
+
+fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
     if f.on_server().is_some() {
         let n = f.tab().picked.len();
         let mut all = vec![];
@@ -558,6 +565,7 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
     if archive {
         all.push(('\u{E8B7}', "Unzip", Cmd::Unpack, true));
     }
+    all.retain(|x| f.pick.is_none() || !is_out_of_place(x.2));
     let st = TextStyle { size: 13.0, ..TextStyle::default() };
     // In a narrow pane the words go first, then what the right-click menu has too.
     let wide = |p: &Painter, label: &str, words: bool| if label.is_empty() || !words { 34.0 } else { 34.0 + p.text_width(label, &st).ceil() + 10.0 };
@@ -591,7 +599,7 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         // Home has tiles of its own: none of these would change them.
         let rows = f.tab().place != Place::Home;
         let all = [
-            ('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), a.two, true),
+            ('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), a.two, f.pick.is_none()),
             ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview, true),
             ('\u{F168}', shows, f.panel == Some(Panel::Style), rows),
             ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid() && rows, rows),
@@ -652,17 +660,8 @@ pub fn home_rect(c: RectF) -> RectF {
     RectF { y: HEAD_Y, h: (c.h - HEAD_Y - FOOT_H).max(0.0), ..list_rect(c) }
 }
 
-/// The user's folders and all drives, one click away.
-fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
-    let (places, all) = home_places(area.w, a.places);
-    let scroll = f.tab().scroll;
-    p.push_clip(area);
-    for (drives, title) in [(false, "Folders"), (true, "Drives")] {
-        if let Some(first) = a.places.iter().zip(&places).find(|(s, _)| s.drive.is_some() == drives).map(|(_, r)| r.y) {
-            p.text(title, RectF { y: area.y + first - SECTION_H - scroll, h: SECTION_H - 6.0, ..area }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
-        }
-    }
-    // Right of the first title.
+/// What can be begun from Home, right of the first title.
+fn draw_beginnings(p: &mut Painter, area: RectF, a: &Around, scroll: f32, hits: &mut Hits) {
     let add = TextStyle { size: 12.5, color: p.theme.accent, align: Align::Center, ..TextStyle::default() };
     let w = p.text_width("Add a server or a cloud drive", &add).ceil() + 18.0;
     let b = RectF { x: area.right() - w - 8.0, y: area.y - scroll, w, h: 26.0 };
@@ -683,6 +682,22 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         p.round_rect(sync, R_CONTROL, line_fill(false, a.ptr.look(sync)));
         p.text("Keep folders in sync…", sync, &add);
         hits.push((sync.clipped(area), FileHit::Cmd(Cmd::SyncWith)));
+    }
+}
+
+/// The user's folders and all drives, one click away.
+fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
+    let (places, all) = home_places(area.w, a.places);
+    let scroll = f.tab().scroll;
+    p.push_clip(area);
+    for (drives, title) in [(false, "Folders"), (true, "Drives")] {
+        if let Some(first) = a.places.iter().zip(&places).find(|(s, _)| s.drive.is_some() == drives).map(|(_, r)| r.y) {
+            p.text(title, RectF { y: area.y + first - SECTION_H - scroll, h: SECTION_H - 6.0, ..area }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        }
+    }
+    // Where a file is chosen for another program nothing else is begun.
+    if f.pick.is_none() {
+        draw_beginnings(p, area, a, scroll, hits);
     }
     let mut fills = Vec::new();
     for (s, at) in a.places.iter().zip(&places) {
@@ -1480,6 +1495,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         Asked::Connect(_) => ("Add a server or a cloud drive", "Add"),
         Asked::Code(_) => ("Get files with a code", "Get them"),
         Asked::Sync { .. } => ("Keep these two in sync?", "Start"),
+        Asked::Replace(_) => ("Replace it?", "Replace"),
     };
     let (w, more) = match (&ask.what, &ask.plan) {
         (_, Some(_)) => (520.0, 208.0),
@@ -1517,6 +1533,10 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         return p.text("A server has no Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
     }
     p.round_rect_stroke(ok, R_CONTROL, 1.5, p.theme.accent);
+    if let Asked::Replace(file) = &ask.what {
+        p.name(&file.file_name().unwrap_or(file.as_os_str()).to_string_lossy(), RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        return p.text_fit("There is a file with this name already.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
+    }
     if let Asked::Sync { a, b: other, sum } = &ask.what {
         return sync_draw::draw_ask(p, b, [a, other], sum);
     }

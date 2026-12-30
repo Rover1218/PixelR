@@ -803,6 +803,27 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     // Pairs of folders beside others.
     ("These two are kept in sync already.", "এই দুটি আগে থেকেই সিঙ্কে আছে।", "ये दोनों पहले से सिंक में हैं।"),
     ("One of them is in a folder that is kept in sync already, or holds one.", "একটি এমন ফোল্ডারে আছে যা আগে থেকেই সিঙ্কে, বা তার ভিতরে তেমন একটি আছে।", "एक ऐसे फ़ोल्डर में है जो पहले से सिंक में है, या उसमें ऐसा एक है।"),
+    // Where other programs open or save a file.
+    ("Open and save files in PixelR", "PixelR-এ ফাইল খুলুন ও সেভ করুন", "PixelR में फ़ाइलें खोलें और सहेजें"),
+    ("Where other programs open or save a file, this window comes up.", "অন্য প্রোগ্রাম ফাইল খুললে বা সেভ করলে এই উইন্ডোটি আসে।", "जब दूसरे प्रोग्राम फ़ाइल खोलते या सहेजते हैं, यह विंडो आती है।"),
+    ("Windows doesn't let programs load it, so everything is as it was.", "Windows প্রোগ্রামকে এটি লোড করতে দেয় না, তাই সব আগের মতোই আছে।", "Windows प्रोग्रामों को इसे लोड नहीं करने देता, इसलिए सब पहले जैसा है।"),
+    ("Use Windows' window here", "এখানে Windows-এর উইন্ডো নিন", "यहाँ Windows की विंडो लें"),
+    ("Name of the file", "ফাইলের নাম", "फ़ाइल का नाम"),
+    ("Choose this folder", "এই ফোল্ডার বাছুন", "यह फ़ोल्डर चुनें"),
+    ("Open a file", "একটি ফাইল খুলুন", "एक फ़ाइल खोलें"),
+    ("Save as", "এই নামে সেভ করুন", "इस नाम से सहेजें"),
+    ("Choose a folder", "একটি ফোল্ডার বাছুন", "एक फ़ोल्डर चुनें"),
+    ("Save", "সেভ করুন", "सहेजें"),
+    ("Replace it?", "বদলে দেবেন?", "इसे बदलें?"),
+    ("Replace", "বদলে দিন", "बदलें"),
+    ("There is a file with this name already.", "এই নামে একটি ফাইল আগে থেকেই আছে।", "इस नाम की फ़ाइल पहले से है।"),
+    ("Open a folder on this PC first.", "আগে এই PC-র একটি ফোল্ডার খুলুন।", "पहले इस PC का एक फ़ोल्डर खोलें।"),
+    ("Only one can be chosen here.", "এখানে একটিই বাছা যায়।", "यहाँ एक ही चुना जा सकता है।"),
+    ("Folders and files can't be chosen together.", "ফোল্ডার ও ফাইল একসাথে বাছা যায় না।", "फ़ोल्डर और फ़ाइलें साथ नहीं चुनी जा सकतीं।"),
+    ("The folder for it isn't there.", "এর ফোল্ডারটি নেই।", "इसका फ़ोल्डर नहीं है।"),
+    ("There is a folder with this name.", "এই নামে একটি ফোল্ডার আছে।", "इस नाम का एक फ़ोल्डर है।"),
+    ("There is nothing called @ here", "এখানে @ নামে কিছু নেই", "यहाँ @ नाम का कुछ नहीं है"),
+    ("@ is a file", "@ একটি ফাইল", "@ एक फ़ाइल है"),
 ];
 
 /// The months as dates here write them.

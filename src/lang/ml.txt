@@ -771,3 +771,23 @@ Choose the first folder	ആദ്യ ഫോൾഡർ തിരഞ്ഞെടു
 Choose the folder it is kept in sync with	സിങ്ക് ചെയ്യേണ്ട ഫോൾഡർ തിരഞ്ഞെടുക്കുക
 These two are kept in sync already.	ഇവ രണ്ടും ഇപ്പോഴേ സിങ്കിലാണ്.
 One of them is in a folder that is kept in sync already, or holds one.	ഒന്ന് സിങ്കിലുള്ള ഫോൾഡറിനുള്ളിലാണ്, അല്ലെങ്കിൽ അതിൽ അങ്ങനെയൊന്നുണ്ട്.
+Open and save files in PixelR	PixelR-ൽ ഫയലുകൾ തുറക്കുക, സൂക്ഷിക്കുക
+Where other programs open or save a file, this window comes up.	മറ്റ് പ്രോഗ്രാമുകൾ ഫയൽ തുറക്കുമ്പോഴോ സൂക്ഷിക്കുമ്പോഴോ ഈ വിൻഡോ വരും.
+Windows doesn't let programs load it, so everything is as it was.	പ്രോഗ്രാമുകൾ ഇത് ലോഡ് ചെയ്യാൻ Windows അനുവദിക്കുന്നില്ല, അതിനാൽ എല്ലാം പഴയപടിയാണ്.
+Use Windows' window here	ഇവിടെ Windows വിൻഡോ ഉപയോഗിക്കുക
+Name of the file	ഫയലിന്റെ പേര്
+Choose this folder	ഈ ഫോൾഡർ തിരഞ്ഞെടുക്കുക
+Open a file	ഫയൽ തുറക്കുക
+Save as	ഈ പേരിൽ സൂക്ഷിക്കുക
+Choose a folder	ഫോൾഡർ തിരഞ്ഞെടുക്കുക
+Save	സൂക്ഷിക്കുക
+Replace it?	മാറ്റിവയ്ക്കണോ?
+Replace	മാറ്റിവയ്ക്കുക
+There is a file with this name already.	ഈ പേരിൽ ഫയൽ ഇപ്പോഴേ ഉണ്ട്.
+Open a folder on this PC first.	ആദ്യം ഈ PC-യിലെ ഫോൾഡർ തുറക്കുക.
+Only one can be chosen here.	ഇവിടെ ഒന്നേ തിരഞ്ഞെടുക്കാനാകൂ.
+Folders and files can't be chosen together.	ഫോൾഡറും ഫയലും ഒന്നിച്ച് തിരഞ്ഞെടുക്കാനാകില്ല.
+The folder for it isn't there.	അതിന്റെ ഫോൾഡർ ഇല്ല.
+There is a folder with this name.	ഈ പേരിൽ ഫോൾഡർ ഉണ്ട്.
+There is nothing called @ here	ഇവിടെ @ എന്ന പേരിൽ ഒന്നുമില്ല
+@ is a file	@ ഒരു ഫയലാണ്

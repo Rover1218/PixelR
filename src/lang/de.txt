@@ -771,3 +771,23 @@ Choose the first folder	Wählen Sie den ersten Ordner
 Choose the folder it is kept in sync with	Wählen Sie den Ordner zum Abgleichen
 These two are kept in sync already.	Diese beiden werden schon abgeglichen.
 One of them is in a folder that is kept in sync already, or holds one.	Einer liegt in einem Ordner, der schon abgeglichen wird, oder enthält einen.
+Open and save files in PixelR	Dateien in PixelR öffnen und speichern
+Where other programs open or save a file, this window comes up.	Wo andere Programme eine Datei öffnen oder speichern, kommt dieses Fenster.
+Windows doesn't let programs load it, so everything is as it was.	Windows lässt Programme es nicht laden, darum ist alles, wie es war.
+Use Windows' window here	Hier das Fenster von Windows nehmen
+Name of the file	Name der Datei
+Choose this folder	Diesen Ordner wählen
+Open a file	Datei öffnen
+Save as	Speichern unter
+Choose a folder	Ordner wählen
+Save	Speichern
+Replace it?	Ersetzen?
+Replace	Ersetzen
+There is a file with this name already.	Es gibt schon eine Datei mit diesem Namen.
+Open a folder on this PC first.	Öffnen Sie erst einen Ordner auf diesem PC.
+Only one can be chosen here.	Hier kann nur eine gewählt werden.
+Folders and files can't be chosen together.	Ordner und Dateien können nicht zusammen gewählt werden.
+The folder for it isn't there.	Der Ordner dafür ist nicht da.
+There is a folder with this name.	Es gibt einen Ordner mit diesem Namen.
+There is nothing called @ here	Hier gibt es nichts mit dem Namen @
+@ is a file	@ ist eine Datei

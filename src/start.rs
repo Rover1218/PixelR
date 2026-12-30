@@ -9,6 +9,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use crate::files::pick::Request;
 use crate::ready::READY;
 use crate::setup::WELCOME;
 use crate::setup::Leaving;
@@ -52,6 +53,8 @@ pub enum Begin {
     Alone(PathBuf),
     /// The task manager, out of sight, until it is wanted.
     Ready,
+    /// Another program asks for a file.
+    Pick(Box<Request>),
 }
 
 /// The place with this name; This PC for one that nobody knows.
@@ -86,7 +89,7 @@ impl Begin {
             Begin::Welcome => vec![WELCOME.into()],
             Begin::Ready => vec![READY.into()],
             // Only ever begun by a start without anything.
-            Begin::Install(_) | Begin::Leave(_) => Vec::new(),
+            Begin::Install(_) | Begin::Leave(_) | Begin::Pick(_) => Vec::new(),
             Begin::Usual => vec![if role == Role::Files { FILES } else { TASKS }.into()],
             Begin::Folder(p) => vec![p.into()],
             Begin::Alone(p) => std::iter::once(WINDOW.into()).chain((!p.as_os_str().is_empty()).then(|| p.into())).collect(),
@@ -99,7 +102,7 @@ impl Begin {
     /// As one window hands it to another: a number, and a text.
     pub fn sent(&self) -> Option<(usize, String)> {
         let (kind, path) = match self {
-            Begin::Usual | Begin::Install(_) | Begin::Leave(_) | Begin::Alone(_) | Begin::Ready => return None,
+            Begin::Usual | Begin::Install(_) | Begin::Leave(_) | Begin::Alone(_) | Begin::Ready | Begin::Pick(_) => return None,
             Begin::Welcome => return Some((MARK + 5, String::new())),
             Begin::Folder(p) => (1, p),
             Begin::File(p) => (2, p),

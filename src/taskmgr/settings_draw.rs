@@ -42,9 +42,10 @@ impl View {
             Line { glyph: '\u{E945}', name: "Task Manager is always ready", what: "It waits out of sight, so it opens at once even when the PC is stuck.", on: self.waits, admin: false, hit: Hit::Ready(!self.waits) },
             Line { glyph: '\u{E81C}', name: "Keep counting in the background", what: "The 30 days have no gaps, and an icon sits by the clock.", on: self.background, admin: false, hit: Hit::Background(!self.background) },
         ];
+        let picks = Line { glyph: '\u{E8E5}', name: "Open and save files in PixelR", what: "Where other programs open or save a file, this window comes up.", on: d.pickers, admin: false, hit: Hit::Default(What::Pickers, !d.pickers) };
         let pin = self.pinned.map(|on| Line { glyph: '\u{E718}', name: "Pin to the taskbar", what: if on { "It is there." } else { "Windows asks you once." }, on, admin: false, hit: Hit::PinBar });
         // Only the explorer has tabs.
-        all.into_iter().chain(pin).chain((self.role == Role::Files).then_some(tabs)).collect()
+        all.into_iter().chain((crate::pickers::is_here() || cfg!(test)).then_some(picks)).chain(pin).chain((self.role == Role::Files).then_some(tabs)).collect()
     }
 
     pub fn draw_settings(&self, p: &mut Painter, hits: &mut Hits) {
@@ -311,7 +312,7 @@ mod tests {
         v.ptr = Pointer { at: Some((600.0, 220.0)), down: false };
         let hits = picture("settings", &v, false);
         let at = |hit: Hit| hits.iter().any(|(_, h)| *h == hit);
-        assert!(at(Hit::Default(What::Folders, false)) && at(Hit::Default(What::Tasks, true)) && at(Hit::Default(What::Network, true)) && at(Hit::Background(true)));
+        assert!(at(Hit::Default(What::Folders, false)) && at(Hit::Default(What::Tasks, true)) && at(Hit::Default(What::Network, true)) && at(Hit::Default(What::Pickers, true)) && at(Hit::Background(true)));
         v.size = (640.0, 440.0);
         v.background = true;
         // The explorer has one more.

@@ -17,6 +17,7 @@ mod log;
 mod net;
 mod own_tasks;
 mod reader;
+mod pickers;
 mod ready;
 mod render;
 mod setup;
@@ -34,7 +35,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use windows::System::DispatcherQueueController;
-use windows::Win32::Foundation::{CloseHandle, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, LPARAM, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, E_FAIL, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, LPARAM, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Threading::{CreateMutexW, OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
 use windows::Win32::System::WinRT::{CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT, DispatcherQueueOptions};
@@ -42,6 +43,7 @@ use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, Dispatch
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::core::{Error, Result, w};
 
+use files::pick::PICK;
 use start::Begin;
 use taskmgr::view::Role;
 
@@ -88,6 +90,11 @@ fn run() -> Result<()> {
     if args.first().is_some_and(|a| a == setup::UNINSTALL) {
         std::process::exit(setup::uninstall());
     }
+    if let [what, library, ..] = &args[..]
+        && what == pickers::CHECK
+    {
+        std::process::exit(pickers::check(library));
+    }
     if let Some(wanted) = defaults::asked(&args) {
         std::process::exit(defaults::run(wanted));
     }
@@ -125,7 +132,17 @@ fn run() -> Result<()> {
     if leaving && left.is_none() {
         return Ok(());
     }
+    let mut asker = None;
+    let asked = if let [what, pipe, ..] = &args[..] && what == PICK {
+        // Whoever has asked hears of it when this ends, and Windows' window comes.
+        let (ask, who) = files::asker::hear(pipe).inspect_err(|e| log::debug(&format!("another program asked, and wasn't heard: {e}"))).map_err(|_| Error::from(E_FAIL))?;
+        asker = Some(who);
+        Some(ask)
+    } else {
+        None
+    };
     let (role, begin) = match fresh {
+        _ if let Some(ask) = asked => (Role::Files, Begin::Pick(Box::new(ask))),
         _ if let Some(left) = left => (Role::Files, Begin::Leave(left)),
         Some(setup::Stage::Install { update }) => (Role::Files, Begin::Install(update)),
         _ => start::wanted(&args, Path::is_dir),
@@ -140,7 +157,7 @@ fn run() -> Result<()> {
     }
     links::go_by(role);
     lang::begin();
-    let alone = matches!(begin, Begin::Alone(_));
+    let alone = matches!(begin, Begin::Alone(_) | Begin::Pick(_));
     let _one = if fresh.is_none() && !alone && !leaving {
         let Some(one) = first(role, &begin)? else { return Ok(()) };
         // The copy that stands in for Task Manager isn't the user's own one.
@@ -153,7 +170,7 @@ fn run() -> Result<()> {
         None
     };
     let _queue = ui_thread()?;
-    window::open(render::device::RenderDevice::new()?, window::Start { role, shown: begin != Begin::Ready, begin })?;
+    window::open(render::device::RenderDevice::new()?, window::Start { role, shown: begin != Begin::Ready, begin, asker })?;
     let mut msg = MSG::default();
     unsafe {
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {

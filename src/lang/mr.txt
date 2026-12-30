@@ -771,3 +771,23 @@ Choose the first folder	पहिला फोल्डर निवडा
 Choose the folder it is kept in sync with	ज्याच्यासोबत सिंक राहील तो फोल्डर निवडा
 These two are kept in sync already.	हे दोन्ही आधीच सिंकमध्ये आहेत.
 One of them is in a folder that is kept in sync already, or holds one.	एक आधीच सिंकमध्ये असलेल्या फोल्डरमध्ये आहे, किंवा त्यात असा एक आहे.
+Open and save files in PixelR	PixelR मध्ये फाइल्स उघडा आणि जतन करा
+Where other programs open or save a file, this window comes up.	इतर प्रोग्राम फाइल उघडतात किंवा जतन करतात तेव्हा ही विंडो येते.
+Windows doesn't let programs load it, so everything is as it was.	Windows प्रोग्रामना हे लोड करू देत नाही, म्हणून सर्व पूर्वीसारखे आहे.
+Use Windows' window here	इथे Windows ची विंडो वापरा
+Name of the file	फाइलचे नाव
+Choose this folder	हा फोल्डर निवडा
+Open a file	फाइल उघडा
+Save as	या नावाने जतन करा
+Choose a folder	फोल्डर निवडा
+Save	जतन करा
+Replace it?	बदलायची?
+Replace	बदला
+There is a file with this name already.	या नावाची फाइल आधीच आहे.
+Open a folder on this PC first.	आधी या PC वरील फोल्डर उघडा.
+Only one can be chosen here.	इथे एकच निवडता येते.
+Folders and files can't be chosen together.	फोल्डर आणि फाइल एकत्र निवडता येत नाहीत.
+The folder for it isn't there.	त्याचा फोल्डर नाही.
+There is a folder with this name.	या नावाचा फोल्डर आहे.
+There is nothing called @ here	इथे @ नावाचे काही नाही
+@ is a file	@ ही फाइल आहे

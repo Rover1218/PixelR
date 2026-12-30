@@ -5,6 +5,7 @@
 //! The file explorer.
 
 pub mod archive;
+pub mod asker;
 pub mod away;
 pub mod bin;
 pub mod code;
@@ -27,6 +28,8 @@ pub mod more;
 pub mod ops;
 pub mod order;
 pub mod peek;
+pub mod pick;
+pub mod pick_draw;
 pub mod pins;
 pub mod query;
 pub mod remembered;

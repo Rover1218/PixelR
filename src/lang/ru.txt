@@ -771,3 +771,23 @@ Choose the first folder	Выберите первую папку
 Choose the folder it is kept in sync with	Выберите папку для синхронизации с ней
 These two are kept in sync already.	Эти две уже синхронизируются.
 One of them is in a folder that is kept in sync already, or holds one.	Одна лежит в уже синхронизируемой папке или содержит такую.
+Open and save files in PixelR	Открывать и сохранять файлы в PixelR
+Where other programs open or save a file, this window comes up.	Когда другие программы открывают или сохраняют файл, появляется это окно.
+Windows doesn't let programs load it, so everything is as it was.	Windows не даёт программам это загрузить, поэтому всё осталось как было.
+Use Windows' window here	Здесь использовать окно Windows
+Name of the file	Имя файла
+Choose this folder	Выбрать эту папку
+Open a file	Открыть файл
+Save as	Сохранить как
+Choose a folder	Выбрать папку
+Save	Сохранить
+Replace it?	Заменить?
+Replace	Заменить
+There is a file with this name already.	Файл с таким именем уже есть.
+Open a folder on this PC first.	Сначала откройте папку на этом ПК.
+Only one can be chosen here.	Здесь можно выбрать только один.
+Folders and files can't be chosen together.	Папки и файлы нельзя выбрать вместе.
+The folder for it isn't there.	Папки для него нет.
+There is a folder with this name.	Есть папка с таким именем.
+There is nothing called @ here	Здесь нет ничего с именем @
+@ is a file	@ — это файл

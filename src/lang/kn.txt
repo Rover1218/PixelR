@@ -771,3 +771,23 @@ Choose the first folder	ಮೊದಲ ಫೋಲ್ಡರ್ ಆರಿಸಿ
 Choose the folder it is kept in sync with	ಸಿಂಕ್ ಇರಿಸುವ ಫೋಲ್ಡರ್ ಆರಿಸಿ
 These two are kept in sync already.	ಈ ಎರಡೂ ಈಗಾಗಲೇ ಸಿಂಕ್‌ನಲ್ಲಿವೆ.
 One of them is in a folder that is kept in sync already, or holds one.	ಒಂದು ಈಗಾಗಲೇ ಸಿಂಕ್‌ನಲ್ಲಿರುವ ಫೋಲ್ಡರ್‌ನಲ್ಲಿದೆ, ಅಥವಾ ಅದರೊಳಗೆ ಅಂಥದ್ದಿದೆ.
+Open and save files in PixelR	PixelR ನಲ್ಲಿ ಫೈಲ್ ತೆರೆಯಿರಿ ಮತ್ತು ಉಳಿಸಿ
+Where other programs open or save a file, this window comes up.	ಬೇರೆ ಪ್ರೋಗ್ರಾಂ ಫೈಲ್ ತೆರೆದಾಗ ಅಥವಾ ಉಳಿಸಿದಾಗ ಈ ವಿಂಡೋ ಬರುತ್ತದೆ.
+Windows doesn't let programs load it, so everything is as it was.	Windows ಪ್ರೋಗ್ರಾಂಗಳಿಗೆ ಇದನ್ನು ಲೋಡ್ ಮಾಡಲು ಬಿಡುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ಎಲ್ಲವೂ ಮೊದಲಿನಂತಿದೆ.
+Use Windows' window here	ಇಲ್ಲಿ Windows ವಿಂಡೋ ಬಳಸಿ
+Name of the file	ಫೈಲ್ ಹೆಸರು
+Choose this folder	ಈ ಫೋಲ್ಡರ್ ಆರಿಸಿ
+Open a file	ಫೈಲ್ ತೆರೆಯಿರಿ
+Save as	ಈ ಹೆಸರಿನಲ್ಲಿ ಉಳಿಸಿ
+Choose a folder	ಫೋಲ್ಡರ್ ಆರಿಸಿ
+Save	ಉಳಿಸಿ
+Replace it?	ಬದಲಿಸಬೇಕೆ?
+Replace	ಬದಲಿಸಿ
+There is a file with this name already.	ಈ ಹೆಸರಿನ ಫೈಲ್ ಈಗಾಗಲೇ ಇದೆ.
+Open a folder on this PC first.	ಮೊದಲು ಈ PC ಯ ಫೋಲ್ಡರ್ ತೆರೆಯಿರಿ.
+Only one can be chosen here.	ಇಲ್ಲಿ ಒಂದನ್ನು ಮಾತ್ರ ಆರಿಸಬಹುದು.
+Folders and files can't be chosen together.	ಫೋಲ್ಡರ್ ಮತ್ತು ಫೈಲ್ ಒಟ್ಟಿಗೆ ಆರಿಸಲಾಗದು.
+The folder for it isn't there.	ಅದರ ಫೋಲ್ಡರ್ ಇಲ್ಲ.
+There is a folder with this name.	ಈ ಹೆಸರಿನ ಫೋಲ್ಡರ್ ಇದೆ.
+There is nothing called @ here	ಇಲ್ಲಿ @ ಹೆಸರಿನದು ಏನೂ ಇಲ್ಲ
+@ is a file	@ ಒಂದು ಫೈಲ್

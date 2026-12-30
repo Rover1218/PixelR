@@ -22,7 +22,7 @@ use windows::Win32::UI::Shell::{
     FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName, SIGDN_FILESYSPATH};
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetShellWindow, GetWindowThreadProcessId, HICON, SW_SHOWNORMAL};
 use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetLogicalDrives, GetVolumeInformationW};
-use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, REG_SAM_FLAGS};
+use windows::Win32::System::Registry::{HKEY, HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE, KEY_READ, REG_SAM_FLAGS, RegCloseKey, RegOpenKeyExW};
 use windows::core::{GUID, HSTRING, PCSTR, PCWSTR, PWSTR, Result, w};
 
 use crate::files::draw::{Drive, Shortcut};
@@ -69,6 +69,19 @@ pub fn browse(address: &'static str) {
             crate::log::debug("the browser didn't open");
         }
     });
+}
+
+/// Whether Windows knows files that end like this.
+pub fn knows_ending(end: &str) -> bool {
+    let mut key = HKEY::default();
+    // SAFETY: the key is closed again.
+    unsafe {
+        let known = !end.is_empty() && !end.contains('\\') && RegOpenKeyExW(HKEY_CLASSES_ROOT, &HSTRING::from(format!(".{end}")), None, KEY_READ, &mut key).is_ok();
+        if known {
+            let _ = RegCloseKey(key);
+        }
+        known
+    }
 }
 
 /// Opens the folder `path` is in, with it chosen.

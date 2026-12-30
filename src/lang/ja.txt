@@ -771,3 +771,23 @@ Choose the first folder	最初のフォルダーを選択
 Choose the folder it is kept in sync with	同期する相手のフォルダーを選択
 These two are kept in sync already.	この 2 つはすでに同期中です。
 One of them is in a folder that is kept in sync already, or holds one.	片方が、すでに同期中のフォルダーの中にあるか、それを含んでいます。
+Open and save files in PixelR	ファイルを PixelR で開く・保存する
+Where other programs open or save a file, this window comes up.	他のプログラムがファイルを開く・保存するとき、このウィンドウが出ます。
+Windows doesn't let programs load it, so everything is as it was.	Windows がプログラムに読み込ませないため、すべて元のままです。
+Use Windows' window here	ここでは Windows のウィンドウを使う
+Name of the file	ファイルの名前
+Choose this folder	このフォルダーを選択
+Open a file	ファイルを開く
+Save as	名前を付けて保存
+Choose a folder	フォルダーを選択
+Save	保存
+Replace it?	置き換えますか?
+Replace	置き換える
+There is a file with this name already.	この名前のファイルがすでにあります。
+Open a folder on this PC first.	先にこの PC のフォルダーを開いてください。
+Only one can be chosen here.	ここで選べるのは 1 つだけです。
+Folders and files can't be chosen together.	フォルダーとファイルは一緒に選べません。
+The folder for it isn't there.	保存先のフォルダーがありません。
+There is a folder with this name.	この名前のフォルダーがあります。
+There is nothing called @ here	ここに @ というものはありません
+@ is a file	@ はファイルです

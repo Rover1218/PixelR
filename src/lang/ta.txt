@@ -771,3 +771,23 @@ Choose the first folder	முதல் கோப்புறையைத் த
 Choose the folder it is kept in sync with	ஒத்திசைக்கும் கோப்புறையைத் தேர்வுசெய்க
 These two are kept in sync already.	இவ்விரண்டும் ஏற்கெனவே ஒத்திசைவில் உள்ளன.
 One of them is in a folder that is kept in sync already, or holds one.	ஒன்று ஏற்கெனவே ஒத்திசைவில் உள்ள கோப்புறையில் உள்ளது, அல்லது அப்படி ஒன்றைக் கொண்டுள்ளது.
+Open and save files in PixelR	PixelR-இல் கோப்புகளைத் திற, சேமி
+Where other programs open or save a file, this window comes up.	பிற நிரல்கள் கோப்பைத் திறக்கும்போது அல்லது சேமிக்கும்போது இந்தச் சாளரம் வரும்.
+Windows doesn't let programs load it, so everything is as it was.	நிரல்கள் இதை ஏற்ற Windows விடாது, எனவே எல்லாம் முன்பு போலவே உள்ளது.
+Use Windows' window here	இங்கே Windows சாளரத்தைப் பயன்படுத்து
+Name of the file	கோப்பின் பெயர்
+Choose this folder	இந்தக் கோப்புறையைத் தேர்வுசெய்
+Open a file	கோப்பைத் திற
+Save as	இப்பெயரில் சேமி
+Choose a folder	கோப்புறையைத் தேர்வுசெய்
+Save	சேமி
+Replace it?	மாற்றவா?
+Replace	மாற்று
+There is a file with this name already.	இந்தப் பெயரில் கோப்பு ஏற்கெனவே உள்ளது.
+Open a folder on this PC first.	முதலில் இந்த PC-இன் கோப்புறையைத் திறக்கவும்.
+Only one can be chosen here.	இங்கே ஒன்றை மட்டுமே தேர்வுசெய்யலாம்.
+Folders and files can't be chosen together.	கோப்புறைகளையும் கோப்புகளையும் ஒன்றாகத் தேர்வுசெய்ய முடியாது.
+The folder for it isn't there.	அதற்கான கோப்புறை இல்லை.
+There is a folder with this name.	இந்தப் பெயரில் கோப்புறை உள்ளது.
+There is nothing called @ here	இங்கே @ என்று எதுவும் இல்லை
+@ is a file	@ ஒரு கோப்பு

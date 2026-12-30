@@ -771,3 +771,23 @@ Choose the first folder	选择第一个文件夹
 Choose the folder it is kept in sync with	选择与它同步的文件夹
 These two are kept in sync already.	这两个已经在同步了。
 One of them is in a folder that is kept in sync already, or holds one.	其中一个位于已在同步的文件夹中，或者包含这样的文件夹。
+Open and save files in PixelR	在 PixelR 中打开和保存文件
+Where other programs open or save a file, this window comes up.	其他程序打开或保存文件时，会出现这个窗口。
+Windows doesn't let programs load it, so everything is as it was.	Windows 不允许程序加载它，所以一切保持原样。
+Use Windows' window here	在这里使用 Windows 的窗口
+Name of the file	文件名
+Choose this folder	选择此文件夹
+Open a file	打开文件
+Save as	另存为
+Choose a folder	选择文件夹
+Save	保存
+Replace it?	要替换吗？
+Replace	替换
+There is a file with this name already.	已有同名文件。
+Open a folder on this PC first.	请先打开这台电脑上的文件夹。
+Only one can be chosen here.	这里只能选择一个。
+Folders and files can't be chosen together.	不能同时选择文件夹和文件。
+The folder for it isn't there.	它的文件夹不存在。
+There is a folder with this name.	已有同名文件夹。
+There is nothing called @ here	这里没有名为 @ 的内容
+@ is a file	@ 是文件

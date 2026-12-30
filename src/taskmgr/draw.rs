@@ -19,6 +19,7 @@ use super::list::{Column, Line, Pick, pick_of, Sum};
 use super::view::{BAR_H, Hit, LIST_TOP, MenuItem, Metric, Page, Role, View, line_h};
 use super::words;
 use crate::config::Rgba;
+use crate::files::pick_draw;
 use crate::files::draw::{Around, draw_shortcuts};
 use crate::files::view::Place;
 use crate::lang::named;
@@ -200,14 +201,21 @@ impl View {
             nav_item(p, r, self.ptr.look(r), on, glyph, wide.then_some(name));
             hits.push((r, hit));
         };
-        let (page, glyph, name) = SETTINGS;
-        item(p, row(last, NAV_H), matches!(self.page, Page::Settings | Page::About), glyph, name, Hit::Page(page));
+        // Where a file is chosen for another program there is nothing else to do.
+        let picks = self.files.pick.is_some();
+        let end = if picks { self.size.1 - NAV_FOOT } else { end };
+        if !picks {
+            let (page, glyph, name) = SETTINGS;
+            item(p, row(last, NAV_H), matches!(self.page, Page::Settings | Page::About), glyph, name, Hit::Page(page));
+        }
         // Somebody should have a look there.
-        if self.has_news() {
+        if self.has_news() && !picks {
             p.circle(self.sidebar_w() - 20.0, last + NAV_H / 2.0, 3.5, p.theme.accent);
         }
         if self.role == Role::Files {
-            item(p, row(end, NAV_H), false, '\u{E9D9}', "Task Manager", Hit::OtherWindow);
+            if !picks {
+                item(p, row(end, NAV_H), false, '\u{E9D9}', "Task Manager", Hit::OtherWindow);
+            }
             item(p, row(NAV_TOP, NAV_H), self.page == Page::Files && self.files.tab().place == Place::Home, '\u{E80F}', "Home", Hit::Home);
             let top = NAV_TOP + NAV_H + 12.0;
             hairline(p, 16.0, top - 6.0, self.sidebar_w() - 32.0);
@@ -246,6 +254,19 @@ impl View {
         let mut own = Vec::new();
         crate::files::draw::draw(&self.files, p, here, &around, &mut own);
         hits.extend(own.into_iter().map(|(r, h)| (r, Hit::File(h))));
+        if let Some(pick) = &self.files.pick {
+            let mut own = Vec::new();
+            // Under a question nothing lights up.
+            let ptr = if self.files.ask.is_some() || self.file_menu.is_some() { &still } else { &self.ptr };
+            if self.files.ask.is_none() {
+                let foot = RectF { y: here.h - crate::files::draw::FOOT_H, h: crate::files::draw::FOOT_H, ..here };
+                if self.job.is_none() && self.file_trouble.is_none() {
+                    pick_draw::draw_way_out(p, foot, ptr, &mut own);
+                }
+                pick_draw::draw(pick, p, RectF { y: here.h, h: pick_draw::H, w: self.content().w, x: self.content().x }, ptr, &mut own);
+            }
+            hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Pick(h))));
+        }
         if let Some(s) = &self.shared {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
             let close = crate::files::draw::draw_shared(s, p, here, &self.ptr);

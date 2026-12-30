@@ -7,6 +7,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::ffi::c_void;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,6 +57,10 @@ use crate::files::remembered::Remembered;
 use crate::files::sizes::{self, Size};
 use crate::files::edit::{self, Edit};
 use crate::files::server::{self, Spot, Task as Errand};
+use crate::files::asker::{self, Asker};
+use crate::files::pick::{Answer, Mode, Pick, Request};
+#[cfg(test)]
+use crate::files::pick_draw::PickHit;
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
 use crate::files::{eat, map, same, share, styles, tags};
@@ -110,6 +115,8 @@ pub fn class(role: Role) -> PCWSTR {
 /// The window that asks whether to install: no other start may take it for one
 /// it could show something in.
 const INSTALLS: PCWSTR = w!("PixelRInstallWindow");
+/// The one that chooses a file for another program: it is nobody's explorer.
+const PICKS: PCWSTR = w!("PixelRPickWindow");
 /// A second start asks the first one to come forward.
 pub const WM_SHOW: u32 = WM_APP + 1;
 /// Something waits in `Win::news`.
@@ -365,6 +372,8 @@ struct Win {
     looked: Vec<(Place, Arc<Listing>, Instant)>,
     /// Sees to the folders that are kept the same, while the explorer is open.
     syncs: Option<Syncs>,
+    /// The program that waits for a file from this window.
+    asker: Option<Asker>,
     /// What is being looked through now, for which tab, and what was found by now.
     under_way: Option<(u64, Place, Option<Listing>)>,
     /// What is played in the preview.
@@ -419,6 +428,15 @@ pub struct Start {
     pub begin: Begin,
     /// Tests keep it out of sight.
     pub shown: bool,
+    /// The program that waits for a file from this window.
+    pub asker: Option<Asker>,
+}
+
+/// What a window is called that chooses a file for another program.
+fn title_of(ask: &Request) -> String {
+    let pick = Pick::new(ask.clone());
+    // The program's own words are as they are.
+    if ask.title.trim().is_empty() { lang::tr(pick.title()).into_owned() } else { pick.title().into() }
 }
 
 /// Opens the window.
@@ -427,7 +445,8 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         let instance = GetModuleHandleW(None)?;
         let installs = matches!(start.begin, Begin::Install(_) | Begin::Leave(_));
         let start_ready = start.begin == Begin::Ready;
-        let class = if installs { INSTALLS } else { class(start.role) };
+        let picks = if let Begin::Pick(ask) = &start.begin { Some(ask.clone()) } else { None };
+        let class = if installs { INSTALLS } else if picks.is_some() { PICKS } else { class(start.role) };
         let icon = |size| LoadImageW(Some(instance.into()), PCWSTR(links::icon(start.role) as _), IMAGE_ICON, size, size, LR_DEFAULTCOLOR).map(|h| HICON(h.0)).unwrap_or_default();
         let wc = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
@@ -444,7 +463,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         let hwnd = CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP,
             class,
-            &HSTRING::from(links::title(start.role)),
+            &HSTRING::from(picks.as_ref().map_or(links::title(start.role).into(), |ask| title_of(ask))),
             WS_OVERLAPPEDWINDOW,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -487,7 +506,16 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         }
         let light = crate::render::apps_are_light();
         glass(hwnd, light);
-        let win = Win::new(hwnd, dev, scale, light, start.role, installs)?;
+        if let Some(owner) = picks.as_ref().map(|ask| HWND(ask.owner as *mut c_void)).filter(|o| !o.is_invalid() && IsWindow(Some(*o)).as_bool()) {
+            // It stays above the window that has asked, and goes with it.
+            SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, owner.0 as isize);
+        }
+        let mut win = Win::new(hwnd, dev, scale, light, start.role, installs || picks.is_some())?;
+        if let Some(asker) = start.asker {
+            let hwnd = hwnd.0 as isize;
+            asker.watch(move || drop(PostMessageW(Some(HWND(hwnd as *mut c_void)), WM_CLOSE, WPARAM(0), LPARAM(0))));
+            win.asker = Some(asker);
+        }
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
         // Drawn once before it shows, or it would flash empty.
         let _ = run(hwnd, WM_SIZE, WPARAM(0), LPARAM(0));
@@ -501,7 +529,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
             if start.role == Role::Tasks && !start_ready {
                 win.listen_or_not();
             }
-            if !start_ready && !installs {
+            if !start_ready && !installs && picks.is_none() {
                 win.look_for_update();
                 win.keep_in_sync();
             }
@@ -521,7 +549,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
             let _ = SetForegroundWindow(hwnd);
             // Should the one that counts in the background have ended, it goes on;
             // while it runs, another one ends by itself.
-            if autostart::is_on() && !installs {
+            if autostart::is_on() && !installs && picks.is_none() {
                 shell::aside("counter", crate::background::start);
             }
             // The first time all names have to be read: better now than when
@@ -799,6 +827,7 @@ impl Win {
             finder: None,
             looked: Vec::new(),
             syncs: None,
+            asker: None,
             under_way: None,
             player: None,
             plays: 0,
@@ -850,6 +879,10 @@ impl Win {
         match msg {
             WM_CLOSE => {
                 self.keep_tabs();
+                // Whoever closes it has chosen nothing.
+                if let Some(asker) = self.asker.take() {
+                    asker.answer(&Answer::default());
+                }
                 // Out of sight nothing is offered, played or listened to.
                 (self.share, self.view.shared, self.wire) = (None, None, None);
                 self.end_sending();
@@ -1762,6 +1795,16 @@ impl Win {
                 self.view.welcome = Some(setup::Stage::Choose);
                 self.view.click(Hit::Page(Page::Settings))
             }
+            Begin::Pick(ask) => {
+                // Its own choice; else where one was last for it.
+                let own = ask.folder.clone().map(PathBuf::from);
+                let folder = if ask.folder_from_app == Some(true) { own } else { asker::last_folder(&ask.app).or(own) };
+                self.view.files.pick = Some(Pick::new(*ask));
+                match folder {
+                    Some(folder) => self.view.come_to(folder, None),
+                    None => return self.redraw(),
+                }
+            }
             Begin::Place(start::OWN_FILES) => self.view.come_to(shell::home(), None),
             Begin::Place(start::NETWORK) => self.view.click(Hit::Shortcut(far::NETWORK.into())),
             Begin::Place(_) => self.view.click(Hit::Home),
@@ -1789,7 +1832,19 @@ impl Win {
         let post = self.post.clone();
         match want {
             Want::Nothing => {}
-            Want::Say(why) => self.view.file_trouble = Some(why.into()),
+            Want::Say(why) => self.view.file_trouble = Some(why),
+            Want::Picked(files) => self.give(&files),
+            Want::WindowsPick => {
+                if let Some(pick) = &self.view.files.pick
+                    && let Err(e) = asker::give_windows(&pick.ask.app)
+                {
+                    crate::log::debug(&format!("the program isn't written down: {e}"));
+                }
+                if let Some(asker) = self.asker.take() {
+                    asker.answer(&Answer { windows: true, ..Answer::default() });
+                }
+                self.close();
+            }
             Want::Again(id, place) => {
                 self.looked.retain(|l| l.0 != place);
                 self.look_through(id, place);
@@ -3183,9 +3238,22 @@ impl Win {
         }
     }
 
+    /// The other program gets these; none: it was cancelled.
+    fn give(&mut self, files: &[PathBuf]) {
+        let Some(pick) = &self.view.files.pick else { return };
+        if let Some(asker) = self.asker.take() {
+            asker.answer(&pick.answer(files));
+        }
+        let folder = files.first().and_then(|f| if pick.ask.mode == Mode::Folder { Some(f.as_path()) } else { f.parent() });
+        if let Some(folder) = folder.filter(|_| !cfg!(test)) {
+            asker::keep_folder(&pick.ask.app, folder);
+        }
+        self.close();
+    }
+
     /// The explorer sees to the folders that are kept the same.
     fn keep_in_sync(&mut self) {
-        if self.view.role == Role::Files && self.view.welcome.is_none() && !cfg!(test) {
+        if self.view.role == Role::Files && self.view.welcome.is_none() && self.view.files.pick.is_none() && !cfg!(test) {
             let post = self.post.clone();
             self.syncs = Syncs::start(move |all| post.send(News::Syncs(all)));
         }
@@ -3402,7 +3470,7 @@ mod tests {
         let dir = TestDir::new("window pdf");
         std::fs::write(dir.0.join("Bill.pdf"), crate::render::pdf::made_up(&["One", "Two"])).unwrap();
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("the folder is read", |w| w.view.files.rows() == 1);
         // Where there is room for a preview, on any screen.
         state(w.0).unwrap().view.size = (1200.0, 760.0);
@@ -3440,7 +3508,7 @@ mod tests {
             std::fs::write(dir.0.join("Trip").join(format!("ছবি {i}.txt")), format!("line {i} ").repeat(2000)).unwrap();
         }
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         let row = |n| Hit::File(FileHit::Row(n));
         let cmd = |c| Hit::File(FileHit::Cmd(c));
         w.until("the folder is read", |w| w.view.files.rows() == 1);
@@ -3533,7 +3601,7 @@ mod tests {
     #[test]
     fn the_task_managers_window_opens_every_page_and_its_lists_can_be_pulled() {
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false, asker: None }).unwrap());
         for page in [Page::Performance, Page::History, Page::Connections, Page::InUse, Page::Startup, Page::Services, Page::Tasks, Page::Disks, Page::Settings, Page::Processes] {
             w.click(Hit::Page(page));
             w.until("the page is open", |w| w.view.page == page && !w.hits.is_empty());
@@ -3558,7 +3626,7 @@ mod tests {
     #[test]
     fn the_task_manager_waits_out_of_sight_and_is_there_at_once() {
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false, asker: None }).unwrap());
         let win = || state(w.0).unwrap();
         win().waits = true;
         w.until("it has seen everything once and rests", |w| w.rests);
@@ -3587,7 +3655,7 @@ mod tests {
     #[test]
     fn one_that_nobody_wants_to_wait_any_more_goes_by_itself() {
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false, asker: None }).unwrap());
         let end = Instant::now() + Duration::from_secs(20);
         while unsafe { IsWindow(Some(w.0)) }.as_bool() {
             assert!(Instant::now() < end, "it is still there");
@@ -3604,7 +3672,7 @@ mod tests {
     #[test]
     fn an_update_can_close_one_that_waits() {
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Ready, shown: false, asker: None }).unwrap());
         let win = state(w.0).unwrap();
         win.waits = true;
         win.rest();
@@ -3637,7 +3705,7 @@ mod tests {
         let _queue = crate::ui_thread().unwrap();
         let begin = || {
             let t = Instant::now();
-            let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false }).unwrap());
+            let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false, asker: None }).unwrap());
             w.until("the processes are there", |w| !w.view.apps().is_empty());
             (w, t.elapsed().as_millis())
         };
@@ -3678,7 +3746,7 @@ mod tests {
         let dir = TestDir::new("reader");
         std::fs::write(dir.0.join("heard.txt"), "x").unwrap();
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("the file is there", |w| w.view.files.count() == 1);
         let hwnd = w.0.0 as isize;
         // It waits for the window's thread, so it can't be on it.
@@ -3734,12 +3802,81 @@ mod tests {
         }
     }
 
+    /// A program of our own stands in for the one that asks: it waits at the other
+    /// end of a pipe, as the library in it would.
+    #[test]
+    fn another_program_asks_for_a_file_and_gets_it() {
+        use std::io::{Read, Write};
+        use windows::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
+        use windows::Win32::Foundation::HANDLE;
+        use windows::Win32::System::Pipes::{ConnectNamedPipe, CreateNamedPipeW, PIPE_REJECT_REMOTE_CLIENTS};
+        let dir = TestDir::new("window pick");
+        ["a.txt", "b.png", "c.txt"].iter().for_each(|n| std::fs::write(dir.0.join(n), "x").unwrap());
+        let _queue = crate::ui_thread().unwrap();
+        let ask = |name: &str, mode: &str| {
+            let pipe = format!("{}test-{}-{name}", crate::files::pick::PIPE, std::process::id());
+            let h = unsafe { CreateNamedPipeW(&HSTRING::from(pipe.as_str()), PIPE_ACCESS_DUPLEX, PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, None) };
+            assert!(!h.is_invalid());
+            let folder = dir.0.display().to_string();
+            let body = serde_json::json!({"mode": mode, "folder": folder, "folder_from_app": true, "filters": [{"name": "Text", "spec": "*.txt"}], "filter_index": 1, "default_ext": "txt", "overwrite_prompt": true, "file_name": "new", "app": "test.exe"}).to_string();
+            let h = h.0 as usize;
+            let program = std::thread::spawn(move || {
+                // SAFETY: the pipe is this thread's from now on.
+                let mut end = unsafe { <std::fs::File as std::os::windows::io::FromRawHandle>::from_raw_handle(h as *mut _) };
+                let _ = unsafe { ConnectNamedPipe(HANDLE(h as *mut c_void), None) };
+                end.write_all(&(body.len() as u32).to_le_bytes()).unwrap();
+                end.write_all(body.as_bytes()).unwrap();
+                let mut len = [0; 4];
+                end.read_exact(&mut len).unwrap();
+                let mut said = vec![0; u32::from_le_bytes(len) as usize];
+                end.read_exact(&mut said).unwrap();
+                serde_json::from_slice::<serde_json::Value>(&said).unwrap()
+            });
+            let (ask, asker) = asker::hear(&pipe).unwrap();
+            let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Pick(Box::new(ask)), shown: false, asker: Some(asker) }).unwrap());
+            w.until("its folder is shown, and only what is asked for", |w| w.view.files.rows() == if mode == "Folder" { 0 } else { 2 } && !w.view.files.tab().reading);
+            (w, program)
+        };
+        let gone = |w: &Hidden| {
+            let mut msg = MSG::default();
+            while unsafe { IsWindow(Some(w.0)) }.as_bool() {
+                unsafe {
+                    let _ = GetMessageW(&mut msg, None, 0, 0);
+                    DispatchMessageW(&msg);
+                }
+            }
+        };
+        let (w, program) = ask("open", "Open");
+        w.click(Hit::File(FileHit::Row(1)));
+        assert_eq!(state(w.0).unwrap().view.files.pick.as_ref().unwrap().name.text, "c.txt");
+        w.click(Hit::Pick(PickHit::Ok));
+        gone(&w);
+        assert_eq!(program.join().unwrap(), serde_json::json!({"ok": true, "paths": [dir.0.join("c.txt").display().to_string()], "filter_index": 1, "windows": false}));
+        // A new name to save under.
+        let (w, program) = ask("save", "Save");
+        w.click(Hit::Pick(PickHit::Ok));
+        gone(&w);
+        assert_eq!(program.join().unwrap()["paths"], serde_json::json!([dir.0.join("new.txt").display().to_string()]));
+        assert!(!dir.0.join("new.txt").exists(), "the program makes it, not we");
+        // Closed: nothing was chosen, and the program hears so.
+        let (w, program) = ask("close", "Folder");
+        unsafe { PostMessageW(Some(w.0), WM_CLOSE, WPARAM(0), LPARAM(0)) }.unwrap();
+        gone(&w);
+        assert_eq!(program.join().unwrap()["ok"], serde_json::json!(false));
+        // Windows' own window is wanted: that is an answer too.
+        let (w, program) = ask("windows", "Open");
+        state(w.0).unwrap().view.files.pick.as_mut().unwrap().ask.app.clear();
+        w.click(Hit::Pick(PickHit::Windows));
+        gone(&w);
+        assert_eq!(program.join().unwrap()["windows"], serde_json::json!(true));
+    }
+
     #[test]
     fn duplicates_stay_there_when_one_goes_to_another_tab_and_back() {
         let dir = TestDir::new("window same");
         let _queue = crate::ui_thread().unwrap();
         ["a", "b"].iter().for_each(|n| std::fs::write(dir.0.join(n), vec![1; 200_000]).unwrap());
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("the folder is shown", |w| w.view.files.rows() == 2);
         // It is still at it, and has found these two by now.
         let win = state(w.0).unwrap();
@@ -3766,7 +3903,7 @@ mod tests {
         let dir = TestDir::new("window box");
         let _queue = crate::ui_thread().unwrap();
         (0..200).for_each(|i| std::fs::write(dir.0.join(format!("{i:03}.txt")), "").unwrap());
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("the folder is shown", |w| w.view.files.rows() == 200 && w.hits.iter().any(|h| matches!(h.1, Hit::File(FileHit::Beside(5)))));
         let beside = |n: usize| w.at(&Hit::File(FileHit::Beside(n)));
         let up = || unsafe { SendMessageW(w.0, WM_LBUTTONUP, Some(WPARAM(0)), Some(LPARAM(0))) };
@@ -3795,7 +3932,7 @@ mod tests {
         let film = dir.0.join("ছবি.mp4");
         std::fs::write(&film, include_bytes!("../res/tests/film.mp4")).unwrap();
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("the folder is read", |w| w.view.files.rows() == 1);
         w.click(Hit::File(FileHit::Cmd(Cmd::Preview)));
         w.click(Hit::File(FileHit::Row(0)));
@@ -3821,7 +3958,7 @@ mod tests {
     fn who_holds_a_file_is_answered_also_when_it_is_nobody() {
         let dir = TestDir::new("window holds");
         let _queue = crate::ui_thread().unwrap();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::WhoHolds(dir.0.clone()), shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::WhoHolds(dir.0.clone()), shown: false, asker: None }).unwrap());
         w.until("it is said that nobody does", |w| w.view.page == Page::InUse && !w.view.pages.holders.reading && !w.view.apps().is_empty());
         let said = state(w.0).unwrap().view.pages.title(Page::InUse).1;
         let who: Vec<String> = state(w.0).unwrap().view.pages.holders.shown("").iter().map(|r| r.cells.iter().map(|c| c.text.clone()).collect::<Vec<_>>().join(" | ")).collect();
@@ -3841,7 +3978,7 @@ mod tests {
         let _queue = crate::ui_thread().unwrap();
         let ms = |t: Instant| t.elapsed().as_secs_f32() * 1000.0;
         let t = Instant::now();
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Usual, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Usual, shown: false, asker: None }).unwrap());
         println!("the explorer's window is ready and drawn: {:.0} ms", ms(t));
         w.until("Home has its tiles", |w| w.view.files.is_home() && !w.view.shortcuts.is_empty());
         println!("Home with its folders and drives: {:.0} ms", ms(t));
@@ -3858,7 +3995,7 @@ mod tests {
             println!("a folder with {} files: {:.0} ms", state(w.0).unwrap().view.files.rows(), ms(t));
         }
         let t = Instant::now();
-        let tasks = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false }).unwrap());
+        let tasks = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false, asker: None }).unwrap());
         println!("the task manager's window is ready: {:.0} ms", ms(t));
         tasks.until("all processes are there", |w| !w.view.apps().is_empty());
         println!("with all processes: {:.0} ms", ms(t));
@@ -3881,7 +4018,7 @@ mod tests {
         let what = std::env::var("COSTS").unwrap_or_else(|_| "files".into());
         let _queue = crate::ui_thread().unwrap();
         let role = if what == "tasks" { Role::Tasks } else { Role::Files };
-        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role, begin: Begin::Usual, shown: false }).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role, begin: Begin::Usual, shown: false, asker: None }).unwrap());
         w.until("it is there", |w| if role == Role::Tasks { !w.view.apps().is_empty() } else { !w.view.shortcuts.is_empty() });
         if what == "search" {
             let want = state(w.0).unwrap().view.insert("report");

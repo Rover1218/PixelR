@@ -46,6 +46,7 @@ use crate::files::peek::Peek;
 use crate::render::play::Playing;
 use crate::files::draw::{PeekHit, Sending, Shared};
 use crate::files::sizes::Size;
+use crate::files::pick_draw::{self, PickHit};
 use crate::files::syncing::Act as SyncAct;
 use crate::files::view::Files;
 use crate::lang::Lang;
@@ -197,6 +198,8 @@ pub enum Hit {
     File(FileHit),
     /// The same in the pane that isn't in use.
     Other(FileHit),
+    /// Where a file is chosen for another program.
+    Pick(PickHit),
     /// A folder or drive in the sidebar.
     Shortcut(PathBuf),
     /// Home, in the sidebar.
@@ -931,6 +934,7 @@ impl View {
                 return self.go_to(place);
             }
             Hit::Home => return self.go_to(files::Place::Home),
+            Hit::Pick(hit) => return self.click_pick(hit),
             Hit::OtherWindow => return Want::OtherWindow,
             Hit::RunTask => return Want::RunTask,
             Hit::StartExplorer => return Want::RestartExplorer,
@@ -1099,6 +1103,8 @@ impl View {
     pub fn panes(&self) -> (RectF, Option<RectF>, Option<RectF>) {
         const GAP: f32 = 16.0;
         let c = self.content();
+        // Below it another program's question has its place.
+        let c = RectF { h: c.h - if self.files.pick.is_some() { pick_draw::H } else { 0.0 }, ..c };
         // In a large window there is more room to read.
         let preview_w = (c.w * 0.36).clamp(300.0, 620.0).round();
         let needed = if self.other.is_some() { 2.0 * 360.0 } else { 400.0 };
@@ -1372,6 +1378,93 @@ impl View {
     }
 
     fn click_file(&mut self, hit: FileHit) -> Want {
+        let before = self.picks_now();
+        let want = self.click_file_itself(hit);
+        self.tell_pick(before);
+        want
+    }
+
+    /// What is chosen, where it is chosen for another program.
+    fn picks_now(&self) -> Option<std::collections::BTreeSet<String>> {
+        self.files.pick.as_ref().map(|_| self.files.tab().picked.clone())
+    }
+
+    /// The name below says so when something else is chosen now.
+    fn tell_pick(&mut self, before: Option<std::collections::BTreeSet<String>>) {
+        if before.is_some_and(|b| b != self.files.tab().picked) {
+            self.files.tell_pick();
+        }
+    }
+
+    /// Something in the bar below, where a file is chosen for another program.
+    pub fn click_pick(&mut self, hit: PickHit) -> Want {
+        self.file_trouble = None;
+        let Some(pick) = &mut self.files.pick else { return Want::Nothing };
+        let shown = std::mem::take(&mut pick.shows_kinds);
+        pick.typing = hit == PickHit::Name;
+        let want = match hit {
+            PickHit::Name => {
+                (self.searching, self.address) = (false, None);
+                files::Want::Nothing
+            }
+            PickHit::Kinds => {
+                pick.shows_kinds = !shown;
+                files::Want::Nothing
+            }
+            PickHit::Kind(i) => {
+                self.files.choose_kind(i);
+                files::Want::Nothing
+            }
+            PickHit::Ok => self.files.press_pick(),
+            PickHit::Cancel => files::Want::Picked(Vec::new()),
+            PickHit::Windows => files::Want::WindowsPick,
+        };
+        self.file_want(want)
+    }
+
+    /// The keys while a file is chosen for another program. None: they do what
+    /// they always do.
+    fn pick_key(&mut self, key: Key) -> Option<Want> {
+        if self.files.ask.is_some() || self.address.is_some() || self.file_menu.is_some() || self.files.panel.is_some() {
+            return None;
+        }
+        let pick = self.files.pick.as_mut()?;
+        if key == Key::Escape && std::mem::take(&mut pick.shows_kinds) {
+            return Some(Want::Nothing);
+        }
+        if pick.typing {
+            return match key {
+                Key::Enter => Some(self.click_pick(PickHit::Ok)),
+                Key::Escape => Some(self.click_pick(PickHit::Cancel)),
+                Key::Left | Key::Right | Key::Home | Key::End => {
+                    pick.name.chosen = false;
+                    Some(Want::Nothing)
+                }
+                Key::Delete | Key::ForceDelete => {
+                    if pick.name.chosen {
+                        pick.name.clear();
+                    }
+                    Some(Want::Nothing)
+                }
+                // Into the list.
+                Key::Up | Key::Down | Key::PageUp | Key::PageDown => {
+                    pick.typing = false;
+                    None
+                }
+            };
+        }
+        match key {
+            Key::Escape if self.search.text.is_empty() && !self.searching => Some(self.click_pick(PickHit::Cancel)),
+            // With nothing chosen the button is meant.
+            Key::Enter if self.files.tab().picked.is_empty() => Some(self.click_pick(PickHit::Ok)),
+            _ => None,
+        }
+    }
+
+    fn click_file_itself(&mut self, hit: FileHit) -> Want {
+        if let Some(p) = &mut self.files.pick {
+            (p.typing, p.shows_kinds) = (false, false);
+        }
         let menu = self.file_menu.take();
         self.file_trouble = None;
         if hit != FileHit::Address {
@@ -1752,6 +1845,10 @@ impl View {
         if self.page != Page::Files || self.files.ask.is_some() || self.shared.is_some() || self.shows_sending() {
             return Want::Nothing;
         }
+        // Here a file is chosen for another program, and nothing else begun.
+        if self.files.pick.is_some() && crate::files::pick::is_out_of_place(cmd) {
+            return Want::Nothing;
+        }
         if matches!(cmd, files::Cmd::TwoPanes | files::Cmd::OtherPane | files::Cmd::CopyOver | files::Cmd::MoveOver | files::Cmd::Compare | files::Cmd::SyncPanes) {
             return self.both_panes(cmd);
         }
@@ -1813,6 +1910,17 @@ impl View {
             }
             return Want::Nothing;
         }
+        if let Some(want) = self.pick_key(key) {
+            return want;
+        }
+        let before = self.picks_now();
+        let want = self.list_key(key);
+        self.tell_pick(before);
+        want
+    }
+
+    /// The keys go through the rows.
+    fn list_key(&mut self, key: Key) -> Want {
         self.fit_files();
         let (line_h, n) = self.files.line();
         let n = n as isize;
@@ -1858,6 +1966,7 @@ impl View {
         match (&mut self.files.ask, self.page) {
             (Some(ask), Page::Files) => ask.typed().choose_all(),
             (None, Page::Files) if let Some(a) = &mut self.address => a.choose_all(),
+            (None, Page::Files) if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) => p.name.choose_all(),
             _ => self.search.choose_all(),
         }
     }
@@ -1873,6 +1982,10 @@ impl View {
         }
         if let (Some(a), Page::Files) = (&mut self.address, self.page) {
             a.insert(text);
+            return Want::Nothing;
+        }
+        if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) {
+            p.insert(text);
             return Want::Nothing;
         }
         if self.page == Page::Performance {
@@ -1896,6 +2009,10 @@ impl View {
         }
         if let (Some(a), Page::Files) = (&mut self.address, self.page) {
             a.delete(word);
+            return Want::Nothing;
+        }
+        if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) {
+            p.name.delete(word);
             return Want::Nothing;
         }
         // With nothing typed, Backspace leads out of the folder.

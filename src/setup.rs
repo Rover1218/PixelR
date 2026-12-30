@@ -78,7 +78,7 @@ pub fn leaving() -> Option<Leaving> {
     let dir = LEAVES.get_or_init(|| place().unwrap_or_default());
     let exe = dir.join(PROGRAM);
     let leads = defaults::depends_on(&exe);
-    exe.is_file().then_some(Leaving { leads: leads.folders || leads.tasks, admin: leads.tasks || leads.network, ..Leaving::default() })
+    exe.is_file().then_some(Leaving { leads: leads.folders || leads.tasks || leads.pickers, admin: leads.tasks || leads.network, ..Leaving::default() })
 }
 
 fn known(id: &GUID) -> Option<PathBuf> {
@@ -371,8 +371,10 @@ pub fn leave(all: bool) -> Result<(), String> {
     for what in to_leave(defaults::depends_on(&exe)) {
         let _ = defaults::switch(what, false);
     }
+    // Windows' own window for other programs' files.
+    let _ = crate::pickers::give_back();
     let leads = defaults::depends_on(&exe);
-    if leads.folders || leads.tasks || leads.network {
+    if leads.folders || leads.tasks || leads.network || leads.pickers {
         return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.".into());
     }
     autostart::leave(&exe);
@@ -396,6 +398,7 @@ fn clear(dir: &Path, all: bool) {
         return;
     }
     let _ = std::fs::remove_file(dir.join("pixelr.new"));
+    crate::pickers::leave(dir);
     sweep(dir);
     if all {
         // A link in its place leads somewhere else: only the link would go.

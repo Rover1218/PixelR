@@ -771,3 +771,23 @@ Choose the first folder	첫 번째 폴더 선택
 Choose the folder it is kept in sync with	동기화할 상대 폴더 선택
 These two are kept in sync already.	이 둘은 이미 동기화 중입니다.
 One of them is in a folder that is kept in sync already, or holds one.	하나가 이미 동기화 중인 폴더 안에 있거나, 그런 폴더를 담고 있습니다.
+Open and save files in PixelR	PixelR에서 파일 열기 및 저장
+Where other programs open or save a file, this window comes up.	다른 프로그램이 파일을 열거나 저장할 때 이 창이 나타납니다.
+Windows doesn't let programs load it, so everything is as it was.	Windows가 프로그램에서 불러오지 못하게 하므로 모두 이전 그대로입니다.
+Use Windows' window here	여기서는 Windows 창 사용
+Name of the file	파일 이름
+Choose this folder	이 폴더 선택
+Open a file	파일 열기
+Save as	다른 이름으로 저장
+Choose a folder	폴더 선택
+Save	저장
+Replace it?	바꿀까요?
+Replace	바꾸기
+There is a file with this name already.	이 이름의 파일이 이미 있습니다.
+Open a folder on this PC first.	먼저 이 PC의 폴더를 여세요.
+Only one can be chosen here.	여기서는 하나만 고를 수 있습니다.
+Folders and files can't be chosen together.	폴더와 파일을 함께 고를 수 없습니다.
+The folder for it isn't there.	저장할 폴더가 없습니다.
+There is a folder with this name.	이 이름의 폴더가 있습니다.
+There is nothing called @ here	여기에 @(이)라는 것이 없습니다
+@ is a file	@은(는) 파일입니다

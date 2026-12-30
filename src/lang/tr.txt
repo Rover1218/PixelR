@@ -771,3 +771,23 @@ Choose the first folder	İlk klasörü seçin
 Choose the folder it is kept in sync with	Eşitleneceği klasörü seçin
 These two are kept in sync already.	Bu ikisi zaten eşitleniyor.
 One of them is in a folder that is kept in sync already, or holds one.	Biri zaten eşitlenen bir klasörün içinde ya da öyle birini içeriyor.
+Open and save files in PixelR	Dosyaları PixelR'da aç ve kaydet
+Where other programs open or save a file, this window comes up.	Başka programlar dosya açarken veya kaydederken bu pencere gelir.
+Windows doesn't let programs load it, so everything is as it was.	Windows programların bunu yüklemesine izin vermiyor, bu yüzden her şey eskisi gibi.
+Use Windows' window here	Burada Windows penceresini kullan
+Name of the file	Dosyanın adı
+Choose this folder	Bu klasörü seç
+Open a file	Dosya aç
+Save as	Farklı kaydet
+Choose a folder	Klasör seç
+Save	Kaydet
+Replace it?	Değiştirilsin mi?
+Replace	Değiştir
+There is a file with this name already.	Bu adda bir dosya zaten var.
+Open a folder on this PC first.	Önce bu bilgisayarda bir klasör açın.
+Only one can be chosen here.	Burada yalnızca biri seçilebilir.
+Folders and files can't be chosen together.	Klasörler ve dosyalar birlikte seçilemez.
+The folder for it isn't there.	Bunun klasörü yok.
+There is a folder with this name.	Bu adda bir klasör var.
+There is nothing called @ here	Burada @ adında bir şey yok
+@ is a file	@ bir dosya

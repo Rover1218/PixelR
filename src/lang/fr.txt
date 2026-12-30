@@ -771,3 +771,23 @@ Choose the first folder	Choisissez le premier dossier
 Choose the folder it is kept in sync with	Choisissez le dossier à synchroniser avec lui
 These two are kept in sync already.	Ces deux-là sont déjà synchronisés.
 One of them is in a folder that is kept in sync already, or holds one.	L’un est dans un dossier déjà synchronisé, ou en contient un.
+Open and save files in PixelR	Ouvrir et enregistrer dans PixelR
+Where other programs open or save a file, this window comes up.	Quand d’autres programmes ouvrent ou enregistrent un fichier, cette fenêtre apparaît.
+Windows doesn't let programs load it, so everything is as it was.	Windows ne laisse pas les programmes le charger, donc tout est comme avant.
+Use Windows' window here	Utiliser ici la fenêtre de Windows
+Name of the file	Nom du fichier
+Choose this folder	Choisir ce dossier
+Open a file	Ouvrir un fichier
+Save as	Enregistrer sous
+Choose a folder	Choisir un dossier
+Save	Enregistrer
+Replace it?	Le remplacer ?
+Replace	Remplacer
+There is a file with this name already.	Il y a déjà un fichier de ce nom.
+Open a folder on this PC first.	Ouvrez d’abord un dossier de ce PC.
+Only one can be chosen here.	Un seul peut être choisi ici.
+Folders and files can't be chosen together.	Dossiers et fichiers ne peuvent pas être choisis ensemble.
+The folder for it isn't there.	Son dossier n’est pas là.
+There is a folder with this name.	Il y a un dossier de ce nom.
+There is nothing called @ here	Rien ne s’appelle @ ici
+@ is a file	@ est un fichier

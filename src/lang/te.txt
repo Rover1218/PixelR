@@ -771,3 +771,23 @@ Choose the first folder	మొదటి ఫోల్డర్ ఎంచుకో
 Choose the folder it is kept in sync with	సింక్ ఉంచే ఫోల్డర్ ఎంచుకోండి
 These two are kept in sync already.	ఈ రెండూ ఇప్పటికే సింక్‌లో ఉన్నాయి.
 One of them is in a folder that is kept in sync already, or holds one.	ఒకటి ఇప్పటికే సింక్‌లో ఉన్న ఫోల్డర్‌లో ఉంది, లేదా అలాంటిది దానిలో ఉంది.
+Open and save files in PixelR	PixelRలో ఫైల్‌లు తెరవండి, సేవ్ చేయండి
+Where other programs open or save a file, this window comes up.	ఇతర ప్రోగ్రామ్‌లు ఫైల్ తెరిచినప్పుడు లేదా సేవ్ చేసినప్పుడు ఈ విండో వస్తుంది.
+Windows doesn't let programs load it, so everything is as it was.	ప్రోగ్రామ్‌లు దీన్ని లోడ్ చేయడానికి Windows అనుమతించదు, కాబట్టి అన్నీ మునుపటిలాగే ఉన్నాయి.
+Use Windows' window here	ఇక్కడ Windows విండో వాడండి
+Name of the file	ఫైల్ పేరు
+Choose this folder	ఈ ఫోల్డర్ ఎంచుకోండి
+Open a file	ఫైల్ తెరవండి
+Save as	ఈ పేరుతో సేవ్ చేయండి
+Choose a folder	ఫోల్డర్ ఎంచుకోండి
+Save	సేవ్ చేయండి
+Replace it?	మార్చాలా?
+Replace	మార్చండి
+There is a file with this name already.	ఈ పేరుతో ఫైల్ ఇప్పటికే ఉంది.
+Open a folder on this PC first.	ముందు ఈ PCలోని ఫోల్డర్ తెరవండి.
+Only one can be chosen here.	ఇక్కడ ఒక్కటే ఎంచుకోవచ్చు.
+Folders and files can't be chosen together.	ఫోల్డర్‌లు, ఫైల్‌లు కలిపి ఎంచుకోలేరు.
+The folder for it isn't there.	దాని ఫోల్డర్ లేదు.
+There is a folder with this name.	ఈ పేరుతో ఫోల్డర్ ఉంది.
+There is nothing called @ here	ఇక్కడ @ పేరుతో ఏమీ లేదు
+@ is a file	@ ఒక ఫైల్

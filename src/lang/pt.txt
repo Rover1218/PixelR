@@ -771,3 +771,23 @@ Choose the first folder	Escolha a primeira pasta
 Choose the folder it is kept in sync with	Escolha a pasta para sincronizar com ela
 These two are kept in sync already.	Estas duas já são sincronizadas.
 One of them is in a folder that is kept in sync already, or holds one.	Uma está em uma pasta que já é sincronizada, ou contém uma.
+Open and save files in PixelR	Abrir e salvar arquivos no PixelR
+Where other programs open or save a file, this window comes up.	Quando outros programas abrem ou salvam um arquivo, esta janela aparece.
+Windows doesn't let programs load it, so everything is as it was.	O Windows não deixa os programas carregarem isso, então tudo está como antes.
+Use Windows' window here	Usar a janela do Windows aqui
+Name of the file	Nome do arquivo
+Choose this folder	Escolher esta pasta
+Open a file	Abrir um arquivo
+Save as	Salvar como
+Choose a folder	Escolher uma pasta
+Save	Salvar
+Replace it?	Substituir?
+Replace	Substituir
+There is a file with this name already.	Já existe um arquivo com este nome.
+Open a folder on this PC first.	Abra primeiro uma pasta deste PC.
+Only one can be chosen here.	Só um pode ser escolhido aqui.
+Folders and files can't be chosen together.	Pastas e arquivos não podem ser escolhidos juntos.
+The folder for it isn't there.	A pasta dele não existe.
+There is a folder with this name.	Existe uma pasta com este nome.
+There is nothing called @ here	Não há nada chamado @ aqui
+@ is a file	@ é um arquivo
