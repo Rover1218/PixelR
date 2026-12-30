@@ -15,12 +15,14 @@ use super::heat::Heat;
 use super::history::History;
 use crate::setup::Stage;
 use crate::signed::Signed;
+use crate::update::Status;
 use super::leaks::Leaks;
 use super::list::{self, Column, Line, Pick, Sort};
 use super::pages::Inside;
 use super::rules::{Rule, Rules};
 use super::services;
 use super::details::{Details, Priority};
+use super::about_draw::Link;
 use super::pages::{Act, Pages, Signers};
 use super::about::About;
 use super::parts::{self, Part};
@@ -69,6 +71,8 @@ pub enum Page {
     /// The explorer.
     Files,
     Settings,
+    /// Reached from Settings.
+    About,
 }
 
 /// How far back the graphs go.
@@ -156,6 +160,13 @@ pub enum Hit {
     CloseMenu,
     TableSort(usize),
     TableRow(String),
+    /// The room of a list where there is no row.
+    Blank,
+    Link(Link),
+    LookForUpdate,
+    InstallUpdate,
+    /// Whether it looks for newer versions by itself.
+    Updates(bool),
     Act(Act),
     /// The same for several rows.
     Acts(Vec<Act>),
@@ -273,6 +284,11 @@ pub enum Want {
     Stay,
     /// Draw this page of a PDF.
     PeekPage(PathBuf, usize),
+    /// Open this address in the browser.
+    Browse(&'static str),
+    LookForUpdate,
+    InstallUpdate,
+    Updates(bool),
     /// Take PixelR off this PC, and what it has kept too.
     Leave(bool),
     Enough,
@@ -416,6 +432,9 @@ pub struct View {
     pub background: bool,
     /// What PixelR stands in for.
     pub defaults: Defaults,
+    /// Whether there is a newer version, and whether that is looked for.
+    pub update: Status,
+    pub updates: bool,
     pub menu: Option<Menu>,
     /// What the items of a list's menu do.
     pub(super) menu_acts: Vec<Vec<Act>>,
@@ -517,6 +536,8 @@ impl View {
             pages: Pages::new(crate::shell::is_admin()),
             background: false,
             defaults: Defaults::default(),
+            update: Status::default(),
+            updates: false,
             menu: None,
             menu_acts: Vec::new(),
             menu_rows: 0,
@@ -915,6 +936,26 @@ impl View {
                     t.sort(by);
                 }
             }
+            Hit::Link(link) => return Want::Browse(link.address()),
+            Hit::LookForUpdate if self.working || self.update == Status::Looking => {}
+            Hit::LookForUpdate => {
+                self.update = Status::Looking;
+                return Want::LookForUpdate;
+            }
+            Hit::InstallUpdate if !self.working && matches!(self.update, Status::Ready(_) | Status::Placed { later: false }) => {
+                self.working = true;
+                return Want::InstallUpdate;
+            }
+            Hit::InstallUpdate => {}
+            Hit::Updates(on) => return Want::Updates(on),
+            Hit::Blank => {
+                self.searching = false;
+                self.pages.sure = None;
+                match self.pages.table_mut(self.page) {
+                    Some(t) => t.pick_nothing(),
+                    None => self.pick(None),
+                }
+            }
             Hit::TableRow(key) => {
                 self.searching = false;
                 if let Some(t) = self.pages.table_mut(self.page) {
@@ -988,6 +1029,9 @@ impl View {
         }
         if self.menu.take().is_some() || std::mem::take(&mut self.langs) {
             return Want::Nothing;
+        }
+        if key == Key::Escape && self.page == Page::About {
+            return self.go(Page::Settings);
         }
         if key == Key::Escape && self.role == Role::Files && self.page == Page::Settings {
             return self.go(Page::Files);
@@ -1961,7 +2005,7 @@ impl View {
     fn open_row_menu(&mut self, key: String, at: (f32, f32)) {
         let typed = self.search.text.clone();
         let Some(t) = self.pages.table_mut(self.page) else { return };
-        if !(t.is_picked(&key) && t.chosen(&typed).len() > 1) {
+        if !t.is_picked(&key) {
             t.choose(key, (false, false), &typed);
         }
         let rows = t.chosen(&typed);
@@ -2150,6 +2194,9 @@ impl View {
                 let also = at(&was).zip(at(&pick)).map(|(a, b)| all[a.min(b)..=a.max(b)].iter().filter(|p| **p != was).cloned().collect()).unwrap_or_default();
                 (Some(was), also)
             }
+            // Once more on the only one lets go of it.
+            // Not while it is asked what is to become of it.
+            Some(was) if was == pick && self.also.is_empty() && self.ending.is_none() => (None, Vec::new()),
             _ => (Some(pick), Vec::new()),
         };
         self.pick(now);
@@ -2192,6 +2239,13 @@ impl View {
     }
 
     /// Chooses a row. What was said about another one goes.
+    /// This one is meant, whether it was chosen before or not.
+    pub fn meant(&mut self, pick: Pick) {
+        if self.picked.as_ref() != Some(&pick) || !self.also.is_empty() {
+            self.pick(Some(pick));
+        }
+    }
+
     fn pick(&mut self, pick: Option<Pick>) {
         if self.ending.as_ref().map(|e| &e.target.pick) != pick.as_ref() {
             self.ending = None;
@@ -2638,6 +2692,45 @@ pub mod tests {
     }
 
     #[test]
+    fn what_is_chosen_is_let_go_by_a_second_click_or_one_beside_it() {
+        use super::super::startup::{Entry, Place as Starts};
+        let mut v = view();
+        let row = || Hit::Row(pick("notes"));
+        v.click(row());
+        assert_eq!(v.picked, Some(pick("notes")));
+        v.click(row());
+        assert_eq!(v.picked, None, "once more");
+        v.click(row());
+        v.click(Hit::Blank);
+        assert_eq!(v.picked, None, "beside it");
+        // The second click of a double click means the row.
+        v.meant(pick("notes"));
+        assert_eq!(v.picked, Some(pick("notes")));
+        // One of several is chosen alone first.
+        v.mods = (true, false);
+        v.click(Hit::Row(pick("browser")));
+        v.mods = (false, false);
+        v.click(row());
+        assert_eq!((v.picked.clone(), v.also.len()), (Some(pick("notes")), 0));
+        v.click(Hit::Page(Page::Startup));
+        let entry = |name: &str| Entry { place: Starts::Mine, name: name.into(), command: r"C:\x.exe".into(), on: true };
+        v.set_startup(&[entry("Chat"), entry("Sync")]);
+        let chat = || "Mine Chat".to_string();
+        let picked = |v: &View| v.pages.startup.is_picked("Mine Chat");
+        v.click(Hit::TableRow(chat()));
+        assert!(picked(&v));
+        // A right click never lets go of it.
+        v.right_click(Some(Hit::TableRow(chat())), (5.0, 5.0));
+        assert!(picked(&v) && v.menu.is_some());
+        v.click(Hit::CloseMenu);
+        v.click(Hit::TableRow(chat()));
+        assert!(!picked(&v));
+        v.click(Hit::TableRow(chat()));
+        v.click(Hit::Blank);
+        assert!(!picked(&v));
+    }
+
+    #[test]
     fn who_has_signed_a_program_is_asked_once_and_then_said() {
         use super::super::startup::{Entry, Place as Starts};
         let mut v = view();
@@ -2676,7 +2769,7 @@ pub mod tests {
         assert_eq!((labels(&v).unwrap()[0], v.click(Hit::Menu(MenuItem::Act(2)))), ("Switch on", Want::Copy(r"C:\Apps\x.exe".into())));
         // On one of several it is about all of them; on another only about that one.
         v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)], &Default::default());
-        v.click(Hit::TableRow(chat.clone()));
+        assert!(v.pages.startup.is_picked(&chat));
         v.mods = (true, false);
         v.click(Hit::TableRow(sync.clone()));
         v.mods = (false, false);

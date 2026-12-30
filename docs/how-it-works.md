@@ -40,6 +40,11 @@ does what, and on the traps that were already found.
   keeps a graphics device, and with Intel's driver a program that had loaded it never ended. Never load it into the window's process. The wheel over it scrolls lines or turns pages.
 - **Who has signed a program** (`signed.rs`): Windows' own check, in the file or in a catalog, without the internet. Shown in the
   bar of a chosen app, in the Startup list and in the preview; asked on a thread, once for each program.
+- **Newer versions** (`update.rs`): once a day, from the newest release on GitHub: `update.json` names version, size and sum and is
+  signed with the project's key (`scripts/sign-update.ps1`; the public half is `res/update-key.txt`). Checked when fetched and again
+  before `setup::renew` puts it in place, which happens only on a press; `--after <pid>` starts the new one once the old one is gone.
+  An installed copy believes this one key only, so a lost key ends all updates.
+- **About** (`about_draw.rs`): every address the program opens in a browser stands in `Link`; `shell::browse` takes only what is fixed in the code.
 - **Hints** (`hints.rs`): what a button without words is for, 450 ms after the pointer rests. A new symbol needs a line there.
 - **Right click in lists**: `open_row_menu` offers what the bar below offers, and keeps the acts it was opened with.
 - **Choosing several**: files by `Files::pick` and by a box (`Band`; it begins on

@@ -698,3 +698,38 @@ Signed by @	Ditandatangani oleh @
 Not signed	Tidak ditandatangani
 The signature isn't valid	Tanda tangannya tidak sah
 Publisher	Penerbit
+About PixelR	Tentang PixelR
+There is an update	Ada pembaruan
+Made by Rover1218. Free and open source.	Dibuat oleh Rover1218. Gratis dan sumber terbuka.
+Look for updates by itself	Cari pembaruan sendiri
+Once a day, on GitHub. Nothing is installed without you.	Sekali sehari, di GitHub. Tidak ada yang dipasang tanpa Anda.
+Talk to us on Discord	Ngobrol dengan kami di Discord
+Get help, or tell us your idea	Dapatkan bantuan, atau sampaikan ide Anda
+Support PixelR	Dukung PixelR
+Sponsor the work on GitHub	Sponsori pekerjaannya di GitHub
+Report a problem	Laporkan masalah
+Something doesn't work, or is missing	Ada yang tidak berfungsi, atau kurang
+How everything works	Cara kerja semuanya
+The wiki, with all shortcuts	Wiki, dengan semua pintasan
+Project page	Halaman proyek
+The whole source code, on GitHub	Seluruh kode sumber, di GitHub
+What's new	Yang baru
+What each version brought	Apa yang dibawa tiap versi
+A Dynamic Island and a dock for Windows	Dynamic Island dan dock untuk Windows
+Saves the last minutes of your screen	Menyimpan menit-menit terakhir layar Anda
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. Jika Anda membuat sesuatu dengannya, mohon sebutkan bahwa itu berasal dari PixelR.
+Version @ is here	Versi @ sudah tersedia
+Install and start again	Pasang dan mulai ulang
+Looking for updates…	Mencari pembaruan…
+You have the newest version	Anda memakai versi terbaru
+GitHub couldn't be asked. Are you online?	GitHub tidak bisa ditanya. Apakah Anda online?
+Look for updates	Cari pembaruan
+The file is gone	Filenya sudah tidak ada
+The update is no longer there. Look for it once more.	Pembaruannya sudah tidak ada. Cari sekali lagi.
+The new version is in place	Versi baru sudah terpasang
+The new version is in place. It comes when you open PixelR again.	Versi baru sudah terpasang. Ia muncul saat Anda membuka PixelR lagi.
+Start it now	Mulai sekarang
+Its part for administrators is older. Windows asks you once.	Bagiannya untuk administrator lebih lama. Windows bertanya sekali.
+Bring it up to date	Perbarui
+This one only stands in for Task Manager. Open PixelR for that.	Yang ini hanya menggantikan Pengelola Tugas. Buka PixelR untuk itu.
+Something is still running here. Let it finish first.	Masih ada yang berjalan di sini. Biarkan selesai dulu.

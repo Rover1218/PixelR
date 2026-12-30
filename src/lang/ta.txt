@@ -698,3 +698,38 @@ Signed by @	கையொப்பம்: @
 Not signed	கையொப்பம் இல்லை
 The signature isn't valid	கையொப்பம் செல்லாது
 Publisher	வெளியீட்டாளர்
+About PixelR	PixelR பற்றி
+There is an update	ஒரு புதுப்பிப்பு உள்ளது
+Made by Rover1218. Free and open source.	உருவாக்கியவர் Rover1218. இலவசம், திறந்த மூலம்.
+Look for updates by itself	தானாகப் புதுப்பிப்பைத் தேடு
+Once a day, on GitHub. Nothing is installed without you.	நாளுக்கு ஒருமுறை, GitHub-இல். நீங்கள் இல்லாமல் எதுவும் நிறுவப்படாது.
+Talk to us on Discord	Discord-இல் எங்களுடன் பேசுங்கள்
+Get help, or tell us your idea	உதவி பெறுங்கள், யோசனை சொல்லுங்கள்
+Support PixelR	PixelR-ஐ ஆதரிக்கவும்
+Sponsor the work on GitHub	GitHub-இல் ஆதரவளிக்கவும்
+Report a problem	சிக்கலைத் தெரிவி
+Something doesn't work, or is missing	ஏதோ வேலை செய்யவில்லை அல்லது இல்லை
+How everything works	எல்லாம் எப்படி வேலை செய்கிறது
+The wiki, with all shortcuts	விக்கி, எல்லாக் குறுக்குவழிகளுடன்
+Project page	திட்டப் பக்கம்
+The whole source code, on GitHub	முழு மூலக் குறியீடு, GitHub-இல்
+What's new	புதியது என்ன
+What each version brought	ஒவ்வொரு பதிப்பும் தந்தது
+A Dynamic Island and a dock for Windows	Windows-க்கான Dynamic Island, டாக்
+Saves the last minutes of your screen	திரையின் கடைசி நிமிடங்களைச் சேமிக்கும்
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. இதைக் கொண்டு எதையாவது உருவாக்கினால் அது PixelR-இலிருந்து வந்தது எனச் சொல்லுங்கள்.
+Version @ is here	பதிப்பு @ வந்துவிட்டது
+Install and start again	நிறுவி மீண்டும் தொடங்கு
+Looking for updates…	புதுப்பிப்பைத் தேடுகிறது…
+You have the newest version	உங்களிடம் புதிய பதிப்பு உள்ளது
+GitHub couldn't be asked. Are you online?	GitHub-ஐக் கேட்க முடியவில்லை. இணையத்தில் உள்ளீர்களா?
+Look for updates	புதுப்பிப்பைத் தேடு
+The file is gone	கோப்பு இப்போது இல்லை
+The update is no longer there. Look for it once more.	புதுப்பிப்பு இப்போது இல்லை. இன்னொரு முறை தேடுங்கள்.
+The new version is in place	புதிய பதிப்பு நிறுவப்பட்டது
+The new version is in place. It comes when you open PixelR again.	புதிய பதிப்பு நிறுவப்பட்டது. PixelR-ஐ மீண்டும் திறக்கும்போது வரும்.
+Start it now	இப்போதே தொடங்கு
+Its part for administrators is older. Windows asks you once.	நிர்வாகிக்கான பகுதி பழையது. Windows ஒருமுறை கேட்கும்.
+Bring it up to date	புதுப்பி
+This one only stands in for Task Manager. Open PixelR for that.	இது பணி நிர்வாகிக்குப் பதில் மட்டுமே. அதற்கு PixelR-ஐத் திறக்கவும்.
+Something is still running here. Let it finish first.	இங்கே இன்னும் ஏதோ நடக்கிறது. முதலில் அது முடியட்டும்.

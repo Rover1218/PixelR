@@ -46,6 +46,8 @@ pub struct Defaults {
     pub network: bool,
     /// Task Manager leads to another copy of PixelR, or to one that is gone.
     pub tasks_astray: bool,
+    /// The copy that does this with more rights is from another version.
+    pub old_copy: bool,
 }
 
 /// `pixelr --default folders on` does what the switch in Settings does.
@@ -531,7 +533,8 @@ pub fn now() -> Defaults {
     // One from before leads to the user's folders directly: it is to be switched
     // on once more, and is safe then.
     let here = tasks.as_ref().is_some_and(|p| stand_in::is_it(p)) && own_program().is_some_and(|p| same(&p, &exe));
-    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network: listens_freely(), tasks_astray: tasks.is_some() && !here }
+    let network = listens_freely();
+    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network, tasks_astray: tasks.is_some() && !here, old_copy: (here || network) && stand_in::is_outdated(&exe) }
 }
 
 /// When the program was moved.

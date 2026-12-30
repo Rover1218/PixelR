@@ -27,6 +27,8 @@ pub enum Signed {
     Not,
     /// The file was changed since, or nobody Windows knows stands for it.
     Badly,
+    /// There is no such file any more.
+    Gone,
     /// It can't be read.
     Unknown,
 }
@@ -38,6 +40,7 @@ impl Signed {
             Signed::By(who) => format!("Signed by {}", named(who)),
             Signed::Not => "Not signed".into(),
             Signed::Badly => "The signature isn't valid".into(),
+            Signed::Gone => "The file is gone".into(),
             Signed::Unknown => String::new(),
         }
     }
@@ -51,7 +54,9 @@ pub fn is_program(name: &str) -> bool {
 
 /// Who has signed this file. All of it is read for that: not on the UI thread.
 pub fn of(path: &Path) -> Signed {
-    let Some(file) = Some(path).filter(|p| is_here(p)).and_then(|p| File::open(p).ok()) else { return Signed::Unknown };
+    let Some(file) = Some(path).filter(|p| is_here(p)).and_then(|p| File::open(p).ok()) else {
+        return if is_here(path) && matches!(path.try_exists(), Ok(false)) { Signed::Gone } else { Signed::Unknown };
+    };
     // SAFETY: the file is open.
     if unsafe { GetFileType(HANDLE(file.as_raw_handle())) } != FILE_TYPE_DISK {
         return Signed::Unknown;
@@ -207,7 +212,7 @@ mod tests {
         let dir = TestDir::new("not signed");
         let text = dir.0.join("letter.exe");
         std::fs::write(&text, "no program at all").unwrap();
-        assert_eq!((of(&text), of(&dir.0.join("none.exe"))), (Signed::Not, Signed::Unknown));
+        assert_eq!((of(&text), of(&dir.0.join("none.exe"))), (Signed::Not, Signed::Gone));
         std::fs::remove_file(&text).expect("nobody holds it");
     }
 

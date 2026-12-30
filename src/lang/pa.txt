@@ -698,3 +698,38 @@ Signed by @	ਦਸਤਖ਼ਤ: @
 Not signed	ਦਸਤਖ਼ਤ ਨਹੀਂ ਹਨ
 The signature isn't valid	ਦਸਤਖ਼ਤ ਸਹੀ ਨਹੀਂ ਹਨ
 Publisher	ਪ੍ਰਕਾਸ਼ਕ
+About PixelR	PixelR ਬਾਰੇ
+There is an update	ਇੱਕ ਅੱਪਡੇਟ ਹੈ
+Made by Rover1218. Free and open source.	Rover1218 ਨੇ ਬਣਾਇਆ। ਮੁਫ਼ਤ ਅਤੇ ਓਪਨ ਸੋਰਸ।
+Look for updates by itself	ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਲੱਭੇ
+Once a day, on GitHub. Nothing is installed without you.	ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ, GitHub 'ਤੇ। ਤੁਹਾਡੇ ਬਿਨਾਂ ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਹੁੰਦਾ।
+Talk to us on Discord	Discord 'ਤੇ ਸਾਡੇ ਨਾਲ ਗੱਲ ਕਰੋ
+Get help, or tell us your idea	ਮਦਦ ਲਓ, ਜਾਂ ਆਪਣਾ ਵਿਚਾਰ ਦੱਸੋ
+Support PixelR	PixelR ਦਾ ਸਾਥ ਦਿਓ
+Sponsor the work on GitHub	GitHub 'ਤੇ ਕੰਮ ਨੂੰ ਸਪਾਂਸਰ ਕਰੋ
+Report a problem	ਸਮੱਸਿਆ ਦੱਸੋ
+Something doesn't work, or is missing	ਕੁਝ ਕੰਮ ਨਹੀਂ ਕਰਦਾ, ਜਾਂ ਨਹੀਂ ਹੈ
+How everything works	ਸਭ ਕੁਝ ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ
+The wiki, with all shortcuts	ਵਿਕੀ, ਸਾਰੇ ਸ਼ਾਰਟਕੱਟਾਂ ਨਾਲ
+Project page	ਪ੍ਰੋਜੈਕਟ ਦਾ ਪੰਨਾ
+The whole source code, on GitHub	ਪੂਰਾ ਸੋਰਸ ਕੋਡ, GitHub 'ਤੇ
+What's new	ਨਵਾਂ ਕੀ ਹੈ
+What each version brought	ਹਰ ਵਰਜਨ ਕੀ ਲਿਆਇਆ
+A Dynamic Island and a dock for Windows	Windows ਲਈ Dynamic Island ਅਤੇ ਡੌਕ
+Saves the last minutes of your screen	ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੇ ਆਖਰੀ ਮਿੰਟ ਸਾਂਭਦਾ ਹੈ
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0। ਇਸ ਨਾਲ ਕੁਝ ਬਣਾਓ ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਦੱਸੋ ਕਿ ਉਹ PixelR ਤੋਂ ਆਇਆ ਹੈ।
+Version @ is here	ਵਰਜਨ @ ਆ ਗਿਆ ਹੈ
+Install and start again	ਇੰਸਟਾਲ ਕਰਕੇ ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ
+Looking for updates…	ਅੱਪਡੇਟ ਲੱਭੇ ਜਾ ਰਹੇ ਹਨ…
+You have the newest version	ਤੁਹਾਡੇ ਕੋਲ ਸਭ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਹੈ
+GitHub couldn't be asked. Are you online?	GitHub ਨੂੰ ਪੁੱਛਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕੀ ਤੁਸੀਂ ਔਨਲਾਈਨ ਹੋ?
+Look for updates	ਅੱਪਡੇਟ ਲੱਭੋ
+The file is gone	ਫਾਈਲ ਹੁਣ ਨਹੀਂ ਹੈ
+The update is no longer there. Look for it once more.	ਅੱਪਡੇਟ ਹੁਣ ਨਹੀਂ ਹੈ। ਇੱਕ ਵਾਰ ਫਿਰ ਲੱਭੋ।
+The new version is in place	ਨਵਾਂ ਵਰਜਨ ਲੱਗ ਗਿਆ ਹੈ
+The new version is in place. It comes when you open PixelR again.	ਨਵਾਂ ਵਰਜਨ ਲੱਗ ਗਿਆ ਹੈ। PixelR ਫਿਰ ਖੋਲ੍ਹਣ 'ਤੇ ਉਹ ਆਵੇਗਾ।
+Start it now	ਹੁਣੇ ਸ਼ੁਰੂ ਕਰੋ
+Its part for administrators is older. Windows asks you once.	ਇਸ ਦਾ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਹਿੱਸਾ ਪੁਰਾਣਾ ਹੈ। Windows ਇੱਕ ਵਾਰ ਪੁੱਛੇਗਾ।
+Bring it up to date	ਅੱਪਡੇਟ ਕਰੋ
+This one only stands in for Task Manager. Open PixelR for that.	ਇਹ ਸਿਰਫ਼ ਟਾਸਕ ਮੈਨੇਜਰ ਦੀ ਥਾਂ ਹੈ। ਇਸ ਲਈ PixelR ਖੋਲ੍ਹੋ।
+Something is still running here. Let it finish first.	ਇੱਥੇ ਹਾਲੇ ਕੁਝ ਚੱਲ ਰਿਹਾ ਹੈ। ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਪੂਰਾ ਹੋਣ ਦਿਓ।

@@ -133,11 +133,18 @@ impl<A: Clone> Table<A> {
                 // The next one with Shift is counted from the same row.
                 self.picked = Some(was);
             }
+            // Once more on the only one lets go of it.
+            (_, _, Some(was)) if was == key && self.also.is_empty() => {}
             _ => {
                 self.also.clear();
                 self.picked = Some(key);
             }
         }
+    }
+
+    pub fn pick_nothing(&mut self) {
+        self.picked = None;
+        self.also.clear();
     }
 
     pub fn is_picked(&self, key: &str) -> bool {

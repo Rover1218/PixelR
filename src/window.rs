@@ -65,6 +65,7 @@ use crate::render::device::{RenderDevice, is_loss};
 use crate::render::image::{Pixels, file_icon, kind_icon, upload};
 use crate::setup;
 use crate::shell;
+use crate::update::{self, Status};
 use crate::taskmgr::calc::ProcId;
 use crate::taskmgr::counter::{self, Counter};
 use crate::taskmgr::disks::{self, Disk};
@@ -240,6 +241,11 @@ enum News {
     Trouble(String),
     /// It was put into the programs folder, or why not.
     Installed(std::result::Result<(), String>),
+    /// What there is without asking anybody, and what GitHub says.
+    Known(Status),
+    Update(Status),
+    /// A newer version is in this one's place.
+    Renewed(std::result::Result<PathBuf, String>),
     /// PixelR is off this PC.
     Left(std::result::Result<(), String>),
     /// Whether this window's program is pinned to the taskbar. None: it can't be asked.
@@ -483,6 +489,9 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
             if start.role == Role::Tasks && !start_ready {
                 win.listen_or_not();
             }
+            if !start_ready && !installs {
+                win.look_for_update();
+            }
             match start.begin {
                 // The tab that is open anyway is still at Home: it goes there.
                 Begin::Folder(folder) => win.click(Hit::Shortcut(folder)),
@@ -684,10 +693,15 @@ fn app_name(pid: u32) -> String {
     path.as_deref().and_then(sys::file_description).or_else(|| Some(PathBuf::from(path?).file_stem()?.to_string_lossy().into_owned())).unwrap_or_else(|| format!("process {pid}"))
 }
 
+/// Whether a key is held down now. In a test none is: whoever sits at the PC may
+/// be holding one for another window.
+fn is_held(vk: VIRTUAL_KEY) -> bool {
+    !cfg!(test) && unsafe { GetKeyState(vk.0.into()) } < 0
+}
+
 /// Whether Ctrl and Shift are down.
 fn mods() -> (bool, bool) {
-    let down = |vk: VIRTUAL_KEY| unsafe { GetKeyState(vk.0.into()) } < 0;
-    (down(VK_CONTROL), down(VK_SHIFT))
+    (is_held(VK_CONTROL), is_held(VK_SHIFT))
 }
 
 /// The height the explorer's rows have.
@@ -706,7 +720,7 @@ fn key_of(vk: VIRTUAL_KEY) -> Option<Key> {
         VK_END => Key::End,
         VK_LEFT => Key::Left,
         VK_RIGHT => Key::Right,
-        VK_DELETE if unsafe { GetKeyState(VK_SHIFT.0.into()) } < 0 => Key::ForceDelete,
+        VK_DELETE if is_held(VK_SHIFT) => Key::ForceDelete,
         VK_DELETE => Key::Delete,
         VK_RETURN => Key::Enter,
         VK_ESCAPE => Key::Escape,
@@ -738,6 +752,7 @@ impl Win {
         view.background = autostart::is_on();
         view.waits = ready::is_wanted();
         view.defaults = defaults::now();
+        view.updates = update::is_wanted();
         view.pages.windows_dir = sys::windows_dir();
         Ok(Win {
             hwnd,
@@ -805,6 +820,11 @@ impl Win {
             job.progress.stop.store(true, Ordering::Relaxed);
         }
         self.view.job.is_none() && self.changing == 0
+    }
+
+    /// Whether something would be cut off if the window closed now.
+    fn is_busy(&self) -> bool {
+        self.view.job.is_some() || self.changing > 0 || self.view.shared.is_some() || self.view.sending.is_some()
     }
 
     fn handle(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
@@ -875,6 +895,7 @@ impl Win {
                 (self.closing, self.warms) = (false, 0);
                 self.wake();
                 self.listen_or_not();
+                self.look_for_update();
                 // A test never takes the keyboard from whoever is typing.
                 if !cfg!(test) {
                     self.come_forward();
@@ -1076,10 +1097,13 @@ impl Win {
                 }
                 match hit {
                     // A second click on a row opens what is known about it.
-                    Some(Hit::Row(_)) if msg == WM_LBUTTONDBLCLK => {
+                    Some(Hit::Row(pick)) if msg == WM_LBUTTONDBLCLK => {
+                        self.view.meant(pick);
                         let want = self.view.key(Key::Enter);
                         self.carry_out(want);
                     }
+                    // The first click has chosen it or let go of it already.
+                    Some(Hit::TableRow(_)) if msg == WM_LBUTTONDBLCLK => self.redraw(),
                     // The rows may have changed places since the first click.
                     Some(Hit::File(FileHit::Row(row))) if msg == WM_LBUTTONDBLCLK && self.view.files.is_picked(row) => {
                         let want = self.view.open_file_row(row);
@@ -1254,7 +1278,7 @@ impl Win {
     }
 
     fn on_key(&mut self, vk: VIRTUAL_KEY) -> Option<LRESULT> {
-        let ctrl = unsafe { GetKeyState(VK_CONTROL.0.into()) } < 0;
+        let ctrl = is_held(VK_CONTROL);
         if ctrl {
             let pages = [Page::Processes, Page::Performance, Page::History, Page::Connections, Page::InUse, Page::Startup, Page::Services, Page::Tasks, Page::Disks, Page::Settings];
             let at = pages.iter().position(|p| *p == self.view.page).unwrap_or(0);
@@ -1485,6 +1509,29 @@ impl Win {
                     let page = peek::page(&path, at);
                     post.send(News::Page(path, at, page));
                 });
+            }
+            Want::Browse(address) => shell::browse(address),
+            Want::LookForUpdate | Want::InstallUpdate if crate::stand_in::is_alone() => {
+                (self.view.working, self.view.update) = (false, Status::Unknown);
+                self.view.pages.trouble = Some("This one only stands in for Task Manager. Open PixelR for that.".into());
+            }
+            // The window closes for it, and everything in it would stop.
+            Want::InstallUpdate if self.is_busy() => {
+                self.view.working = false;
+                self.view.pages.trouble = Some("Something is still running here. Let it finish first.".into());
+            }
+            Want::LookForUpdate => {
+                let post = self.post.clone();
+                shell::aside_waiting("update", move || post.send(News::Update(update::look())));
+            }
+            Want::Updates(on) => match update::want(on) {
+                Ok(()) => self.view.updates = on,
+                Err(e) => self.view.pages.trouble = Some(format!("That wasn't kept: {e}")),
+            },
+            Want::InstallUpdate => {
+                self.view.pages.trouble = None;
+                let post = self.post.clone();
+                shell::aside("renew", move || post.send(News::Renewed(update::install())));
             }
             Want::Leave(all) => {
                 self.view.pages.trouble = None;
@@ -2631,6 +2678,23 @@ impl Win {
                         Err(why) => self.view.pages.trouble = Some(why),
                     }
                 }
+                // What somebody has asked for by now says more.
+                News::Known(status) if self.view.update == Status::Unknown => self.view.update = status,
+                News::Known(_) => {}
+                News::Update(status) => self.view.update = status,
+                News::Renewed(Ok(program)) => {
+                    // As administrator it isn't started: it would stay one.
+                    let later = crate::ready::is_raised().unwrap_or(true);
+                    if later || self.is_busy() {
+                        (self.view.working, self.view.update) = (false, Status::Placed { later });
+                    } else {
+                        self.start_again(&program);
+                    }
+                }
+                News::Renewed(Err(why)) => {
+                    (self.view.working, self.view.update) = (false, Status::Unknown);
+                    self.view.pages.trouble = Some(why);
+                }
                 News::Left(done) => {
                     self.view.working = false;
                     match (done, &mut self.view.welcome) {
@@ -3023,6 +3087,33 @@ impl Win {
             self.view.defaults = defaults::now();
             self.redraw();
         }
+    }
+
+    /// Once a day, unless the user doesn't want it: is there a newer version?
+    fn look_for_update(&self) {
+        if cfg!(test) || crate::stand_in::is_alone() {
+            return;
+        }
+        let post = self.post.clone();
+        shell::aside_waiting("update", move || {
+            let (status, is_time) = update::known();
+            post.send(News::Known(status));
+            if is_time {
+                post.send(News::Update(update::look()));
+            }
+        });
+    }
+
+    /// The new version goes on where this one ends.
+    fn start_again(&mut self, program: &std::path::Path) {
+        let kind = if self.view.role == Role::Files { start::FILES } else { start::TASKS };
+        let begin = |args: &[&str]| std::process::Command::new(program).args(args).spawn();
+        if let Err(e) = begin(&[crate::RENEW]).and_then(|_| begin(&[crate::AFTER, &std::process::id().to_string(), kind])) {
+            self.view.pages.trouble = Some(format!("The new version is there, but didn't start: {e}"));
+            (self.view.working, self.view.update) = (false, Status::Placed { later: false });
+            return;
+        }
+        self.close();
     }
 
     fn listen(&mut self, quietly: bool) {

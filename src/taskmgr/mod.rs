@@ -5,6 +5,7 @@
 //! The task manager: a sampler on a thread of its own, and two pages.
 
 pub mod about;
+pub mod about_draw;
 pub mod calc;
 pub mod columns;
 pub mod counter;

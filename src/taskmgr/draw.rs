@@ -182,6 +182,7 @@ impl View {
             Page::History => self.draw_past(p, icons, hits),
             Page::Files => self.draw_files(p, icons, hits),
             Page::Settings => self.draw_settings(p, hits),
+            Page::About => self.draw_about(p, hits),
             _ => self.draw_table_page(p, icons, hits),
         }
         self.draw_menu(p, hits);
@@ -200,7 +201,11 @@ impl View {
             hits.push((r, hit));
         };
         let (page, glyph, name) = SETTINGS;
-        item(p, row(last, NAV_H), self.page == page, glyph, name, Hit::Page(page));
+        item(p, row(last, NAV_H), matches!(self.page, Page::Settings | Page::About), glyph, name, Hit::Page(page));
+        // Somebody should have a look there.
+        if self.has_news() {
+            p.circle(self.sidebar_w() - 20.0, last + NAV_H / 2.0, 3.5, p.theme.accent);
+        }
         if self.role == Role::Files {
             item(p, row(end, NAV_H), false, '\u{E9D9}', "Task Manager", Hit::OtherWindow);
             item(p, row(NAV_TOP, NAV_H), self.page == Page::Files && self.files.tab().place == Place::Home, '\u{E80F}', "Home", Hit::Home);
@@ -377,6 +382,7 @@ impl View {
             p.text(&format!("Nothing is called “{}”", self.search.text.trim()), RectF { h: 80.0, ..area }, &st);
             return;
         }
+        hits.push((area, Hit::Blank));
         p.push_clip(area);
         let mut y = area.y - self.scroll;
         for &l in &lines {

@@ -698,3 +698,38 @@ Signed by @	서명: @
 Not signed	서명 없음
 The signature isn't valid	서명이 올바르지 않습니다
 Publisher	게시자
+About PixelR	PixelR 정보
+There is an update	업데이트가 있습니다
+Made by Rover1218. Free and open source.	Rover1218 제작. 무료 오픈 소스.
+Look for updates by itself	자동으로 업데이트 확인
+Once a day, on GitHub. Nothing is installed without you.	하루에 한 번 GitHub에서 확인합니다. 허락 없이 설치하지 않습니다.
+Talk to us on Discord	Discord에서 이야기하기
+Get help, or tell us your idea	도움을 받거나 아이디어를 알려 주세요
+Support PixelR	PixelR 후원
+Sponsor the work on GitHub	GitHub에서 작업 후원하기
+Report a problem	문제 신고
+Something doesn't work, or is missing	작동하지 않거나 빠진 것이 있음
+How everything works	모든 기능 사용법
+The wiki, with all shortcuts	모든 단축키가 있는 위키
+Project page	프로젝트 페이지
+The whole source code, on GitHub	전체 소스 코드, GitHub
+What's new	새로운 기능
+What each version brought	버전마다 달라진 점
+A Dynamic Island and a dock for Windows	Windows용 Dynamic Island와 독
+Saves the last minutes of your screen	화면의 마지막 몇 분을 저장합니다
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. 이것으로 무언가를 만들면 PixelR에서 온 것임을 밝혀 주세요.
+Version @ is here	버전 @이(가) 나왔습니다
+Install and start again	설치하고 다시 시작
+Looking for updates…	업데이트 확인 중…
+You have the newest version	최신 버전입니다
+GitHub couldn't be asked. Are you online?	GitHub에 물어볼 수 없습니다. 온라인 상태인가요?
+Look for updates	업데이트 확인
+The file is gone	파일이 없습니다
+The update is no longer there. Look for it once more.	업데이트가 더 이상 없습니다. 다시 확인하세요.
+The new version is in place	새 버전이 설치되었습니다
+The new version is in place. It comes when you open PixelR again.	새 버전이 설치되었습니다. PixelR을 다시 열면 적용됩니다.
+Start it now	지금 시작
+Its part for administrators is older. Windows asks you once.	관리자용 부분이 이전 버전입니다. Windows가 한 번 묻습니다.
+Bring it up to date	최신으로 바꾸기
+This one only stands in for Task Manager. Open PixelR for that.	이 창은 작업 관리자를 대신할 뿐입니다. PixelR을 여세요.
+Something is still running here. Let it finish first.	아직 실행 중인 작업이 있습니다. 먼저 끝나게 두세요.

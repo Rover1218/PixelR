@@ -53,6 +53,24 @@ pub fn is_it(exe: &Path) -> bool {
     guarded().is_some_and(|g| same(g, exe))
 }
 
+/// Whether the copy there is another version than the program at `exe`.
+pub fn is_outdated(exe: &Path) -> bool {
+    guarded().is_some_and(|g| are_different(g, exe))
+}
+
+/// By their first page, which says when they were made and how large each part
+/// is. False when one of them can't be read: then nothing is known.
+fn are_different(a: &Path, b: &Path) -> bool {
+    const PAGE: u64 = 4096;
+    let begin = |p: &Path| -> io::Result<(u64, Vec<u8>)> {
+        let (file, mut page) = (File::open(p)?, Vec::new());
+        let size = file.metadata()?.len();
+        io::Read::read_to_end(&mut io::Read::take(file, PAGE), &mut page)?;
+        Ok((size, page))
+    };
+    matches!((begin(a), begin(b)), (Ok(a), Ok(b)) if a != b)
+}
+
 /// This very program's file, held so that nobody can change or move it. Windows
 /// says where the file that runs is now, also when it was renamed meanwhile and
 /// another one lies in its place.
@@ -124,7 +142,7 @@ pub fn leads_on() -> bool {
         return own.is_some_and(|own| begun(std::process::Command::new(own).arg(TASKS).creation_flags(HIGH_PRIORITY_CLASS.0).spawn().map(drop)));
     }
     // Whatever the user's folders and settings say is only done with the user's rights.
-    own.is_some_and(|own| begun(as_the_desktop(&own))) || std::env::current_exe().is_ok_and(|me| begun(as_the_desktop(&me)))
+    own.is_some_and(|own| begun(as_the_desktop(&own, TASKS))) || std::env::current_exe().is_ok_and(|me| begun(as_the_desktop(&me, TASKS)))
 }
 
 /// This copy, as administrator: only when there is no desktop to lead on to. It
@@ -135,8 +153,8 @@ pub fn is_alone() -> bool {
 }
 
 /// Windows has started us as administrator; the user's own program doesn't get
-/// that: it is started with the rights the desktop has.
-fn as_the_desktop(exe: &Path) -> io::Result<()> {
+/// that: it is started with the rights the desktop has, and `args` as they are.
+pub fn as_the_desktop(exe: &Path, args: &str) -> io::Result<()> {
     struct Closed(HANDLE);
     impl Drop for Closed {
         fn drop(&mut self) {
@@ -168,7 +186,7 @@ fn as_the_desktop(exe: &Path) -> io::Result<()> {
         DuplicateTokenEx(theirs.0, TOKEN_QUERY | TOKEN_DUPLICATE | TOKEN_ASSIGN_PRIMARY | TOKEN_ADJUST_DEFAULT | TOKEN_ADJUST_SESSIONID, None, SecurityImpersonation, TokenPrimary, &mut same_rights).map_err(other)?;
         let same_rights = Closed(same_rights);
         let program = HSTRING::from(exe);
-        let mut line: Vec<u16> = format!("\"{}\" {TASKS}", exe.display()).encode_utf16().chain([0]).collect();
+        let mut line: Vec<u16> = format!("\"{}\" {args}", exe.display()).encode_utf16().chain([0]).collect();
         let begin = STARTUPINFOW { cb: size_of::<STARTUPINFOW>() as u32, ..Default::default() };
         let mut made = PROCESS_INFORMATION::default();
         CreateProcessWithTokenW(same_rights.0, CREATE_PROCESS_LOGON_FLAGS(0), PCWSTR(program.as_ptr()), Some(PWSTR(line.as_mut_ptr())), PROCESS_CREATION_FLAGS(0), None, PCWSTR::null(), &begin, &mut made).map_err(other)?;
@@ -189,6 +207,19 @@ mod tests {
         io::Read::read_exact(&mut file, &mut begin).unwrap();
         assert_eq!(&begin, b"MZ");
         assert!(File::options().write(true).open(&at).is_err(), "nobody can change it meanwhile");
+    }
+
+    #[test]
+    fn another_version_is_told_by_its_first_page() {
+        let dir = crate::kept::TestDir::new("stand-in version");
+        let at = |name: &str, text: &[u8]| {
+            let p = dir.0.join(name);
+            std::fs::write(&p, text).unwrap();
+            p
+        };
+        let (one, same, other) = (at("a", b"MZ made at 1"), at("b", b"MZ made at 1"), at("c", b"MZ made at 2"));
+        assert!(!are_different(&one, &same) && are_different(&one, &other));
+        assert!(!are_different(&one, &dir.0.join("none")), "without a copy nothing is old");
     }
 
     #[test]

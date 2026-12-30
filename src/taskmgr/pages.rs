@@ -188,7 +188,7 @@ impl Pages {
             Page::Services => Some(&self.services),
             Page::Disks => Some(&self.disks),
             Page::Tasks => Some(&self.tasks),
-            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings => None,
+            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings | Page::About => None,
         }
     }
 
@@ -205,7 +205,7 @@ impl Pages {
             Page::Services => Some(&mut self.services),
             Page::Disks => Some(&mut self.disks),
             Page::Tasks => Some(&mut self.tasks),
-            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings => None,
+            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings | Page::About => None,
         }
     }
 
@@ -540,7 +540,7 @@ impl Pages {
             Page::Disks => ("Disks".into(), n(&self.disks, "drive", "drives")),
             Page::Tasks => ("Scheduled".into(), n(&self.tasks, "task starts by itself", "tasks start by themselves")),
             Page::Services => ("Services".into(), n(&self.services, "service", "services")),
-            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings => Default::default(),
+            Page::Processes | Page::Performance | Page::History | Page::Files | Page::Settings | Page::About => Default::default(),
         }
     }
 }

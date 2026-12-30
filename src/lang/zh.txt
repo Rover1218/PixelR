@@ -698,3 +698,38 @@ Signed by @	签名者：@
 Not signed	未签名
 The signature isn't valid	签名无效
 Publisher	发布者
+About PixelR	关于 PixelR
+There is an update	有可用更新
+Made by Rover1218. Free and open source.	由 Rover1218 制作。免费且开源。
+Look for updates by itself	自动检查更新
+Once a day, on GitHub. Nothing is installed without you.	每天一次，在 GitHub 上检查。未经你同意不会安装。
+Talk to us on Discord	在 Discord 上和我们聊聊
+Get help, or tell us your idea	获取帮助，或告诉我们你的想法
+Support PixelR	支持 PixelR
+Sponsor the work on GitHub	在 GitHub 上赞助这项工作
+Report a problem	报告问题
+Something doesn't work, or is missing	有些东西不能用或缺少
+How everything works	一切如何运作
+The wiki, with all shortcuts	维基，包含所有快捷键
+Project page	项目主页
+The whole source code, on GitHub	全部源代码，在 GitHub 上
+What's new	新功能
+What each version brought	每个版本带来的变化
+A Dynamic Island and a dock for Windows	Windows 上的 Dynamic Island 和程序坞
+Saves the last minutes of your screen	保存屏幕最近几分钟的画面
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0。如果你用它做了东西，请注明来自 PixelR。
+Version @ is here	版本 @ 已发布
+Install and start again	安装并重新启动
+Looking for updates…	正在检查更新…
+You have the newest version	你使用的是最新版本
+GitHub couldn't be asked. Are you online?	无法连接 GitHub。你在线吗？
+Look for updates	检查更新
+The file is gone	文件已不存在
+The update is no longer there. Look for it once more.	更新已不在了。请再检查一次。
+The new version is in place	新版本已就位
+The new version is in place. It comes when you open PixelR again.	新版本已就位。下次打开 PixelR 时生效。
+Start it now	立即启动
+Its part for administrators is older. Windows asks you once.	它的管理员部分较旧。Windows 会询问一次。
+Bring it up to date	更新它
+This one only stands in for Task Manager. Open PixelR for that.	这个窗口只是代替任务管理器。请打开 PixelR。
+Something is still running here. Let it finish first.	这里还有任务在运行。请先等它完成。

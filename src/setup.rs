@@ -113,7 +113,7 @@ impl Spots {
     fn fill(&self, exe: &Path) -> Result<PathBuf, String> {
         let program = put(exe, &self.dir).map_err(|e| format!("It couldn't be put into {}: {e}", self.dir.display()))?;
         links::make(&program, &self.programs).map_err(|e| format!("The entries in the Start menu weren't made: {}", e.message()))?;
-        list(&self.listed, &program).map_err(|e| e.message())?;
+        list(&self.listed, &program, env!("CARGO_PKG_VERSION")).map_err(|e| e.message())?;
         Ok(program)
     }
 
@@ -170,9 +170,18 @@ pub fn stay() -> Result<(), String> {
 /// Puts the program into `dir`: all of the new one is there before the old one
 /// is touched, and one that runs can at least be renamed.
 fn put(exe: &Path, dir: &Path) -> std::io::Result<PathBuf> {
+    put_as(PROGRAM, dir, |new| std::fs::copy(exe, new).map(drop))
+}
+
+/// The same for a program called `name`; `write` makes the new file.
+fn put_as(name: &str, dir: &Path, write: impl Fn(&Path) -> std::io::Result<()>) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
-    let (new, to) = (dir.join("pixelr.new"), dir.join(PROGRAM));
-    std::fs::copy(exe, &new)?;
+    // Two windows may do this at the same moment: each has a file of its own.
+    let (new, to) = (dir.join(format!("pixelr-{}.new", std::process::id())), dir.join(name));
+    if let Err(e) = write(&new) {
+        let _ = std::fs::remove_file(&new);
+        return Err(e);
+    }
     let old = dir.join(format!("pixelr-{}.old", std::process::id()));
     let had = to.exists();
     if had {
@@ -182,24 +191,57 @@ fn put(exe: &Path, dir: &Path) -> std::io::Result<PathBuf> {
         if had {
             let _ = std::fs::rename(&old, &to);
         }
+        let _ = std::fs::remove_file(&new);
         return Err(e);
     }
     sweep(dir);
     Ok(to)
 }
 
-/// Older ones that no longer run.
+/// Puts a newer version, `file`, in the place of `exe`, wherever that lies.
+pub fn renew(exe: &Path, file: &[u8], version: &str) -> Result<PathBuf, String> {
+    let (Some(dir), Some(name)) = (exe.parent(), exe.file_name().and_then(|n| n.to_str())) else { return Err("Windows doesn't say where PixelR is.".into()) };
+    let program = put_as(name, dir, |new| {
+        let mut to = std::fs::File::create(new)?;
+        std::io::Write::write_all(&mut to, file)?;
+        // All of it is on the drive before the old one is renamed.
+        to.sync_all()
+    });
+    let program = program.map_err(|e| format!("The new version couldn't be put into {}: {e}", dir.display()))?;
+    // Windows' list of installed apps names the version.
+    if let Some(spots) = Spots::real().filter(|s| same(&s.dir, dir))
+        && let Err(e) = list(&spots.listed, &program, version)
+    {
+        crate::log::debug(&format!("the installed apps name the old version: {e}"));
+    }
+    Ok(program)
+}
+
+/// Older ones that no longer run, and new ones that never got to their place.
 fn sweep(dir: &Path) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().to_lowercase();
-        if name.starts_with("pixelr-") && name.ends_with(".old") {
+        if name == "pixelr.new" || (name.starts_with("pixelr-") && (name.ends_with(".old") || name.ends_with(".new"))) {
             let _ = std::fs::remove_file(e.path());
         }
     }
 }
 
+/// `file` is a program that ran at `place` until a newer one was put there.
+pub fn is_old(file: &Path, place: &Path) -> bool {
+    let name = file.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    name.starts_with("pixelr-") && name.ends_with(".old") && file.parent().zip(place.parent()).is_some_and(|(a, b)| same(a, b))
+}
+
+/// Whether what is called this is a PixelR that runs: also one that a newer one
+/// has taken the place of.
+fn is_ours(name: &str) -> bool {
+    let name = name.to_lowercase();
+    name.starts_with("pixelr") && (name.ends_with(".exe") || name.ends_with(".old"))
+}
+
 /// Has Windows list it among the installed apps.
-fn list(key: &str, exe: &Path) -> windows::core::Result<()> {
+fn list(key: &str, exe: &Path, version: &str) -> windows::core::Result<()> {
     let dir = exe.parent().unwrap_or(exe);
     let size = std::fs::metadata(exe).map_or(0, |m| m.len() / 1024) as u32;
     let text = |name: &str, text: &str| {
@@ -208,7 +250,7 @@ fn list(key: &str, exe: &Path) -> windows::core::Result<()> {
     };
     let number = |name: &str, n: u32| unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(name), REG_DWORD.0, Some((&raw const n).cast()), 4) }.ok();
     text("DisplayName", "PixelR")?;
-    text("DisplayVersion", env!("CARGO_PKG_VERSION"))?;
+    text("DisplayVersion", version)?;
     text("Publisher", "PixelR")?;
     text("DisplayIcon", &exe.display().to_string())?;
     text("InstallLocation", &dir.display().to_string())?;
@@ -251,8 +293,10 @@ pub fn install() -> Result<(), String> {
 /// waits for them. `only`: those of the program with this path. False: one is
 /// still there.
 fn close_all(only: Option<&Path>, longest: Duration) -> bool {
-    let ours = |name: &str| name.to_lowercase().starts_with("pixelr") && name.to_lowercase().ends_with(".exe");
-    let mine = |pid: u32| pid != std::process::id() && exe_path(pid).is_some_and(|p| only.map_or_else(|| Path::new(&p).file_name().is_some_and(|n| ours(&n.to_string_lossy())), |o| same(o, Path::new(&p))));
+    let mine = |pid: u32| {
+        let Some(path) = exe_path(pid).filter(|_| pid != std::process::id()).map(PathBuf::from) else { return false };
+        only.map_or_else(|| path.file_name().is_some_and(|n| is_ours(&n.to_string_lossy())), |o| same(o, &path) || is_old(&path, o))
+    };
     defaults::stop_settling();
     let ask = || {
         for class in [crate::window::class(Role::Files), crate::window::class(Role::Tasks), background::CLASS] {
@@ -271,7 +315,7 @@ fn close_all(only: Option<&Path>, longest: Duration) -> bool {
     loop {
         // Again and again: one that was just starting had no window before.
         ask();
-        if !ProcReader::default().read().iter().any(|p| ours(&p.image) && mine(p.id.pid)) {
+        if !ProcReader::default().read().iter().any(|p| is_ours(&p.image) && mine(p.id.pid)) {
             return true;
         }
         if Instant::now() > end {
@@ -407,8 +451,41 @@ mod tests {
     }
 
     #[test]
+    fn a_newer_version_comes_in_the_place_of_one_that_runs() {
+        let dir = TestDir::new("setup renew");
+        let exe = dir.0.join("My PixelR.exe");
+        std::fs::write(&exe, "old").unwrap();
+        // One that runs can be read and renamed, but not written.
+        let runs = std::fs::File::options().read(true).share_mode(1 | 4).open(&exe).unwrap();
+        assert_eq!(renew(&exe, b"new", "9.0.0").unwrap(), exe);
+        assert_eq!(std::fs::read_to_string(&exe).unwrap(), "new");
+        drop(runs);
+        sweep(&dir.0);
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn nothing_is_lost_when_the_new_one_cant_be_written() {
+        let dir = TestDir::new("setup full");
+        std::fs::write(dir.0.join(PROGRAM), "old").unwrap();
+        let full = |new: &Path| std::fs::write(new, "ne").and(Err(std::io::ErrorKind::StorageFull.into()));
+        assert!(put_as(PROGRAM, &dir.0, full).is_err());
+        assert_eq!(std::fs::read_to_string(dir.0.join(PROGRAM)).unwrap(), "old");
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1, "and no half one stays");
+    }
+
+    #[test]
+    fn a_window_that_still_runs_the_old_version_is_one_of_ours() {
+        assert!(["pixelr.exe", "PixelR.EXE", "PixelR-0.1.0-x64.exe", "pixelr-812.old"].into_iter().all(is_ours));
+        assert!(["pixelperch.exe", "pixelr", "pixelr-812.new", "old.exe"].into_iter().all(|n| !is_ours(n)));
+        let at = |p: &str| is_old(Path::new(p), Path::new(r"C:\Apps\PixelR\pixelr.exe"));
+        assert!(at(r"C:\Apps\PixelR\pixelr-812.old"));
+        assert!(!at(r"C:\Apps\PixelR\pixelr.exe") && !at(r"C:\Apps\Other\pixelr-812.old"));
+    }
+
+    #[test]
     fn windows_asks_at_most_once_when_it_goes() {
-        let of = |folders, tasks, network| to_leave(Defaults { folders, tasks, network, tasks_astray: false });
+        let of = |folders, tasks, network| to_leave(Defaults { folders, tasks, network, ..Defaults::default() });
         assert_eq!((of(true, true, true), of(false, true, false)), (vec![What::Folders, What::Both], vec![What::Tasks]));
         assert_eq!((of(true, false, true), of(false, false, false)), (vec![What::Folders, What::Network], vec![]));
     }
@@ -419,7 +496,7 @@ mod tests {
         let dir = TestDir::new("setup list");
         let exe = dir.0.join(PROGRAM);
         std::fs::write(&exe, vec![0; 5000]).unwrap();
-        list(&key, &exe).unwrap();
+        list(&key, &exe, "1.2.3").unwrap();
         let mut buf = [0u16; 600];
         let mut len = size_of_val(&buf) as u32;
         unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(key.as_str()), windows::core::w!("UninstallString"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) }.ok().unwrap();

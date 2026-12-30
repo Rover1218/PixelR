@@ -698,3 +698,38 @@ Signed by @	Firmado por @
 Not signed	Sin firma
 The signature isn't valid	La firma no es válida
 Publisher	Editor
+About PixelR	Acerca de PixelR
+There is an update	Hay una actualización
+Made by Rover1218. Free and open source.	Hecho por Rover1218. Gratis y de código abierto.
+Look for updates by itself	Buscar actualizaciones por sí mismo
+Once a day, on GitHub. Nothing is installed without you.	Una vez al día, en GitHub. Nada se instala sin usted.
+Talk to us on Discord	Hable con nosotros en Discord
+Get help, or tell us your idea	Reciba ayuda o cuéntenos su idea
+Support PixelR	Apoyar PixelR
+Sponsor the work on GitHub	Patrocine el trabajo en GitHub
+Report a problem	Informar de un problema
+Something doesn't work, or is missing	Algo no funciona o falta
+How everything works	Cómo funciona todo
+The wiki, with all shortcuts	La wiki, con todos los atajos
+Project page	Página del proyecto
+The whole source code, on GitHub	Todo el código fuente, en GitHub
+What's new	Novedades
+What each version brought	Lo que trajo cada versión
+A Dynamic Island and a dock for Windows	Una Dynamic Island y un dock para Windows
+Saves the last minutes of your screen	Guarda los últimos minutos de su pantalla
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. Si crea algo con él, diga por favor que viene de PixelR.
+Version @ is here	La versión @ ya está aquí
+Install and start again	Instalar y reiniciar
+Looking for updates…	Buscando actualizaciones…
+You have the newest version	Tiene la versión más reciente
+GitHub couldn't be asked. Are you online?	No se pudo consultar GitHub. ¿Tiene conexión?
+Look for updates	Buscar actualizaciones
+The file is gone	El archivo ya no está
+The update is no longer there. Look for it once more.	La actualización ya no está. Búsquela otra vez.
+The new version is in place	La nueva versión está instalada
+The new version is in place. It comes when you open PixelR again.	La nueva versión está instalada. Llegará cuando vuelva a abrir PixelR.
+Start it now	Iniciarla ahora
+Its part for administrators is older. Windows asks you once.	Su parte para administradores es más antigua. Windows preguntará una vez.
+Bring it up to date	Ponerla al día
+This one only stands in for Task Manager. Open PixelR for that.	Esta solo sustituye al Administrador de tareas. Abra PixelR para eso.
+Something is still running here. Let it finish first.	Aquí todavía hay algo en marcha. Deje que termine primero.

@@ -698,3 +698,38 @@ Signed by @	Подписано: @
 Not signed	Не подписано
 The signature isn't valid	Подпись недействительна
 Publisher	Издатель
+About PixelR	О PixelR
+There is an update	Есть обновление
+Made by Rover1218. Free and open source.	Автор: Rover1218. Бесплатно, с открытым кодом.
+Look for updates by itself	Искать обновления самостоятельно
+Once a day, on GitHub. Nothing is installed without you.	Раз в день, на GitHub. Без вас ничего не устанавливается.
+Talk to us on Discord	Поговорить с нами в Discord
+Get help, or tell us your idea	Получить помощь или рассказать идею
+Support PixelR	Поддержать PixelR
+Sponsor the work on GitHub	Спонсировать работу на GitHub
+Report a problem	Сообщить о проблеме
+Something doesn't work, or is missing	Что-то не работает или чего-то нет
+How everything works	Как всё устроено
+The wiki, with all shortcuts	Вики со всеми сочетаниями клавиш
+Project page	Страница проекта
+The whole source code, on GitHub	Весь исходный код, на GitHub
+What's new	Что нового
+What each version brought	Что принесла каждая версия
+A Dynamic Island and a dock for Windows	Dynamic Island и док для Windows
+Saves the last minutes of your screen	Сохраняет последние минуты вашего экрана
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. Если сделаете что-то на его основе, укажите, пожалуйста, что это из PixelR.
+Version @ is here	Вышла версия @
+Install and start again	Установить и перезапустить
+Looking for updates…	Поиск обновлений…
+You have the newest version	У вас самая новая версия
+GitHub couldn't be asked. Are you online?	GitHub не ответил. Вы в сети?
+Look for updates	Искать обновления
+The file is gone	Файла больше нет
+The update is no longer there. Look for it once more.	Обновления больше нет. Поищите ещё раз.
+The new version is in place	Новая версия установлена
+The new version is in place. It comes when you open PixelR again.	Новая версия установлена. Она появится, когда вы снова откроете PixelR.
+Start it now	Запустить сейчас
+Its part for administrators is older. Windows asks you once.	Часть для администратора старее. Windows спросит один раз.
+Bring it up to date	Обновить
+This one only stands in for Task Manager. Open PixelR for that.	Это только замена диспетчера задач. Откройте для этого PixelR.
+Something is still running here. Let it finish first.	Здесь ещё что-то выполняется. Сначала дайте закончить.

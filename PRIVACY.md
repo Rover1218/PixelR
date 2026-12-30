@@ -18,7 +18,13 @@ Uninstalling asks whether this is to be deleted too.
 
 ## What goes online
 
-Nothing goes online by itself. These do when you use them:
+One thing goes online by itself: once a day PixelR asks GitHub whether there is a
+newer version, and fetches it if there is one. GitHub sees your IP address and
+the name and version of the program, as with any download; nothing about you or
+your PC is sent. Nothing is installed until you press the button. Turn it off under Settings,
+About PixelR.
+
+These go online when you use them:
 
 | When you | What goes where |
 |---|---|
@@ -26,5 +32,4 @@ Nothing goes online by itself. These do when you use them:
 | send to another device | the files go to that device over your own network. Nothing leaves it |
 | add an FTP server | your name, password and files go to that server. With `ftp://` they aren't encrypted, with `ftps://` they are |
 | add a cloud drive | [rclone](https://rclone.org), a program of its own, talks to the cloud you chose |
-
-PixelR doesn't look for updates yet.
+| press a link on the About page | your browser opens it: Discord, GitHub |

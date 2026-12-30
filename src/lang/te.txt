@@ -698,3 +698,38 @@ Signed by @	సంతకం: @
 Not signed	సంతకం లేదు
 The signature isn't valid	సంతకం చెల్లదు
 Publisher	ప్రచురణకర్త
+About PixelR	PixelR గురించి
+There is an update	ఒక అప్‌డేట్ ఉంది
+Made by Rover1218. Free and open source.	తయారు చేసినది Rover1218. ఉచితం, ఓపెన్ సోర్స్.
+Look for updates by itself	దానంతట అదే అప్‌డేట్ వెతకాలి
+Once a day, on GitHub. Nothing is installed without you.	రోజుకు ఒకసారి, GitHubలో. మీరు లేకుండా ఏదీ ఇన్‌స్టాల్ కాదు.
+Talk to us on Discord	Discordలో మాతో మాట్లాడండి
+Get help, or tell us your idea	సహాయం పొందండి, లేదా మీ ఆలోచన చెప్పండి
+Support PixelR	PixelRకు మద్దతు ఇవ్వండి
+Sponsor the work on GitHub	GitHubలో పనిని స్పాన్సర్ చేయండి
+Report a problem	సమస్యను తెలియజేయండి
+Something doesn't work, or is missing	ఏదో పనిచేయడం లేదు, లేదా లేదు
+How everything works	అన్నీ ఎలా పనిచేస్తాయి
+The wiki, with all shortcuts	వికీ, అన్ని షార్ట్‌కట్‌లతో
+Project page	ప్రాజెక్ట్ పేజీ
+The whole source code, on GitHub	మొత్తం సోర్స్ కోడ్, GitHubలో
+What's new	కొత్తది ఏమిటి
+What each version brought	ప్రతి వెర్షన్ తెచ్చినవి
+A Dynamic Island and a dock for Windows	Windows కోసం Dynamic Island, డాక్
+Saves the last minutes of your screen	మీ స్క్రీన్ చివరి నిమిషాలను సేవ్ చేస్తుంది
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. దీనితో ఏదైనా తయారు చేస్తే అది PixelR నుండి వచ్చిందని దయచేసి చెప్పండి.
+Version @ is here	వెర్షన్ @ వచ్చింది
+Install and start again	ఇన్‌స్టాల్ చేసి మళ్లీ ప్రారంభించండి
+Looking for updates…	అప్‌డేట్ వెతుకుతోంది…
+You have the newest version	మీ దగ్గర కొత్త వెర్షన్ ఉంది
+GitHub couldn't be asked. Are you online?	GitHubను అడగలేకపోయాం. మీరు ఆన్‌లైన్‌లో ఉన్నారా?
+Look for updates	అప్‌డేట్ వెతకండి
+The file is gone	ఫైల్ ఇప్పుడు లేదు
+The update is no longer there. Look for it once more.	అప్‌డేట్ ఇప్పుడు లేదు. ఇంకోసారి వెతకండి.
+The new version is in place	కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+The new version is in place. It comes when you open PixelR again.	కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది. PixelRను మళ్లీ తెరిచినప్పుడు వస్తుంది.
+Start it now	ఇప్పుడే ప్రారంభించండి
+Its part for administrators is older. Windows asks you once.	దీని అడ్మినిస్ట్రేటర్ భాగం పాతది. Windows ఒకసారి అడుగుతుంది.
+Bring it up to date	తాజాగా చేయండి
+This one only stands in for Task Manager. Open PixelR for that.	ఇది టాస్క్ మేనేజర్ బదులు మాత్రమే. దానికి PixelR తెరవండి.
+Something is still running here. Let it finish first.	ఇక్కడ ఇంకా ఏదో జరుగుతోంది. ముందు దాన్ని పూర్తి కానివ్వండి.

@@ -192,8 +192,9 @@ Windows' list of installed apps has it, and takes it off again. More in the
 
 ## Private
 
-No account, no advertising, no tracking. Nothing goes online by itself. What does
-go online when you send files or add a server is in [PRIVACY.md](PRIVACY.md).
+No account, no advertising, no tracking. The only thing that goes online by itself
+is a look for a newer version, once a day, and you can turn it off. What goes online
+when you send files or add a server is in [PRIVACY.md](PRIVACY.md).
 
 ## Building it yourself
 

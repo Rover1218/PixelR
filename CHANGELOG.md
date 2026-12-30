@@ -11,6 +11,10 @@
 - Who has signed a program: at a chosen app, in the Startup list and in the preview.
 - The preview shows PDFs page by page, and code with colours and line numbers.
 - A cloud drive that was uninstalled is no longer shown.
+- PixelR looks for a newer version once a day and puts it in place when you say so.
+  Only what is signed with the project's own key is taken.
+- An About page with Discord, support, the wiki and the place to report problems.
+- What is chosen can be let go again: a second click on it, a click beside it, or Esc.
 
 ## 0.1.0 (30 December 2026)
 

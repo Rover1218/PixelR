@@ -698,3 +698,38 @@ Signed by @	署名: @
 Not signed	署名なし
 The signature isn't valid	署名が無効です
 Publisher	発行元
+About PixelR	PixelR について
+There is an update	更新があります
+Made by Rover1218. Free and open source.	Rover1218 作。無料のオープンソースです。
+Look for updates by itself	更新を自動で確認する
+Once a day, on GitHub. Nothing is installed without you.	1 日 1 回、GitHub で確認します。勝手にインストールはしません。
+Talk to us on Discord	Discord で話す
+Get help, or tell us your idea	質問やアイデアをどうぞ
+Support PixelR	PixelR を支援する
+Sponsor the work on GitHub	GitHub で開発をスポンサーする
+Report a problem	問題を報告する
+Something doesn't work, or is missing	動かない、または足りないもの
+How everything works	使い方
+The wiki, with all shortcuts	すべてのショートカットを載せた Wiki
+Project page	プロジェクトのページ
+The whole source code, on GitHub	ソースコードのすべてを GitHub で
+What's new	新機能
+What each version brought	各バージョンの変更点
+A Dynamic Island and a dock for Windows	Windows 用の Dynamic Island とドック
+Saves the last minutes of your screen	画面の直近の数分を保存します
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0。これで何かを作ったら、PixelR が元であることを書いてください。
+Version @ is here	バージョン @ があります
+Install and start again	インストールして再起動
+Looking for updates…	更新を確認しています…
+You have the newest version	最新のバージョンです
+GitHub couldn't be asked. Are you online?	GitHub に接続できません。オンラインですか?
+Look for updates	更新を確認
+The file is gone	ファイルがありません
+The update is no longer there. Look for it once more.	更新がなくなっています。もう一度確認してください。
+The new version is in place	新しいバージョンを入れました
+The new version is in place. It comes when you open PixelR again.	新しいバージョンを入れました。次に PixelR を開くと使えます。
+Start it now	今すぐ起動
+Its part for administrators is older. Windows asks you once.	管理者用の部分が古いままです。Windows が一度確認します。
+Bring it up to date	最新にする
+This one only stands in for Task Manager. Open PixelR for that.	これはタスク マネージャーの代わりです。PixelR を開いてください。
+Something is still running here. Let it finish first.	まだ動いているものがあります。先に終わらせてください。

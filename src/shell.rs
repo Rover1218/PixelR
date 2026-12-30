@@ -12,7 +12,7 @@ use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStr
 use windows::Win32::Security::{GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE, TOKEN_QUERY, TOKEN_USER, TokenUser};
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject};
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
 use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::System::Ole::{CF_HDROP, CF_UNICODETEXT};
@@ -38,6 +38,37 @@ pub fn aside(name: &str, job: impl FnOnce() + Send + 'static) {
     if let Err(e) = spawned {
         crate::log::debug(&format!("no thread for {name}: {e}"));
     }
+}
+
+/// The same for what asks the internet: that waits better this way.
+pub fn aside_waiting(name: &str, job: impl FnOnce() + Send + 'static) {
+    let spawned = std::thread::Builder::new().name(name.into()).spawn(move || {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        job();
+    });
+    if let Err(e) = spawned {
+        crate::log::debug(&format!("no thread for {name}: {e}"));
+    }
+}
+
+/// Opens one of our own addresses in the browser: never as administrator, also
+/// when we are.
+pub fn browse(address: &'static str) {
+    aside("browse", move || {
+        if crate::ready::is_raised().unwrap_or(true) {
+            let opened = crate::stand_in::as_the_desktop(&PathBuf::from(crate::taskmgr::sys::windows_dir()).join(r"System32\rundll32.exe"), &format!("url.dll,FileProtocolHandler {address}"));
+            if let Err(e) = opened {
+                crate::log::debug(&format!("the browser didn't open: {e}"));
+            }
+            return;
+        }
+        let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(address), None, None, SW_SHOWNORMAL) };
+        if r.0 as usize <= 32 {
+            crate::log::debug("the browser didn't open");
+        }
+    });
 }
 
 /// Opens the folder `path` is in, with it chosen.

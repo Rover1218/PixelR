@@ -5,7 +5,7 @@
 //! The Settings page: what PixelR does in the place of Windows' own programs.
 
 use super::draw::{Hits, colour, draw_logo};
-use super::view::{Hit, Metric, Role, View};
+use super::view::{Hit, Metric, Page, Role, View};
 use crate::defaults::What;
 use crate::config::Rgba;
 use crate::lang::{self, LANGS};
@@ -73,6 +73,12 @@ impl View {
             hits.push((done, Hit::Welcomed));
             ("Welcome to PixelR", "Choose what it is to do. You can change all of it here later.")
         } else {
+            let ready = self.has_news();
+            let about = controls::button(p, &self.ptr, c.right(), 41.0, if ready { "There is an update" } else { "About PixelR" }, false);
+            if ready {
+                p.round_rect_stroke(about, controls::R_CONTROL, 1.5, p.theme.accent);
+            }
+            hits.push((about, Hit::Page(Page::About)));
             ("Settings", "Each can be turned off again, and Windows is as it was.")
         };
         controls::title(p, c, title, self.pages.trouble.as_deref().unwrap_or(below));
@@ -238,7 +244,7 @@ mod tests {
     use super::super::draw::tests::{made_up, picture};
     use super::*;
     use crate::defaults::Defaults;
-    use crate::taskmgr::view::{Key, Page, Want};
+    use crate::taskmgr::view::{Key, Want};
     use crate::ui::controls::Pointer;
 
     #[test]
@@ -315,7 +321,7 @@ mod tests {
         v.role = Role::Tasks;
         let hits = picture("settings-narrow", &v, true);
         // Nothing in the sidebar lies over another, however low the window is.
-        let mut nav: Vec<_> = hits.iter().filter(|(_, h)| matches!(h, Hit::Page(_) | Hit::OtherWindow)).map(|(r, _)| *r).collect();
+        let mut nav: Vec<_> = hits.iter().filter(|(_, h)| matches!(h, Hit::Page(p) if *p != Page::About) || matches!(h, Hit::OtherWindow)).map(|(r, _)| *r).collect();
         nav.sort_by(|a, b| a.y.total_cmp(&b.y));
         assert_eq!(nav.len(), 11);
         assert!(nav.windows(2).all(|w| w[0].bottom() <= w[1].y) && nav[10].bottom() <= 440.0);

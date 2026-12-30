@@ -14,6 +14,7 @@ mod lang;
 mod layout;
 mod links;
 mod log;
+mod net;
 mod own_tasks;
 mod reader;
 mod ready;
@@ -25,6 +26,7 @@ mod stand_in;
 mod start;
 mod taskmgr;
 mod ui;
+mod update;
 mod window;
 mod winver;
 
@@ -46,7 +48,7 @@ use taskmgr::view::Role;
 /// Started to take over from the process whose number follows.
 pub const AFTER: &str = "--after";
 /// The one that counts in the background is to go on with this version.
-const RENEW: &str = "--renew";
+pub const RENEW: &str = "--renew";
 /// How long that one gets to end.
 const AFTER_MS: u32 = 10_000;
 /// How long the taskbar's icon is looked after when somebody has signed in.
@@ -92,13 +94,18 @@ fn run() -> Result<()> {
     if let Some(done) = files::more::asked(&args) {
         std::process::exit(done);
     }
-    if let [after, pid] = &args[..]
+    let takes_over = args.first().is_some_and(|a| a == AFTER);
+    if let [after, pid, ..] = &args[..]
         && after == AFTER
         && let Ok(pid) = pid.parse()
     {
         wait_for(pid);
         // One that waits hasn't the rights that this one was given.
         ready::send_away_waiting();
+        // What it is to open may follow.
+        if args.len() > 2 {
+            args.drain(..2);
+        }
     }
     if let [what, folder, ..] = &args[..]
         && what == links::LINKS
@@ -127,7 +134,6 @@ fn run() -> Result<()> {
         // It is opened when others take all there is.
         ready::go_first();
         // The one that is there is shown before anything else is looked at.
-        let takes_over = args.first().is_some_and(|a| a == AFTER);
         if begin == Begin::Usual && !takes_over && ready::show() {
             return Ok(());
         }

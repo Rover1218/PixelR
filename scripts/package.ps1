@@ -4,13 +4,15 @@
 
 # Makes the files people download, in .\dist: for x64 and, with -Arm64, for ARM64
 # the program that installs itself, and a ZIP that is only unpacked and used.
-# It publishes nothing.
+# It publishes nothing. An installed PixelR looks for pixelr.exe and update.json (and
+# pixelr-arm64.exe and update-arm64.json) in the newest release: put them all there.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\package.ps1 [-Arm64] [-NoBuild]
+#   powershell -ExecutionPolicy Bypass -File scripts\package.ps1 [-Arm64] [-NoBuild] [-Unsigned]
 #
+# The update key signs them (see sign-update.ps1); without it: -Unsigned.
 # ARM64 needs Visual Studio's ARM64 build tools, `rustup target add
 # aarch64-pc-windows-msvc`, and clang on the PATH.
-param([switch]$Arm64, [switch]$NoBuild)
+param([switch]$Arm64, [switch]$NoBuild, [switch]$Unsigned)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot; $dist = "$root\dist"
 $version = (Select-String -Path "$root\Cargo.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
@@ -32,8 +34,10 @@ foreach ($k in $kinds) {
         try { cargo build --release --locked @($k.Args); if ($LASTEXITCODE) { throw "The build for $($k.Name) failed." } } finally { Pop-Location }
     }
     if ((Get-Machine $k.Exe) -ne $k.Machine) { throw "$($k.Exe) isn't for $($k.Name)." }
-    $exe = "$dist\PixelR-$version-$($k.Name).exe"; $zip = "$dist\PixelR-$version-$($k.Name)-portable.zip"
+    $end = if ($k.Name -eq 'x64') { '' } else { "-$($k.Name)" }
+    $exe = "$dist\pixelr$end.exe"; $zip = "$dist\PixelR-$version-$($k.Name)-portable.zip"
     Copy-Item $k.Exe $exe -Force
+    if (-not $Unsigned) { & "$PSScriptRoot\sign-update.ps1" -File $exe -Out "$dist\update$end.json" -Arm64:($k.Name -eq 'arm64') }
     Remove-Item $zip -ErrorAction SilentlyContinue
     $z = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {

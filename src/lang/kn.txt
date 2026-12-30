@@ -698,3 +698,38 @@ Signed by @	ಸಹಿ ಮಾಡಿದವರು @
 Not signed	ಸಹಿ ಇಲ್ಲ
 The signature isn't valid	ಸಹಿ ಮಾನ್ಯವಾಗಿಲ್ಲ
 Publisher	ಪ್ರಕಾಶಕರು
+About PixelR	PixelR ಬಗ್ಗೆ
+There is an update	ಒಂದು ಅಪ್‌ಡೇಟ್ ಇದೆ
+Made by Rover1218. Free and open source.	Rover1218 ತಯಾರಿಸಿದ್ದು. ಉಚಿತ ಮತ್ತು ಓಪನ್ ಸೋರ್ಸ್.
+Look for updates by itself	ತಾನೇ ಅಪ್‌ಡೇಟ್ ಹುಡುಕಲಿ
+Once a day, on GitHub. Nothing is installed without you.	ದಿನಕ್ಕೊಮ್ಮೆ, GitHub ನಲ್ಲಿ. ನಿಮ್ಮನ್ನು ಕೇಳದೆ ಏನೂ ಇನ್‌ಸ್ಟಾಲ್ ಆಗುವುದಿಲ್ಲ.
+Talk to us on Discord	Discord ನಲ್ಲಿ ನಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಿ
+Get help, or tell us your idea	ಸಹಾಯ ಪಡೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮ ಯೋಚನೆ ಹೇಳಿ
+Support PixelR	PixelR ಗೆ ಬೆಂಬಲ ನೀಡಿ
+Sponsor the work on GitHub	GitHub ನಲ್ಲಿ ಕೆಲಸವನ್ನು ಪ್ರಾಯೋಜಿಸಿ
+Report a problem	ಸಮಸ್ಯೆ ತಿಳಿಸಿ
+Something doesn't work, or is missing	ಏನೋ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ, ಅಥವಾ ಇಲ್ಲ
+How everything works	ಎಲ್ಲವೂ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ
+The wiki, with all shortcuts	ವಿಕಿ, ಎಲ್ಲಾ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳೊಂದಿಗೆ
+Project page	ಯೋಜನೆಯ ಪುಟ
+The whole source code, on GitHub	ಪೂರ್ಣ ಸೋರ್ಸ್ ಕೋಡ್, GitHub ನಲ್ಲಿ
+What's new	ಹೊಸದೇನು
+What each version brought	ಪ್ರತಿ ಆವೃತ್ತಿ ತಂದದ್ದು
+A Dynamic Island and a dock for Windows	Windows ಗಾಗಿ Dynamic Island ಮತ್ತು ಡಾಕ್
+Saves the last minutes of your screen	ನಿಮ್ಮ ಪರದೆಯ ಕೊನೆಯ ನಿಮಿಷಗಳನ್ನು ಉಳಿಸುತ್ತದೆ
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. ಇದರಿಂದ ಏನಾದರೂ ತಯಾರಿಸಿದರೆ, ಅದು PixelR ನಿಂದ ಬಂದಿದೆ ಎಂದು ದಯವಿಟ್ಟು ಹೇಳಿ.
+Version @ is here	ಆವೃತ್ತಿ @ ಬಂದಿದೆ
+Install and start again	ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ
+Looking for updates…	ಅಪ್‌ಡೇಟ್ ಹುಡುಕಲಾಗುತ್ತಿದೆ…
+You have the newest version	ನಿಮ್ಮಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿ ಇದೆ
+GitHub couldn't be asked. Are you online?	GitHub ಅನ್ನು ಕೇಳಲಾಗಲಿಲ್ಲ. ನೀವು ಆನ್‌ಲೈನ್ ಇದ್ದೀರಾ?
+Look for updates	ಅಪ್‌ಡೇಟ್ ಹುಡುಕಿ
+The file is gone	ಫೈಲ್ ಈಗ ಇಲ್ಲ
+The update is no longer there. Look for it once more.	ಅಪ್‌ಡೇಟ್ ಈಗ ಇಲ್ಲ. ಇನ್ನೊಮ್ಮೆ ಹುಡುಕಿ.
+The new version is in place	ಹೊಸ ಆವೃತ್ತಿ ಸ್ಥಾಪನೆಯಾಗಿದೆ
+The new version is in place. It comes when you open PixelR again.	ಹೊಸ ಆವೃತ್ತಿ ಸ್ಥಾಪನೆಯಾಗಿದೆ. PixelR ಮತ್ತೆ ತೆರೆದಾಗ ಅದು ಬರುತ್ತದೆ.
+Start it now	ಈಗಲೇ ಪ್ರಾರಂಭಿಸಿ
+Its part for administrators is older. Windows asks you once.	ಇದರ ನಿರ್ವಾಹಕ ಭಾಗ ಹಳೆಯದು. Windows ಒಮ್ಮೆ ಕೇಳುತ್ತದೆ.
+Bring it up to date	ನವೀಕರಿಸಿ
+This one only stands in for Task Manager. Open PixelR for that.	ಇದು ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಬದಲಿಗೆ ಮಾತ್ರ. ಅದಕ್ಕಾಗಿ PixelR ತೆರೆಯಿರಿ.
+Something is still running here. Let it finish first.	ಇಲ್ಲಿ ಇನ್ನೂ ಏನೋ ನಡೆಯುತ್ತಿದೆ. ಮೊದಲು ಅದು ಮುಗಿಯಲಿ.

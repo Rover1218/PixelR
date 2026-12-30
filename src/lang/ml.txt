@@ -698,3 +698,38 @@ Signed by @	ഒപ്പിട്ടത് @
 Not signed	ഒപ്പിട്ടിട്ടില്ല
 The signature isn't valid	ഒപ്പ് സാധുവല്ല
 Publisher	പ്രസാധകർ
+About PixelR	PixelR-നെ കുറിച്ച്
+There is an update	ഒരു അപ്ഡേറ്റ് ഉണ്ട്
+Made by Rover1218. Free and open source.	Rover1218 നിർമ്മിച്ചത്. സൗജന്യം, ഓപ്പൺ സോഴ്സ്.
+Look for updates by itself	സ്വയം അപ്ഡേറ്റ് നോക്കുക
+Once a day, on GitHub. Nothing is installed without you.	ദിവസത്തിൽ ഒരിക്കൽ, GitHub-ൽ. നിങ്ങളറിയാതെ ഒന്നും ഇൻസ്റ്റാൾ ആകില്ല.
+Talk to us on Discord	Discord-ൽ ഞങ്ങളോട് സംസാരിക്കുക
+Get help, or tell us your idea	സഹായം നേടുക, അല്ലെങ്കിൽ ആശയം പറയുക
+Support PixelR	PixelR-നെ പിന്തുണയ്ക്കുക
+Sponsor the work on GitHub	GitHub-ൽ സ്പോൺസർ ചെയ്യുക
+Report a problem	പ്രശ്നം അറിയിക്കുക
+Something doesn't work, or is missing	എന്തോ പ്രവർത്തിക്കുന്നില്ല, അല്ലെങ്കിൽ ഇല്ല
+How everything works	എല്ലാം എങ്ങനെ പ്രവർത്തിക്കുന്നു
+The wiki, with all shortcuts	വിക്കി, എല്ലാ കുറുക്കുവഴികളും സഹിതം
+Project page	പ്രോജക്റ്റ് പേജ്
+The whole source code, on GitHub	മുഴുവൻ സോഴ്സ് കോഡും GitHub-ൽ
+What's new	പുതിയത് എന്ത്
+What each version brought	ഓരോ പതിപ്പും കൊണ്ടുവന്നത്
+A Dynamic Island and a dock for Windows	Windows-നുള്ള Dynamic Island, ഡോക്ക്
+Saves the last minutes of your screen	സ്ക്രീനിലെ അവസാന മിനിറ്റുകൾ സൂക്ഷിക്കുന്നു
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. ഇതുകൊണ്ട് എന്തെങ്കിലും നിർമ്മിച്ചാൽ അത് PixelR-ൽ നിന്നാണെന്ന് പറയുക.
+Version @ is here	പതിപ്പ് @ എത്തി
+Install and start again	ഇൻസ്റ്റാൾ ചെയ്ത് വീണ്ടും തുടങ്ങുക
+Looking for updates…	അപ്ഡേറ്റ് നോക്കുന്നു…
+You have the newest version	ഏറ്റവും പുതിയ പതിപ്പാണ്
+GitHub couldn't be asked. Are you online?	GitHub-നോട് ചോദിക്കാനായില്ല. ഓൺലൈനാണോ?
+Look for updates	അപ്ഡേറ്റ് നോക്കുക
+The file is gone	ഫയൽ ഇപ്പോൾ ഇല്ല
+The update is no longer there. Look for it once more.	അപ്ഡേറ്റ് ഇപ്പോൾ ഇല്ല. ഒരിക്കൽ കൂടി നോക്കുക.
+The new version is in place	പുതിയ പതിപ്പ് സ്ഥാപിച്ചു
+The new version is in place. It comes when you open PixelR again.	പുതിയ പതിപ്പ് സ്ഥാപിച്ചു. PixelR വീണ്ടും തുറക്കുമ്പോൾ അത് വരും.
+Start it now	ഇപ്പോൾ തുടങ്ങുക
+Its part for administrators is older. Windows asks you once.	അഡ്മിനിസ്ട്രേറ്റർ ഭാഗം പഴയതാണ്. Windows ഒരിക്കൽ ചോദിക്കും.
+Bring it up to date	പുതുക്കുക
+This one only stands in for Task Manager. Open PixelR for that.	ഇത് ടാസ്ക് മാനേജറിന് പകരം മാത്രം. അതിന് PixelR തുറക്കുക.
+Something is still running here. Let it finish first.	ഇവിടെ എന്തോ ഇപ്പോഴും നടക്കുന്നു. ആദ്യം അത് തീരട്ടെ.

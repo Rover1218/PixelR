@@ -185,6 +185,7 @@ impl View {
             };
             return p.text(&words, RectF { h: 80.0f32.min(area.h), ..area }, &TextStyle { size: 14.0, color: faint(0xA8), align: Align::Center, ..TextStyle::default() });
         }
+        hits.push((area, Hit::Blank));
         p.push_clip(area);
         let first = (t.scroll / ROW_H) as usize;
         for (n, row) in rows.iter().enumerate().skip(first).take((area.h / ROW_H) as usize + 2) {

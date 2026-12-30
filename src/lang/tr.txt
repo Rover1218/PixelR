@@ -698,3 +698,38 @@ Signed by @	İmzalayan: @
 Not signed	İmzasız
 The signature isn't valid	İmza geçerli değil
 Publisher	Yayımcı
+About PixelR	PixelR hakkında
+There is an update	Bir güncelleme var
+Made by Rover1218. Free and open source.	Rover1218 yaptı. Ücretsiz ve açık kaynak.
+Look for updates by itself	Güncellemeleri kendisi arasın
+Once a day, on GitHub. Nothing is installed without you.	Günde bir kez, GitHub'da. Siz istemeden hiçbir şey kurulmaz.
+Talk to us on Discord	Discord'da bizimle konuşun
+Get help, or tell us your idea	Yardım alın ya da fikrinizi söyleyin
+Support PixelR	PixelR'ı destekle
+Sponsor the work on GitHub	Çalışmaya GitHub'da sponsor olun
+Report a problem	Sorun bildir
+Something doesn't work, or is missing	Bir şey çalışmıyor ya da eksik
+How everything works	Her şey nasıl çalışıyor
+The wiki, with all shortcuts	Tüm kısayollarıyla wiki
+Project page	Proje sayfası
+The whole source code, on GitHub	Kaynak kodun tamamı, GitHub'da
+What's new	Yenilikler
+What each version brought	Her sürümün getirdikleri
+A Dynamic Island and a dock for Windows	Windows için Dynamic Island ve dock
+Saves the last minutes of your screen	Ekranınızın son dakikalarını kaydeder
+Apache License 2.0. If you build something with it, please say that it comes from PixelR.	Apache License 2.0. Bununla bir şey yaparsanız lütfen PixelR'dan geldiğini söyleyin.
+Version @ is here	Sürüm @ çıktı
+Install and start again	Kur ve yeniden başlat
+Looking for updates…	Güncellemeler aranıyor…
+You have the newest version	En yeni sürüm sizde
+GitHub couldn't be asked. Are you online?	GitHub'a sorulamadı. Çevrimiçi misiniz?
+Look for updates	Güncellemeleri ara
+The file is gone	Dosya artık yok
+The update is no longer there. Look for it once more.	Güncelleme artık yok. Bir kez daha arayın.
+The new version is in place	Yeni sürüm yerinde
+The new version is in place. It comes when you open PixelR again.	Yeni sürüm yerinde. PixelR'ı yeniden açtığınızda gelir.
+Start it now	Şimdi başlat
+Its part for administrators is older. Windows asks you once.	Yöneticiler için olan parçası daha eski. Windows bir kez sorar.
+Bring it up to date	Güncelle
+This one only stands in for Task Manager. Open PixelR for that.	Bu yalnızca Görev Yöneticisi'nin yerine geçer. Bunun için PixelR'ı açın.
+Something is still running here. Let it finish first.	Burada hâlâ bir şey çalışıyor. Önce bitmesini bekleyin.
