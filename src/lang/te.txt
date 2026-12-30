@@ -635,7 +635,6 @@ Get files with a code	కోడ్‌తో ఫైళ్లు పొందం�
 Get them	పొందండి
 A code has 16 letters and numbers.	కోడ్‌లో 16 అక్షరాలు, అంకెలు ఉంటాయి.
 Whoever sends them has this code. They come into this folder:	పంపేవారి దగ్గర ఈ కోడ్ ఉంటుంది. ఫైళ్లు ఈ ఫోల్డర్‌లోకి వస్తాయి:
-They type this code in their PixelR, under Get files with a code.	వారు తమ PixelRలో “కోడ్‌తో ఫైళ్లు పొందండి”లో ఈ కోడ్ టైప్ చేయాలి.
 Copy the code	కోడ్ కాపీ చేయండి
 Hide	దాచండి
 Getting ready…	సిద్ధమవుతోంది…
@@ -836,3 +835,4 @@ Sending @	@ పంపబడుతోంది
 Get	పొందండి
 From a phone, or from someone far away	ఫోన్ నుండి, లేదా దూరంగా ఉన్నవారి నుండి
 Only a part of @ came.	@ లో ఒక భాగం మాత్రమే వచ్చింది.
+They press Get in their PixelR, then From someone far away, and type this.	వారు PixelRలో పొందండి, తర్వాత దూరంగా ఉన్నవారి నుండి నొక్కి, దీన్ని టైప్ చేయాలి.

@@ -635,7 +635,6 @@ Get files with a code	用代码接收文件
 Get them	接收
 A code has 16 letters and numbers.	代码由 16 个字母和数字组成。
 Whoever sends them has this code. They come into this folder:	发送方有此代码。文件将保存到此文件夹：
-They type this code in their PixelR, under Get files with a code.	对方在自己的 PixelR 中选择“用代码接收文件”，然后输入此代码。
 Copy the code	复制代码
 Hide	隐藏
 Getting ready…	正在准备…
@@ -836,3 +835,4 @@ Sending @	正在发送 @
 Get	接收
 From a phone, or from someone far away	从手机，或从远方的人
 Only a part of @ came.	@ 只收到了一部分。
+They press Get in their PixelR, then From someone far away, and type this.	对方在 PixelR 中点击接收，再点击从远方的人，然后输入此代码。

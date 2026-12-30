@@ -635,7 +635,6 @@ Get files with a code	குறியீட்டால் கோப்புக
 Get them	பெறு
 A code has 16 letters and numbers.	குறியீட்டில் 16 எழுத்துகளும் எண்களும் இருக்கும்.
 Whoever sends them has this code. They come into this folder:	அனுப்புபவரிடம் இந்தக் குறியீடு இருக்கும். கோப்புகள் இந்தக் கோப்புறைக்கு வரும்:
-They type this code in their PixelR, under Get files with a code.	அவர் PixelR-இல் “குறியீட்டால் கோப்புகள் பெறு” என்பதில் இதை இடுவார்.
 Copy the code	குறியீட்டை நகலெடு
 Hide	மறை
 Getting ready…	தயாராகிறது…
@@ -836,3 +835,4 @@ Sending @	@ அனுப்பப்படுகிறது
 Get	பெறு
 From a phone, or from someone far away	தொலைபேசியிலிருந்து, அல்லது தொலைவில் உள்ளவரிடமிருந்து
 Only a part of @ came.	@ இன் ஒரு பகுதி மட்டுமே வந்தது.
+They press Get in their PixelR, then From someone far away, and type this.	அவர் PixelR-இல் பெறு, பிறகு தொலைவில் உள்ளவரிடமிருந்து அழுத்தி, இதைத் தட்டச்சு செய்ய வேண்டும்.

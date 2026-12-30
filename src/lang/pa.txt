@@ -635,7 +635,6 @@ Get files with a code	ਕੋਡ ਨਾਲ ਫ਼ਾਈਲਾਂ ਲਓ
 Get them	ਲਓ
 A code has 16 letters and numbers.	ਕੋਡ ਵਿੱਚ 16 ਅੱਖਰ ਅਤੇ ਅੰਕ ਹੁੰਦੇ ਹਨ।
 Whoever sends them has this code. They come into this folder:	ਭੇਜਣ ਵਾਲੇ ਕੋਲ ਇਹ ਕੋਡ ਹੈ। ਫ਼ਾਈਲਾਂ ਇਸ ਫੋਲਡਰ ਵਿੱਚ ਆਉਣਗੀਆਂ:
-They type this code in their PixelR, under Get files with a code.	ਉਹ ਆਪਣੇ PixelR ਵਿੱਚ “ਕੋਡ ਨਾਲ ਫ਼ਾਈਲਾਂ ਲਓ” ਵਿੱਚ ਇਹ ਕੋਡ ਲਿਖਣ।
 Copy the code	ਕੋਡ ਕਾਪੀ ਕਰੋ
 Hide	ਲੁਕਾਓ
 Getting ready…	ਤਿਆਰੀ ਹੋ ਰਹੀ ਹੈ…
@@ -836,3 +835,4 @@ Sending @	@ ਭੇਜੀ ਜਾ ਰਹੀ ਹੈ
 Get	ਲਓ
 From a phone, or from someone far away	ਫ਼ੋਨ ਤੋਂ, ਜਾਂ ਦੂਰ ਕਿਸੇ ਤੋਂ
 Only a part of @ came.	@ ਦਾ ਸਿਰਫ਼ ਇੱਕ ਹਿੱਸਾ ਆਇਆ।
+They press Get in their PixelR, then From someone far away, and type this.	ਉਹ PixelR ਵਿੱਚ ਲਓ, ਫਿਰ ਦੂਰ ਕਿਸੇ ਤੋਂ ਦਬਾਉਣ, ਅਤੇ ਇਹ ਲਿਖਣ।

@@ -635,7 +635,6 @@ Get files with a code	कोडने फाइल्स घ्या
 Get them	घ्या
 A code has 16 letters and numbers.	कोडमध्ये 16 अक्षरे आणि अंक असतात.
 Whoever sends them has this code. They come into this folder:	पाठवणाऱ्याकडे हा कोड आहे. फाइल्स या फोल्डरमध्ये येतील:
-They type this code in their PixelR, under Get files with a code.	त्यांनी त्यांच्या PixelR मध्ये “कोडने फाइल्स घ्या” येथे हा कोड टाकावा.
 Copy the code	कोड कॉपी करा
 Hide	लपवा
 Getting ready…	तयारी सुरू आहे…
@@ -836,3 +835,4 @@ Sending @	@ पाठवत आहे
 Get	घ्या
 From a phone, or from someone far away	फोनवरून, किंवा दूर असलेल्या कोणाकडून
 Only a part of @ came.	@ चा फक्त एक भाग आला.
+They press Get in their PixelR, then From someone far away, and type this.	त्यांनी PixelR मध्ये घ्या, मग दूर असलेल्या कोणाकडून दाबून हे टाइप करावे.

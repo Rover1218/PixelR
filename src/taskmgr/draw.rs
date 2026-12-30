@@ -1218,7 +1218,7 @@ pub mod tests {
         v.shortcuts = vec![crate::files::draw::Shortcut { name: "D:".into(), path: r"D:\".into(), glyph: '\u{EDA2}', drive: Some(crate::files::draw::Drive { label: "Films".into(), system: "NTFS".into(), free: 402 << 30, all: 500 << 30 }), pinned: false }];
         let hits = picture("away-home", &v, false);
         let offers = |c: Cmd| hits.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(c.clone()))).count();
-        assert_eq!((offers(Cmd::GetAway), offers(Cmd::Send), offers(Cmd::Get)), (1, 1, 1), "only in the row above");
+        assert_eq!((offers(Cmd::GetAway), offers(Cmd::SyncWith), offers(Cmd::Send), offers(Cmd::Get)), (0, 1, 1, 1), "getting something has a button of its own");
         assert_eq!((offers(Cmd::Sizes), offers(Cmd::Grid), offers(Cmd::TwoPanes)), (0, 0, 1), "what does nothing here can't be pressed");
         v.file_cmd(Cmd::GetAway);
         // Another folder for what comes, and that one is meant the next time too.

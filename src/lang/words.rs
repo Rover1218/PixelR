@@ -659,7 +659,6 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("Get them", "নিন", "लें"),
     ("A code has 16 letters and numbers.", "কোডে 16টি অক্ষর ও সংখ্যা থাকে।", "कोड में 16 अक्षर और अंक होते हैं।"),
     ("Whoever sends them has this code. They come into this folder:", "যিনি পাঠাচ্ছেন তাঁর কাছে কোডটি আছে। ফাইল এই ফোল্ডারে আসবে:", "भेजने वाले के पास यह कोड है। फ़ाइलें इस फ़ोल्डर में आएँगी:"),
-    ("They type this code in their PixelR, under Get files with a code.", "তিনি নিজের PixelR-এ “কোড দিয়ে ফাইল নিন”-এ এই কোড লিখবেন।", "वे अपने PixelR में “कोड से फ़ाइलें लें” में यह कोड लिखें।"),
     ("Copy the code", "কোড কপি করুন", "कोड कॉपी करें"),
     ("Hide", "লুকান", "छिपाएँ"),
     ("Getting ready…", "তৈরি হচ্ছে…", "तैयारी हो रही है…"),
@@ -873,6 +872,8 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("Get", "নিন", "लें"),
     ("From a phone, or from someone far away", "ফোন থেকে, বা দূরের কারও কাছ থেকে", "फ़ोन से, या दूर किसी से"),
     ("Only a part of @ came.", "@-এর শুধু একটি অংশ এসেছে।", "@ का केवल एक हिस्सा आया।"),
+    // How they get it there.
+    ("They press Get in their PixelR, then From someone far away, and type this.", "তাঁরা PixelR-এ নিন চাপবেন, তারপর দূরের কারও কাছ থেকে, আর এটি লিখবেন।", "वे PixelR में लें दबाएँ, फिर दूर किसी से, और यह लिखें।"),
 ];
 
 /// The months as dates here write them.

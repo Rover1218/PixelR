@@ -635,7 +635,6 @@ Get files with a code	ಕೋಡ್‌ನಿಂದ ಫೈಲ್ ಪಡೆಯಿ�
 Get them	ಪಡೆಯಿರಿ
 A code has 16 letters and numbers.	ಕೋಡ್‌ನಲ್ಲಿ 16 ಅಕ್ಷರ ಮತ್ತು ಅಂಕೆಗಳಿರುತ್ತವೆ.
 Whoever sends them has this code. They come into this folder:	ಕಳುಹಿಸುವವರ ಬಳಿ ಈ ಕೋಡ್ ಇದೆ. ಫೈಲ್‌ಗಳು ಈ ಫೋಲ್ಡರ್‌ಗೆ ಬರುತ್ತವೆ:
-They type this code in their PixelR, under Get files with a code.	ಅವರು PixelR ನಲ್ಲಿ “ಕೋಡ್‌ನಿಂದ ಫೈಲ್ ಪಡೆಯಿರಿ” ಎಂಬಲ್ಲಿ ಇದನ್ನು ಬರೆಯಬೇಕು.
 Copy the code	ಕೋಡ್ ನಕಲಿಸಿ
 Hide	ಮರೆಮಾಡಿ
 Getting ready…	ಸಿದ್ಧವಾಗುತ್ತಿದೆ…
@@ -836,3 +835,4 @@ Sending @	@ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ
 Get	ಪಡೆಯಿರಿ
 From a phone, or from someone far away	ಫೋನ್‌ನಿಂದ, ಅಥವಾ ದೂರದಲ್ಲಿರುವವರಿಂದ
 Only a part of @ came.	@ ನ ಒಂದು ಭಾಗ ಮಾತ್ರ ಬಂದಿದೆ.
+They press Get in their PixelR, then From someone far away, and type this.	ಅವರು PixelR ನಲ್ಲಿ ಪಡೆಯಿರಿ, ನಂತರ ದೂರದಲ್ಲಿರುವವರಿಂದ ಒತ್ತಿ, ಇದನ್ನು ಟೈಪ್ ಮಾಡಬೇಕು.

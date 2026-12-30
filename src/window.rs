@@ -442,11 +442,11 @@ struct Unseen {
     said: String,
 }
 
-/// What of it didn't go well, in words.
-fn went_wrong(view: &View, u: &Unseen) -> Option<String> {
+/// What of it didn't go well, in words. `is_over`: nothing more comes by now.
+fn went_wrong(view: &View, u: &Unseen, is_over: bool) -> Option<String> {
     let sending = view.sending.as_ref().and_then(|s| if let Step::Trouble(why) = &s.step { Some(why.clone()) } else { None });
     // Somebody began to send something, and didn't come back to it by now.
-    let half = || view.shared.as_ref().and_then(|s| s.way.half()).map(|name| format!("Only a part of {} came.", crate::lang::named(&name)));
+    let half = || view.shared.as_ref().filter(|_| is_over).and_then(|s| s.way.half()).map(|name| format!("Only a part of {} came.", crate::lang::named(&name)));
     view.file_trouble.clone().or(sending).or_else(|| u.wrong.clone()).or_else(half)
 }
 
@@ -2774,7 +2774,7 @@ impl Win {
             }
             return;
         }
-        let wrong = went_wrong(&self.view, u);
+        let wrong = went_wrong(&self.view, u, true);
         match (u.over, wrong) {
             (None, wrong) => {
                 u.over = Some(Instant::now());
@@ -2798,7 +2798,7 @@ impl Win {
     fn be_seen(&mut self, pressed: bool) {
         let Some(u) = self.hide_icon() else { return };
         // It is seen below the list now, where there is no window of its own for it.
-        let wrong = went_wrong(&self.view, &u);
+        let wrong = went_wrong(&self.view, &u, u.over.is_some());
         self.view.file_trouble = wrong;
         if pressed {
             if let Some(s) = &mut self.view.sending {
@@ -4067,6 +4067,10 @@ mod tests {
             phone
         };
         drop(send(0, 1000, 1000).read_to_end(&mut Vec::new()));
+        w.is_closed();
+        // Looked at in the middle of it, nothing is wrong.
+        unsafe { SendMessageW(w.0, WM_SHOW, Some(WPARAM(tray::PRESSED)), None) };
+        assert_eq!((win().view.file_trouble.clone(), win().unseen.is_none()), (None, true));
         w.is_closed();
         w.until("it is given up", |w| w.unseen.as_ref().unwrap().over.is_some());
         assert!(tray::said().iter().any(|s| s.contains("Only a part of ")));

@@ -702,15 +702,8 @@ fn draw_beginnings(p: &mut Painter, area: RectF, a: &Around, scroll: f32, hits: 
     p.text("Add a server or a cloud drive", b, &add);
     hits.push((b.clipped(area), FileHit::Cmd(Cmd::Connect)));
     // Beside it, where there is room.
-    let w = p.text_width("Get files with a code…", &add).ceil() + 18.0;
-    let get = RectF { x: b.x - w - 6.0, w, ..b };
-    if get.x >= area.x + 100.0 {
-        p.round_rect(get, R_CONTROL, line_fill(false, a.ptr.look(get)));
-        p.text("Get files with a code…", get, &add);
-        hits.push((get.clipped(area), FileHit::Cmd(Cmd::GetAway)));
-    }
     let w = p.text_width("Keep folders in sync…", &add).ceil() + 18.0;
-    let sync = RectF { x: get.x - w - 6.0, w, ..b };
+    let sync = RectF { x: b.x - w - 6.0, w, ..b };
     if sync.x >= area.x + 100.0 {
         p.round_rect(sync, R_CONTROL, line_fill(false, a.ptr.look(sync)));
         p.text("Keep folders in sync…", sync, &add);
@@ -1285,7 +1278,7 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
     let t = RectF { x: r.x + 24.0, w: r.w - 48.0, ..r };
     let small = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
     p.text("Send to someone far away", RectF { y: r.y + 16.0, h: 26.0, ..t }, &TextStyle { size: 17.0, weight: 600, color: ink(), ..TextStyle::default() });
-    p.text_fit("They type this code in their PixelR, under Get files with a code.", RectF { y: r.y + 44.0, h: 18.0, ..t }, &small);
+    p.text_fit("They press Get in their PixelR, then From someone far away, and type this.", RectF { y: r.y + 44.0, h: 18.0, ..t }, &small);
     let b = RectF { y: r.y + 72.0, h: 54.0, ..t };
     p.round_rect(b, R_CARD, faint(0x0E));
     p.name(&s.code, b, &TextStyle { size: 25.0, weight: 600, color: ink(), align: Align::Center });

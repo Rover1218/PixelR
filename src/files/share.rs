@@ -733,8 +733,8 @@ fn take(shop: &Shop, from: &mut impl Read, line: &Line, name: &str, piece: &Piec
         if half.here < all { Ok(Taken::Here(half.here)) } else { one.settle(shop, &mut half).map(|there| Taken::Whole(there, all)) }
     });
     if done.is_err() {
-        // Whoever asks meanwhile isn't told that it is here.
-        half.here = 0;
+        // Whoever waits for it meanwhile neither hears that it is here nor writes to it.
+        (half.file, half.here) = (None, 0);
     }
     drop(half);
     match &done {

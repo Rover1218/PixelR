@@ -635,7 +635,6 @@ Get files with a code	Kodla dosya al
 Get them	Al
 A code has 16 letters and numbers.	Bir kodda 16 harf ve rakam olur.
 Whoever sends them has this code. They come into this folder:	Kod, gönderen kişidedir. Dosyalar bu klasöre gelir:
-They type this code in their PixelR, under Get files with a code.	Karşıdaki kişi bu kodu kendi PixelR'sinde Kodla dosya al bölümüne yazar.
 Copy the code	Kodu kopyala
 Hide	Gizle
 Getting ready…	Hazırlanıyor…
@@ -836,3 +835,4 @@ Sending @	@ gönderiliyor
 Get	Al
 From a phone, or from someone far away	Bir telefondan veya uzaktaki birinden
 Only a part of @ came.	@ dosyasının yalnızca bir kısmı geldi.
+They press Get in their PixelR, then From someone far away, and type this.	PixelR'lerinde Al, sonra Uzaktaki birinden'e basıp bunu yazarlar.

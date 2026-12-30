@@ -497,7 +497,7 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
             g.straight = g.straight.filter(|_| g.lines > 0);
             g.lines == 0 && !g.has_all
         });
-        (gone, all.values().all(|g| g.lines == 0) && all.values().any(|g| g.has_all))
+        (gone, all.values().all(|g| g.lines == 0 || g.has_all) && all.values().any(|g| g.has_all))
     };
     if gone {
         *shop.half.lock().unwrap_or_else(PoisonError::into_inner) = Some(Instant::now());

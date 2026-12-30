@@ -635,7 +635,6 @@ Get files with a code	코드로 파일 받기
 Get them	받기
 A code has 16 letters and numbers.	코드는 문자와 숫자 16자리입니다.
 Whoever sends them has this code. They come into this folder:	보내는 사람이 이 코드를 가지고 있습니다. 파일은 이 폴더로 들어옵니다:
-They type this code in their PixelR, under Get files with a code.	상대방이 자신의 PixelR에서 코드로 파일 받기를 선택하고 이 코드를 입력합니다.
 Copy the code	코드 복사
 Hide	숨기기
 Getting ready…	준비 중…
@@ -836,3 +835,4 @@ Sending @	@ 보내는 중
 Get	받기
 From a phone, or from someone far away	휴대폰에서, 또는 멀리 있는 사람에게서
 Only a part of @ came.	@ 의 일부만 도착했습니다.
+They press Get in their PixelR, then From someone far away, and type this.	상대방은 PixelR에서 받기, 멀리 있는 사람에게서를 누르고 이 코드를 입력합니다.

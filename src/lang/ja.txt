@@ -635,7 +635,6 @@ Get files with a code	コードでファイルを受け取る
 Get them	受け取る
 A code has 16 letters and numbers.	コードは 16 文字の英数字です。
 Whoever sends them has this code. They come into this folder:	送る人がこのコードを持っています。ファイルはこのフォルダーに入ります:
-They type this code in their PixelR, under Get files with a code.	相手は自分の PixelR の「コードでファイルを受け取る」にこのコードを入力します。
 Copy the code	コードをコピー
 Hide	隠す
 Getting ready…	準備中…
@@ -836,3 +835,4 @@ Sending @	@ を送信中
 Get	受け取る
 From a phone, or from someone far away	スマートフォンから、または離れた相手から
 Only a part of @ came.	@ は一部しか届きませんでした。
+They press Get in their PixelR, then From someone far away, and type this.	相手は PixelR で「受け取る」→「離れた相手から」を押し、これを入力します。

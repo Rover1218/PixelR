@@ -635,7 +635,6 @@ Get files with a code	Получить файлы по коду
 Get them	Получить
 A code has 16 letters and numbers.	В коде 16 букв и цифр.
 Whoever sends them has this code. They come into this folder:	Этот код есть у отправителя. Файлы придут в эту папку:
-They type this code in their PixelR, under Get files with a code.	Другой человек вводит этот код в своём PixelR: Получить файлы по коду.
 Copy the code	Копировать код
 Hide	Скрыть
 Getting ready…	Подготовка…
@@ -836,3 +835,4 @@ Sending @	Отправка: @
 Get	Получить
 From a phone, or from someone far away	С телефона или от кого-то далеко
 Only a part of @ came.	Пришла только часть @.
+They press Get in their PixelR, then From someone far away, and type this.	В своём PixelR: Получить, От кого-то далеко, и ввести этот код.

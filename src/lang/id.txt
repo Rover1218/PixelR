@@ -635,7 +635,6 @@ Get files with a code	Ambil file dengan kode
 Get them	Ambil
 A code has 16 letters and numbers.	Sebuah kode berisi 16 huruf dan angka.
 Whoever sends them has this code. They come into this folder:	Pengirim punya kode ini. File akan masuk ke folder ini:
-They type this code in their PixelR, under Get files with a code.	Penerima mengetik kode ini di PixelR miliknya, di Ambil file dengan kode.
 Copy the code	Salin kode
 Hide	Sembunyikan
 Getting ready…	Menyiapkan…
@@ -836,3 +835,4 @@ Sending @	Mengirim @
 Get	Ambil
 From a phone, or from someone far away	Dari ponsel, atau dari orang yang jauh
 Only a part of @ came.	Hanya sebagian dari @ yang masuk.
+They press Get in their PixelR, then From someone far away, and type this.	Di PixelR mereka: Ambil, lalu Dari orang yang jauh, dan ketik ini.

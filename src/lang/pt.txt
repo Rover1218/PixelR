@@ -635,7 +635,6 @@ Get files with a code	Receber arquivos com um código
 Get them	Receber
 A code has 16 letters and numbers.	Um código tem 16 letras e números.
 Whoever sends them has this code. They come into this folder:	Quem envia tem este código. Os arquivos virão para esta pasta:
-They type this code in their PixelR, under Get files with a code.	A outra pessoa digita este código no PixelR dela, em Receber arquivos com um código.
 Copy the code	Copiar o código
 Hide	Ocultar
 Getting ready…	Preparando…
@@ -836,3 +835,4 @@ Sending @	Enviando @
 Get	Receber
 From a phone, or from someone far away	De um celular ou de alguém longe
 Only a part of @ came.	Só chegou uma parte de @.
+They press Get in their PixelR, then From someone far away, and type this.	No PixelR da pessoa: Receber, depois De alguém longe, e digitar isto.
