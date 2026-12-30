@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, SystemTime};
 
 use super::archive::{self, Fail};
-use super::away::{FILES_AT_ONCE, Item, MOST_FILES, NOT_RIGHT, PIECE, Part, read_at, seconds};
+use super::away::{FILES_AT_ONCE, Item, MOST_FILES, NOT_RIGHT, PIECE, Part, millis, read_at};
 use super::folder::long;
 
 /// What tells some bytes from others.
@@ -95,6 +95,11 @@ fn leads_away<'a>(half: &Path, paths: impl Iterator<Item = (&'a PathBuf, &'a Ite
     std::iter::once(half).chain(folders).any(|d| std::fs::symlink_metadata(long(d)).is_ok_and(|m| m.is_symlink()))
 }
 
+/// Something else lies there than what had come.
+fn strange() -> Fail {
+    Fail::Other("What had come of it was changed meanwhile, so it can't go on.".into())
+}
+
 /// Deletes one file of what came.
 fn throw_away(path: &Path) -> Result<(), Fail> {
     match std::fs::remove_file(long(path)) {
@@ -149,7 +154,7 @@ impl Plan {
         size_of_all(&items)?;
         let paths = places(&items, &self.half)?;
         if leads_away(&self.half, self.paths.iter().zip(&self.items).chain(paths.iter().zip(&items))) {
-            return Err(Fail::Other("What had come of it was changed meanwhile, so it can't go on.".into()));
+            return Err(strange());
         }
         // Each with the one of the last time that lies in the same place.
         let was: HashMap<String, usize> = self.files().map(|i| (key(&self.paths[i]), i)).collect();
@@ -158,7 +163,7 @@ impl Plan {
         for i in (0..items.len()).filter(|i| pairs[*i].is_some()) {
             match std::fs::symlink_metadata(long(&paths[i])) {
                 Ok(m) if m.is_file() => drop(there.insert(i, m.len())),
-                Ok(_) => return Err(Fail::Other("What had come of it was changed meanwhile, so it can't go on.".into())),
+                Ok(_) => return Err(strange()),
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {}
                 Err(e) => return Err(other(e)),
             }
@@ -198,6 +203,26 @@ impl Plan {
         }
         new.sure = looks.is_empty().into();
         Ok((new, looks))
+    }
+
+    /// Nobody wants it any more: all that was put there goes, and nothing else. With
+    /// a file of the user's own in it the folder stays.
+    pub fn give_up(&self) -> Result<(), Fail> {
+        if leads_away(&self.half, self.paths.iter().zip(&self.items)) {
+            return Err(strange());
+        }
+        for i in self.files() {
+            throw_away(&self.paths[i])?;
+        }
+        // Also folders that only stand in the names of files.
+        let folders: HashSet<&Path> = self.paths.iter().zip(&self.items).flat_map(|(p, i)| p.ancestors().skip(usize::from(!i.is_dir)).take_while(|a| *a != self.half)).collect();
+        let mut folders: Vec<&Path> = folders.into_iter().collect();
+        folders.sort_by_key(|p| std::cmp::Reverse(p.components().count()));
+        for d in folders.into_iter().chain([self.half.as_path()]) {
+            // Only when it is empty.
+            let _ = std::fs::remove_dir(long(d));
+        }
+        Ok(())
     }
 
     /// Folders that aren't there any more over there: only empty ones go.
@@ -395,7 +420,7 @@ pub fn together(parts: impl Iterator<Item = Part>, most: usize) -> VecDeque<Vec<
 /// Windows wouldn't warn of a program, so it is no small thing.
 fn finish(item: &Item, path: &Path) -> io::Result<()> {
     archive::note(&long(path), archive::FROM_ELSEWHERE)?;
-    let when = SystemTime::UNIX_EPOCH.checked_add(Duration::from_secs(item.modified)).filter(|_| item.modified > 0);
+    let when = SystemTime::UNIX_EPOCH.checked_add(Duration::from_millis(item.modified)).filter(|_| item.modified > 0);
     if let Some(when) = when {
         let _ = OpenOptions::new().write(true).open(long(path)).and_then(|f| f.set_modified(when));
     }
@@ -405,7 +430,7 @@ fn finish(item: &Item, path: &Path) -> io::Result<()> {
 /// The last time it came as far as that.
 fn is_finished(item: &Item, path: &Path) -> bool {
     let has_note = File::open(format!("{}:Zone.Identifier", long(path).display())).is_ok();
-    has_note && std::fs::metadata(long(path)).and_then(|m| m.modified()).is_ok_and(|t| seconds(t) == item.modified)
+    has_note && std::fs::metadata(long(path)).and_then(|m| m.modified()).is_ok_and(|t| millis(t) == item.modified)
 }
 
 fn write_at(file: &File, mut from: &[u8], mut at: u64) -> io::Result<()> {
@@ -501,7 +526,7 @@ mod tests {
         assert_eq!(new.marks(&looks), [Some(mark(b"aaa"))]);
         assert!(new.looked(&looks[0], true).unwrap() && !new.looked(&looks[0], true).unwrap());
         new.now_sure();
-        assert_eq!((new.have(), new.is_sure(), std::fs::metadata(half.join("Game/a")).unwrap().modified().map(seconds).unwrap()), (PIECE as u64 + 3, true, 9));
+        assert_eq!((new.have(), new.is_sure(), std::fs::metadata(half.join("Game/a")).unwrap().modified().map(millis).unwrap()), (PIECE as u64 + 3, true, 9));
         // The next time nobody knows anything.
         let last = Plan::of_last_time(new.items.clone(), new.mark, &half).map_err(|e| e.words()).unwrap();
         let (again, looks) = last.again(new.items.clone(), new.mark, || {}).map_err(|e| e.words()).unwrap();

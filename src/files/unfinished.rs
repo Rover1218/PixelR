@@ -10,15 +10,15 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
 use super::archive::Progress;
 use super::away::Code;
-use super::folder::long;
+use super::half::Plan;
 use super::journal::id_of;
 use crate::kept;
 
@@ -134,10 +134,12 @@ impl Book {
     }
 
     /// All that this user can go on with, the latest first. Looks where they
-    /// lie, so it may take a moment.
+    /// lie, and that may take long: nobody else waits for it.
     pub fn all(&self) -> Vec<Note> {
-        let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
-        let all: Vec<Note> = kept::load(&self.file()).unwrap_or_default();
+        let all: Vec<Note> = {
+            let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+            kept::load(&self.file()).unwrap_or_default()
+        };
         all.into_iter().rev().filter(|n| n.code().is_some() && !n.is_lost()).collect()
     }
 
@@ -182,16 +184,6 @@ impl Book {
         }
         let _ = std::fs::remove_file(self.list_file(id));
     }
-
-    /// What has come is thrown away, and the note about it.
-    pub fn throw_away(&self, note: &Note) -> io::Result<()> {
-        // Only the folder that was made for this, never another one of its name.
-        if !note.sends && note.is_here() {
-            std::fs::remove_dir_all(long(&note.half))?;
-        }
-        self.forget(note.id);
-        Ok(())
-    }
 }
 
 /// What is written down about the one that goes on now.
@@ -200,12 +192,31 @@ pub struct Noted {
     pub note: OnceLock<Note>,
     /// How far it was when it was last written down.
     last: AtomicU64,
+    /// What comes, and whether something has.
+    plan: Mutex<Option<Arc<Plan>>>,
+    has_come: AtomicBool,
 }
 
 impl Noted {
     pub fn new(book: Book, note: Option<Note>) -> Noted {
         let last = note.as_ref().map_or(0, Note::percent);
-        Noted { book, note: note.map(OnceLock::from).unwrap_or_default(), last: last.into() }
+        Noted { book, note: note.map(OnceLock::from).unwrap_or_default(), last: last.into(), plan: Mutex::default(), has_come: AtomicBool::new(false) }
+    }
+
+    pub fn plan_is(&self, plan: &Arc<Plan>) {
+        *self.plan.lock().unwrap_or_else(PoisonError::into_inner) = Some(plan.clone());
+    }
+
+    pub fn plan(&self) -> Option<Arc<Plan>> {
+        self.plan.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    pub fn comes(&self) {
+        self.has_come.store(true, Ordering::Relaxed);
+    }
+
+    pub fn has_come(&self) -> bool {
+        self.has_come.load(Ordering::Relaxed)
     }
 
     /// Something begins to come, into the folder `half`. `list`: what that is.
@@ -225,15 +236,6 @@ impl Noted {
             && let Err(e) = self.book.keep_list(note.id, list)
         {
             crate::log::debug(&format!("the list of what comes isn't written down: {e}"));
-        }
-    }
-
-    /// What is here of it is of no use to anybody.
-    pub fn throw_away(&self) {
-        if let Some(note) = self.note.get()
-            && let Err(e) = self.book.throw_away(note)
-        {
-            crate::log::debug(&format!("what had come stays: {e}"));
         }
     }
 
@@ -285,8 +287,8 @@ mod tests {
         book.forget(sent.id);
         book.see(sent.id, 1, 2);
         assert_eq!(book.all().len(), 1, "one that is forgotten doesn't come back");
-        book.throw_away(&got).unwrap();
-        assert!(!half.exists() && book.all().is_empty() && std::fs::read_dir(dir.0.join("data")).unwrap().count() == 0, "nothing is left");
+        book.forget(got.id);
+        assert!(book.all().is_empty() && !book.has_some() && std::fs::read_dir(dir.0.join("data")).unwrap().count() == 0, "nothing is left");
     }
 
     #[test]
@@ -302,7 +304,7 @@ mod tests {
         std::fs::create_dir(&half).unwrap();
         std::fs::write(half.join("letter.txt"), "mine").unwrap();
         assert!(!note.is_here() && book.all().is_empty(), "there is nothing to go on with");
-        book.throw_away(&note).unwrap();
+        crate::files::away::give_up(&book, &note).map_err(|e| e.words()).unwrap();
         assert!(half.join("letter.txt").exists() && dir.0.join("mine").exists());
         // Its drive is only away: it may come back.
         let away = Note { into: dir.0.join("no such drive"), ..note };

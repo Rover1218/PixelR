@@ -164,8 +164,6 @@ const READS: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10_00
 /// So long somebody on the same network, who was here, may come again: choosing
 /// photos on a phone takes its time.
 const STILL_THERE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 300 });
-/// So long somebody far away whose line broke is waited for before the program ends.
-const COMES_BACK: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 180 });
 /// How often a box scrolls on while it is held beyond the edge.
 const BAND_MS: u32 = 30;
 /// After so many readings the drives are asked again how warm they are.
@@ -2727,7 +2725,7 @@ impl Win {
         let (book, post) = (self.book.clone(), self.post.clone());
         shell::aside("give up", move || {
             let note = book.all().into_iter().find(|n| n.id == id);
-            let trouble = note.and_then(|n| book.throw_away(&n).err().map(|e| format!("{}: {e}", lang::named(&n.half.display().to_string()))));
+            let trouble = note.and_then(|n| away::give_up(&book, &n).err().map(|e| e.words()));
             post.send(News::CutOff(book.all(), trouble));
         });
     }
@@ -2766,8 +2764,7 @@ impl Win {
     /// What would be cut off if the window went now, and how far it is, in words.
     /// Whoever only looks for something doesn't need it without a window.
     fn on_its_way(&self) -> Option<(String, String)> {
-        // Somebody else who has only a part of it may come back for the rest.
-        if let Some(s) = self.view.sending.as_ref().filter(|_| self.sends() || self.away.as_ref().is_some_and(|a| a.may_come_back(COMES_BACK))) {
+        if let Some(s) = self.view.sending.as_ref().filter(|_| self.sends()) {
             return Some(s.in_short());
         }
         let far = |job: &Job| (job.title.clone(), if job.progress.part() > 0.0 { format!("{:.0}%", job.progress.part() * 100.0) } else { String::new() });
@@ -4112,10 +4109,11 @@ mod tests {
         let half = dir.0.join("PixelR.part");
         std::fs::create_dir_all(half.join("Game")).unwrap();
         std::fs::write(half.join("Game/a.bin"), "half").unwrap();
+        let list = [&[0u8], &br#"[{"n":"Game","d":true},{"n":"Game/a.bin","s":4}]"#[..]].concat();
         let sent = Note::to_send(&code, &[dir.0.join("Film.mp4")]).unwrap();
         let got = Note::to_get(&code, &dir.0, &half, &["Game".into()], 100).unwrap();
         win().book.add(sent.clone(), None).unwrap();
-        win().book.add(got.clone(), Some(b"list")).unwrap();
+        win().book.add(got.clone(), Some(&list)).unwrap();
         win().read_cut_off();
         w.until("both are offered", |w| w.view.cut_off.len() == 2);
         // While something comes the line about it isn't there; the other one is.
@@ -4155,7 +4153,7 @@ mod tests {
             win().away = Some(away::Offer::as_if_noted(code, &book, note));
             unsafe { SendMessageW(w.0, msg, Some(WPARAM(1)), None) };
             assert_eq!(book.all().len(), usize::from(stays), "{msg:#x}");
-            book.throw_away(&book.all().pop().unwrap_or_default()).unwrap();
+            book.forget(book.all().pop().unwrap_or_default().id);
         }
     }
 
