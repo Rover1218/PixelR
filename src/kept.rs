@@ -57,7 +57,10 @@ pub fn save_bytes(file: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let new = file.with_extension("tmp");
+    // With its whole name: `a.json` and `a.key` may be written at the same moment.
+    let mut new = file.as_os_str().to_owned();
+    new.push(".tmp");
+    let new = PathBuf::from(new);
     // On the disk itself before it takes the old one's place: with the power
     // gone in between, one of the two is whole.
     let mut f = std::fs::File::create(&new)?;
@@ -143,6 +146,25 @@ mod tests {
         std::fs::write(&file, "[\"cut o").unwrap();
         assert_eq!(load::<Vec<String>>(&file).unwrap(), Vec::<String>::new());
         assert_eq!(std::fs::read_to_string(file.with_extension("bad")).unwrap(), "[\"cut o");
+    }
+
+    /// `a.json` and `a.key` at the same moment: each is written beside itself.
+    #[test]
+    fn two_files_of_one_name_dont_get_into_each_others_way() {
+        let dir = TestDir::new("kept two");
+        std::thread::scope(|s| {
+            for end in ["json", "key"] {
+                let file = dir.0.join("a").with_extension(end);
+                s.spawn(move || {
+                    for i in 0..60 {
+                        let text = format!("{end} {i} ").repeat(400);
+                        save_bytes(&file, text.as_bytes()).unwrap();
+                        assert!(std::fs::read_to_string(&file).unwrap() == text, "{end} {i}");
+                    }
+                });
+            }
+        });
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 2, "nothing else stays");
     }
 
     #[test]

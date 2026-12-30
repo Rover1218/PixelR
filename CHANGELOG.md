@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (30 December 2026)
+## 0.1.0 (31 December 2026)
 
 The first version that can be downloaded.
 
