@@ -100,6 +100,12 @@ does what, and on the traps that were already found.
   Task Manager through Image File Execution Options (HKLM, asks for permission). The
   `PixelR` value beside each text repeats it: only what is still that text is ours to
   take away, value by value, never a whole key.
+- **Where other programs open or save a file** (`pickers.rs`, `dialog/`): the library in `dialog/` stands in HKCU as
+  Windows' own file window, so it runs *inside other programs*: no panic may leave it, and whenever PixelR can't be reached it hands
+  over to Windows' own. It starts `pixelr --pick <pipe>`, which shows the explorer with a bar below (`pick_draw.rs`); `pick.rs` decides
+  (pure), `asker.rs` has the pipe and each program's last folder. The release build builds the library too (`build.rs`) and carries it;
+  `pickers::switch` puts it beside the kept things and registers it, value by value, and only after `--pick-check` has said it loads.
+  Never register it in a test.
 - **Connections** (`sockets.rs`): never use Windows' table of all TCP rows, its states
   are wrong on some builds of Windows 11. Ports that wait and connections are read apart.
 - **Lists of files from many folders** (`Listing::whole`: what was found, duplicates, the map): `far`
@@ -121,6 +127,10 @@ does what, and on the traps that were already found.
 - **Changing a ZIP** (`edit.rs`): always a new file, checked, then the old one to the Recycle Bin. **Freeing
   unpacking** (`eat.rs`): sync the file, note it, sync the note, then give its part back, never in another
   order; an archive that holds anything its list doesn't name is refused.
+- **SFTP** (`sftp.rs`, russh): the server's key comes before the password. A key nobody said yes to is a question (`Fail::NewKey`,
+  `Asked::Trust`), another one than last time is a refusal (`Fail::OtherKey`). Links are shown and never followed when deleting.
+- **Packing** (`archive.rs`, `squeeze.rs`): a large file is cut into pieces of 1 MB that are squeezed side by side and are one stream
+  again; small ones go into a 7z in blocks. What doesn't get smaller at sixteen places (`is_worth`) is stored, except with Best.
 - **Servers** (`server.rs`): `Place::Server`; one connection is kept. Names from a server go through
   `archive::inside`. **Other devices** (`share.rs`): only the chosen files, by number, behind a random key.
 - **Somebody far away** (`away.rs`): iroh (QUIC). Both sides make the sender's key and a proof from the 80-bit code;

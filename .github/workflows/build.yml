@@ -41,6 +41,8 @@ jobs:
       - run: mkdir -Force C:\pixelr-tests
       - name: Build the tests
         run: cargo test --no-run --locked
+      - name: The library for other programs' file windows
+        run: cargo test --locked --manifest-path dialog/Cargo.toml
       - name: Run them
         # That computer has no sound card.
         run: cargo test --locked -- --test-threads 2 --skip a_sound_is_played --skip a_film_plays_in_the_preview

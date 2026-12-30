@@ -19,6 +19,12 @@
   changed both versions stay.
 - Duplicates show while they are still being looked for, what wins the most first, and
   Stop keeps what was found. Looking through a whole drive takes seconds instead of minutes.
+- **PixelR's own window where other programs open or save a file**, with search, colours and
+  the folders you were in. Off until you switch it on in Settings; Windows' own comes back at once
+  when you switch it off.
+- Servers with **SFTP**: PixelR asks once whether a server is the right one, and refuses it when its key changes.
+- Large files go into a ZIP on every processor at once, thousands of small ones into a 7z in a few
+  seconds, and films and pictures aren't squeezed for nothing.
 - What is chosen can be let go again: a second click on it, a click beside it, or Esc.
 
 ## 0.1.0 (30 December 2026)

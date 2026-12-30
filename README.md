@@ -36,9 +36,10 @@
 - **Search over all drives** while you type, narrowed by kind, size, day or colour
 - A **picture map** of what fills a drive, and a finder for **duplicates**
 - **Two folders kept in sync**, for example with a pendrive
+- **PixelR's own window** where other programs open or save a file, if you switch it on
 - Opens ZIP, 7z, RAR, tar and many more like folders; packs with passwords
 - **Send files** to a phone or PC nearby, or straight to **someone far away with a code**
-- FTP servers and cloud drives (Google Drive, OneDrive, Dropbox, Box, pCloud)
+- SFTP and FTP servers, and cloud drives (Google Drive, OneDrive, Dropbox, Box, pCloud)
 
 **PixelR Task Manager**
 
@@ -92,7 +93,7 @@ All pictures show made-up files and programs.
 - Archives: look inside, pack, unpack, add to and delete from a ZIP, passwords, parts
 - Unpack an archive and free its room at the same time, where the drive is nearly full
 - Send files to a phone or PC on the same network, or to someone far away with a code
-- FTP and FTPS servers, Google Drive, OneDrive, Dropbox, Box and pCloud
+- SFTP, FTPS and FTP servers, Google Drive, OneDrive, Dropbox, Box and pCloud
 - Phones, network computers, drag and drop in and out
 
 </details>

@@ -30,9 +30,13 @@ def used(meta):
 
 
 def main():
-    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", TARGET], cwd=ROOT, capture_output=True, check=True).stdout
+    # The library for other programs' file windows is built by itself, and comes along.
+    both = {}
+    for folder in (ROOT, os.path.join(ROOT, "dialog")):
+        out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", TARGET], cwd=folder, capture_output=True, check=True).stdout
+        both.update({(p["name"], p["version"]): p for p in used(json.loads(out))})
     texts, whose, table = {}, collections.defaultdict(list), []
-    for p in sorted(used(json.loads(out)), key=lambda p: p["name"]):
+    for p in (both[k] for k in sorted(both)):
         name = f"{p['name']} {p['version']}"
         table.append(f"{name}  ({p['license'] or 'see below'})  {p['repository'] or ''}".rstrip())
         folder = os.path.dirname(p["manifest_path"])
