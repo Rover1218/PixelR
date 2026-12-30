@@ -204,6 +204,22 @@ struct Local {
 pub struct Offer {
     pub code: Code,
     pub progress: Arc<Progress>,
+    /// When somebody left who has only a part of it.
+    half: Arc<Mutex<Option<Instant>>>,
+}
+
+impl Offer {
+    /// Whether somebody whose line broke `within` this time may come back for the
+    /// rest. It isn't known whether they only stopped it.
+    pub fn may_come_back(&self, within: Duration) -> bool {
+        self.half.lock().unwrap_or_else(PoisonError::into_inner).is_some_and(|t| t.elapsed() < within)
+    }
+
+    /// One without a line to anywhere.
+    #[cfg(test)]
+    pub fn as_if(code: Code) -> Offer {
+        Offer { code, progress: Arc::default(), half: Arc::default() }
+    }
 }
 
 impl Drop for Offer {
@@ -296,6 +312,7 @@ struct Shop {
     files: Vec<PathBuf>,
     progress: Arc<Progress>,
     guests: Mutex<HashMap<EndpointId, Guest>>,
+    half: Arc<Mutex<Option<Instant>>>,
     tell: Box<dyn Fn(News) + Send + Sync>,
 }
 
@@ -305,11 +322,11 @@ pub fn offer(files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + 'static) -
 }
 
 fn offer_in(net: Net, files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + 'static) -> io::Result<Offer> {
-    let (code, progress) = (Code::new()?, Arc::new(Progress::default()));
-    let (own, its) = (code.clone(), progress.clone());
+    let (code, progress, half) = (Code::new()?, Arc::new(Progress::default()), Arc::default());
+    let (own, its, left) = (code.clone(), progress.clone(), Arc::clone(&half));
     on_own_thread("away", async move {
         let tell: Box<dyn Fn(News) + Send + Sync> = Box::new(tell);
-        let last = match serve(&net, &own, files, its, tell).await {
+        let last = match serve(&net, &own, files, its, left, tell).await {
             Ok(tell) => tell,
             Err((why, tell)) => {
                 tell(News::Trouble(why));
@@ -318,12 +335,12 @@ fn offer_in(net: Net, files: Vec<PathBuf>, tell: impl Fn(News) + Send + Sync + '
         };
         last(News::Ended);
     })?;
-    Ok(Offer { code, progress })
+    Ok(Offer { code, progress, half })
 }
 
 type Tell = Box<dyn Fn(News) + Send + Sync>;
 
-async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progress>, tell: Tell) -> Result<Tell, (String, Tell)> {
+async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progress>, half: Arc<Mutex<Option<Instant>>>, tell: Tell) -> Result<Tell, (String, Tell)> {
     let listed = spawn_blocking(move || list(&files)).await;
     let Listed { items, files, sent } = match listed {
         Ok(Ok(all)) => all,
@@ -337,7 +354,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, progress: Arc<Progre
         Err(why) => return Err((why, tell)),
     };
     let count = items.iter().filter(|i| !i.is_dir).count();
-    let shop = Arc::new(Shop { proof: code.proof(), items, listed: sent, files, progress, guests: Mutex::default(), tell });
+    let shop = Arc::new(Shop { proof: code.proof(), items, listed: sent, files, progress, guests: Mutex::default(), half, tell });
     match net {
         Net::World => {
             // Without the internet it goes on trying: one may only have to wait.
@@ -473,16 +490,21 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
         }
     }
     answers.shutdown().await;
-    let gone = {
+    let (gone, others_have_it) = {
         let mut all = guests(&shop);
-        all.get_mut(&who).is_some_and(|g| {
+        let gone = all.get_mut(&who).is_some_and(|g| {
             g.lines = g.lines.saturating_sub(1);
             g.straight = g.straight.filter(|_| g.lines > 0);
             g.lines == 0 && !g.has_all
-        })
+        });
+        (gone, all.values().all(|g| g.lines == 0) && all.values().any(|g| g.has_all))
     };
+    if gone {
+        *shop.half.lock().unwrap_or_else(PoisonError::into_inner) = Some(Instant::now());
+    }
     if gone && !shop.progress.stop.load(Ordering::Relaxed) {
-        (shop.tell)(News::Gone);
+        // Perhaps they only stopped it: then those who have it were the last.
+        (shop.tell)(if others_have_it { News::Taken } else { News::Gone });
     }
 }
 
@@ -546,6 +568,9 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
                 let mut all = guests(&shop);
                 if let Some(g) = all.get_mut(&who) {
                     g.has_all = true;
+                }
+                if all.values().all(|g| g.has_all) {
+                    *shop.half.lock().unwrap_or_else(PoisonError::into_inner) = None;
                 }
                 all.values().all(|g| g.lines == 0 || g.has_all)
             };
@@ -1355,6 +1380,21 @@ mod tests {
             me.close().await;
         });
         b.until("both have it", |n| n.contains(&News::Taken));
+        assert!(!offer.may_come_back(PATIENCE), "nobody needs anything more");
+        // A third one begins, and leaves in the middle: it isn't waited for as if
+        // nobody had it, but it may come back.
+        b.news.lock().unwrap().clear();
+        own.block_on(async {
+            let Net::Here(there) = &b.net else { panic!() };
+            let to = there.at.lock().unwrap().clone().unwrap();
+            let me = bind(&b.net, None).await.unwrap();
+            let line = me.connect(to, SPEAKS).await.unwrap();
+            assert!(asked_for(&line, &offer.code.proof(), 16).await.is_ok() && asked_for(&line, &[LIST], 1 << 20).await.is_ok());
+            me.close().await;
+        });
+        b.until("the others have it all the same", |n| n.contains(&News::Taken));
+        assert!(!b.news.lock().unwrap().contains(&News::Gone));
+        assert!(offer.may_come_back(PATIENCE) && !offer.may_come_back(Duration::ZERO));
     }
 
     #[test]

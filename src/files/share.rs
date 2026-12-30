@@ -117,11 +117,12 @@ struct OnItsWay {
 }
 
 impl OnItsWay {
-    fn moves(&self, n: usize) {
+    /// Counts a bit of it. True: it had stood still before.
+    fn moves(&self, n: usize) -> bool {
         self.way.progress.done.fetch_add(n as u64, Ordering::Relaxed);
-        if let Some(p) = held(&self.way.now).iter_mut().find(|p| p.number == self.number) {
-            p.moved = Instant::now();
-        }
+        let mut all = held(&self.way.now);
+        let Some(p) = all.iter_mut().find(|p| p.number == self.number) else { return false };
+        std::mem::replace(&mut p.moved, Instant::now()).elapsed() >= Way::QUIET
     }
 }
 
@@ -188,6 +189,8 @@ struct Shop {
     files: Vec<PathBuf>,
     inbox: PathBuf,
     guests: AtomicUsize,
+    /// So many lines there were by now.
+    count: AtomicU64,
     stop: Arc<AtomicBool>,
     way: Arc<Way>,
     /// Those who are here, by their number: so a line can be cut.
@@ -207,6 +210,16 @@ impl Shop {
 
     fn is_over(&self) -> bool {
         self.stop.load(Ordering::Relaxed)
+    }
+
+    fn moves(&self, on: &OnItsWay, n: usize) {
+        if on.moves(n) {
+            (self.tell)(News::Begins);
+        }
+    }
+
+    fn next(&self) -> u64 {
+        self.count.fetch_add(1, Ordering::Relaxed) + 1
     }
 }
 
@@ -341,16 +354,15 @@ fn start_at(ip: IpAddr, files: Vec<PathBuf>, inbox: PathBuf, tell: impl Fn(News)
     door.set_nonblocking(true)?;
     let (key, stop, way) = (random_key()?, Arc::new(AtomicBool::new(false)), Arc::new(Way::default()));
     let url = format!("http://{}/{key}/", door.local_addr()?);
-    let shop = Arc::new(Shop { key, files, inbox, guests: AtomicUsize::new(0), stop: stop.clone(), way: way.clone(), lines: Mutex::default(), coming: Mutex::default(), is_clear: Arc::default(), tell: Box::new(tell) });
+    let shop = Arc::new(Shop { key, files, inbox, guests: AtomicUsize::new(0), count: AtomicU64::new(0), stop: stop.clone(), way: way.clone(), lines: Mutex::default(), coming: Mutex::default(), is_clear: Arc::default(), tell: Box::new(tell) });
     let (own, is_clear) = (Arc::downgrade(&shop), shop.is_clear.clone());
     std::thread::Builder::new().name("share".into()).spawn(move || {
-        let mut number = 0;
         while !shop.stop.load(Ordering::Relaxed) {
             match door.accept() {
                 Ok((guest, _)) if shop.guests.load(Ordering::Relaxed) < GUESTS => {
                     shop.guests.fetch_add(1, Ordering::Relaxed);
                     // In the order they come: a later one knows more.
-                    number += 1;
+                    let number = shop.next();
                     let own = shop.clone();
                     let begun = std::thread::Builder::new().name("guest".into()).spawn(move || {
                         if let Err(e) = serve(&own, guest, number) {
@@ -417,14 +429,22 @@ fn read_head(from: &mut impl BufRead) -> io::Result<Option<Asked>> {
 }
 
 fn serve(shop: &Shop, guest: TcpStream, number: u64) -> io::Result<()> {
+    /// A browser opens some lines before it needs them.
+    const AT_ONCE: Duration = Duration::from_secs(1);
+    let there_since = Instant::now();
     guest.set_nonblocking(false)?;
     guest.set_read_timeout(Some(PATIENCE))?;
     guest.set_write_timeout(Some(PATIENCE))?;
     let guest = Arc::new(guest);
-    let line = Line::of(shop, &guest, number);
+    let mut line = Line::of(shop, &guest, number);
     let mut from = BufReader::new(&*guest);
     let mut to = BufWriter::with_capacity(1 << 16, &*guest);
     let Some(asked) = read_head(&mut from)? else { return Ok(()) };
+    if there_since.elapsed() > AT_ONCE {
+        // What counts is when it asks.
+        drop(line);
+        line = Line::of(shop, &guest, shop.next());
+    }
     // The window may have been closed while this one was still asking.
     if shop.stop.load(Ordering::Relaxed) {
         return Ok(());
@@ -444,11 +464,13 @@ fn serve(shop: &Shop, guest: TcpStream, number: u64) -> io::Result<()> {
         ("GET", Some("")) => answer(&mut to, "200 OK", "text/html; charset=utf-8", page(shop).as_bytes()),
         // How much of this one is here, after the line was gone.
         ("GET", Some("at")) => {
-            let here = match held(&shop.coming).get(name) {
-                Some(Piecewise::Whole(all)) => *all,
-                Some(Piecewise::Comes(c)) => c.here(shop, &line),
-                None => 0,
+            // Nobody else is kept from it while this one waits.
+            let one = match held(&shop.coming).get(name) {
+                Some(Piecewise::Whole(all)) => Err(*all),
+                Some(Piecewise::Comes(c)) => Ok(c.clone()),
+                None => Err(0),
             };
+            let here = one.map_or_else(|known| known, |c| c.here(shop, &line));
             answer(&mut to, "200 OK", "text/plain", here.to_string().as_bytes())
         }
         ("GET", Some("all")) => send_zip(shop, &mut to, &shop.files, "PixelR.zip"),
@@ -564,7 +586,7 @@ impl<R: Read> Read for Until<'_, R> {
             return Err(io::Error::other("stopped"));
         }
         let n = self.0.read(buf)?;
-        self.2.moves(n);
+        self.1.moves(self.2, n);
         Ok(n)
     }
 }
@@ -710,6 +732,10 @@ fn take(shop: &Shop, from: &mut impl Read, line: &Line, name: &str, piece: &Piec
         // More of it comes with the next piece, over this line or another one.
         if half.here < all { Ok(Taken::Here(half.here)) } else { one.settle(shop, &mut half).map(|there| Taken::Whole(there, all)) }
     });
+    if done.is_err() {
+        // Whoever asks meanwhile isn't told that it is here.
+        half.here = 0;
+    }
     drop(half);
     match &done {
         Ok(Taken::Whole(..)) => drop(held(&shop.coming).insert(id, Piecewise::Whole(all))),
@@ -738,7 +764,7 @@ fn fill(shop: &Shop, from: &mut impl Read, half: &mut Half, length: u64) -> io::
         half.here += n as u64;
         left -= n as u64;
         if let Some(on) = &half.on {
-            on.moves(n);
+            shop.moves(on, n);
         }
     }
     Ok(())

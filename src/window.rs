@@ -163,6 +163,8 @@ const READS: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10_00
 /// So long somebody on the same network, who was here, may come again: choosing
 /// photos on a phone takes its time.
 const STILL_THERE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 300 });
+/// So long somebody far away whose line broke is waited for before the program ends.
+const COMES_BACK: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 180 });
 /// How often a box scrolls on while it is held beyond the edge.
 const BAND_MS: u32 = 30;
 /// After so many readings the drives are asked again how warm they are.
@@ -434,6 +436,18 @@ struct Unseen {
     what: String,
     /// Since when it is over.
     over: Option<Instant>,
+    /// What went wrong with files from a phone, or for one.
+    wrong: Option<String>,
+    /// What the icon said last.
+    said: String,
+}
+
+/// What of it didn't go well, in words.
+fn went_wrong(view: &View, u: &Unseen) -> Option<String> {
+    let sending = view.sending.as_ref().and_then(|s| if let Step::Trouble(why) = &s.step { Some(why.clone()) } else { None });
+    // Somebody began to send something, and didn't come back to it by now.
+    let half = || view.shared.as_ref().and_then(|s| s.way.half()).map(|name| format!("Only a part of {} came.", crate::lang::named(&name)));
+    view.file_trouble.clone().or(sending).or_else(|| u.wrong.clone()).or_else(half)
 }
 
 /// The folders of one place that are being measured.
@@ -2684,6 +2698,9 @@ impl Win {
             }
             away::News::Trouble(why) => {
                 s.hidden = false;
+                if self.unseen.is_some() {
+                    tray::say(self.hwnd, &s.in_short().0, &why);
+                }
                 Step::Trouble(why)
             }
             away::News::Ended => {
@@ -2696,7 +2713,8 @@ impl Win {
     /// What would be cut off if the window went now, and how far it is, in words.
     /// Whoever only looks for something doesn't need it without a window.
     fn on_its_way(&self) -> Option<(String, String)> {
-        if let Some(s) = self.view.sending.as_ref().filter(|_| self.sends()) {
+        // Somebody else who has only a part of it may come back for the rest.
+        if let Some(s) = self.view.sending.as_ref().filter(|_| self.sends() || self.away.as_ref().is_some_and(|a| a.may_come_back(COMES_BACK))) {
             return Some(s.in_short());
         }
         let far = |job: &Job| (job.title.clone(), if job.progress.part() > 0.0 { format!("{:.0}%", job.progress.part() * 100.0) } else { String::new() });
@@ -2742,8 +2760,9 @@ impl Win {
         let now = self.on_its_way();
         let Some(u) = &mut self.unseen else { return };
         if let Some((what, far)) = now {
+            u.said = if far.is_empty() { what.clone() } else { format!("{what} · {far}") };
             // Each time: the taskbar may be a new one by now.
-            tray::show(self.hwnd, &if far.is_empty() { what.clone() } else { format!("{what} · {far}") });
+            tray::show(self.hwnd, &u.said);
             (u.what, u.over) = (what, None);
             return;
         }
@@ -2755,35 +2774,32 @@ impl Win {
             }
             return;
         }
-        // Somebody began to send something, and never came back to it.
-        if u.over.is_none()
-            && let Some(name) = self.view.shared.as_ref().and_then(|s| s.way.half())
-        {
-            self.view.file_trouble = Some(format!("Only a part of {} came.", crate::lang::named(&name)));
-        }
-        match (u.over, &self.view.file_trouble) {
-            (None, trouble) => {
+        let wrong = went_wrong(&self.view, u);
+        match (u.over, wrong) {
+            (None, wrong) => {
                 u.over = Some(Instant::now());
                 let has_all = self.view.sending.as_ref().is_some_and(|s| s.step == Step::Arrived);
                 let last = self.view.shared.as_ref().and_then(|s| s.news.last());
-                match (trouble, last) {
-                    (Some(why), _) => tray::say(self.hwnd, &u.what, why),
-                    _ if has_all => tray::say(self.hwnd, "They have everything.", &u.what),
-                    (None, Some(last)) => tray::say(self.hwnd, "Done", last),
-                    (None, None) => tray::say(self.hwnd, "Done", &u.what),
-                }
+                let (about, more) = match (wrong, last) {
+                    (Some(why), _) => (u.what.clone(), why),
+                    _ if has_all => ("They have everything.".into(), u.what.clone()),
+                    (None, last) => ("Done".into(), last.unwrap_or(&u.what).clone()),
+                };
+                tray::say(self.hwnd, &about, &more);
+                u.said = format!("{about} · {more}");
             }
             // What went wrong stays until somebody has seen it.
             (Some(over), None) if over.elapsed() > READS => self.close(),
-            _ => {}
+            (Some(_), _) => tray::show(self.hwnd, &u.said),
         }
     }
 
     /// The window is wanted again. `pressed`: by the icon, so what it spoke of is shown.
     fn be_seen(&mut self, pressed: bool) {
-        if !self.hide_icon() {
-            return;
-        }
+        let Some(u) = self.hide_icon() else { return };
+        // It is seen below the list now, where there is no window of its own for it.
+        let wrong = went_wrong(&self.view, &u);
+        self.view.file_trouble = wrong;
         if pressed {
             if let Some(s) = &mut self.view.sending {
                 (s.hidden, s.again) = (false, false);
@@ -2795,10 +2811,10 @@ impl Win {
         self.redraw();
     }
 
-    /// Whether there was one.
-    fn hide_icon(&mut self) -> bool {
-        let was = self.unseen.take().is_some();
-        if was {
+    /// What went on meanwhile, if there was one.
+    fn hide_icon(&mut self) -> Option<Unseen> {
+        let was = self.unseen.take();
+        if was.is_some() {
             tray::gone(self.hwnd);
             unsafe {
                 let _ = KillTimer(Some(self.hwnd), TIMER_UNSEEN);
@@ -3117,6 +3133,11 @@ impl Win {
                 // How far it is moves by itself.
                 News::Shared(share::News::Begins) => self.start_timer(),
                 News::Shared(what) => {
+                    if let (Some(u), share::News::Trouble(why)) = (&mut self.unseen, &what) {
+                        // Said at once, and again when all of it is over.
+                        tray::say(self.hwnd, &u.what, why);
+                        u.wrong = Some(why.clone());
+                    }
                     if let Some(s) = &mut self.view.shared {
                         if let share::News::Came(path) = &what {
                             s.came = Some(path.clone());
@@ -4016,7 +4037,7 @@ mod tests {
         let half = std::env::temp_dir().join(format!("{name}.part"));
         assert!(win().unseen.is_some() && half.exists());
         // It is waited for a while; then it is said, and that stays until somebody looks.
-        w.until("nobody came back", |w| w.view.file_trouble.is_some());
+        w.until("nobody came back", |w| w.unseen.as_ref().unwrap().over.is_some());
         let then = Instant::now() + 2 * READS;
         w.until("it stays", |_| Instant::now() > then);
         let said = tray::said();
@@ -4026,6 +4047,38 @@ mod tests {
         // Now nothing is on its way, so closing is closing, and the half file goes.
         w.is_closed();
         assert!(!unsafe { IsWindow(Some(w.0)) }.as_bool() && !half.exists());
+    }
+
+    #[test]
+    fn a_phone_that_comes_back_late_finishes_and_then_all_is_well() {
+        use std::io::{Read, Write};
+        let dir = TestDir::new("window late");
+        let _queue = crate::ui_thread().unwrap();
+        let w = explorer_in(&dir.0, 0);
+        let win = || state(w.0).unwrap();
+        win().explore(explorer::Want::Share(Vec::new()));
+        let url = win().view.shared.as_ref().unwrap().url.clone();
+        let (host, key) = url.strip_prefix("http://").unwrap().split_once('/').unwrap();
+        let name = format!("pixelr-test-late-{}.bin", std::process::id());
+        let send = |from: usize, len: usize, body: usize| {
+            let mut phone = std::net::TcpStream::connect(host).unwrap();
+            write!(phone, "PUT /{key}in/{name}?id=0123456789abcdef&at={from}&of=5000 HTTP/1.1\r\nContent-Length: {len}\r\n\r\n").unwrap();
+            phone.write_all(&vec![1; body]).unwrap();
+            phone
+        };
+        drop(send(0, 1000, 1000).read_to_end(&mut Vec::new()));
+        w.is_closed();
+        w.until("it is given up", |w| w.unseen.as_ref().unwrap().over.is_some());
+        assert!(tray::said().iter().any(|s| s.contains("Only a part of ")));
+        let mut said = String::new();
+        send(1000, 4000, 4000).read_to_string(&mut said).unwrap();
+        assert!(said.starts_with("HTTP/1.1 200") && said.ends_with("5000"), "{said}");
+        w.goes();
+        let said = tray::said();
+        assert!(said.iter().any(|s| s.starts_with("Done: Came: ")), "{said:?}");
+        let there = std::env::temp_dir().join(&name);
+        assert_eq!(std::fs::read(&there).unwrap(), vec![1; 5000]);
+        std::fs::remove_file(there).unwrap();
     }
 
     #[test]
@@ -4039,7 +4092,7 @@ mod tests {
         let offer = |step: Step| {
             let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
             win().view.sending = Some(Sending { code: code.text(), files: 2, progress: Arc::default(), step, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
-            win().away = Some(away::Offer { code, progress: Arc::default() });
+            win().away = Some(away::Offer::as_if(code));
         };
         offer(Step::Waits);
         w.is_closed();
@@ -4064,6 +4117,24 @@ mod tests {
         w.goes();
         let said = tray::said();
         assert!(said.contains(&"They have everything.: Sending 2 files".to_string()), "{said:?}");
+        // What fails without the window is never called done, and is there until it is seen.
+        let w = explorer_in(&dir.0, 1);
+        let win = || state(w.0).unwrap();
+        let code = away::Code::read("7K2M-9QXD-4TRB-HW3E").unwrap();
+        win().view.sending = Some(Sending { code: code.text(), files: 2, progress: Arc::default(), step: Step::Waits, pace: away::Pace::default(), hidden: false, again: false, since: Instant::now() });
+        win().away = Some(away::Offer::as_if(code));
+        w.is_closed();
+        win().away_said(away::News::Trouble("a.txt was changed meanwhile".into()));
+        win().away_said(away::News::Ended);
+        let then = Instant::now() + 3 * READS;
+        w.until("it stays", |_| Instant::now() > then);
+        let said = tray::said();
+        assert!(said.iter().any(|s| s == "Sending 2 files: a.txt was changed meanwhile") && !said.iter().any(|s| s.starts_with("Done")), "{said:?}");
+        unsafe { SendMessageW(w.0, WM_SHOW, Some(WPARAM(tray::PRESSED)), None) };
+        assert_eq!(win().view.file_trouble.as_deref(), Some("a.txt was changed meanwhile"));
+        w.is_closed();
+        assert!(!unsafe { IsWindow(Some(w.0)) }.as_bool());
+        tray::said();
         // With nothing on its way it closes as ever.
         let w = explorer_in(&dir.0, 1);
         w.is_closed();
