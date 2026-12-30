@@ -137,7 +137,7 @@ fn write(edit: &Edit, new: &Path, progress: &Progress) -> Done<usize> {
         // Its name is written in letters of another kind than we take them for.
         return Err(Fail::Other("One of these wasn't found in the archive, so nothing was changed.".into()));
     }
-    archive::add_to_zip(&mut out, &jobs, Level::Normal, None, progress)?;
+    archive::add_to_zip(&mut out, &jobs, Level::Normal, None, progress, new)?;
     // The folder one is in stays, also when it is empty now.
     let folder = whole_name(&edit.folder);
     if !folder.is_empty() && !going.iter().any(|g| is_in(&folder, g)) && !kept.iter().map(|k| k.0.as_str()).chain(jobs.iter().map(|j| j.name.as_str())).any(|n| is_in(&plain(n), &folder.to_lowercase())) {

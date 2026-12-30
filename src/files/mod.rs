@@ -39,6 +39,7 @@ pub mod server;
 pub mod sftp;
 pub mod share;
 pub mod sizes;
+pub mod squeeze;
 pub mod styles;
 pub mod sync;
 pub mod sync_draw;

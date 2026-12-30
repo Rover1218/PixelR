@@ -20,7 +20,7 @@ use windows::Win32::Foundation::ERROR_ACCESS_DENIED;
 use windows::Win32::Storage::FileSystem::{MOVE_FILE_FLAGS, MoveFileExW};
 use windows::core::HSTRING;
 
-use super::{eat, folder, foreign};
+use super::{eat, folder, foreign, squeeze};
 use sevenz_rust2::encoder_options::{AesEncoderOptions, Lzma2Options};
 use zip::write::SimpleFileOptions;
 
@@ -881,14 +881,15 @@ fn zip_time(path: &Path) -> Option<zip::DateTime> {
 
 fn pack_zip(jobs: &[Job], to: &Path, level: Level, password: Option<&str>, progress: &Progress) -> Done<()> {
     let mut zip = zip::ZipWriter::new(BufWriter::with_capacity(1 << 20, File::create(to)?));
-    add_to_zip(&mut zip, jobs, level, password, progress)?;
+    add_to_zip(&mut zip, jobs, level, password, progress, to)?;
     zip.finish()?.flush()?;
     Ok(())
 }
 
-/// Files that are small enough to be held in memory are squeezed on every
-/// processor at once; the large ones one after the other.
-pub fn add_to_zip<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, jobs: &[Job], level: Level, password: Option<&str>, progress: &Progress) -> Done<()> {
+/// Files that are small enough to be held in memory are squeezed side by side;
+/// the large ones one after the other, each on every processor. `beside`: where
+/// such a one can lie until it is whole.
+pub fn add_to_zip<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, jobs: &[Job], level: Level, password: Option<&str>, progress: &Progress, beside: &Path) -> Done<()> {
     const SMALL: u64 = 16 << 20;
     const LARGE: u64 = 4 << 30;
     let options = |j: &Job| {
@@ -930,7 +931,13 @@ pub fn add_to_zip<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, jobs: &[Job]
         Ok(())
     })?;
     for j in large {
-        let o = options(j);
+        let is_stored = level == Level::Store || (level != Level::Best && !is_worth(j)?);
+        // It lies there twice for a moment.
+        if password.is_none() && !is_stored && free_room(beside.parent().unwrap_or(beside)).is_none_or(|free| free / 2 > j.size) {
+            add_large(zip, j, level, progress, beside)?;
+            continue;
+        }
+        let o = if is_stored { options(j).compression_method(zip::CompressionMethod::Stored).compression_level(None) } else { options(j) };
         match password {
             Some(p) => zip.start_file(j.name.as_str(), o.with_aes_encryption(zip::AesMode::Aes256, p))?,
             None => zip.start_file(j.name.as_str(), o)?,
@@ -940,24 +947,114 @@ pub fn add_to_zip<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, jobs: &[Job]
     Ok(())
 }
 
+/// Whether a large file gets smaller at all.
+fn is_worth(j: &Job) -> io::Result<bool> {
+    squeeze::is_worth(&mut File::open(super::folder::long(&j.path))?, j.size)
+}
+
+/// One large file, squeezed on every processor into a file of its own first, as
+/// its size has to be known before it.
+fn add_large<W: Write + io::Seek>(zip: &mut zip::ZipWriter<W>, j: &Job, level: Level, progress: &Progress, beside: &Path) -> Done<()> {
+    /// Gone again whatever happens.
+    struct Half(PathBuf);
+    impl Drop for Half {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+    let path = super::folder::long(&j.path);
+    let half = Half(unused(beside.parent().unwrap_or(beside), &format!("{}-large", std::process::id()), ".part"));
+    let time = zip_time(&path).map_or((33, 0), |t| (t.datepart(), t.timepart()));
+    let mut out = File::options().read(true).write(true).create_new(true).open(&half.0)?;
+    {
+        let mut from = File::open(&path)?;
+        let mut to = BufWriter::with_capacity(1 << 20, &mut out);
+        squeeze::alone(&mut to, &j.name, time, |to| squeeze::squeeze(&mut from, &mut &mut *to, level.number(), |n| progress.add(n)))?;
+    }
+    let mut one = zip::ZipArchive::new(BufReader::with_capacity(1 << 20, out))?;
+    let entry = one.by_index_raw(0)?;
+    Ok(zip.raw_copy_file(entry)?)
+}
+
+/// A file that is only opened when it is its turn: a block can have thousands.
+struct Later<'a> {
+    path: &'a Path,
+    open: Option<File>,
+    is_over: bool,
+    progress: &'a Progress,
+}
+
+impl Read for Later<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if self.is_over || buf.is_empty() {
+            return Ok(0);
+        }
+        if self.open.is_none() {
+            self.open = Some(File::open(super::folder::long(self.path))?);
+        }
+        let n = self.open.as_mut().map_or(Ok(0), |f| f.read(buf))?;
+        if n == 0 {
+            (self.open, self.is_over) = (None, true);
+        }
+        self.progress.add(n).map_err(|_| io::Error::other(STOPPED))?;
+        Ok(n)
+    }
+}
+
+/// Small files go into blocks together, and several blocks are squeezed at a time:
+/// one by one each would begin with nothing known, which takes long and is large.
 fn pack_7z(jobs: &[Job], to: &Path, level: Level, password: Option<&str>, progress: &Progress) -> Done<()> {
     let other = |e: sevenz_rust2::Error| Fail::Other(e.to_string());
     let mut z = sevenz_rust2::ArchiveWriter::create(to).map_err(other)?;
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get()) as u32;
-    let squeeze = match level {
-        Level::Store => sevenz_rust2::EncoderMethod::COPY.into(),
-        _ => Lzma2Options::from_level_mt(level.number(), threads, 16 << 20).into(),
-    };
-    z.set_content_methods(match password {
+    const LARGE: u64 = 32 << 20;
+    const LEAST: u64 = 4 << 20;
+    let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let methods = |squeeze: sevenz_rust2::EncoderConfiguration| match password {
         Some(p) => vec![AesEncoderOptions::new(p.into()).into(), squeeze],
         None => vec![squeeze],
-    });
+    };
     // The names are nobody's business either.
     z.set_encrypt_header(password.is_some());
-    for j in jobs {
-        let entry = sevenz_rust2::ArchiveEntry::from_path(super::folder::long(&j.path), j.name.clone());
-        let data = if j.is_dir { None } else { Some(Counted(BufReader::with_capacity(1 << 20, File::open(super::folder::long(&j.path))?), progress)) };
-        z.push_archive_entry(entry, data).map_err(other)?;
+    let entry = |j: &Job| sevenz_rust2::ArchiveEntry::from_path(super::folder::long(&j.path), j.name.clone());
+    for j in jobs.iter().filter(|j| j.is_dir) {
+        z.push_archive_entry(entry(j), None::<File>).map_err(other)?;
+    }
+    let (small, large): (Vec<&Job>, Vec<&Job>) = jobs.iter().filter(|j| !j.is_dir).partition(|j| j.size < LARGE);
+    // The harder it is squeezed, the more memory each block takes.
+    let threads = match level {
+        Level::Store | Level::Fast => cores,
+        Level::Normal => cores.min(6),
+        Level::Best => cores.min(3),
+    };
+    let size = (small.iter().map(|j| j.size).sum::<u64>() / threads as u64).clamp(LEAST, LARGE);
+    let mut blocks: Vec<Vec<&Job>> = Vec::new();
+    let mut room = 0;
+    for j in small {
+        if j.size > room || blocks.is_empty() {
+            blocks.push(Vec::new());
+            room = size;
+        }
+        room = room.saturating_sub(j.size.max(1));
+        blocks.last_mut().into_iter().for_each(|b| b.push(j));
+    }
+    let together = std::sync::Arc::new(methods(match level {
+        Level::Store => sevenz_rust2::EncoderMethod::COPY.into(),
+        _ => Lzma2Options::from_level(level.number()).into(),
+    }));
+    for some in blocks.chunks(threads) {
+        let made = super::sync::side_by_side(some, threads, |block| {
+            let files = block.iter().map(|j| Later { path: &j.path, open: None, is_over: false, progress }.into()).collect();
+            sevenz_rust2::prepare_block(together.clone(), block.iter().map(|j| entry(j)).collect(), files)
+        });
+        for block in made {
+            z.push_prepared_block(block.map_err(other)?).map_err(other)?;
+        }
+    }
+    for j in large {
+        let is_stored = level == Level::Store || (level != Level::Best && !is_worth(j)?);
+        z.set_content_methods(methods(if is_stored { sevenz_rust2::EncoderMethod::COPY.into() } else { Lzma2Options::from_level_mt(level.number(), cores as u32, 16 << 20).into() }));
+        let data = Counted(BufReader::with_capacity(1 << 20, File::open(super::folder::long(&j.path))?), progress);
+        z.push_archive_entry(entry(j), Some(data)).map_err(other)?;
     }
     z.finish()?;
     Ok(())
@@ -1182,6 +1279,45 @@ mod tests {
         let all = ["setup.exe", "a.LNK", "x.js", "book.xlsm", "noending", "page.html", "in.zip"];
         assert!(all.iter().all(|n| may_harm(n)));
         assert!(["photo.JPG", "notes.txt", "song.mp3", "film.mkv", "font.ttf", "data.json"].iter().all(|n| !may_harm(n)));
+    }
+
+    #[test]
+    fn large_and_many_files_come_out_as_they_were_and_others_can_read_them() {
+        let dir = TestDir::new("pack large");
+        let from = dir.0.join("things");
+        std::fs::create_dir_all(from.join("empty")).unwrap();
+        let big: Vec<u8> = (0..40_000_000u32).flat_map(|i| [(i / 7 % 251) as u8]).collect();
+        std::fs::write(from.join("ছবি film.bin"), &big).unwrap();
+        for i in 0..700usize {
+            std::fs::write(from.join(format!("{i:03}.txt")), format!("line {i} ").repeat(i)).unwrap();
+        }
+        for (kind, level) in [(Kind::Zip, Level::Fast), (Kind::Zip, Level::Normal), (Kind::SevenZ, Level::Fast)] {
+            let progress = Progress::default();
+            let made = pack(&[from.clone()], &dir.0, &Plan { level, ..Plan::new("p", kind) }, &progress).unwrap();
+            assert_eq!(progress.part(), 1.0);
+            // By us, and by a program that has nothing of ours.
+            let ours = unpack(&made, &dir.0, None, None, &Progress::default()).unwrap();
+            let theirs = dir.0.join("theirs");
+            std::fs::create_dir(&theirs).unwrap();
+            let tar = foreign::windows_tar().unwrap();
+            use std::os::windows::process::CommandExt;
+            let done = std::process::Command::new(tar).creation_flags(0x0800_0000).arg("-xf").arg(&made).arg("-C").arg(&theirs).output().unwrap();
+            for out in [&ours, &theirs] {
+                let top = if out.join("things").is_dir() { out.join("things") } else { out.clone() };
+                // Windows' tar can't write every name; what it has written has to be right.
+                if out == &theirs && !done.status.success() && !top.join("ছবি film.bin").exists() {
+                    assert_eq!(std::fs::read_to_string(top.join("699.txt")).unwrap(), "line 699 ".repeat(699));
+                    continue;
+                }
+                assert!(std::fs::read(top.join("ছবি film.bin")).unwrap() == big, "{kind:?} {level:?}");
+                assert!((0..700).all(|i| std::fs::read_to_string(top.join(format!("{i:03}.txt"))).unwrap() == format!("line {i} ").repeat(i)));
+                assert!(top.join("empty").is_dir());
+            }
+            std::fs::remove_dir_all(&theirs).unwrap();
+            std::fs::remove_dir_all(&ours).unwrap();
+            std::fs::remove_file(&made).unwrap();
+        }
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1, "no half file is left");
     }
 
     #[test]

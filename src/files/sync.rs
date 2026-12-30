@@ -665,7 +665,7 @@ pub fn carry_out(roots: [&Path; 2], plan: Plan, found: &[Found; 2], base: &mut B
 }
 
 /// Hands each of these to `job`, on several threads, and answers in their order.
-fn side_by_side<T: Sync, R: Send>(all: &[T], threads: usize, job: impl Fn(&T) -> R + Sync) -> Vec<R> {
+pub fn side_by_side<T: Sync, R: Send>(all: &[T], threads: usize, job: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let done = Mutex::new(Vec::with_capacity(all.len()));
     let work = || {
