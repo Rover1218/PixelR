@@ -1,7 +1,7 @@
 # Contributing to PixelR
 
 Thanks for wanting to help! Bug reports, ideas, translations and code are all
-welcome. **PixelR is being built right now**, so things change quickly: please
+welcome. **PixelR is young**, so things change quickly: please
 ask before you start on something big.
 
 ## Before you start

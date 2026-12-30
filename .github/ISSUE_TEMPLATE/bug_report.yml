@@ -9,7 +9,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! PixelR is being built right now, so this helps a lot.
+        Thanks for reporting! PixelR is young, so this helps a lot.
         Please check the [open issues](https://github.com/Rover1218/PixelR/issues) first, in case it's there already.
         Before you add screenshots, hide anything personal in them (names, files, networks).
   - type: dropdown

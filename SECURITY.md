@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-PixelR is being built right now. Only the
+PixelR is young. Only the
 [latest release](https://github.com/Rover1218/PixelR/releases) gets fixes.
 
 ## Reporting a problem
