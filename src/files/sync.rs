@@ -49,6 +49,7 @@ const TRIFLES: [&str; 3] = ["desktop.ini", "thumbs.db", ".ds_store"];
 const LEFT_OUT_AT_TOP: [&str; 3] = [ASIDE, "$recycle.bin", "system volume information"];
 /// In hundreds of nanoseconds, as Windows counts.
 const SECOND: i64 = 10_000_000;
+const DAY: i64 = 24 * 60 * 60 * SECOND;
 /// Somebody may still be writing to what is as new as this.
 const SETTLES: i64 = 3 * SECOND;
 /// Some drives count in steps of two seconds.
@@ -129,15 +130,27 @@ fn serial_of(path: &Path) -> Option<u32> {
     Some(serial)
 }
 
+/// It leads elsewhere.
+fn is_link(p: &Path) -> bool {
+    std::fs::symlink_metadata(long(p)).is_ok_and(|m| m.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0)
+}
+
 impl Side {
+    /// The folder itself, also when a link on the way leads to it.
     fn new(path: &Path) -> Option<Side> {
-        Some(Side { path: path.to_path_buf(), serial: serial_of(path)? })
+        let real = if path.ancestors().any(is_link) {
+            PathBuf::from(std::fs::canonicalize(path).ok()?.to_str()?.trim_start_matches(r"\\?\").to_string())
+        } else {
+            path.to_path_buf()
+        };
+        Some(Side { serial: serial_of(&real)?, path: real })
     }
 
     /// Where it is now: its drive may have another letter today. None: its drive
     /// isn't there, or the folder is gone.
     pub fn now(&self) -> Option<PathBuf> {
-        let is_it = |p: &Path| p.is_dir() && serial_of(p) == Some(self.serial);
+        // A link in its place leads to something else: that one was never meant.
+        let is_it = |p: &Path| p.is_dir() && !is_link(p) && serial_of(p) == Some(self.serial);
         if is_it(&self.path) {
             return Some(self.path.clone());
         }
@@ -172,8 +185,25 @@ pub fn why_not(a: &Path, b: &Path) -> Option<&'static str> {
     None
 }
 
+/// Why these two can't be a pair beside those there are: `others` are the
+/// folders of those. One in the other would come into itself, without an end.
+pub fn why_not_beside(a: &Path, b: &Path, others: &[[PathBuf; 2]]) -> Option<&'static str> {
+    let real = |p: &Path| key(&std::fs::canonicalize(p).unwrap_or_else(|_| long(p)).display().to_string());
+    let (a, b) = (real(a), real(b));
+    let is_in = |x: &str, y: &str| x.starts_with(&format!("{y}\\"));
+    for [c, d] in others.iter().map(|o| o.each_ref().map(|p| real(p))) {
+        if [&a, &b].iter().all(|x| **x == c || **x == d) {
+            return Some("These two are kept in sync already.");
+        }
+        if [&a, &b].iter().any(|x| [&c, &d].iter().any(|y| is_in(x, y) || is_in(y, x))) {
+            return Some("One of them is in a folder that is kept in sync already, or holds one.");
+        }
+    }
+    None
+}
+
 /// By this it is told whether a file has changed.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub struct Fact {
     size: u64,
     modified: i64,
@@ -253,6 +283,11 @@ impl Found {
 
 /// Looks through one of the folders. `now`: what time it is, as Windows counts.
 pub fn scan(root: &Path, now: i64, stop: &AtomicBool) -> Result<Found, String> {
+    scan_all(root, now, stop, &LEFT_OUT_AT_TOP)
+}
+
+/// The same, without what is called like one of `left_out` in the folder itself.
+fn scan_all(root: &Path, now: i64, stop: &AtomicBool, left_out: &[&str]) -> Result<Found, String> {
     let found = Mutex::new(Found::default());
     let failed = Mutex::new(None);
     // What PixelR keeps changes all the time, also by this.
@@ -268,8 +303,11 @@ pub fn scan(root: &Path, now: i64, stop: &AtomicBool) -> Result<Found, String> {
                 return;
             };
             if is_part(&name) {
-                parts.push(dir.join(&name));
-            } else if is_trifle(&name) || (within.is_empty() && LEFT_OUT_AT_TOP.iter().any(|l| l.eq_ignore_ascii_case(&name))) {
+                // One that is young may be another PC's, which is at it now.
+                if now.saturating_sub(e.CreationTime) > DAY {
+                    parts.push(dir.join(&name));
+                }
+            } else if is_trifle(&name) || (within.is_empty() && left_out.iter().any(|l| l.eq_ignore_ascii_case(&name))) {
                 // Not even spoken of.
             } else if has(FILE_ATTRIBUTE_REPARSE_POINT.0) || is_away(e.FileAttributes) || is_mistaken(Path::new(&name)) || (has(FILE_ATTRIBUTE_DIRECTORY.0) && same(&dir.join(&name), &ours)) {
                 closed.push(named(&name));
@@ -387,20 +425,28 @@ impl Plan {
     }
 }
 
-/// So much is gone from one side that it may be a mistake: which side would lose
-/// how many files too.
-pub fn is_much(plan: &Plan, base: &Base) -> Option<(usize, usize)> {
+/// Files that would go on one side, by the side and their key.
+pub type Going = BTreeSet<(usize, String)>;
+
+/// So much is gone from one side that it may be a mistake: what would go on the
+/// other one too. Those in `sure` the user has agreed to. What was only moved to
+/// another folder isn't gone.
+pub fn is_much(plan: &Plan, base: &Base, sure: &Going) -> Option<(usize, Going)> {
     const FEW: usize = 10;
     let had = base.values().filter(|k| matches!(k, Known::File(_))).count();
-    let go = plan.sum().go;
-    (0..2).map(|side| (side, go[side])).find(|(_, n)| *n == had && had > 1 || *n > FEW && n * 4 >= had)
+    (0..2).find_map(|on| {
+        let new: HashSet<Fact> = plan.works.iter().filter_map(|w| if let Work::Copy { from, fact, over: None, .. } = w { (*from == 1 - on).then_some(*fact) } else { None }).collect();
+        let is_moved = |k: &String| matches!(base.get(k), Some(Known::File(f)) if new.contains(&f[1 - on]));
+        let files = plan.removes.iter().filter(|r| r.on == on).flat_map(|r| &r.all).filter(|(k, f)| f.is_some() && !is_moved(k));
+        let going: Going = files.map(|(k, _)| (on, k.clone())).filter(|g| !sure.contains(g)).collect();
+        let n = going.len();
+        (n == had && n > 1 || n > 3 && n * 2 > had || n > FEW && n * 4 >= had).then_some((on, going))
+    })
 }
 
-/// The files that would go come back instead: nothing is remembered of them.
-pub fn bring_back(plan: &Plan, base: &mut Base) {
-    for (k, _) in plan.removes.iter().flat_map(|r| &r.all) {
-        base.remove(k);
-    }
+/// These come back instead of going: nothing is remembered of them.
+pub fn bring_back(going: &Going, base: &mut Base) {
+    going.iter().for_each(|(_, k)| drop(base.remove(k)));
 }
 
 /// Decides what is to be done so that both are the same.
@@ -529,7 +575,9 @@ pub struct Outcome {
 struct Came {
     name: String,
     from: usize,
+    /// What was copied, and what came of it here.
     fact: Fact,
+    made: Fact,
     over: Option<Fact>,
     part: PathBuf,
 }
@@ -627,13 +675,6 @@ impl Doing<'_> {
         }
     }
 
-    /// Both have it now, and it is written down as each side says it is.
-    fn note(&self, name: &str, base: &mut Base) {
-        if let (Some(a), Some(b)) = (fact_of(&self.at(0, name)), fact_of(&self.at(1, name))) {
-            base.insert(key(name), Known::File([a, b]));
-        }
-    }
-
     /// Looks into those that may be the same. What is left has to be done.
     fn look(&mut self, works: Vec<Work>, base: &mut Base) -> Vec<Work> {
         let same = side_by_side(&works, self.threads, |w| match w {
@@ -700,6 +741,21 @@ impl Doing<'_> {
                 Err(why) => self.fail(&name, why),
             }
         }
+        self.install(whole, base);
+    }
+
+    /// Gives those that have come their own names. The first of them may have been
+    /// waiting for the last for hours.
+    fn install(&mut self, mut whole: Vec<Came>, base: &mut Base) {
+        // Whoever has worked on one meanwhile has made a version of their own.
+        whole.retain(|c| {
+            let as_it_was = self.is_as(1 - c.from, &c.name, c.over);
+            if !as_it_was {
+                drop_part(&c.part);
+                self.out.again = true;
+            }
+            as_it_was
+        });
         // Those they replace go aside together: the bin is only counted once then.
         for to in 0..2 {
             let olds: Vec<String> = whole.iter().filter(|c| 1 - c.from == to && c.over.is_some()).map(|c| c.name.clone()).collect();
@@ -720,7 +776,8 @@ impl Doing<'_> {
             match bin::move_there(&c.part, &self.at(to, &c.name)) {
                 Ok(()) => {
                     self.out.came[to] += 1;
-                    self.note(&c.name, base);
+                    // What was copied, not what is there by now: that may be newer.
+                    base.insert(key(&c.name), Known::File(if c.from == 0 { [c.fact, c.made] } else { [c.made, c.fact] }));
                 }
                 Err(e) => {
                     drop_part(&c.part);
@@ -751,12 +808,21 @@ impl Doing<'_> {
             drop_part(&part);
             return Err(if self.is_stopped() { Not::Stopped } else { Not::Failed(e.message()) });
         }
-        let is_whole = fact_of(&part).is_some_and(|p| p.is_like(fact));
-        if !is_whole || !as_planned() {
+        // On the drive itself, before it takes anybody's place: after a power cut
+        // it would have the right size, and nothing in it.
+        if let Ok(f) = File::options().write(true).open(long(&part))
+            && let Err(e) = f.sync_all()
+        {
+            drop(f);
+            drop_part(&part);
+            return Err(Not::Failed(e.to_string()));
+        }
+        let made = fact_of(&part).filter(|p| p.is_like(fact));
+        let Some(made) = made.filter(|_| as_planned()) else {
             drop_part(&part);
             return Err(Not::Changed);
-        }
-        Ok(Came { name: name.to_string(), from, fact, over, part })
+        };
+        Ok(Came { name: name.to_string(), from, fact, made, over, part })
     }
 
     fn remove(&mut self, all: &[Remove], base: &mut Base) {
@@ -781,14 +847,15 @@ impl Doing<'_> {
 
     /// Nothing in it is new or was written to since.
     fn is_as_planned(&self, r: &Remove) -> bool {
-        // It has to be gone from the other side still.
-        if std::fs::symlink_metadata(long(&self.at(1 - r.on, &r.name))).is_ok() {
+        // It has to be gone from the other side still, and that side has to be there.
+        let is_gone = std::fs::symlink_metadata(long(&self.at(1 - r.on, &r.name))).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+        if !is_gone || !self.roots[1 - r.on].is_dir() {
             return false;
         }
         if let [(_, Some(fact))] = &r.all[..] {
             return self.is_as(r.on, &r.name, Some(*fact));
         }
-        let Ok(now) = scan(&self.at(r.on, &r.name), 0, &self.progress.stop) else { return false };
+        let Ok(now) = scan_all(&self.at(r.on, &r.name), 0, &self.progress.stop, &[]) else { return false };
         let top = key(&r.name);
         let planned: BTreeMap<&str, Option<Fact>> = r.all.iter().map(|(k, f)| (k.as_str(), *f)).collect();
         now.closed.is_empty() && now.all.iter().all(|(k, h)| planned.get(format!("{top}\\{k}").as_str()) == Some(&h.fact))
@@ -1139,17 +1206,35 @@ mod tests {
         for i in 0..9 {
             t.delete(1, &format!("in/{i}.txt"));
         }
-        assert_eq!(is_much(&t.plan(), &t.base), None);
+        let much = |t: &Two, sure: &Going| is_much(&t.plan(), &t.base, sure).map(|m| (m.0, m.1.len()));
+        let mut sure = Going::new();
+        assert_eq!(much(&t, &sure), None);
         for i in 9..12 {
             t.delete(1, &format!("in/{i}.txt"));
         }
-        assert_eq!(is_much(&t.plan(), &t.base), Some((0, 12)));
-        t.delete(1, "in");
-        let p = t.plan();
-        assert_eq!(is_much(&p, &t.base), Some((0, 40)));
+        assert_eq!(much(&t, &sure), Some((0, 12)));
+        // The user agrees to those twelve; then many more go, and on the other side too.
+        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().1);
+        assert_eq!(much(&t, &sure), None);
+        for i in 12..25 {
+            t.delete(1, &format!("in/{i}.txt"));
+        }
+        assert_eq!(much(&t, &sure), Some((0, 13)));
+        for i in 25..39 {
+            t.delete(0, &format!("in/{i}.txt"));
+        }
+        sure.extend(is_much(&t.plan(), &t.base, &sure).unwrap().1);
+        assert_eq!(much(&t, &sure), Some((1, 14)), "each side is asked for by itself");
         // They can come back instead.
-        bring_back(&p, &mut t.base);
-        assert_eq!((t.sync().came, t.all(1).len()), ([0, 40], 41));
+        let (_, going) = is_much(&t.plan(), &t.base, &sure).unwrap();
+        bring_back(&going, &mut t.base);
+        let out = t.sync();
+        assert_eq!((out.came, out.went, t.all(1).len()), ([14, 0], [25, 0], 16), "{out:?}");
+        // A folder that only got another name isn't gone.
+        std::fs::rename(t.roots[0].join("in"), t.roots[0].join("elsewhere")).unwrap();
+        assert_eq!(much(&t, &Going::new()), None);
+        let out = t.sync();
+        assert_eq!((out.came, out.went, t.all(0) == t.all(1)), ([0, 15], [0, 15], true), "{out:?}");
     }
 
     #[test]
@@ -1196,6 +1281,83 @@ mod tests {
         assert!(t.aside(1).is_empty() && !t.all(1).iter().any(|n| n.contains("pixelr-sync")));
         let out = t.sync();
         assert_eq!((out.both, t.text(0, "gone.txt").as_deref(), t.text(0, "old/new.txt").as_deref()), (1, Some("mine!"), Some("mine!")), "{out:?}");
+    }
+
+    /// Between a file's copy and its own name hours can pass, when others are large.
+    #[test]
+    fn what_is_written_while_others_are_copied_is_never_taken_for_the_same() {
+        let mut t = Two::new("sync between");
+        for n in ["mine.txt", "yours.txt", "calm.txt"] {
+            t.write(0, n, "one");
+        }
+        t.sync();
+        for n in ["mine.txt", "yours.txt", "calm.txt"] {
+            t.write(0, n, "two");
+        }
+        let found = t.scan();
+        let p = plan(&t.base, [&found[0], &found[1]]);
+        let (progress, roots) = (Progress::default(), t.roots.clone());
+        let mut d = Doing { roots: [&roots[0], &roots[1]], progress: &progress, threads: 1, out: Outcome::default() };
+        let came: Vec<Came> = p.works.iter().map(|w| match w {
+            Work::Look { then, .. } => match &**then {
+                Work::Copy { from, name, fact, over } => d.fetch(*from, name, *fact, *over).ok().unwrap(),
+                w => panic!("{w:?}"),
+            },
+            Work::Copy { from, name, fact, over } => d.fetch(*from, name, *fact, *over).ok().unwrap(),
+            w => panic!("{w:?}"),
+        }).collect();
+        assert_eq!(came.len(), 3);
+        t.write(0, "mine.txt", "three, a moment ago");
+        t.write(1, "yours.txt", "my own");
+        d.install(came, &mut t.base);
+        assert!(d.out.again && d.out.came == [0, 2], "{:?}", d.out);
+        assert_eq!((t.text(1, "calm.txt").as_deref(), t.text(1, "yours.txt").as_deref()), (Some("two"), Some("my own")), "that one isn't touched");
+        // What was written after the copy still comes over.
+        let out = t.sync();
+        assert_eq!((t.text(1, "mine.txt").as_deref(), out.both), (Some("three, a moment ago"), 1), "{out:?}");
+        assert!((0..2).all(|i| t.text(i, "yours.txt").as_deref() == Some("my own") && t.all(i).iter().any(|n| n.starts_with("yours (older"))));
+        assert!(!t.all(1).iter().any(|n| n.contains(PART.0)));
+    }
+
+    #[test]
+    fn pairs_dont_lie_in_each_other() {
+        let dir = TestDir::new("sync nested");
+        let at = |n: &str| dir.0.join(n);
+        ["a", "b/sub", "c"].iter().for_each(|n| std::fs::create_dir_all(at(n)).unwrap());
+        let there = [[at("a"), at("b")]];
+        // A comes into b, and b into a: it would never end.
+        assert!(why_not_beside(&at("a"), &at("b/sub"), &there).is_some());
+        assert!(why_not_beside(&at("c"), &dir.0, &there).is_some());
+        assert_eq!(why_not_beside(&at("B"), &at("a"), &there), Some("These two are kept in sync already."));
+        assert_eq!(why_not_beside(&at("b"), &at("c"), &there), None, "one after the other");
+    }
+
+    #[test]
+    fn a_link_in_the_folders_place_isnt_the_folder() {
+        let dir = TestDir::new("sync link");
+        let at = |n: &str| dir.0.join(n);
+        ["a", "b", "other"].iter().for_each(|n| std::fs::create_dir(at(n)).unwrap());
+        kept::link_folder(&at("way"), &at("a"));
+        // Chosen by way of a link the folder itself is meant.
+        let pair = Pair::new(&at("way"), &at("b")).unwrap();
+        assert!(same(&pair.sides[0].path, &at("a")), "{:?}", pair.sides[0].path);
+        std::fs::remove_dir(at("b")).unwrap();
+        kept::link_folder(&at("b"), &at("other"));
+        assert_eq!(pair.sides[1].now(), None);
+        std::fs::remove_dir(at("b")).unwrap();
+        std::fs::remove_dir(at("way")).unwrap();
+    }
+
+    #[test]
+    fn another_pcs_half_files_are_left_alone_for_a_day() {
+        let mut t = Two::new("sync halves");
+        let half = t.roots[1].join(".pixelr-sync-0123456789abcdef.part");
+        std::fs::write(&half, "ha").unwrap();
+        t.write(0, "a.txt", "a");
+        let found = [0, 1].map(|i| scan(&t.roots[i], now(), &AtomicBool::new(false)).unwrap());
+        assert!(found[1].parts.is_empty() && !found[1].all.keys().any(|k| k.contains("sync")));
+        t.sync();
+        assert!(!half.exists(), "much later nobody needs it");
     }
 
     #[test]

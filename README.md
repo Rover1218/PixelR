@@ -35,6 +35,7 @@
 - Tabs, two panes, preview, undo and redo, renaming many files at once
 - **Search over all drives** while you type, narrowed by kind, size, day or colour
 - A **picture map** of what fills a drive, and a finder for **duplicates**
+- **Two folders kept in sync**, for example with a pendrive
 - Opens ZIP, 7z, RAR, tar and many more like folders; packs with passwords
 - **Send files** to a phone or PC nearby, or straight to **someone far away with a code**
 - FTP servers and cloud drives (Google Drive, OneDrive, Dropbox, Box, pCloud)

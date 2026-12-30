@@ -769,3 +769,5 @@ There are too many of that name.	ആ പേരിൽ വളരെയധികം
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR-ന്റെ മറ്റൊരു വിൻഡോ സിങ്ക് നോക്കുന്നു. അവിടെ ചെയ്യുക.
 Choose the first folder	ആദ്യ ഫോൾഡർ തിരഞ്ഞെടുക്കുക
 Choose the folder it is kept in sync with	സിങ്ക് ചെയ്യേണ്ട ഫോൾഡർ തിരഞ്ഞെടുക്കുക
+These two are kept in sync already.	ഇവ രണ്ടും ഇപ്പോഴേ സിങ്കിലാണ്.
+One of them is in a folder that is kept in sync already, or holds one.	ഒന്ന് സിങ്കിലുള്ള ഫോൾഡറിനുള്ളിലാണ്, അല്ലെങ്കിൽ അതിൽ അങ്ങനെയൊന്നുണ്ട്.

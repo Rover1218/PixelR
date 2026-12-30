@@ -769,3 +769,5 @@ There are too many of that name.	ਇਸ ਨਾਂ ਦੇ ਬਹੁਤ ਜ਼ਿ�
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR ਦੀ ਦੂਜੀ ਵਿੰਡੋ ਸਿੰਕ ਦੇਖ ਰਹੀ ਹੈ। ਉੱਥੇ ਕਰੋ।
 Choose the first folder	ਪਹਿਲਾ ਫੋਲਡਰ ਚੁਣੋ
 Choose the folder it is kept in sync with	ਜਿਸ ਨਾਲ ਸਿੰਕ ਰਹੇਗਾ ਉਹ ਫੋਲਡਰ ਚੁਣੋ
+These two are kept in sync already.	ਇਹ ਦੋਵੇਂ ਪਹਿਲਾਂ ਹੀ ਸਿੰਕ ਵਿੱਚ ਹਨ।
+One of them is in a folder that is kept in sync already, or holds one.	ਇੱਕ ਅਜਿਹੇ ਫੋਲਡਰ ਵਿੱਚ ਹੈ ਜੋ ਪਹਿਲਾਂ ਹੀ ਸਿੰਕ ਵਿੱਚ ਹੈ, ਜਾਂ ਉਸ ਵਿੱਚ ਅਜਿਹਾ ਹੈ।

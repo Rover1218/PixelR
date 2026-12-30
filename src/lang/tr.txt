@@ -769,3 +769,5 @@ There are too many of that name.	Bu adda çok fazla var.
 Another window of PixelR sees to the folders in sync. Do it there.	Eşitlemeyle PixelR'ın başka bir penceresi ilgileniyor. Orada yapın.
 Choose the first folder	İlk klasörü seçin
 Choose the folder it is kept in sync with	Eşitleneceği klasörü seçin
+These two are kept in sync already.	Bu ikisi zaten eşitleniyor.
+One of them is in a folder that is kept in sync already, or holds one.	Biri zaten eşitlenen bir klasörün içinde ya da öyle birini içeriyor.

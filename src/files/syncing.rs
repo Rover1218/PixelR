@@ -8,6 +8,7 @@
 //! of a drive that somebody watches. One thread does one pair after the other,
 //! and only one window at a time does it at all.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -19,7 +20,7 @@ use windows::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingl
 use windows::core::HSTRING;
 
 use super::archive::Progress;
-use super::sync::{self, Found, Pair, Sum};
+use super::sync::{self, Found, Going, Pair, Sum};
 use super::watch::Watch;
 use crate::taskmgr::disks::is_built_in;
 
@@ -88,7 +89,14 @@ enum Order {
 }
 
 /// What is being done now, so that it can be stopped.
-type Current = Arc<Mutex<Option<(String, Arc<Progress>)>>>;
+type Current = Arc<Mutex<Now>>;
+
+#[derive(Default)]
+struct Now {
+    at: Option<(String, Arc<Progress>)>,
+    /// These are to be paused or removed, and haven't heard of it yet.
+    off: HashSet<String>,
+}
 
 pub struct Syncs {
     tell: Sender<Order>,
@@ -121,8 +129,13 @@ impl Syncs {
 
     pub fn act(&self, id: &str, act: Act) {
         // What it is at stops first: then it hears of this.
-        if matches!(act, Act::Pause(true) | Act::Remove) {
-            self.stop(Some(id));
+        if matches!(act, Act::Pause(true) | Act::Remove)
+            && let Ok(mut now) = self.current.lock()
+        {
+            now.off.insert(id.into());
+            if let Some((_, p)) = now.at.as_ref().filter(|a| a.0 == id) {
+                p.stop.store(true, Ordering::Relaxed);
+            }
         }
         let _ = self.tell.send(Order::Act(id.into(), act));
     }
@@ -131,13 +144,6 @@ impl Syncs {
         let _ = self.tell.send(Order::Drives);
     }
 
-    fn stop(&self, id: Option<&str>) {
-        if let Ok(c) = self.current.lock()
-            && let Some((_, p)) = c.as_ref().filter(|c| id.is_none_or(|id| c.0 == id))
-        {
-            p.stop.store(true, Ordering::Relaxed);
-        }
-    }
 }
 
 impl Drop for Syncs {
@@ -145,7 +151,11 @@ impl Drop for Syncs {
     /// down how far it came.
     fn drop(&mut self) {
         self.ends.store(true, Ordering::Relaxed);
-        self.stop(None);
+        if let Ok(now) = self.current.lock()
+            && let Some((_, p)) = &now.at
+        {
+            p.stop.store(true, Ordering::Relaxed);
+        }
         let _ = self.tell.send(Order::End);
         if let Some(t) = self.thread.take() {
             let _ = t.join();
@@ -162,8 +172,9 @@ struct Run {
     since: Option<Instant>,
     /// How often in a row it has to be looked at again soon.
     tries: u32,
-    /// The user has said that so many files may go.
-    sure: usize,
+    /// What the user is asked about, and what they have agreed to.
+    asked: Going,
+    sure: Going,
 }
 
 struct Keeper {
@@ -274,6 +285,11 @@ impl Keeper {
                 return;
             }
             Order::Act(id, act) => {
+                if matches!(act, Act::Pause(true) | Act::Remove)
+                    && let Ok(mut now) = self.current.lock()
+                {
+                    now.off.remove(&id);
+                }
                 let Some(i) = find(&mut self.runs, &id) else { return };
                 let r = &mut self.runs[i];
                 match act {
@@ -290,8 +306,9 @@ impl Keeper {
                         self.save();
                     }
                     Act::Gone(too) => {
-                        if let State::Asks { files, .. } = r.state {
-                            if too { r.sure = files } else { r.bring_back() }
+                        if let State::Asks { .. } = r.state {
+                            let asked = std::mem::take(&mut r.asked);
+                            if too { r.sure.extend(asked) } else { r.bring_back(&asked) }
                             r.at_once();
                         }
                     }
@@ -317,26 +334,27 @@ impl Keeper {
     /// Makes the two the same, now.
     fn go(&mut self, i: usize) {
         let progress = Arc::new(Progress::default());
-        let set = |to: Option<(String, Arc<Progress>)>| {
-            if let Ok(mut c) = self.current.lock() {
-                *c = to;
+        let id = self.runs[i].pair.id.clone();
+        if let Ok(mut now) = self.current.lock() {
+            // Whoever has said so just before that found nothing to stop.
+            if self.ends.load(Ordering::Relaxed) || now.off.contains(&id) {
+                progress.stop.store(true, Ordering::Relaxed);
             }
-        };
-        set(Some((self.runs[i].pair.id.clone(), progress.clone())));
-        // The window was closed just before that was said.
-        if self.ends.load(Ordering::Relaxed) {
-            progress.stop.store(true, Ordering::Relaxed);
+            now.at = Some((id, progress.clone()));
         }
         (self.runs[i].due, self.runs[i].since, self.runs[i].state) = (None, None, State::Looks);
         self.tell_all();
         let began = Instant::now();
         let done = self.make_same(i, &progress);
-        if let Ok(mut c) = self.current.lock() {
-            *c = None;
+        if let Ok(mut now) = self.current.lock() {
+            now.at = None;
         }
         let tell = self.tell.clone();
         let r = &mut self.runs[i];
-        r.sure = 0;
+        // What was agreed to holds until it is done.
+        if !matches!(done, Done::Asks { .. } | Done::Stopped) {
+            r.sure.clear();
+        }
         r.after(done, began.elapsed(), &tell);
         self.save();
         self.tell_all();
@@ -366,7 +384,9 @@ impl Keeper {
             Err(e) => return Done::Trouble { name: String::new(), why: e.to_string(), more: 0 },
         };
         let plan = sync::plan(&base, [&found[0], &found[1]]);
-        if let Some((on, files)) = sync::is_much(&plan, &base).filter(|m| m.1 > self.runs[i].sure) {
+        if let Some((on, going)) = sync::is_much(&plan, &base, &self.runs[i].sure) {
+            let files = going.len();
+            self.runs[i].asked = going;
             return Done::Asks { on, files };
         }
         if !plan.is_empty() {
@@ -399,7 +419,7 @@ impl Run {
     fn new(pair: Pair) -> Run {
         let paused = pair.paused;
         // Not at the very moment the window opens.
-        Run { pair, state: if paused { State::Paused } else { State::Rests }, watches: Vec::new(), due: (!paused).then(|| Instant::now() + if cfg!(test) { Duration::ZERO } else { Duration::from_secs(2) }), since: None, tries: 0, sure: 0 }
+        Run { pair, state: if paused { State::Paused } else { State::Rests }, watches: Vec::new(), due: (!paused).then(|| Instant::now() + if cfg!(test) { Duration::ZERO } else { Duration::from_secs(2) }), since: None, tries: 0, asked: Going::new(), sure: Going::new() }
     }
 
     fn at_once(&mut self) {
@@ -419,11 +439,9 @@ impl Run {
     }
 
     /// The files that are gone on one side come back from the other.
-    fn bring_back(&mut self) {
-        let [Some(a), Some(b)] = [0, 1].map(|i| self.pair.sides[i].now()) else { return };
-        let (Ok(found), Ok(mut base)) = (look_at([&a, &b], &AtomicBool::new(false)), sync::base_of(&self.pair.id)) else { return };
-        let plan = sync::plan(&base, [&found[0], &found[1]]);
-        sync::bring_back(&plan, &mut base);
+    fn bring_back(&self, asked: &Going) {
+        let Ok(mut base) = sync::base_of(&self.pair.id) else { return };
+        sync::bring_back(asked, &mut base);
         if let Err(e) = sync::keep_base(&self.pair.id, &base) {
             crate::log::debug(&format!("what is to come back wasn't noted: {e}"));
         }
@@ -475,8 +493,11 @@ fn look_at(roots: [&Path; 2], stop: &AtomicBool) -> Result<[Found; 2], String> {
 }
 
 /// What it would come to if these two were kept the same from now on. The second
-/// may not be there yet: then it will be made.
-pub fn sum_of(a: &Path, b: &Path, stop: &AtomicBool) -> Result<Sum, String> {
+/// may not be there yet: then it will be made. `others`: the pairs there are.
+pub fn sum_of(a: &Path, b: &Path, others: &[[PathBuf; 2]], stop: &AtomicBool) -> Result<Sum, String> {
+    if let Some(why) = sync::why_not_beside(a, b, others) {
+        return Err(why.into());
+    }
     if b.exists() {
         if let Some(why) = sync::why_not(a, b) {
             return Err(why.into());
@@ -490,6 +511,9 @@ pub fn sum_of(a: &Path, b: &Path, stop: &AtomicBool) -> Result<Sum, String> {
     }
     if a.parent().is_none() {
         return Err("That is a whole drive. Choose a folder on it.".into());
+    }
+    if ![a, b].iter().all(|p| super::same::may_look(p)) {
+        return Err("Folders of Windows and of programs are left alone.".into());
     }
     Ok(sync::plan(&sync::Base::new(), [&sync::scan(a, sync::now(), stop)?, &Found::default()]).sum())
 }
@@ -574,12 +598,12 @@ mod tests {
         std::fs::write(a.join("x"), "12345").unwrap();
         std::fs::File::options().write(true).open(a.join("x")).unwrap().set_modified(UNIX_EPOCH + Duration::from_secs(1_700_000_000)).unwrap();
         let stop = AtomicBool::new(false);
-        assert_eq!(sum_of(&a, &b, &stop), Ok(Sum { come: [0, 1], bytes: [0, 5], ..Sum::default() }), "not there yet");
+        assert_eq!(sum_of(&a, &b, &[], &stop), Ok(Sum { come: [0, 1], bytes: [0, 5], ..Sum::default() }), "not there yet");
         assert!(!b.exists());
         std::fs::create_dir(&b).unwrap();
         std::fs::write(b.join("y"), "1").unwrap();
-        assert!(sum_of(&a, &b, &stop).is_ok_and(|s| s.come[1] == 1));
-        assert!(sum_of(&a, &a.join("new"), &stop).is_err() && sum_of(&a, &a, &stop).is_err() && sum_of(&a, &dir.0.join("no/where"), &stop).is_err());
+        assert!(sum_of(&a, &b, &[], &stop).is_ok_and(|s| s.come[1] == 1));
+        assert!(sum_of(&a, &a.join("new"), &[], &stop).is_err() && sum_of(&a, &a, &[], &stop).is_err() && sum_of(&a, &dir.0.join("no/where"), &[], &stop).is_err());
         assert_eq!(meant(&a, PathBuf::from(r"G:\")), PathBuf::from(r"G:\a"));
         assert_eq!(meant(&a, b.clone()), b);
     }

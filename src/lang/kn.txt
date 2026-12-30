@@ -769,3 +769,5 @@ There are too many of that name.	ಆ ಹೆಸರಿನವು ತುಂಬಾ �
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR ನ ಇನ್ನೊಂದು ವಿಂಡೋ ಸಿಂಕ್ ನೋಡಿಕೊಳ್ಳುತ್ತಿದೆ. ಅಲ್ಲಿ ಮಾಡಿ.
 Choose the first folder	ಮೊದಲ ಫೋಲ್ಡರ್ ಆರಿಸಿ
 Choose the folder it is kept in sync with	ಸಿಂಕ್ ಇರಿಸುವ ಫೋಲ್ಡರ್ ಆರಿಸಿ
+These two are kept in sync already.	ಈ ಎರಡೂ ಈಗಾಗಲೇ ಸಿಂಕ್‌ನಲ್ಲಿವೆ.
+One of them is in a folder that is kept in sync already, or holds one.	ಒಂದು ಈಗಾಗಲೇ ಸಿಂಕ್‌ನಲ್ಲಿರುವ ಫೋಲ್ಡರ್‌ನಲ್ಲಿದೆ, ಅಥವಾ ಅದರೊಳಗೆ ಅಂಥದ್ದಿದೆ.

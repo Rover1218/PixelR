@@ -769,3 +769,5 @@ There are too many of that name.	Terlalu banyak dengan nama itu.
 Another window of PixelR sees to the folders in sync. Do it there.	Jendela PixelR lain mengurus penyelarasan. Lakukan di sana.
 Choose the first folder	Pilih folder pertama
 Choose the folder it is kept in sync with	Pilih folder yang diselaraskan dengannya
+These two are kept in sync already.	Keduanya sudah diselaraskan.
+One of them is in a folder that is kept in sync already, or holds one.	Salah satunya ada di folder yang sudah diselaraskan, atau berisi yang begitu.

@@ -800,6 +800,9 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("Another window of PixelR sees to the folders in sync. Do it there.", "PixelR-এর অন্য একটি উইন্ডো সিঙ্কের ফোল্ডার দেখছে। সেখানে করুন।", "PixelR की दूसरी विंडो सिंक फ़ोल्डर देख रही है। वहीं करें।"),
     ("Choose the first folder", "প্রথম ফোল্ডার বাছুন", "पहला फ़ोल्डर चुनें"),
     ("Choose the folder it is kept in sync with", "যার সাথে সিঙ্কে থাকবে সেই ফোল্ডার বাছুন", "वह फ़ोल्डर चुनें जिसके साथ सिंक रहेगा"),
+    // Pairs of folders beside others.
+    ("These two are kept in sync already.", "এই দুটি আগে থেকেই সিঙ্কে আছে।", "ये दोनों पहले से सिंक में हैं।"),
+    ("One of them is in a folder that is kept in sync already, or holds one.", "একটি এমন ফোল্ডারে আছে যা আগে থেকেই সিঙ্কে, বা তার ভিতরে তেমন একটি আছে।", "एक ऐसे फ़ोल्डर में है जो पहले से सिंक में है, या उसमें ऐसा एक है।"),
 ];
 
 /// The months as dates here write them.

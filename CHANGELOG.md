@@ -14,6 +14,9 @@
 - PixelR looks for a newer version once a day and puts it in place when you say so.
   Only what is signed with the project's own key is taken.
 - An About page with Discord, support, the wiki and the place to report problems.
+- **Two folders kept in sync**, both ways, for example with a pendrive: right-click a folder,
+  or two panes and one press. What goes waits in the Recycle Bin, and when both have
+  changed both versions stay.
 - Duplicates show while they are still being looked for, what wins the most first, and
   Stop keeps what was found. Looking through a whole drive takes seconds instead of minutes.
 - What is chosen can be let go again: a second click on it, a click beside it, or Esc.

@@ -914,6 +914,9 @@ impl Win {
                 self.wake();
                 self.listen_or_not();
                 self.look_for_update();
+                if self.syncs.is_none() {
+                    self.keep_in_sync();
+                }
                 // A test never takes the keyboard from whoever is typing.
                 if !cfg!(test) {
                     self.come_forward();
@@ -1917,12 +1920,13 @@ impl Win {
             Want::SyncWith(a, b) => {
                 let Some(progress) = self.job("Comparing".into()) else { return };
                 let hwnd = self.hwnd.0 as isize;
+                let others: Vec<[PathBuf; 2]> = self.view.syncs.iter().map(|s| s.paths.clone()).collect();
                 shell::aside("sync", move || {
                     let home = std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_default();
                     let a = a.or_else(|| shell::choose_folder(hwnd, &home, &lang::tr("Choose the first folder")));
                     let b = b.or_else(|| shell::choose_folder(hwnd, a.as_ref()?.parent()?, &lang::tr("Choose the folder it is kept in sync with")).map(|b| syncing::meant(a.as_deref().unwrap_or(&home), b)));
                     let sum = match (&a, &b) {
-                        (Some(a), Some(b)) => syncing::sum_of(a, b, &progress.stop),
+                        (Some(a), Some(b)) => syncing::sum_of(a, b, &others, &progress.stop),
                         // None was chosen after all.
                         _ => Err(String::new()),
                     };

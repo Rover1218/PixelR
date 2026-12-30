@@ -769,3 +769,5 @@ There are too many of that name.	Il y en a trop avec ce nom.
 Another window of PixelR sees to the folders in sync. Do it there.	Une autre fenêtre de PixelR gère la synchronisation. Faites-le là-bas.
 Choose the first folder	Choisissez le premier dossier
 Choose the folder it is kept in sync with	Choisissez le dossier à synchroniser avec lui
+These two are kept in sync already.	Ces deux-là sont déjà synchronisés.
+One of them is in a folder that is kept in sync already, or holds one.	L’un est dans un dossier déjà synchronisé, ou en contient un.

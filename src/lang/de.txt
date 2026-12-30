@@ -769,3 +769,5 @@ There are too many of that name.	Es gibt zu viele mit diesem Namen.
 Another window of PixelR sees to the folders in sync. Do it there.	Ein anderes Fenster von PixelR gleicht die Ordner ab. Machen Sie es dort.
 Choose the first folder	Wählen Sie den ersten Ordner
 Choose the folder it is kept in sync with	Wählen Sie den Ordner zum Abgleichen
+These two are kept in sync already.	Diese beiden werden schon abgeglichen.
+One of them is in a folder that is kept in sync already, or holds one.	Einer liegt in einem Ordner, der schon abgeglichen wird, oder enthält einen.

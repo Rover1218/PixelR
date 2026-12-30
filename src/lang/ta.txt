@@ -769,3 +769,5 @@ There are too many of that name.	அந்தப் பெயரில் மி
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR-இன் வேறு சாளரம் ஒத்திசைவைக் கவனிக்கிறது. அங்கே செய்யவும்.
 Choose the first folder	முதல் கோப்புறையைத் தேர்வுசெய்க
 Choose the folder it is kept in sync with	ஒத்திசைக்கும் கோப்புறையைத் தேர்வுசெய்க
+These two are kept in sync already.	இவ்விரண்டும் ஏற்கெனவே ஒத்திசைவில் உள்ளன.
+One of them is in a folder that is kept in sync already, or holds one.	ஒன்று ஏற்கெனவே ஒத்திசைவில் உள்ள கோப்புறையில் உள்ளது, அல்லது அப்படி ஒன்றைக் கொண்டுள்ளது.

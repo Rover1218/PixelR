@@ -769,3 +769,5 @@ There are too many of that name.	Слишком много с таким име�
 Another window of PixelR sees to the folders in sync. Do it there.	Синхронизацией занимается другое окно PixelR. Сделайте это там.
 Choose the first folder	Выберите первую папку
 Choose the folder it is kept in sync with	Выберите папку для синхронизации с ней
+These two are kept in sync already.	Эти две уже синхронизируются.
+One of them is in a folder that is kept in sync already, or holds one.	Одна лежит в уже синхронизируемой папке или содержит такую.

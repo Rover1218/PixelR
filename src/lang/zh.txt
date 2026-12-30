@@ -769,3 +769,5 @@ There are too many of that name.	这个名称的太多了。
 Another window of PixelR sees to the folders in sync. Do it there.	同步由 PixelR 的另一个窗口负责。请在那里操作。
 Choose the first folder	选择第一个文件夹
 Choose the folder it is kept in sync with	选择与它同步的文件夹
+These two are kept in sync already.	这两个已经在同步了。
+One of them is in a folder that is kept in sync already, or holds one.	其中一个位于已在同步的文件夹中，或者包含这样的文件夹。

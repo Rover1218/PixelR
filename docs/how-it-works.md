@@ -112,6 +112,12 @@ does what, and on the traps that were already found.
   it is over or stopped (`Tab::finding`), and what is chosen stays where it is (`as_before`). Opening is what takes long, as Windows Defender
   looks at each file. Folders with a CACHEDIR.TAG are left out. They are compared to the last byte, and once more by size and time right before
   they are deleted (`Want::DoIf`). **Map** (`map.rs`): the first entry is the folder itself and no row.
+- **In sync** (`sync.rs` pure and careful, `syncing.rs` the thread, `sync_draw.rs`): two folders kept the same both ways, while the explorer is open.
+  `Base` is what both had when they were last the same; what differs from it on one side is news for the other. What couldn't be looked at
+  is `closed`, never gone. A file comes as `.pixelr-sync-*.part`, is flushed, and gets its name only after the old one went aside (bin, or
+  `Deleted by PixelR` where a drive has none). Written down is what was copied, never what is there by then. Much gone at once: it asks
+  (`is_much`), file by file agreed to (`Going`). Pairs never lie in each other. Drives that can be taken out aren't watched, only looked at.
+  One window at a time does it (mutex). Tests never use the real bin.
 - **Changing a ZIP** (`edit.rs`): always a new file, checked, then the old one to the Recycle Bin. **Freeing
   unpacking** (`eat.rs`): sync the file, note it, sync the note, then give its part back, never in another
   order; an archive that holds anything its list doesn't name is refused.

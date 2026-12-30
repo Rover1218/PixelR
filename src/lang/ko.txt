@@ -769,3 +769,5 @@ There are too many of that name.	그 이름이 너무 많습니다.
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR의 다른 창이 동기화를 맡고 있습니다. 그 창에서 하세요.
 Choose the first folder	첫 번째 폴더 선택
 Choose the folder it is kept in sync with	동기화할 상대 폴더 선택
+These two are kept in sync already.	이 둘은 이미 동기화 중입니다.
+One of them is in a folder that is kept in sync already, or holds one.	하나가 이미 동기화 중인 폴더 안에 있거나, 그런 폴더를 담고 있습니다.

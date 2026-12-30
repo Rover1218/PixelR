@@ -769,3 +769,5 @@ There are too many of that name.	その名前のものが多すぎます。
 Another window of PixelR sees to the folders in sync. Do it there.	PixelR の別のウィンドウが同期を担当しています。そちらで操作してください。
 Choose the first folder	最初のフォルダーを選択
 Choose the folder it is kept in sync with	同期する相手のフォルダーを選択
+These two are kept in sync already.	この 2 つはすでに同期中です。
+One of them is in a folder that is kept in sync already, or holds one.	片方が、すでに同期中のフォルダーの中にあるか、それを含んでいます。
