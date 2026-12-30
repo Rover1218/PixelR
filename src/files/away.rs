@@ -263,7 +263,7 @@ impl Local {
             let only = self.only.load(Ordering::Relaxed);
             (only == 0 || n < only).then_some(n + 1)
         };
-        while self.asked.fetch_update(Ordering::Relaxed, Ordering::Relaxed, next).is_err() && !gate.over.load(Ordering::Relaxed) {
+        while self.asked.try_update(Ordering::Relaxed, Ordering::Relaxed, next).is_err() && !gate.over.load(Ordering::Relaxed) {
             sleep(Duration::from_millis(2)).await;
         }
     }
@@ -364,7 +364,7 @@ async fn stopped(progress: &Progress) {
 
 /// One line of the list: short names, as there may be very many.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
-pub(super) struct Item {
+pub struct Item {
     #[serde(rename = "n")]
     pub name: String,
     #[serde(rename = "s", default)]
@@ -831,7 +831,7 @@ async fn reply(to: &mut SendStream, kind: u8, body: &[u8]) -> bool {
 
 /// A part of a file: which one, from where on, and how much.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub(super) struct Part {
+pub struct Part {
     pub file: u32,
     pub from: u64,
     pub len: u32,
@@ -1364,7 +1364,7 @@ impl Gate {
                 n
             }
         };
-        let _ = self.lets.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(next(n)));
+        let _ = self.lets.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(next(n)));
     }
 
     fn lets(&self, which: usize) -> bool {
@@ -1570,6 +1570,12 @@ mod tests {
         assert!(said(&much, PIECE).is_none() && said(&much, COMPARED_AT_ONCE).is_some());
         assert!(said(&[part(0, 0, PIECE as u32 + 1)], COMPARED_AT_ONCE).is_none(), "no part is larger than a piece");
         assert!(said(&vec![part(0, 0, 0); FILES_AT_ONCE + 1], PIECE).is_none());
+    }
+
+    #[test]
+    fn what_comes_is_called_by_what_lies_beside_each_other() {
+        let item = |name: &str| Item { name: name.into(), size: 0, modified: 0, is_dir: false };
+        assert_eq!(tops_of(&[item("s/1"), item("S/2"), item("big"), item(r"/deep\\er/x"), item("")]), ["s", "big", "deep"]);
     }
 
     #[test]
@@ -1813,7 +1819,7 @@ mod tests {
             assert!(!has || asked_for(&line, &[&[HAVE], &7u64.to_le_bytes()[..]].concat(), 16).await.is_ok());
             me.close().await;
         });
-        std::thread::sleep(Duration::from_millis(300));
+        b.until("it is told", |n| n.iter().any(|n| matches!(n, News::Gone | News::Taken)));
         assert_eq!(b.news.lock().unwrap().iter().filter(|n| matches!(n, News::Gone | News::Taken)).collect::<Vec<_>>(), [&then]);
         }
         // The first one never said how much it had.

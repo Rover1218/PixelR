@@ -6,7 +6,6 @@
 /dialog/target
 __pycache__/
 # Notes of the one who builds it, about their own PC.
-/CLAUDE.md
 /CLAUDE.local.md
 /.claude
 *.log

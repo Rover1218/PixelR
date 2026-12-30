@@ -288,12 +288,6 @@ impl Plan {
         self.files().count()
     }
 
-    /// The names it has once it is whole, as they lie beside each other.
-    pub fn tops(&self) -> Vec<String> {
-        let mut seen = HashSet::new();
-        self.paths.iter().filter_map(|p| p.strip_prefix(&self.half).ok()?.components().next()).map(|c| c.as_os_str().to_string_lossy().into_owned()).filter(|n| seen.insert(n.to_lowercase())).collect()
-    }
-
     pub fn is_sure(&self) -> bool {
         self.sure.load(Ordering::Relaxed)
     }
@@ -498,7 +492,6 @@ mod tests {
         assert_eq!(sizes, [(1, PIECE as u64), (1, PIECE as u64), (1, 5), (256, 2560), (256, 2560), (88, 880)]);
         assert!(dir.0.join("PixelR.part/empty").is_dir());
         assert_eq!((plan.count(), plan.size(), plan.have()), (601, big + 6000, 0));
-        assert_eq!(plan.tops(), ["s", "big", "empty"]);
         // Compared are many at once.
         let all = together(plan.files().flat_map(|i| plan.parts_of(i)), COMPARED_AT_ONCE);
         assert!(all.len() == 3 && all.iter().all(|b| b.len() <= FILES_AT_ONCE));

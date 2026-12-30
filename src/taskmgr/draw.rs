@@ -1275,6 +1275,17 @@ pub mod tests {
         assert!(hits.iter().filter(|h| matches!(h.1, Hit::CopyCode | Hit::HideSending | Hit::StopSending)).all(|h| h.0.x >= 0.0 && h.0.bottom() <= 440.0));
     }
 
+    /// The explorer with a few made-up files.
+    fn in_a_folder() -> View {
+        let mut v = made_up((1000.0, 700.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        v.files = crate::files::view::Files::new(r"C:\Work".into());
+        let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &place, Ok(crate::files::view::tests::listing(&["Game/", "Holiday/", "Invoices/", "budget.xlsx", "cat.jpg", "letter to the bank.docx", "notes.txt", "plan.pdf", "song.mp3"])));
+        v
+    }
+
     /// Several get it at once: a line and a bar for each.
     #[test]
     fn picture_sending_to_several() {
@@ -1283,9 +1294,7 @@ pub mod tests {
         use crate::files::draw::{Sending, Step};
         use std::time::{Duration, Instant};
         const GB: u64 = 1 << 30;
-        let mut v = made_up((1000.0, 700.0));
-        v.role = Role::Files;
-        v.click(Hit::Page(Page::Files));
+        let mut v = in_a_folder();
         let progress = std::sync::Arc::new(Progress { done: (3 * GB).into(), total: (5 * GB).into(), ..Progress::default() });
         let mut s = Sending { step: Step::Goes { straight: true }, ..Sending::begins("7K2M-9QXD-4TRB-HW3E".into(), 3, progress) };
         let seen = |number: usize, tenths: u64, is_there: bool| Seen { number, done: 5 * GB * tenths / 1000, is_there, has_all: tenths == 1000 };
@@ -1333,13 +1342,8 @@ pub mod tests {
     #[test]
     fn picture_what_was_cut_off() {
         use crate::files::unfinished::Note;
-        use crate::files::view::tests::listing;
         use crate::taskmgr::view::Want;
-        let mut v = made_up((1000.0, 700.0));
-        v.role = Role::Files;
-        v.click(Hit::Page(Page::Files));
-        let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
-        v.files.read(id, &at, Ok(listing(&["Film.mp4", "Trip.zip"])));
+        let mut v = in_a_folder();
         let before = v.panes().0.h;
         v.cut_off = vec![Note::made_up(true, "Game", 0, 60)];
         let hits = picture("cut-off", &v, false);

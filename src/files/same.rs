@@ -204,7 +204,9 @@ fn fill(file: &File, at: u64, buf: &mut [u8]) -> std::io::Result<usize> {
 /// that can't be read is left out.
 fn read_apart(group: Vec<One>, progress: &Progress) -> Vec<Vec<One>> {
     let size = group.first().map_or(0, |f| f.size);
-    let count = |bytes: u64| drop(progress.done.fetch_add(bytes, Ordering::Relaxed));
+    let count = |bytes: u64| {
+        progress.done.fetch_add(bytes, Ordering::Relaxed);
+    };
     let stopped = || progress.stop.load(Ordering::Relaxed);
     let mut opened = Opened::new();
     for f in group {

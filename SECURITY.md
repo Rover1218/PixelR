@@ -25,8 +25,10 @@ made public, with credit to you if you'd like.
 
 These parts take in things from somebody else, so problems there matter most:
 
-- `src/files/away.rs`: files from another PC over the internet
+- `src/files/away.rs`, `src/files/half.rs`: files from another PC over the internet
 - `src/files/share.rs`: the small web server for devices on the same network
 - `src/files/archive.rs`, `eat.rs`, `edit.rs`: archives
-- `src/files/server.rs`: FTP servers
-- `src/defaults.rs`, `src/setup.rs`: what is written into the registry
+- `src/files/server.rs`, `src/files/sftp.rs`: FTP and SFTP servers
+- `src/update.rs`: newer versions, and whether they are ours
+- `dialog/`, `src/pickers.rs`: the window that other programs open; it runs inside them
+- `src/defaults.rs`, `src/setup.rs`, `src/stand_in.rs`: what is written into the registry

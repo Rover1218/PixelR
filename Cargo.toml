@@ -53,6 +53,9 @@ russh = { version = "0.67", default-features = false, features = ["ring", "flate
 russh-sftp = "4.0"
 # A straight way to a PC far away, or through a relay; encrypted.
 iroh = { version = "1.7", default-features = false, features = ["portmapper", "tls-ring"] }
+# With these the network parts write down what they do, for nobody: left out of the program.
+tracing = { version = "0.1", default-features = false, features = ["release_max_level_off"] }
+no-log = { package = "log", version = "0.4", features = ["release_max_level_off"] }
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 blake3 = "1.8"
 # The code a phone's camera reads an address from.
@@ -87,3 +90,106 @@ strip = true
 # Only thin wrappers around Windows: nothing to gain, and it takes minutes.
 [profile.release.package.windows]
 opt-level = 1
+
+# What others wrote is mostly there for the network, where the line is the limit:
+# that is built small. What packs, unpacks, compares and encrypts stays fast.
+[profile.release.package."*"]
+opt-level = "s"
+[profile.release.package.adler2]
+opt-level = 3
+[profile.release.package.aes]
+opt-level = 3
+[profile.release.package.aes-gcm]
+opt-level = 3
+[profile.release.package.bitflags]
+opt-level = 3
+[profile.release.package.blake3]
+opt-level = 3
+[profile.release.package.block-buffer]
+opt-level = 3
+[profile.release.package.bytes]
+opt-level = 3
+[profile.release.package.bzip2]
+opt-level = 3
+[profile.release.package.cbc]
+opt-level = 3
+[profile.release.package.chacha20]
+opt-level = 3
+[profile.release.package.cipher]
+opt-level = 3
+[profile.release.package.crc32fast]
+opt-level = 3
+[profile.release.package.ctr]
+opt-level = 3
+[profile.release.package.deflate64]
+opt-level = 3
+[profile.release.package.digest]
+opt-level = 3
+[profile.release.package.flate2]
+opt-level = 3
+[profile.release.package.foldhash]
+opt-level = 3
+[profile.release.package.ghash]
+opt-level = 3
+[profile.release.package.hashbrown]
+opt-level = 3
+[profile.release.package.hmac]
+opt-level = 3
+[profile.release.package.hybrid-array]
+opt-level = 3
+[profile.release.package.inout]
+opt-level = 3
+[profile.release.package.itoa]
+opt-level = 3
+[profile.release.package.libbz2-rs-sys]
+opt-level = 3
+[profile.release.package.lzma-rust2]
+opt-level = 3
+[profile.release.package.memchr]
+opt-level = 3
+[profile.release.package.miniz_oxide]
+opt-level = 3
+[profile.release.package.pbkdf2]
+opt-level = 3
+[profile.release.package.polyval]
+opt-level = 3
+[profile.release.package.ppmd-rust]
+opt-level = 3
+[profile.release.package.rarchive]
+opt-level = 3
+[profile.release.package.ring]
+opt-level = 3
+[profile.release.package.ruzstd]
+opt-level = 3
+[profile.release.package.serde]
+opt-level = 3
+[profile.release.package.serde_core]
+opt-level = 3
+[profile.release.package.serde_json]
+opt-level = 3
+[profile.release.package.sevenz-rust2]
+opt-level = 3
+[profile.release.package.sha1]
+opt-level = 3
+[profile.release.package.sha2]
+opt-level = 3
+[profile.release.package.simd-adler32]
+opt-level = 3
+[profile.release.package.tar]
+opt-level = 3
+[profile.release.package.twox-hash]
+opt-level = 3
+[profile.release.package.universal-hash]
+opt-level = 3
+[profile.release.package.zip]
+opt-level = 3
+[profile.release.package.zlib-rs]
+opt-level = 3
+[profile.release.package.zmij]
+opt-level = 3
+[profile.release.package.zopfli]
+opt-level = 3
+[profile.release.package.zstd-safe]
+opt-level = 3
+[profile.release.package.zstd-sys]
+opt-level = 3

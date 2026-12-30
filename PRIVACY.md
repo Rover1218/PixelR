@@ -13,6 +13,7 @@ All of it is in the folder `data` beside the program:
 | The names, sizes and dates of the files on your drives | the search over all drives |
 | Pinned folders, tabs, colours, rules, columns, language | so they are there next time |
 | Addresses of servers you add | to show them on Home. Their passwords are kept by Windows, not by PixelR |
+| What is on its way to or from someone far away: names, sizes, and the code, which only your own Windows account can read | so that it can go on after a crash. Gone as soon as everything has arrived, or when you give it up |
 
 Uninstalling asks whether this is to be deleted too.
 
@@ -28,7 +29,7 @@ These go online when you use them:
 
 | When you | What goes where |
 |---|---|
-| send to someone far away, or get files with a code | the files go to the other PC, encrypted. To find each other, both PCs ask servers of the [iroh](https://www.iroh.computer) project, which see your IP address and a random number made for this one time. When no direct way is found, the encrypted files pass through one of their relays, which can't read them |
+| send to someone far away, or get files with a code | the files go to the other PC, encrypted. To find each other, both PCs ask servers of the [iroh](https://www.iroh.computer) project, which see your IP address and random numbers made for this one sending. When no direct way is found, the encrypted files pass through one of their relays, which can't read them |
 | send to a phone or PC nearby, or get files from there | the files go over your own network, not encrypted, only to whoever has the address on your screen. Nothing leaves your network |
 | add a server | your name, password and files go to that server. With `ftp://` they aren't encrypted, with `ftps://` and `sftp://` they are. The key of an SFTP server you said yes to is kept on this PC, so that another one can't take its place |
 | add a cloud drive | [rclone](https://rclone.org), a program of its own, talks to the cloud you chose |

@@ -1,7 +1,8 @@
 # How PixelR is put together
 
 For people and for coding agents who want to change something. Short notes on what
-does what, and on the traps that were already found.
+does what, and on the traps that were already found. Where to begin, a map of the
+files and the rules in short are in [AGENTS.md](../AGENTS.md).
 
 ## Commands
 
@@ -138,10 +139,18 @@ does what, and on the traps that were already found.
   for their browser, behind a random key, with only the chosen files, by number. What comes from there comes in pieces of 4 MB
   (`Piece`, `Coming`): when the line breaks the page asks how much is here and goes on from there. A later line wins over an earlier
   one, and one that hangs is `cut` (shutting it down alone doesn't wake a thread that waits for it). `live_page` is for a real browser.
-- **Somebody far away** (`away.rs`): iroh (QUIC). Both sides make the sender's key and a proof from the 80-bit code;
-  without the proof as the first thing on a line nobody gets anything. Pieces of 256 KiB, 2 to 56 at once as the line allows (`Gate`), over up to four
-  connections; whatever comes goes into a new `PixelR.part`, and out of it only when it is whole. Tests use 127.0.0.1 only
-  (`Net::Here`), so no firewall asks. `live_away` measures what the program itself lets through.
+- **Somebody far away** (`away.rs`, `half.rs`, `unfinished.rs`): iroh (QUIC). Both sides make the sender's key and a proof from the
+  80-bit code; without the proof as the first thing on a line nobody gets anything. Pieces of 256 KiB, 2 to 56 at once as the line
+  allows (`Gate`), over up to four connections. **Every question names the list it is about** by its mark (blake3): a sender that has
+  started again, or whose files have changed, has another list, where the same number is another file. It answers `OTHER_LIST`, and
+  only what is different comes (`Plan::again`). What comes lies in a new `PixelR.part` and gets out of it only when it is whole.
+- **Going on after a crash**: `Book` (`data/unfinished.json`) knows what was on its way, with the code sealed by Windows for this
+  user, and beside it the list of what comes. What lies in `PixelR.part` is compared with the sender's marks before it counts
+  (`Taker::compare`): after a power cut a file may have the right size and nothing in it. `Offer::leave` ends without a word and keeps
+  the note; dropping an `Offer`, which Stop does, is for good. Whoever gets something keeps one key for each code (`Book::secret`),
+  so the sender knows it again and `Offer::seen` has one bar for each PC. `half.rs` deletes only what it had put there, by its list.
+- Tests for both use 127.0.0.1 only (`Net::Here`), so no firewall asks; `Local::holds` stops one at an exact point. `live_crash`
+  kills another program in the middle of it, `live_away` measures what the program itself lets through.
 - **Network of each app** (`taskmgr/wire.rs`): `pixelr --listen <pipe>` with more rights writes numbers into a
   pipe, nothing else. Started with "runas", or, once allowed in Settings, by a task of ours (`own_tasks.rs`) that
   starts only the copy in Program Files; the user may start that task, never change it (`is_guarded` reads its rights back:
@@ -160,12 +169,14 @@ does what, and on the traps that were already found.
 - **Redo**: what is new clears it (`begins`, in both panes); an undo answers with how to do it again.
 - **Closing** (`goes_on`, `go_unseen`): when whoever uses it closes the window (SC_CLOSE) while something is on its way, that goes on
   without the window, with an icon by the clock (`tray.rs`), and the process ends when it is over; what went wrong stays until somebody
-  has seen it. A posted WM_CLOSE (an update, taking PixelR off) really ends: packing cleans up, copies finish (`may_close`).
+  has seen it. A posted WM_CLOSE (an update, taking PixelR off) and the end of Windows really end it: packing cleans up, copies
+  finish (`may_close`), and what goes to or comes from far away is offered again the next time (`View::cut_off`).
 
 ## Rules
 
 - **Never lose a file.** Files are changed through Windows' engine; beside it only
-  `bin.rs`, `erase.rs` and `ops::rename_all` move or delete, never over another file, and
+  `bin.rs`, `erase.rs`, `sync.rs` and `ops::rename_all` move or delete, never over another file;
+  `half.rs` deletes only what it has put into its own folder, and
   `copy.rs` and `convert.rs` only make new ones. No whole drive or share is ever deleted. Unpacking
   goes into a new folder, never over something, never outside.
 - **Never end the wrong process**: always by number *and* start time (`ProcId`), and
