@@ -122,9 +122,9 @@ impl Plan {
         Plan { items, mark, half, paths, first, here: (0..all).map(|_| AtomicBool::new(false)).collect(), missing, sure: true.into(), late: HashSet::new() }
     }
 
-    /// Looks through what the other PC says it has, and makes room for it in
-    /// `dir`. `noted` hears of that folder before anything is put into it.
-    pub fn begin(items: Vec<Item>, mark: Mark, dir: &Path, noted: impl FnOnce(&Path)) -> Result<Plan, Fail> {
+    /// Looks through what the other PC says it has, and makes a folder for it in
+    /// `dir`. It is written down before `fill` puts anything into that.
+    pub fn begin(items: Vec<Item>, mark: Mark, dir: &Path) -> Result<Plan, Fail> {
         let size = size_of_all(&items)?;
         if archive::free_room(dir).is_some_and(|free| size > free) {
             return Err(Fail::NoRoom);
@@ -133,10 +133,12 @@ impl Plan {
         let paths = places(&items, &half)?;
         // Not one that is there already: whatever is in that isn't ours.
         std::fs::create_dir(long(&half)).map_err(other)?;
-        noted(&half);
-        let plan = Plan::with(items, mark, half, paths);
-        plan.make(&HashMap::new())?;
-        Ok(plan)
+        Ok(Plan::with(items, mark, half, paths))
+    }
+
+    /// Makes the folders in it, and room for the large files.
+    pub fn fill(&self) -> Result<(), Fail> {
+        self.make(&HashMap::new())
     }
 
     /// What there was the last time, of which nobody knows how far it came.
@@ -459,27 +461,28 @@ mod tests {
     }
 
     fn begun(items: Vec<Item>, dir: &TestDir) -> Plan {
-        Plan::begin(items, [1; 16], &dir.0, |_| {}).map_err(|e| e.words()).unwrap()
+        let plan = Plan::begin(items, [1; 16], &dir.0).map_err(|e| e.words()).unwrap();
+        plan.fill().map_err(|e| e.words()).unwrap();
+        plan
     }
 
     #[test]
     fn a_list_from_somebody_else_never_leads_out_of_the_folder() {
         let dir = TestDir::new("away names");
-        let made = std::sync::OnceLock::new();
-        let plan = |items: Vec<Item>| Plan::begin(items, Mark::default(), &dir.0, |half| made.set(half.to_path_buf()).unwrap());
+        let plan = |items: Vec<Item>| Plan::begin(items, Mark::default(), &dir.0);
         for bad in ["../out.txt", "a/../../out.txt", "C:/out.txt", "/out.txt", "", "\\\\pc\\share\\x"] {
             assert!(plan(vec![item("fine.txt", 1), item(bad, 1)]).is_err(), "{bad}");
         }
         assert!(plan(Vec::new()).is_err());
         assert!(matches!(plan(vec![item("a", 1 << 60)]), Err(Fail::NoRoom)));
         assert!(plan(vec![item("a", u64::MAX), item("b", 2)]).is_err());
-        assert!(made.get().is_none() && std::fs::read_dir(&dir.0).unwrap().count() == 0, "nothing was made for those");
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 0, "nothing was made for those");
         // A folder that is called like ours is somebody's: it stays.
         std::fs::create_dir(dir.0.join("PixelR.part")).unwrap();
         std::fs::write(dir.0.join("PixelR.part/mine.txt"), "mine").unwrap();
         // The same name twice, as nobody honest would send it.
         let plan = plan(vec![item("a.txt", 1), item("A.TXT", 1)]).unwrap();
-        assert!(made.get().is_some_and(|m| m.ends_with("PixelR (2).part")) && dir.0.join("PixelR.part/mine.txt").exists());
+        assert!(plan.half.ends_with("PixelR (2).part") && dir.0.join("PixelR.part/mine.txt").exists());
         assert!(plan.write(&plan.batches()[0], b"xy").is_err());
     }
 

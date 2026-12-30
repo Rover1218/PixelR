@@ -162,6 +162,12 @@ impl Code {
         SecretKey::from_bytes(&blake3::derive_key("PixelR 2026-12-30 away: the key of the one who sends", &self.0))
     }
 
+    /// The key of whoever gets it: another one for each code, and always the same on
+    /// the same PC. So one that comes back after a crash is known again.
+    fn key_of_mine(&self, secret: &[u8; 32]) -> SecretKey {
+        SecretKey::from_bytes(&blake3::derive_key("PixelR 2026-12-30 away: the key of one who gets", &[&secret[..], &self.0].concat()))
+    }
+
     /// Shows the one who sends that this is somebody who has the code.
     fn proof(&self) -> [u8; 32] {
         blake3::derive_key("PixelR 2026-12-30 away: whoever has the code knows this", &self.0)
@@ -326,7 +332,7 @@ fn how(sends: bool) -> QuicTransportConfig {
         .build()
 }
 
-async fn bind(net: &Net, key: Option<SecretKey>) -> Result<Endpoint, String> {
+async fn bind(net: &Net, key: SecretKey, sends: bool) -> Result<Endpoint, String> {
     let begin = match net {
         Net::World => Endpoint::builder(presets::N0),
         #[cfg(test)]
@@ -334,11 +340,8 @@ async fn bind(net: &Net, key: Option<SecretKey>) -> Result<Endpoint, String> {
         #[cfg(test)]
         Net::Here(_) => Endpoint::builder(presets::Minimal).relay_mode(iroh::RelayMode::Disabled).clear_ip_transports().bind_addr("127.0.0.1:0").map_err(|e| e.to_string())?,
     };
-    let begin = begin.transport_config(how(key.is_some()));
-    let begin = match key {
-        Some(key) => begin.secret_key(key).alpns(vec![SPEAKS.to_vec()]),
-        None => begin,
-    };
+    let begin = begin.transport_config(how(sends)).secret_key(key);
+    let begin = if sends { begin.alpns(vec![SPEAKS.to_vec()]) } else { begin };
     begin.bind().await.map_err(|e| e.to_string())
 }
 
@@ -392,6 +395,8 @@ struct Guest {
     has_all: bool,
     /// It has said how much it has.
     knows: bool,
+    /// It has a part of it, or has asked for some: it is missed when it goes.
+    needs: bool,
 }
 
 struct Shop {
@@ -498,7 +503,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, sent: Sent, tell: Te
     let (count, size) = (stock.items.iter().filter(|i| !i.is_dir).count(), stock.size());
     let Sent { progress, leaves, noted, guests } = sent;
     progress.total.store(size, Ordering::Relaxed);
-    let door = match bind(net, Some(code.key())).await {
+    let door = match bind(net, code.key(), true).await {
         Ok(door) => door,
         Err(why) => return Err((why, tell)),
     };
@@ -621,7 +626,7 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
         let is_there = all.get(&who).is_some_and(|g| g.lines > 0);
         let fits = is_there || others < GUESTS;
         if fits {
-            all.entry(who).or_insert_with(|| Guest { number: shop.came.fetch_add(1, Ordering::Relaxed) + 1, done: 0, lines: 0, straight: None, has_all: false, knows: false }).lines += 1;
+            all.entry(who).or_insert_with(|| Guest { number: shop.came.fetch_add(1, Ordering::Relaxed) + 1, done: 0, lines: 0, straight: None, has_all: false, knows: false, needs: false }).lines += 1;
         }
         fits
     };
@@ -668,7 +673,7 @@ fn goes_on(all: &HashMap<EndpointId, Guest>) -> bool {
 
 /// Whoever only looked what there is isn't missed.
 fn all_have_it(all: &HashMap<EndpointId, Guest>) -> bool {
-    all.values().any(|g| g.has_all) && all.values().all(|g| g.has_all || !g.knows)
+    all.values().any(|g| g.has_all) && all.values().all(|g| g.has_all || !g.needs)
 }
 
 /// The first thing on every line. All of it is compared, so the time it takes
@@ -708,7 +713,7 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
             reply(&mut to, stock.sent.0, &stock.sent.1).await;
             return;
         }
-        Some((what @ (&PIECES | &MARKS), rest)) => match give(&shop, *what, rest).await {
+        Some((what @ (&PIECES | &MARKS), rest)) => match give(&shop, who, *what, rest).await {
             Some(Given::Data(len, kind, data)) => {
                 if reply(&mut to, kind, &data).await && to.stopped().await.is_ok_and(|why| why.is_none()) {
                     let mut all = guests(&shop);
@@ -757,12 +762,9 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
 /// Somebody has so much of it: from there the bar goes on.
 fn has_so_much(shop: &Shop, who: EndpointId, n: u64) {
     let mut all = guests(shop);
-    let is_new = all.get(&who).is_some_and(|g| !g.knows);
-    // Whoever is new and has a part of it was here before, as somebody else.
-    let before = all.iter().filter(|(id, g)| **id != who && g.lines == 0 && !g.has_all).max_by_key(|(_, g)| g.number).map(|(id, _)| *id);
-    let before = before.filter(|_| is_new && n > 0).and_then(|id| all.remove(&id));
     if let Some(g) = all.get_mut(&who) {
-        (g.done, g.knows, g.number) = (n, true, before.map_or(g.number, |b| b.number));
+        // Whoever had it all may take it once more.
+        (g.done, g.knows, g.needs, g.has_all) = (n, true, true, false);
     }
     shop.sums_up(&all);
 }
@@ -777,8 +779,11 @@ enum Given {
 }
 
 /// None: PixelR ends.
-async fn give(shop: &Arc<Shop>, what: u8, asked: &[u8]) -> Option<Given> {
+async fn give(shop: &Arc<Shop>, who: EndpointId, what: u8, asked: &[u8]) -> Option<Given> {
     let stock = shop.stock();
+    if let Some(g) = guests(shop).get_mut(&who) {
+        g.needs = true;
+    }
     let Some((of, parts)) = asked.split_at_checked(size_of::<Mark>()) else { return Some(Given::Trouble(String::new())) };
     if of != stock.mark {
         return Some(Given::OtherList);
@@ -991,9 +996,10 @@ fn fetch_in(net: Net, book: Book, code: &Code, dir: &Path, was: Option<&Note>, p
         progress.done.store(note.done, Ordering::Relaxed);
         progress.total.store(note.size, Ordering::Relaxed);
     }
+    let secret = book.secret();
     let noted = Arc::new(Noted::new(book, was.cloned()));
     let done = own.block_on(async {
-        let me = bind(&net, None).await.map_err(|e| Miss::Never(Fail::Other(e)))?;
+        let me = bind(&net, code.key_of_mine(&secret), false).await.map_err(|e| Miss::Never(Fail::Other(e)))?;
         let taker = Taker { net, me, code: code.clone(), dir: dir.to_path_buf(), progress: progress.clone(), tell: Arc::new(tell), noted: noted.clone(), sure: AtomicBool::new(was.is_none()) };
         let whole = tokio::select! {
             whole = taker.take(was) => whole,
@@ -1033,10 +1039,15 @@ fn fetch_in(net: Net, book: Book, code: &Code, dir: &Path, was: Option<&Note>, p
         Err(why) => {
             // What couldn't be written down can't go on: nobody would know of it.
             if nothing_yet || matches!(why, Miss::Over(_)) || noted.note.get().is_none() {
-                if let Some(Err(e)) = noted.plan().map(|p| p.give_up()) {
+                let given_up = match (noted.note.get(), noted.plan()) {
+                    (Some(note), _) => give_up(&noted.book, note),
+                    (None, Some(plan)) => plan.give_up(),
+                    (None, None) => Ok(()),
+                };
+                // Then the line about it stays, too: from there it can be tried again.
+                if let Err(e) = given_up {
                     crate::log::debug(&format!("what had come stays: {}", e.words()));
                 }
-                noted.over();
             }
             Err(match why {
                 Miss::Never(why) | Miss::Over(why) => why,
@@ -1092,9 +1103,9 @@ impl Taker {
         let mut line = self.first_line(was.is_some()).await?;
         let mut plan = self.last_time(was).await;
         let (mut looks, mut is_old) = (Vec::new(), true);
-        // How much was here when it was last asked what is offered, and how often that
-        // was another list without anything having come.
-        let (mut had, mut in_a_row) = (u64::MAX, 0);
+        // The most that was ever here of what was offered just then, and how often
+        // that has changed since without getting any further.
+        let (mut best, mut in_a_row) = (0, 0);
         loop {
             let begun = Instant::now();
             let round = async {
@@ -1107,8 +1118,11 @@ impl Taker {
                     self.compare(&line, plan, &looks).await?;
                     looks.clear();
                 }
-                had = plan.have();
-                asked_for(&line, &[&[HAVE], &had.to_le_bytes()[..]].concat(), 16).await?;
+                let have = plan.have();
+                if have > best {
+                    (best, in_a_row) = (have, 0);
+                }
+                asked_for(&line, &[&[HAVE], &have.to_le_bytes()[..]].concat(), 16).await?;
                 self.all_of_it(line.clone(), plan).await
             };
             match round.await {
@@ -1121,15 +1135,14 @@ impl Taker {
                     line = self.next_line().await?;
                 }
                 Err(Miss::OtherList) => {
-                    let has_come = plan.as_ref().is_some_and(|p| p.have() > had);
-                    in_a_row = if has_come { 0 } else { in_a_row + 1 };
+                    in_a_row += 1;
                     if in_a_row > CHANGES {
                         return Err(never("A file there changes again and again. When what uses it is closed, it can go on."));
                     }
                     if in_a_row > 1 {
                         sleep(LASTS).await;
                     }
-                    (had, is_old) = (u64::MAX, true);
+                    is_old = true;
                 }
                 Err(why) => return Err(why),
             }
@@ -1184,14 +1197,18 @@ impl Taker {
             let Some(old) = old else {
                 let size = items.iter().fold(0u64, |n, i| n.saturating_add(i.size));
                 let tops = tops_of(&items);
-                let plan = Plan::begin(items, of, &dir, |half| noted.begins(&code, &dir, half, &tops, size, &kept()))?;
+                let plan = Arc::new(Plan::begin(items, of, &dir)?);
+                noted.begins(&code, &dir, &plan.half, &tops, size, &kept());
+                noted.plan_is(&plan);
+                plan.fill()?;
                 return Ok((plan, Vec::new()));
             };
-            old.again(items, of, || noted.list_is(&kept()))
+            let (plan, looks) = old.again(items, of, || noted.list_is(&kept()))?;
+            let plan = Arc::new(plan);
+            noted.plan_is(&plan);
+            Ok((plan, looks))
         });
         let (plan, looks) = made.await?;
-        let plan = Arc::new(plan);
-        self.noted.plan_is(&plan);
         self.sure.store(plan.is_sure(), Ordering::Relaxed);
         self.progress.total.store(plan.size(), Ordering::Relaxed);
         self.progress.done.store(plan.have(), Ordering::Relaxed);
@@ -1520,6 +1537,9 @@ mod tests {
         let (a, b) = (Code::new().unwrap(), Code::new().unwrap());
         assert_eq!(a.key().public(), Code::read(&a.text()).unwrap().key().public());
         assert!(a.key().public() != b.key().public() && a.proof() != b.proof() && a.proof() != a.key().to_bytes());
+        // Whoever gets it is the same one the next time, and another one with another code.
+        let mine = |c: &Code, n: u8| c.key_of_mine(&[n; 32]).public();
+        assert!(mine(&a, 1) == mine(&a, 1) && mine(&a, 1) != mine(&a, 2) && mine(&a, 1) != mine(&b, 1) && mine(&a, 1) != a.key().public());
     }
 
     #[test]
@@ -1658,6 +1678,24 @@ mod tests {
             fetch_in(self.net.clone(), self.book("there"), &note.code().unwrap(), &note.into, Some(&note), progress, |_| {})
         }
 
+        /// Somebody who says that he has this, whatever is true.
+        fn pretends(&self, list: &str) -> (tokio::runtime::Runtime, Code) {
+            let (own, code, net) = (tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap(), Code::new().unwrap(), self.net.clone());
+            let list = list.as_bytes().to_vec();
+            let items: Vec<Item> = serde_json::from_slice(&list).unwrap();
+            let stock = Stock { files: vec![self.dir.0.clone(); items.len()], items, mark: mark(&list), sent: (PLAIN, list) };
+            let shop = Arc::new(Shop { proof: code.proof(), chosen: Vec::new(), stock: RwLock::new(Arc::new(stock)), looks: tokio::sync::Mutex::default(), progress: Arc::default(), guests: Arc::default(), came: AtomicUsize::new(0), leaves: Arc::default(), noted: Arc::new(Noted::new(self.book("here"), None)), tell: Box::new(|_| {}) });
+            let door = own.block_on(bind(&net, code.key(), true)).unwrap();
+            *self.local().at.lock().unwrap() = door.bound_sockets().first().map(|s| EndpointAddr::new(door.id()).with_ip_addr(*s));
+            own.spawn(async move {
+                let places = Arc::new(Semaphore::new(STRANGERS));
+                while let Some(guest) = door.accept().await {
+                    tokio::spawn(host(shop.clone(), guest, places.clone().acquire_owned().await.unwrap()));
+                }
+            });
+            (own, code)
+        }
+
         fn local(&self) -> Arc<Local> {
             let Net::Here(own) = &self.net else { panic!() };
             own.clone()
@@ -1746,7 +1784,7 @@ mod tests {
         let (me, line) = own.block_on(async {
             let Net::Here(there) = &b.net else { panic!() };
             let to = there.at.lock().unwrap().clone().unwrap();
-            let me = bind(&b.net, None).await.unwrap();
+            let me = bind(&b.net, SecretKey::generate(), false).await.unwrap();
             let line = me.connect(to, SPEAKS).await.unwrap();
             assert!(asked_for(&line, &offer.code.proof(), 16).await.is_ok() && asked_for(&line, &[LIST], 1 << 20).await.is_ok());
             (me, line)
@@ -1769,7 +1807,7 @@ mod tests {
         own.block_on(async {
             let Net::Here(there) = &b.net else { panic!() };
             let to = there.at.lock().unwrap().clone().unwrap();
-            let me = bind(&b.net, None).await.unwrap();
+            let me = bind(&b.net, SecretKey::generate(), false).await.unwrap();
             let line = me.connect(to, SPEAKS).await.unwrap();
             assert!(asked_for(&line, &offer.code.proof(), 16).await.is_ok() && asked_for(&line, &[LIST], 1 << 20).await.is_ok());
             assert!(!has || asked_for(&line, &[&[HAVE], &7u64.to_le_bytes()[..]].concat(), 16).await.is_ok());
@@ -1859,6 +1897,41 @@ mod tests {
         assert!(b.book("here").all().is_empty());
     }
 
+    /// Both PCs crash. While the one that comes back is still comparing what it has,
+    /// another one gets everything: the first one still needs the code.
+    #[test]
+    fn one_that_is_still_comparing_is_missed_too() {
+        let b = Both::new("away compares");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(12 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![file]);
+        let own = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
+        own.block_on(async {
+            let to = b.local().at.lock().unwrap().clone().unwrap();
+            let me = bind(&b.net, SecretKey::generate(), false).await.unwrap();
+            let line = me.connect(to, SPEAKS).await.unwrap();
+            assert!(asked_for(&line, &offer.code.proof(), 16).await.is_ok());
+            let list = asked_for(&line, &[LIST], 1 << 20).await.ok().unwrap();
+            let part = Part { file: 0, from: 0, len: PIECE as u32 };
+            assert_eq!(asked_for(&line, &Part::write(MARKS, &mark(&list), &[part]), 16).await.ok().unwrap(), mark(&noise(PIECE, 5)));
+            assert!(tokio::task::block_in_place(|| b.get(&offer.code)).is_ok());
+            assert!(offer.seen().len() == 1 && !b.news.lock().unwrap().contains(&News::Taken));
+            me.close().await;
+        });
+        b.until("it is gone", |n| n.contains(&News::Gone));
+        assert!(!b.news.lock().unwrap().contains(&News::Taken) && b.book("here").all().len() == 1);
+    }
+
+    /// The drive is full, or something is in the way, while room is made for it.
+    #[test]
+    fn what_cant_even_begin_leaves_nothing() {
+        let b = Both::new("away begins");
+        // Both would be the same file here, so the second one can't be made.
+        let (_there, code) = b.pretends(r#"[{"n":"Game","d":true},{"n":"Game/a.bin","s":600000},{"n":"Game/A.BIN","s":600000}]"#);
+        assert!(b.get(&code).is_err());
+        assert!(b.book("there").all().is_empty() && std::fs::read_dir(b.dir.0.join("in")).unwrap().count() == 0);
+    }
+
     #[test]
     fn a_drive_that_is_away_is_waited_for() {
         let b = Both::new("away unplugged");
@@ -1932,7 +2005,7 @@ mod tests {
         own.block_on(async {
             let Net::Here(own) = &b.net else { return };
             let to = own.at.lock().unwrap().clone().unwrap();
-            let me = bind(&b.net, None).await.unwrap();
+            let me = bind(&b.net, SecretKey::generate(), false).await.unwrap();
             for first in [vec![LIST], Code::new().unwrap().proof().to_vec()] {
                 let line = me.connect(to.clone(), SPEAKS).await.unwrap();
                 assert!(asked_for(&line, &first, 1 << 20).await.is_err());
@@ -1959,7 +2032,7 @@ mod tests {
         let there = own.block_on(async move {
             let to = inbox.clone();
             let Net::Here(local) = net.clone() else { unreachable!() };
-            let me = bind(&net, None).await.unwrap();
+            let me = bind(&net, SecretKey::generate(), false).await.unwrap();
             let tell: Teller = Arc::new(move |n| {
                 if n == News::Gone {
                     seen.fetch_add(1, Ordering::Relaxed);
@@ -2046,7 +2119,7 @@ mod tests {
         assert_eq!(progress.done.load(Ordering::Relaxed), data.len() as u64);
         b.until("they have it", |n| n.contains(&News::Taken));
         assert!(b.book("there").all().is_empty() && b.book("here").all().is_empty(), "nothing is written down any more");
-        assert_eq!(std::fs::read_dir(b.dir.0.join("data/there")).unwrap().count(), 0);
+        assert_eq!(std::fs::read_dir(b.dir.0.join("data/there")).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>(), ["unfinished.key"]);
         assert_eq!(std::fs::read_dir(&inbox).unwrap().count(), 1);
         assert!(offer.seen().iter().all(|s| s.has_all), "the one who was here before is the same");
         // Stopped before anything came, nothing stays.

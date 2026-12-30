@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
+use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
 
 use super::archive::Progress;
 use super::away::Code;
@@ -126,6 +127,23 @@ impl Book {
 
     fn list_file(&self, id: u64) -> PathBuf {
         self.0.join(format!("unfinished-{id}.list"))
+    }
+
+    /// By this whoever sends knows this PC again. It is made once, and stays here.
+    pub fn secret(&self) -> [u8; 32] {
+        let file = self.0.join("unfinished.key");
+        let hex = |t: String| (0..32).map(|i| u8::from_str_radix(t.get(2 * i..2 * i + 2)?, 16).ok()).collect::<Option<Vec<u8>>>()?.try_into().ok();
+        if let Some(kept) = std::fs::read_to_string(&file).ok().and_then(|t| kept::unsealed(&t)).and_then(hex) {
+            return kept;
+        }
+        let mut new = [0u8; 32];
+        // SAFETY: fills the bytes it is given. Without chance it is only not known again.
+        let _ = unsafe { BCryptGenRandom(None, &mut new, BCRYPT_USE_SYSTEM_PREFERRED_RNG) };
+        let text: String = new.iter().map(|b| format!("{b:02x}")).collect();
+        if let Some(Err(e)) = kept::sealed(&text).map(|t| kept::save_bytes(&file, t.as_bytes())) {
+            crate::log::debug(&format!("this PC won't be known again: {e}"));
+        }
+        new
     }
 
     /// Whether anything is written down at all.
@@ -289,6 +307,19 @@ mod tests {
         assert_eq!(book.all().len(), 1, "one that is forgotten doesn't come back");
         book.forget(got.id);
         assert!(book.all().is_empty() && !book.has_some() && std::fs::read_dir(dir.0.join("data")).unwrap().count() == 0, "nothing is left");
+    }
+
+    #[test]
+    fn this_pc_is_known_again_and_nobody_reads_by_what() {
+        let dir = TestDir::new("unfinished secret");
+        let (one, two) = (Book::at(&dir.0.join("one")), Book::at(&dir.0.join("two")));
+        let secret = one.secret();
+        assert!(secret == one.secret() && secret != two.secret() && secret != [0; 32]);
+        let hex: String = secret.iter().map(|b| format!("{b:02x}")).collect();
+        let file = dir.0.join("one/unfinished.key");
+        assert!(!std::fs::read_to_string(&file).unwrap().contains(&hex));
+        std::fs::write(&file, "damaged").unwrap();
+        assert!(one.secret() != secret && one.secret() == one.secret(), "then it is a new one");
     }
 
     #[test]
