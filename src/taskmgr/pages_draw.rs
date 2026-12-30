@@ -263,7 +263,7 @@ impl View {
 
 /// What can be done with several rows at once: the words, what to do, whether it
 /// can't be undone, and how many of the rows offer it.
-fn shared(rows: &[&Row<Act>]) -> Vec<(&'static str, Vec<Act>, bool, usize)> {
+pub fn shared(rows: &[&Row<Act>]) -> Vec<(&'static str, Vec<Act>, bool, usize)> {
     let mut all: Vec<(&'static str, Vec<Act>, bool, usize)> = Vec::new();
     for (label, act, danger) in rows.iter().flat_map(|r| &r.acts) {
         // The others show something, and that only one at a time.

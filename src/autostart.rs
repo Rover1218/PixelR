@@ -11,6 +11,8 @@ use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW};
 use windows::core::{PCWSTR, w};
 
+use crate::own_tasks;
+
 const RUN: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
 const NAME: PCWSTR = w!("PixelR");
 /// The one that sees to the taskbar's icon after a sign-in, where folders open here.
@@ -39,10 +41,37 @@ pub fn set(on: bool) -> windows::core::Result<()> {
     write(NAME, on.then(|| command(&std::env::current_exe().unwrap_or_default())))
 }
 
-/// Has the taskbar's icon seen to at each sign-in, or no longer.
+/// What is noted once the scheduler has the one below.
+const AT_SIGN_IN: &str = "At sign-in";
+
+/// Has the taskbar's icon seen to at each sign-in, or no longer: by a task that
+/// begins with the sign-in, as the entries here are started one after the other
+/// and that takes half a minute. Takes a moment, and COM on this thread.
 pub fn set_settle(on: bool) -> windows::core::Result<()> {
-    let wanted = on.then(|| format!("\"{}\" {}", std::env::current_exe().unwrap_or_default().display(), crate::defaults::SETTLE));
-    if read(SETTLE_NAME) == wanted { Ok(()) } else { write(SETTLE_NAME, wanted) }
+    let exe = std::env::current_exe().unwrap_or_default();
+    let wanted = on.then(|| format!("\"{}\" {}", exe.display(), crate::defaults::SETTLE));
+    let noted = crate::defaults::noted(AT_SIGN_IN);
+    if noted == wanted && read(SETTLE_NAME).is_none() {
+        return Ok(());
+    }
+    if !on {
+        if noted.is_some() {
+            own_tasks::leave_folders()?;
+            crate::defaults::note(AT_SIGN_IN, None);
+        }
+        return write(SETTLE_NAME, None);
+    }
+    match own_tasks::see_to_folders(&exe) {
+        Ok(()) => {
+            crate::defaults::note(AT_SIGN_IN, wanted.as_deref());
+            write(SETTLE_NAME, None)
+        }
+        // Late is better than never.
+        Err(e) => {
+            crate::log::debug(&format!("the scheduler didn't take it: {e}"));
+            write(SETTLE_NAME, wanted)
+        }
+    }
 }
 
 /// A program that was moved is started from where it is now. Another copy that
@@ -64,8 +93,14 @@ pub fn lead(exe: &Path) {
     }
 }
 
-/// Takes away both entries when they start `exe`, or a PixelR that is gone.
+/// Takes away all of them that start `exe`, or a PixelR that is gone.
 pub fn leave(exe: &Path) {
+    if crate::defaults::noted(AT_SIGN_IN).is_some_and(|c| is_for(&c, exe)) {
+        match own_tasks::leave_folders() {
+            Ok(()) => crate::defaults::note(AT_SIGN_IN, None),
+            Err(e) => crate::log::debug(&format!("a task stays: {e}")),
+        }
+    }
     for name in [NAME, SETTLE_NAME] {
         if read(name).is_some_and(|c| is_for(&c, exe))
             && let Err(e) = write(name, None)

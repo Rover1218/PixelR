@@ -10,7 +10,7 @@ use crate::defaults::What;
 use crate::config::Rgba;
 use crate::lang::{self, LANGS};
 use crate::layout::RectF;
-use crate::setup::Stage;
+use crate::setup::{Leaving, Stage};
 use crate::ui::charts::sheet;
 use crate::ui::controls::{self, Look, card, faint, ink};
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -38,6 +38,7 @@ impl View {
         let all = [
             Line { glyph: '\u{E8B7}', name: "Open folders in PixelR", what: "Folders, drives, This PC, Win+E and File Explorer's taskbar icon.", on: d.folders, admin: false, hit: Hit::Default(What::Folders, !d.folders) },
             Line { glyph: '\u{E9D9}', name: "Replace Task Manager", what: if d.tasks_astray { "It leads to another PixelR now. Switch it on to have this one." } else { "Ctrl+Shift+Esc too, for all users of this PC." }, on: d.tasks, admin: true, hit: Hit::Default(What::Tasks, !d.tasks) },
+            Line { glyph: '\u{E968}', name: "Network speed of each app", what: "Shows without asking each time. Comes on with Replace Task Manager.", on: d.network, admin: true, hit: Hit::Default(What::Network, !d.network) },
             Line { glyph: '\u{E945}', name: "Task Manager is always ready", what: "It waits out of sight, so it opens at once even when the PC is stuck.", on: self.waits, admin: false, hit: Hit::Ready(!self.waits) },
             Line { glyph: '\u{E81C}', name: "Keep counting in the background", what: "The 30 days have no gaps, and an icon sits by the clock.", on: self.background, admin: false, hit: Hit::Background(!self.background) },
         ];
@@ -162,6 +163,67 @@ impl View {
     }
 }
 
+impl View {
+    /// The whole window of the one that takes PixelR off this PC.
+    pub fn draw_leave(&self, p: &mut Painter, l: Leaving, hits: &mut Hits) {
+        const W: f32 = 460.0;
+        const LINE: f32 = 30.0;
+        let says: Vec<(char, &str)> = if l.gone {
+            let back = l.leads.then_some(('\u{E73E}', "Folders and Task Manager open with Windows' own programs again."));
+            let kept = (!l.all).then_some(('\u{E81C}', "What it has kept is still there, for the next time."));
+            back.into_iter().chain(kept).collect()
+        } else {
+            let goes = [('\u{E74D}', "The program and its entries in the Start menu go.")];
+            let back = l.leads.then_some(('\u{E8B7}', "Folders and Task Manager open with Windows' own programs again."));
+            goes.into_iter().chain(back).chain([('\u{E73E}', "Your own files stay as they are.")]).collect()
+        };
+        let asks = l.admin && !l.gone;
+        let h = 130.0 + says.len() as f32 * LINE + if l.gone { 60.0 } else { 146.0 } + if asks { 26.0 } else { 0.0 };
+        let r = RectF { x: ((self.size.0 - W) / 2.0).max(12.0), y: ((self.size.1 - h) / 2.0).max(10.0), w: W.min(self.size.0 - 24.0), h };
+        let middle = TextStyle { align: Align::Center, color: ink(), ..TextStyle::default() };
+        draw_logo(p, RectF { x: r.x + (r.w - 56.0) / 2.0, w: 56.0, h: 56.0, ..r });
+        p.text(if l.gone { "PixelR is gone" } else { "Remove PixelR?" }, RectF { y: r.y + 66.0, h: 36.0, ..r }, &TextStyle { size: 24.0, weight: 600, ..middle });
+        let mut y = r.y + 116.0;
+        for (glyph, words) in says {
+            p.icon(glyph, RectF { x: r.x + 14.0, y, w: 24.0, h: 24.0 }, 15.0, p.theme.accent);
+            p.text_fit(words, RectF { x: r.x + 50.0, y, w: r.w - 58.0, h: 24.0 }, &TextStyle { size: 13.5, color: faint(0xE0), ..TextStyle::default() });
+            y += LINE;
+        }
+        y += 8.0;
+        if !l.gone {
+            let c = RectF { y, h: 58.0, ..r };
+            card(p, c);
+            p.round_rect(c, controls::R_CARD, controls::line_fill(false, if self.working { Look::Idle } else { self.ptr.look(c) }));
+            let left = controls::switch(p, c.right() - 16.0, c.y + c.h / 2.0, l.all);
+            let words = RectF { x: c.x + 16.0, w: (left - c.x - 32.0).max(0.0), ..c };
+            p.text_fit("Delete what it has kept too", RectF { y: c.y + 8.0, h: 21.0, ..words }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+            p.text_fit("30 days of history, pinned folders and settings.", RectF { y: c.y + 29.0, h: 19.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+            hits.push((c, Hit::LeaveAll(!l.all)));
+            y = c.bottom() + 12.0;
+            if asks {
+                shield(p, RectF { x: r.x + 14.0, y, w: 18.0, h: 18.0 });
+                p.text_fit("Windows asks for an administrator once, to give Task Manager back.", RectF { x: r.x + 40.0, y: y - 1.0, w: r.w - 46.0, h: 20.0 }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+                y += 26.0;
+            }
+        }
+        if let Some(why) = &self.pages.trouble {
+            // In place of nothing else: it may be long.
+            p.text_fit(why, RectF { x: 12.0, y, w: self.size.0 - 24.0, h: 20.0 }, &TextStyle { size: 12.5, color: controls::DANGER, align: Align::Center, ..TextStyle::default() });
+            y += 10.0;
+        }
+        y += 24.0;
+        let cy = y + 15.0;
+        if l.gone {
+            let b = controls::button(p, &self.ptr, r.x + r.w / 2.0 + 40.0, cy, "Close", false);
+            hits.push((b, Hit::Enough));
+            return;
+        }
+        let no = controls::button(p, &self.ptr, r.right(), cy, "Keep it", false);
+        let go = controls::button(p, &self.ptr, no.x - 8.0, cy, if self.working { "Removing…" } else { "Remove PixelR" }, true);
+        hits.extend([(no, Hit::Enough), (go, Hit::Leave)]);
+    }
+}
+
 /// Windows' own sign for what takes an administrator.
 fn shield(p: &mut Painter, r: RectF) {
     p.icon('\u{EA18}', r, 14.0, colour(Metric::Network));
@@ -205,6 +267,37 @@ mod tests {
     }
 
     #[test]
+    fn picture_taking_it_off() {
+        let mut v = made_up((1000.0, 640.0));
+        v.role = Role::Files;
+        v.welcome = Some(Stage::Leave(Leaving { leads: true, admin: true, ..Leaving::default() }));
+        let hits = picture("leave", &v, false);
+        let at = |hits: &Hits, hit: Hit| hits.iter().any(|(_, h)| *h == hit);
+        assert!(at(&hits, Hit::Leave) && at(&hits, Hit::LeaveAll(true)) && at(&hits, Hit::Enough) && hits.len() == 3);
+        // What it has kept stays unless one says so.
+        assert_eq!((v.click(Hit::Leave), v.click(Hit::Enough)), (Want::Leave(false), Want::Enough));
+        assert_eq!((v.click(Hit::LeaveAll(true)), v.click(Hit::Leave)), (Want::Nothing, Want::Leave(true)));
+        v.pages.trouble = Some("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.".into());
+        let hits = picture("leave-all", &v, true);
+        assert!(at(&hits, Hit::LeaveAll(false)));
+        v.pages.trouble = None;
+        v.working = true;
+        picture("leave-working", &v, false);
+        assert_eq!((v.click(Hit::Leave), v.click(Hit::Enough), v.click(Hit::LeaveAll(false))), (Want::Nothing, Want::Nothing, Want::Nothing), "once it goes, it goes");
+        assert_eq!((v.key(Key::Enter), v.insert("a")), (Want::Nothing, Want::Nothing));
+        v.working = false;
+        for (name, all) in [("leave-gone", false), ("leave-gone-all", true)] {
+            v.welcome = Some(Stage::Leave(Leaving { leads: true, admin: true, all, gone: true }));
+            let hits = picture(name, &v, false);
+            assert_eq!(hits.iter().map(|h| h.1.clone()).collect::<Vec<_>>(), [Hit::Enough]);
+        }
+        v.size = (640.0, 440.0);
+        v.welcome = Some(Stage::Leave(Leaving { leads: true, admin: true, ..Leaving::default() }));
+        let hits = picture("leave-narrow", &v, false);
+        assert!(hits.len() == 3 && hits.iter().all(|h| h.0.x >= 0.0 && h.0.y >= 0.0 && h.0.bottom() <= 440.0 && h.0.right() <= 640.0), "{hits:?}");
+    }
+
+    #[test]
     fn picture_settings() {
         let mut v = made_up((1000.0, 700.0));
         v.click(Hit::Page(Page::Settings));
@@ -212,7 +305,7 @@ mod tests {
         v.ptr = Pointer { at: Some((600.0, 220.0)), down: false };
         let hits = picture("settings", &v, false);
         let at = |hit: Hit| hits.iter().any(|(_, h)| *h == hit);
-        assert!(at(Hit::Default(What::Folders, false)) && at(Hit::Default(What::Tasks, true)) && at(Hit::Background(true)));
+        assert!(at(Hit::Default(What::Folders, false)) && at(Hit::Default(What::Tasks, true)) && at(Hit::Default(What::Network, true)) && at(Hit::Background(true)));
         v.size = (640.0, 440.0);
         v.background = true;
         // The explorer has one more.

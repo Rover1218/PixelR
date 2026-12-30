@@ -266,6 +266,8 @@ pub enum Want {
     SendAway(Vec<PathBuf>),
     /// Asks for files first, beginning in this folder.
     ChooseToSend(Option<PathBuf>),
+    /// Ask for the folder that what comes goes into; this one is meant now.
+    ChooseInto(PathBuf),
     /// Takes what waits behind a code into this folder.
     GetAway(Code, PathBuf),
 }
@@ -393,6 +395,8 @@ pub struct Files {
     found_sort: Option<Sort>,
     /// The folder where what came last comes first.
     pub downloads: Option<PathBuf>,
+    /// Where what somebody sends is to go, where the user has said so.
+    pub receives: Option<PathBuf>,
     /// The colours files have.
     pub tags: Tags,
     /// What lies open below the search or the buttons.
@@ -453,6 +457,7 @@ impl Files {
             size_sort: Sort { by: By::Size, down: true },
             found_sort: None,
             downloads: None,
+            receives: None,
             tags: Tags::default(),
             panel: None,
             hidden: false,
@@ -1091,6 +1096,21 @@ impl Files {
         self.again.clear();
     }
 
+    /// Whether one of the arrows leads anywhere.
+    pub fn leads(&self, cmd: Cmd) -> bool {
+        let t = self.tab();
+        match cmd {
+            Cmd::Back => !t.back.is_empty(),
+            Cmd::Forward => !t.forward.is_empty(),
+            Cmd::Up => t.place.up().is_some(),
+            _ => true,
+        }
+    }
+
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
     pub fn can_redo(&self) -> bool {
         !self.again.is_empty()
     }
@@ -1391,8 +1411,8 @@ impl Files {
             Cmd::SendAway if !chosen.is_empty() => return Want::SendAway(chosen),
             // Nothing is chosen yet: it is asked what.
             Cmd::SendAway => return Want::ChooseToSend(dir.or_else(|| self.downloads.clone())),
-            // Where one is, or where downloads go.
-            Cmd::GetAway => self.ask = dir.or_else(|| self.downloads.clone()).and_then(|d| ask(Asked::Code(d), "")),
+            // Where one is, or where it went the last time, or where downloads go.
+            Cmd::GetAway => self.ask = dir.or_else(|| self.receives.clone()).or_else(|| self.downloads.clone()).and_then(|d| ask(Asked::Code(d), "")),
             Cmd::Tag(_) if chosen.is_empty() => {}
             Cmd::Tag(tag) => return Want::Tag(chosen, tag),
             Cmd::Preview => self.preview = !self.preview,
@@ -1446,6 +1466,25 @@ impl Files {
             Cmd::CloseTab | Cmd::Convert => {}
         }
         Want::Nothing
+    }
+
+    /// Which other folder is it to be, for what somebody sends?
+    pub fn asks_where(&self) -> Want {
+        match self.ask.as_ref().map(|a| &a.what) {
+            Some(Asked::Code(dir)) => Want::ChooseInto(dir.clone()),
+            _ => Want::Nothing,
+        }
+    }
+
+    /// What somebody sends goes into this folder, also the next time.
+    pub fn receive_into(&mut self, dir: PathBuf) {
+        if let Some(ask) = &mut self.ask
+            && let Asked::Code(into) = &mut ask.what
+        {
+            *into = dir.clone();
+            ask.trouble = None;
+        }
+        self.receives = Some(dir);
     }
 
     /// What was typed into the question is the answer.
@@ -1694,7 +1733,9 @@ pub mod tests {
     fn back_and_forward_lead_the_way_one_came() {
         let mut f = at(&["Old/"]);
         f.open(0);
+        assert_eq!([Cmd::Back, Cmd::Forward, Cmd::Up, Cmd::Refresh].map(|c| f.leads(c)), [true, false, true, true]);
         assert_eq!(f.run(Cmd::Back), Want::Read(1, folder(r"C:\Work")));
+        assert!(f.leads(Cmd::Forward) && !f.leads(Cmd::Back));
         assert_eq!(f.run(Cmd::Back), Want::Nothing, "the beginning");
         assert_eq!(f.run(Cmd::Forward), Want::Read(1, folder(r"C:\Work\Old")));
         assert_eq!(f.run(Cmd::Up), Want::Read(1, folder(r"C:\Work")));
@@ -2245,7 +2286,7 @@ pub mod tests {
         f.done(Done { whole: false, undo: Some(undo("2")), trouble: None }, Turn::New);
         assert_eq!((f.run(Cmd::Undo), f.run(Cmd::Undo), f.run(Cmd::Undo)), (Want::Do(Op::Back(undo("2"))), Want::Do(Op::Back(undo("1"))), Want::Nothing));
         // What was taken back is done again, the last first.
-        assert!(!f.can_redo());
+        assert!(!f.can_redo() && !f.can_undo());
         let back = |n: &str| Done { whole: true, undo: Some(undo(n)), trouble: None };
         f.done(back("2 again"), Turn::Back);
         f.done(back("1 again"), Turn::Back);

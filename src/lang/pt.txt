@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	O outro PC enviou algo que não es
 These are too many files for one time. Pack them first.	São arquivos demais para uma só vez. Compacte-os primeiro.
 # file	# arquivo
 # files	# arquivos
+Network speed of each app	Velocidade de rede de cada aplicativo
+Shows without asking each time. Comes on with Replace Task Manager.	Aparece sem perguntar toda vez. É ativada junto com Substituir o Gerenciador de Tarefas.
+This works only where your own account is an administrator.	Isto só funciona se a sua própria conta for de administrador.
+Change…	Alterar…
+To someone far away, with a code	Para alguém distante, com um código
+There is nothing to undo	Não há nada para desfazer
+How much room each folder takes	Quanto espaço cada pasta ocupa
+Large pictures instead of a list	Imagens grandes em vez de uma lista
+See what is in a file without opening it	Veja o que há em um arquivo sem abri-lo
+Two folders side by side	Duas pastas lado a lado
+By kind, size, day or colour	Por tipo, tamanho, dia ou cor
+How this folder looks, and in which groups	Como esta pasta aparece e em quais grupos
+Find by its window	Encontrar pela janela
+Pull this onto a window to see its process	Arraste até uma janela para ver o processo dela
+Choose what the list shows	Escolha o que a lista mostra
+Remove PixelR?	Remover o PixelR?
+The program and its entries in the Start menu go.	O programa e suas entradas no menu Iniciar somem.
+Folders and Task Manager open with Windows' own programs again.	As pastas e o Gerenciador de Tarefas voltam a abrir com os programas do Windows.
+Your own files stay as they are.	Seus próprios arquivos ficam como estão.
+Delete what it has kept too	Excluir também o que ele guardou
+30 days of history, pinned folders and settings.	30 dias de histórico, pastas fixadas e configurações.
+Windows asks for an administrator once, to give Task Manager back.	O Windows pede um administrador uma vez, para devolver o Gerenciador de Tarefas.
+Remove PixelR	Remover o PixelR
+Removing…	Removendo…
+Keep it	Manter
+PixelR is gone	O PixelR foi removido
+What it has kept is still there, for the next time.	O que ele guardou ainda está lá, para a próxima vez.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	Algo ainda usa o arquivo do PixelR, por isso ele continua lá. Tente de novo daqui a pouco.

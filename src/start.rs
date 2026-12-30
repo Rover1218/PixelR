@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use crate::ready::READY;
 use crate::setup::WELCOME;
+use crate::setup::Leaving;
 use crate::taskmgr::view::Role;
 
 /// How the two entries on the taskbar start it.
@@ -43,6 +44,8 @@ pub enum Begin {
     Place(&'static str),
     /// It was downloaded, and asks whether to install it; whether over an older one.
     Install(bool),
+    /// It is to be taken off this PC.
+    Leave(Leaving),
     /// It was just installed.
     Welcome,
     /// In a window of its own; an empty path is Home.
@@ -83,7 +86,7 @@ impl Begin {
             Begin::Welcome => vec![WELCOME.into()],
             Begin::Ready => vec![READY.into()],
             // Only ever begun by a start without anything.
-            Begin::Install(_) => Vec::new(),
+            Begin::Install(_) | Begin::Leave(_) => Vec::new(),
             Begin::Usual => vec![if role == Role::Files { FILES } else { TASKS }.into()],
             Begin::Folder(p) => vec![p.into()],
             Begin::Alone(p) => std::iter::once(WINDOW.into()).chain((!p.as_os_str().is_empty()).then(|| p.into())).collect(),
@@ -96,7 +99,7 @@ impl Begin {
     /// As one window hands it to another: a number, and a text.
     pub fn sent(&self) -> Option<(usize, String)> {
         let (kind, path) = match self {
-            Begin::Usual | Begin::Install(_) | Begin::Alone(_) | Begin::Ready => return None,
+            Begin::Usual | Begin::Install(_) | Begin::Leave(_) | Begin::Alone(_) | Begin::Ready => return None,
             Begin::Welcome => return Some((MARK + 5, String::new())),
             Begin::Folder(p) => (1, p),
             Begin::File(p) => (2, p),

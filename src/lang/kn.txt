@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	ಇನ್ನೊಂದು ಪಿಸ
 These are too many files for one time. Pack them first.	ಒಂದೇ ಬಾರಿಗೆ ಇವು ತುಂಬಾ ಹೆಚ್ಚು ಫೈಲ್‌ಗಳು. ಮೊದಲು ಪ್ಯಾಕ್ ಮಾಡಿ.
 # file	# ಫೈಲ್
 # files	# ಫೈಲ್‌ಗಳು
+Network speed of each app	ಪ್ರತಿ ಆ್ಯಪ್‌ನ ನೆಟ್‌ವರ್ಕ್ ವೇಗ
+Shows without asking each time. Comes on with Replace Task Manager.	ಪ್ರತಿ ಬಾರಿ ಕೇಳದೆ ತೋರಿಸುತ್ತದೆ. ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಬದಲು ಬಳಸಿ ಜೊತೆ ಆನ್ ಆಗುತ್ತದೆ.
+This works only where your own account is an administrator.	ನಿಮ್ಮ ಸ್ವಂತ ಖಾತೆ ನಿರ್ವಾಹಕರಾಗಿದ್ದರೆ ಮಾತ್ರ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ.
+Change…	ಬದಲಿಸಿ…
+To someone far away, with a code	ದೂರದಲ್ಲಿರುವವರಿಗೆ, ಕೋಡ್‌ನೊಂದಿಗೆ
+There is nothing to undo	ರದ್ದುಮಾಡಲು ಏನೂ ಇಲ್ಲ
+How much room each folder takes	ಪ್ರತಿ ಫೋಲ್ಡರ್ ಎಷ್ಟು ಜಾಗ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ
+Large pictures instead of a list	ಪಟ್ಟಿಯ ಬದಲು ದೊಡ್ಡ ಚಿತ್ರಗಳು
+See what is in a file without opening it	ತೆರೆಯದೆ ಫೈಲ್‌ನಲ್ಲಿ ಏನಿದೆ ನೋಡಿ
+Two folders side by side	ಎರಡು ಫೋಲ್ಡರ್‌ಗಳು ಅಕ್ಕಪಕ್ಕ
+By kind, size, day or colour	ಬಗೆ, ಗಾತ್ರ, ದಿನ ಅಥವಾ ಬಣ್ಣದಿಂದ
+How this folder looks, and in which groups	ಈ ಫೋಲ್ಡರ್ ಹೇಗೆ ಕಾಣುತ್ತದೆ, ಯಾವ ಗುಂಪುಗಳಲ್ಲಿ
+Find by its window	ವಿಂಡೋ ಮೂಲಕ ಹುಡುಕಿ
+Pull this onto a window to see its process	ಪ್ರೊಸೆಸ್ ನೋಡಲು ಇದನ್ನು ವಿಂಡೋ ಮೇಲೆ ಎಳೆಯಿರಿ
+Choose what the list shows	ಪಟ್ಟಿ ಏನು ತೋರಿಸಬೇಕು ಆಯ್ಕೆಮಾಡಿ
+Remove PixelR?	PixelR ತೆಗೆದುಹಾಕಬೇಕೇ?
+The program and its entries in the Start menu go.	ಪ್ರೋಗ್ರಾಂ ಮತ್ತು ಸ್ಟಾರ್ಟ್ ಮೆನುವಿನ ನಮೂದುಗಳು ಹೋಗುತ್ತವೆ.
+Folders and Task Manager open with Windows' own programs again.	ಫೋಲ್ಡರ್‌ಗಳು ಮತ್ತು ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಮತ್ತೆ Windows ನದೇ ಪ್ರೋಗ್ರಾಂಗಳಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.
+Your own files stay as they are.	ನಿಮ್ಮ ಸ್ವಂತ ಫೈಲ್‌ಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ.
+Delete what it has kept too	ಅದು ಉಳಿಸಿದ್ದನ್ನೂ ಅಳಿಸಿ
+30 days of history, pinned folders and settings.	30 ದಿನಗಳ ಇತಿಹಾಸ, ಪಿನ್ ಮಾಡಿದ ಫೋಲ್ಡರ್‌ಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು.
+Windows asks for an administrator once, to give Task Manager back.	ಟಾಸ್ಕ್ ಮ್ಯಾನೇಜರ್ ಹಿಂತಿರುಗಿಸಲು Windows ಒಮ್ಮೆ ನಿರ್ವಾಹಕರನ್ನು ಕೇಳುತ್ತದೆ.
+Remove PixelR	PixelR ತೆಗೆದುಹಾಕಿ
+Removing…	ತೆಗೆದುಹಾಕಲಾಗುತ್ತಿದೆ…
+Keep it	ಇರಲಿ
+PixelR is gone	PixelR ಹೋಗಿದೆ
+What it has kept is still there, for the next time.	ಅದು ಉಳಿಸಿದ್ದು ಮುಂದಿನ ಬಾರಿಗಾಗಿ ಇನ್ನೂ ಇದೆ.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	ಏನೋ ಇನ್ನೂ PixelR ಫೈಲ್ ಬಳಸುತ್ತಿದೆ, ಹಾಗಾಗಿ ಅದು ಇನ್ನೂ ಇದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.

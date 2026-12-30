@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	Другой ПК прислал �
 These are too many files for one time. Pack them first.	Слишком много файлов за один раз. Сначала упакуйте их.
 # file	Файлов: #
 # files	Файлов: #
+Network speed of each app	Скорость сети каждого приложения
+Shows without asking each time. Comes on with Replace Task Manager.	Видна без вопроса каждый раз. Включается вместе с «Заменить Диспетчер задач».
+This works only where your own account is an administrator.	Это работает, только если ваша учётная запись — администратор.
+Change…	Изменить…
+To someone far away, with a code	Кому-то далеко, по коду
+There is nothing to undo	Отменять нечего
+How much room each folder takes	Сколько места занимает каждая папка
+Large pictures instead of a list	Крупные картинки вместо списка
+See what is in a file without opening it	Посмотреть, что в файле, не открывая его
+Two folders side by side	Две папки рядом
+By kind, size, day or colour	По типу, размеру, дню или цвету
+How this folder looks, and in which groups	Как выглядит эта папка и по каким группам
+Find by its window	Найти по окну
+Pull this onto a window to see its process	Перетащите на окно, чтобы увидеть его процесс
+Choose what the list shows	Выбрать, что показывает список
+Remove PixelR?	Удалить PixelR?
+The program and its entries in the Start menu go.	Программа и её записи в меню «Пуск» исчезнут.
+Folders and Task Manager open with Windows' own programs again.	Папки и Диспетчер задач снова будут открываться программами Windows.
+Your own files stay as they are.	Ваши собственные файлы останутся как есть.
+Delete what it has kept too	Удалить и то, что он сохранил
+30 days of history, pinned folders and settings.	История за 30 дней, закреплённые папки и настройки.
+Windows asks for an administrator once, to give Task Manager back.	Windows один раз спросит администратора, чтобы вернуть Диспетчер задач.
+Remove PixelR	Удалить PixelR
+Removing…	Удаляется…
+Keep it	Оставить
+PixelR is gone	PixelR удалён
+What it has kept is still there, for the next time.	То, что он сохранил, осталось на следующий раз.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	Что-то ещё использует файл PixelR, поэтому он пока на месте. Попробуйте ещё раз чуть позже.

@@ -167,6 +167,11 @@ pub enum Hit {
     Install,
     /// It is used from the folder it lies in.
     Stay,
+    /// Take PixelR off this PC; whether what it has kept goes too.
+    Leave,
+    LeaveAll(bool),
+    /// The window has done what it was there for.
+    Enough,
     /// Everything is chosen: on with it.
     Welcomed,
     PinBar,
@@ -236,6 +241,8 @@ pub enum MenuItem {
     PlaceTab,
     PlacePin(bool),
     PlaceMore,
+    /// What the chosen rows of a list offer, by its place in the menu.
+    Act(usize),
 }
 
 /// How something is ended.
@@ -263,6 +270,9 @@ pub enum Want {
     Columns,
     Install,
     Stay,
+    /// Take PixelR off this PC, and what it has kept too.
+    Leave(bool),
+    Enough,
     PinBar,
     /// Plays what the preview shows, or has it stand still.
     Play,
@@ -402,6 +412,12 @@ pub struct View {
     /// What PixelR stands in for.
     pub defaults: Defaults,
     pub menu: Option<Menu>,
+    /// What the items of a list's menu do.
+    pub(super) menu_acts: Vec<Vec<Act>>,
+    /// How many rows are chosen while it is open.
+    pub(super) menu_rows: usize,
+    /// Said about a symbol, while the pointer rests on it.
+    pub hint: Option<super::hints::Hint>,
     /// The pane the keys are for, and the other one when there are two.
     pub files: Files,
     pub other: Option<Files>,
@@ -494,6 +510,9 @@ impl View {
             background: false,
             defaults: Defaults::default(),
             menu: None,
+            menu_acts: Vec::new(),
+            menu_rows: 0,
+            hint: None,
             files: Files::start(),
             role: Role::default(),
             held: None,
@@ -623,6 +642,7 @@ impl View {
             Act::Service { name, run } => Want::Service { name, run },
             Act::Show(path) => Want::Show(path),
             Act::Folder(path) => Want::Folder(path),
+            Act::Copy(text) => Want::Copy(text),
             Act::Cut { local, remote } => Want::Cut(local, remote),
             Act::RunTask(path) => Want::StartTask(path),
             Act::TaskOn { path, on } => Want::TaskOn(path, on),
@@ -642,7 +662,7 @@ impl View {
     }
 
     fn asks_to_install(&self) -> bool {
-        matches!(self.welcome, Some(Stage::Install { .. }))
+        matches!(self.welcome, Some(Stage::Install { .. } | Stage::Leave(_)))
     }
 
     /// Where the History page's list goes: below its chart, above the line
@@ -883,6 +903,18 @@ impl View {
             Hit::Install => return Want::Install,
             Hit::Stay if self.working => {}
             Hit::Stay => return Want::Stay,
+            Hit::Leave | Hit::LeaveAll(_) | Hit::Enough if self.working => {}
+            Hit::LeaveAll(all) => {
+                if let Some(Stage::Leave(l)) = &mut self.welcome {
+                    l.all = all;
+                }
+            }
+            Hit::Leave => {
+                if let Some(Stage::Leave(l)) = self.welcome {
+                    return Want::Leave(l.all);
+                }
+            }
+            Hit::Enough => return Want::Enough,
             Hit::PinBar if self.pinned == Some(true) => {}
             Hit::PinBar => return Want::PinBar,
             Hit::Welcomed => {
@@ -1329,6 +1361,7 @@ impl View {
                 files::Want::Nothing
             }
             FileHit::Answer => self.files.answer(),
+            FileHit::ReceiveInto => self.files.asks_where(),
             FileHit::CancelAsk => {
                 self.files.ask = None;
                 files::Want::Nothing
@@ -1838,6 +1871,10 @@ impl View {
             self.open_columns(at);
             return Want::Nothing;
         }
+        if let Some(Hit::TableRow(key)) = hit {
+            self.open_row_menu(key, at);
+            return Want::Nothing;
+        }
         let Some(Hit::Row(pick)) = hit else { return Want::Nothing };
         // On one of several it is about all of them.
         if !(self.is_chosen_row(&pick) && !self.also.is_empty()) {
@@ -1849,6 +1886,32 @@ impl View {
     }
 
     /// What can be done with the choice, and whether it can be now.
+    /// What can be done with a row of a list, or with all that are chosen when
+    /// it is one of them: the same as in the bar below, and its path.
+    fn open_row_menu(&mut self, key: String, at: (f32, f32)) {
+        let typed = self.search.text.clone();
+        let Some(t) = self.pages.table_mut(self.page) else { return };
+        if !(t.is_picked(&key) && t.chosen(&typed).len() > 1) {
+            t.choose(key, (false, false), &typed);
+        }
+        let rows = t.chosen(&typed);
+        let many = rows.len();
+        let offers: Vec<(&'static str, Vec<Act>)> = match &rows[..] {
+            [row] => {
+                let path = row.acts.iter().find_map(|a| if let Act::Show(p) = &a.1 { Some(("Copy path", vec![Act::Copy(p.clone())])) } else { None });
+                row.acts.iter().map(|(label, act, _)| (*label, vec![act.clone()])).chain(path).collect()
+            }
+            _ => super::pages_draw::shared(&rows).into_iter().map(|(label, acts, ..)| (label, acts)).collect(),
+        };
+        self.pages.sure = None;
+        self.searching = false;
+        let items: Vec<_> = offers.iter().enumerate().map(|(i, o)| (MenuItem::Act(i), o.0, true)).collect();
+        // The rows may be read again while it is open: it does what it says.
+        self.menu_acts = offers.into_iter().map(|o| o.1).collect();
+        self.menu_rows = many;
+        self.menu = (!items.is_empty()).then_some(Menu { at, items });
+    }
+
     fn offers(&self) -> Vec<(MenuItem, &'static str, bool)> {
         if !self.also.is_empty() {
             let can = !self.can_end().is_empty();
@@ -1924,6 +1987,10 @@ impl View {
             (MenuItem::PlaceMore, _) => {
                 let Some(place) = self.menu_place.take().map(|p| self.named(p)) else { return Want::Nothing };
                 self.file_want(Files::more_of(&place))
+            }
+            (MenuItem::Act(i), _) => {
+                let mut acts = std::mem::take(&mut self.menu_acts).into_iter().nth(i).unwrap_or_default();
+                if acts.len() == 1 { self.act(acts.remove(0)) } else { self.act_on_all(acts) }
             }
             (MenuItem::Show, Some(path)) => Want::Show(path),
             (MenuItem::CopyPath, Some(path)) => Want::Copy(path),
@@ -2498,6 +2565,38 @@ pub mod tests {
         assert!(!v.menu.as_ref().unwrap().items[0].2);
         v.click(Hit::Menu(MenuItem::End));
         assert_eq!(v.ending, None);
+    }
+
+    #[test]
+    fn a_right_click_in_a_list_offers_what_can_be_done_with_its_rows() {
+        use super::super::startup::{Entry, Place as Starts};
+        let entry = |name: &str, on| Entry { place: Starts::Mine, name: name.into(), command: r#""C:\Apps\x.exe" -q"#.into(), on };
+        let (chat, sync) = ("Mine Chat".to_string(), "Mine Sync".to_string());
+        let mut v = view();
+        v.click(Hit::Page(Page::Startup));
+        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)]);
+        let labels = |v: &View| v.menu.as_ref().map(|m| m.items.iter().map(|i| i.1).collect::<Vec<_>>());
+        v.right_click(Some(Hit::TableRow(chat.clone())), (300.0, 200.0));
+        assert_eq!(labels(&v), Some(vec!["Switch off", "Show in folder", "Copy path"]));
+        assert!(v.pages.startup.is_picked(&chat));
+        // Read again meanwhile, and it is off by now: the menu does what it says.
+        v.pages.set_startup(&[entry("Chat", false), entry("Sync", true), entry("Old", false)]);
+        assert_eq!((v.click(Hit::Menu(MenuItem::Act(0))), v.menu.is_some()), (Want::Startup { place: Starts::Mine, name: "Chat".into(), on: false }, false));
+        v.right_click(Some(Hit::TableRow(chat.clone())), (300.0, 200.0));
+        assert_eq!((labels(&v).unwrap()[0], v.click(Hit::Menu(MenuItem::Act(2)))), ("Switch on", Want::Copy(r"C:\Apps\x.exe".into())));
+        // On one of several it is about all of them; on another only about that one.
+        v.pages.set_startup(&[entry("Chat", true), entry("Sync", true), entry("Old", false)]);
+        v.click(Hit::TableRow(chat.clone()));
+        v.mods = (true, false);
+        v.click(Hit::TableRow(sync.clone()));
+        v.mods = (false, false);
+        v.right_click(Some(Hit::TableRow(sync.clone())), (300.0, 200.0));
+        assert_eq!(labels(&v), Some(vec!["Switch off"]));
+        assert!(matches!(v.click(Hit::Menu(MenuItem::Act(0))), Want::Many(all) if all.len() == 2));
+        v.right_click(Some(Hit::TableRow("Mine Old".into())), (300.0, 200.0));
+        assert_eq!((labels(&v).unwrap()[0], v.pages.startup.is_picked(&chat)), ("Switch on", false));
+        v.right_click(Some(Hit::TableSort(0)), (300.0, 200.0));
+        assert_eq!(v.menu, None, "nothing can be done with a heading");
     }
 
     #[test]

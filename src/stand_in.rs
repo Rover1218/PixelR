@@ -93,8 +93,15 @@ pub fn put() -> io::Result<PathBuf> {
 /// Takes it away again, by name, and the folder when nothing else is in it.
 pub fn take_away() {
     let Some(at) = guarded() else { return };
-    for name in ["pixelr.exe", "pixelr.new", "pixelr.old"] {
-        let _ = std::fs::remove_file(at.with_file_name(name));
+    // One that was just told to end needs a moment for that.
+    for _ in 0..50 {
+        for name in ["pixelr.exe", "pixelr.new", "pixelr.old"] {
+            let _ = std::fs::remove_file(at.with_file_name(name));
+        }
+        if !at.exists() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
     }
     if let Some(dir) = at.parent() {
         // What it kept while it was alone. Nobody else can have put anything there.

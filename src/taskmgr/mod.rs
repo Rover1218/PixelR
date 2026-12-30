@@ -17,6 +17,7 @@ pub mod ending;
 pub mod endtask;
 pub mod heat;
 mod heat_draw;
+pub mod hints;
 pub mod history;
 pub mod holding;
 pub mod leaks;

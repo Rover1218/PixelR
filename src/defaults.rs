@@ -13,23 +13,29 @@
 
 use std::path::{Path, PathBuf};
 
-use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, WAIT_OBJECT_0, WIN32_ERROR};
+use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, HANDLE, WAIT_OBJECT_0, WIN32_ERROR};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RRF_RT_ANY, RRF_RT_REG_SZ, RegCloseKey, RegDeleteKeyValueW, RegDeleteKeyW, RegGetValueW, RegOpenKeyExW, RegQueryInfoKeyW,
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_NOTIFY, KEY_READ, REG_NOTIFY_CHANGE_LAST_SET, REG_NOTIFY_CHANGE_NAME, REG_SZ, RRF_RT_ANY, RRF_RT_REG_SZ, RegCloseKey, RegDeleteKeyValueW, RegDeleteKeyW, RegGetValueW, RegNotifyChangeKeyValue, RegOpenKeyExW, RegQueryInfoKeyW,
     RegSetKeyValueW,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
-use windows::Win32::System::Threading::{CreateEventW, EVENT_MODIFY_STATE, GetExitCodeProcess, OpenEventW, SetEvent, WaitForSingleObject};
+use windows::Win32::System::Threading::{CreateEventW, EVENT_MODIFY_STATE, GetExitCodeProcess, OpenEventW, SetEvent, WaitForMultipleObjects, WaitForSingleObject};
 use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify, SHELLEXECUTEINFOW, ShellExecuteExW};
 use windows::core::{HSTRING, PCWSTR, Result, w};
 
-use crate::stand_in;
 use crate::start::{self, FILES};
+use crate::taskmgr::wire;
+use crate::{own_tasks, stand_in};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum What {
     Folders,
     Tasks,
+    /// The network speed of each app, without being asked each time.
+    Network,
+    /// The last two, when PixelR goes: Windows asks once for both.
+    Both,
 }
 
 /// Which of them this PixelR stands in for.
@@ -37,6 +43,7 @@ pub enum What {
 pub struct Defaults {
     pub folders: bool,
     pub tasks: bool,
+    pub network: bool,
     /// Task Manager leads to another copy of PixelR, or to one that is gone.
     pub tasks_astray: bool,
 }
@@ -88,6 +95,9 @@ const SEEN_TO: &str = "PixelR icons";
 const TAKEN: &str = "Another program has set this. Turn it off there first.";
 /// How a copy of us with more rights says that.
 const TAKEN_CODE: i32 = 2;
+const BUT_NETWORK_CODE: i32 = 3;
+const NOT_THEIRS: &str = "This works only where your own account is an administrator.";
+const NOT_THEIRS_CODE: i32 = 4;
 
 /// A part of the registry; tests have one of their own.
 struct Keys {
@@ -306,6 +316,34 @@ pub fn forget_own_program(exe: &Path) {
     }
 }
 
+/// Something PixelR has to know at its next start.
+pub fn noted(name: &str) -> Option<String> {
+    own().read(OWN, name).filter(|t| !t.is_empty())
+}
+
+pub fn note(name: &str, text: Option<&str>) {
+    let done = match text {
+        Some(t) => own().write(OWN, name, t),
+        None => own().forget(OWN, name),
+    };
+    if let Err(e) = done {
+        crate::log::debug(&format!("{name} isn't noted: {e}"));
+    }
+}
+
+/// Whether the network may be listened to without asking. Only what was allowed
+/// is noted here: the scheduler itself says who may do what.
+const NETWORK: &str = "Network";
+
+pub fn listens_freely() -> bool {
+    stand_in::guarded().is_some_and(|g| noted(NETWORK).is_some_and(|p| same(Path::new(&p), g)) && g.is_file())
+}
+
+/// It isn't so any more: somebody has taken the task away.
+pub fn no_longer_free() {
+    note(NETWORK, None);
+}
+
 /// The PixelR that comes in Task Manager's place, also when it is gone.
 fn task_program(at: &Keys) -> Option<PathBuf> {
     at.read(TASK_MANAGER, INSTEAD).filter(|_| at.is_ours(TASK_MANAGER, INSTEAD)).map(|c| program(&c).to_path_buf())
@@ -322,11 +360,13 @@ fn depends(folders: &Keys, tasks: &Keys, own: Option<&Path>, exe: &Path) -> Defa
     let leads = |p: &Path| same(p, exe) || !p.exists();
     // The one in Program Files leads on to the user's own.
     let task_leads = |p: &PathBuf| if stand_in::is_it(p) { own.is_none_or(leads) } else { leads(p) };
-    Defaults { folders: folder_programs(folders).iter().any(|p| leads(p)), tasks: task_program(tasks).iter().any(task_leads), tasks_astray: false }
+    Defaults { folders: folder_programs(folders).iter().any(|p| leads(p)), tasks: task_program(tasks).iter().any(task_leads), ..Defaults::default() }
 }
 
 pub fn depends_on(exe: &Path) -> Defaults {
-    depends(&classes(), &stand_ins(), own_program().as_deref(), exe)
+    let own = own_program();
+    let network = listens_freely() && own.as_deref().is_none_or(|p| same(p, exe) || !p.exists());
+    Defaults { network, ..depends(&classes(), &stand_ins(), own.as_deref(), exe) }
 }
 
 /// Folders that opened in another copy of PixelR open in this one from now on.
@@ -400,7 +440,8 @@ pub fn see_to_the_icon() -> bool {
 /// The same while Explorer is starting: it may take a while to write its note.
 /// Ends at once when it is told to.
 pub fn settle(longest: std::time::Duration) {
-    settle_with(longest, LEAVE, || {
+    const EVERY: std::time::Duration = std::time::Duration::from_secs(2);
+    settle_with(longest, EVERY, LEAVE, SESSIONS, || {
         see_to_the_icon();
     });
 }
@@ -408,16 +449,60 @@ pub fn settle(longest: std::time::Duration) {
 /// Tells those that settle to end: they have no window that could be closed.
 const LEAVE: PCWSTR = w!("Local\\PixelR.Leave");
 
-fn settle_with(longest: std::time::Duration, leave: PCWSTR, look: impl Fn()) {
-    const EVERY_MS: u32 = 2000;
+/// Says when something in a part of the registry has changed.
+struct Watched {
+    key: HKEY,
+    changed: HANDLE,
+}
+
+impl Watched {
+    fn new(path: &str) -> Option<Watched> {
+        unsafe {
+            let mut key = HKEY::default();
+            // It may not be there yet: then one looks from time to time.
+            RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(path), None, KEY_NOTIFY, &mut key).ok().ok()?;
+            match CreateEventW(None, false, false, PCWSTR::null()) {
+                Ok(changed) => Some(Watched { key, changed }),
+                Err(_) => {
+                    let _ = RegCloseKey(key);
+                    None
+                }
+            }
+        }
+    }
+
+    /// From now on, once.
+    fn begin(&self) {
+        let _ = unsafe { RegNotifyChangeKeyValue(self.key, true, REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET, Some(self.changed), true) };
+    }
+}
+
+impl Drop for Watched {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = RegCloseKey(self.key);
+            let _ = CloseHandle(self.changed);
+        }
+    }
+}
+
+/// Looks again whenever something under `watched` has changed, and once in a while anyway.
+fn settle_with(longest: std::time::Duration, every: std::time::Duration, leave: PCWSTR, watched: &str, look: impl Fn()) {
     let end = std::time::Instant::now() + longest;
     let told = unsafe { CreateEventW(None, true, false, leave) }.ok();
+    let mut notes = None;
     while std::time::Instant::now() < end {
+        notes = notes.or_else(|| Watched::new(watched));
+        // Before the look: what is written while one looks counts too.
+        if let Some(n) = &notes {
+            n.begin();
+        }
         look();
-        match told {
-            Some(h) if unsafe { WaitForSingleObject(h, EVERY_MS) } == WAIT_OBJECT_0 => break,
-            Some(_) => {}
-            None => std::thread::sleep(std::time::Duration::from_millis(EVERY_MS.into())),
+        let waits: Vec<HANDLE> = told.into_iter().chain(notes.as_ref().map(|n| n.changed)).collect();
+        if waits.is_empty() {
+            std::thread::sleep(every);
+        } else if unsafe { WaitForMultipleObjects(&waits, false, every.as_millis() as u32) } == WAIT_OBJECT_0 && told.is_some() {
+            break;
         }
     }
     if let Some(h) = told {
@@ -446,7 +531,7 @@ pub fn now() -> Defaults {
     // One from before leads to the user's folders directly: it is to be switched
     // on once more, and is safe then.
     let here = tasks.as_ref().is_some_and(|p| stand_in::is_it(p)) && own_program().is_some_and(|p| same(&p, &exe));
-    Defaults { folders: folders_on(&classes(), &exe), tasks: here, tasks_astray: tasks.is_some() && !here }
+    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network: listens_freely(), tasks_astray: tasks.is_some() && !here }
 }
 
 /// When the program was moved.
@@ -460,10 +545,13 @@ pub fn repoint() {
         // Also for those who switched it on in a version before.
         let here = folders_on(&classes(), &exe);
         // Where they open in another copy, that one sees to it.
-        if (here || !folders_ours(&classes()))
-            && let Err(e) = crate::autostart::set_settle(here)
-        {
-            crate::log::debug(&format!("the sign-in entry for folders: {e}"));
+        if here || !folders_ours(&classes()) {
+            // The window doesn't wait for that.
+            crate::shell::aside("sign-in", move || {
+                if let Err(e) = crate::autostart::set_settle(here) {
+                    crate::log::debug(&format!("the sign-in entry for folders: {e}"));
+                }
+            });
         }
         see_to_the_icon();
     }
@@ -483,30 +571,82 @@ pub fn switch(what: What, on: bool) -> std::result::Result<(), String> {
             unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
             Ok(())
         }
-        What::Tasks if crate::shell::is_admin() => {
-            if !on {
-                set_tasks(&stand_ins(), &exe, false)?;
-                stand_in::take_away();
-                return Ok(());
-            }
-            // Whose it is was said by who asked: this may be another user's account.
-            let copy = stand_in::put().map_err(|e| e.to_string())?;
-            set_tasks(&stand_ins(), &copy, true)
-        }
-        What::Tasks => {
+        _ => {
             // The administrator may be somebody else, so it is said here.
-            if on {
+            if on && what != What::Network {
                 note_own_program(&exe);
             }
-            as_admin(&exe, on)
+            let done = if crate::shell::is_admin() { change(what, on).map(Some)? } else { as_admin(&exe, what, on)? };
+            let Some(done) = done else { return Ok(()) };
+            match (on, stand_in::guarded()) {
+                (true, Some(copy)) if done == Done::All => note(NETWORK, Some(&copy.display().to_string())),
+                (false, _) if what != What::Tasks => note(NETWORK, None),
+                _ => {}
+            }
+            Ok(())
         }
     }
 }
 
-/// Has a copy of us with the rights for it do the same.
-fn as_admin(exe: &Path, on: bool) -> std::result::Result<(), String> {
+/// How far a change went.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Done {
+    All,
+    /// All but the network: the administrator is somebody else.
+    ButNetwork,
+}
+
+/// What takes an administrator, as one.
+fn change(what: What, on: bool) -> std::result::Result<Done, String> {
+    let (tasks, network) = (what != What::Network, what != What::Tasks);
+    let words = |e: windows::core::Error| e.message();
+    if on {
+        if !tasks && !crate::shell::is_the_desktops() {
+            return Err(NOT_THEIRS.into());
+        }
+        // One that listens now runs from the file that comes new.
+        wire::stop_listening();
+        let copy = stand_in::put().map_err(|e| e.to_string())?;
+        // Whose it is was said by who asked: this may be another user's account.
+        let led = if tasks { set_tasks(&stand_ins(), &copy, true) } else { Ok(()) };
+        // The network comes along with the other, where it can.
+        let done = led.and_then(|()| match own_tasks::allow_network(&copy) {
+            Ok(true) => Ok(Done::All),
+            Ok(false) if tasks => Ok(Done::ButNetwork),
+            Ok(false) => Err(NOT_THEIRS.into()),
+            Err(e) if tasks => {
+                crate::log::debug(&format!("the network still has to be asked for: {e}"));
+                Ok(Done::ButNetwork)
+            }
+            Err(e) => Err(words(e)),
+        });
+        if done.is_err() {
+            leave_no_copy();
+        }
+        return done;
+    }
+    if tasks {
+        set_tasks(&stand_ins(), Path::new(""), false)?;
+    }
+    if network {
+        wire::stop_listening();
+        own_tasks::forbid_network().map_err(words)?;
+    }
+    leave_no_copy();
+    Ok(Done::All)
+}
+
+/// The copy in Program Files goes when nothing leads to it any more.
+fn leave_no_copy() {
+    if !task_program(&stand_ins()).is_some_and(|p| stand_in::is_it(&p)) && !own_tasks::is_network_allowed() {
+        stand_in::take_away();
+    }
+}
+
+/// Has a copy of us with the rights for it do that. None: the user said no.
+fn as_admin(exe: &Path, what: What, on: bool) -> std::result::Result<Option<Done>, String> {
     const LONG: u32 = 30_000;
-    let (file, args) = (HSTRING::from(exe), HSTRING::from(format!("{DEFAULT} tasks {}", if on { "on" } else { "off" })));
+    let (file, args) = (HSTRING::from(exe), HSTRING::from(format!("{DEFAULT} {} {}", what.word(), if on { "on" } else { "off" })));
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
         fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC,
@@ -516,8 +656,7 @@ fn as_admin(exe: &Path, on: bool) -> std::result::Result<(), String> {
         ..Default::default()
     };
     match unsafe { ShellExecuteExW(&mut info) } {
-        // The user said no.
-        Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => return Ok(()),
+        Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => return Ok(None),
         done => done.map_err(|e| e.message())?,
     }
     let mut code = 1;
@@ -526,20 +665,49 @@ fn as_admin(exe: &Path, on: bool) -> std::result::Result<(), String> {
         let _ = GetExitCodeProcess(info.hProcess, &mut code);
         let _ = CloseHandle(info.hProcess);
     }
-    match code as i32 {
-        0 => Ok(()),
+    said(code as i32).map(Some)
+}
+
+/// What the number means that such a copy ends with.
+fn said(code: i32) -> std::result::Result<Done, String> {
+    match code {
+        0 => Ok(Done::All),
+        BUT_NETWORK_CODE => Ok(Done::ButNetwork),
         TAKEN_CODE => Err(TAKEN.into()),
+        NOT_THEIRS_CODE => Err(NOT_THEIRS.into()),
         _ => Err("Windows didn't let this change. Try again.".into()),
+    }
+}
+
+fn number(done: &std::result::Result<Done, String>) -> i32 {
+    match done {
+        Ok(Done::All) => 0,
+        Ok(Done::ButNetwork) => BUT_NETWORK_CODE,
+        Err(e) if e == TAKEN => TAKEN_CODE,
+        Err(e) if e == NOT_THEIRS => NOT_THEIRS_CODE,
+        Err(_) => 1,
     }
 }
 
 /// Does what the command line asks for; the number is for whoever started us.
 pub fn run((what, on): (What, bool)) -> i32 {
-    match switch(what, on) {
-        Ok(()) => 0,
-        Err(e) => {
-            crate::log::debug(&format!("{what:?} stays as it was: {e}"));
-            if e == TAKEN { TAKEN_CODE } else { 1 }
+    // The scheduler is asked through COM.
+    let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+    // What is noted belongs to who asked, and is noted there.
+    let done = if what != What::Folders && crate::shell::is_admin() { change(what, on) } else { switch(what, on).map(|()| Done::All) };
+    if let Err(e) = &done {
+        crate::log::debug(&format!("{what:?} stays as it was: {e}"));
+    }
+    number(&done)
+}
+
+impl What {
+    fn word(self) -> &'static str {
+        match self {
+            What::Folders => "folders",
+            What::Tasks => "tasks",
+            What::Network => "network",
+            What::Both => "both",
         }
     }
 }
@@ -547,13 +715,10 @@ pub fn run((what, on): (What, bool)) -> i32 {
 /// What the command line asks for.
 pub fn asked(args: &[String]) -> Option<(What, bool)> {
     let [first, what, on] = args else { return None };
-    let what = match what.as_str() {
-        "folders" => What::Folders,
-        "tasks" => What::Tasks,
-        _ => return None,
-    };
+    let what = [What::Folders, What::Tasks, What::Network, What::Both].into_iter().find(|w| w.word() == what)?;
     let on = match on.as_str() {
-        "on" => true,
+        // Each is switched on by itself.
+        "on" if what != What::Both => true,
         "off" => false,
         _ => return None,
     };
@@ -766,7 +931,7 @@ mod tests {
         let looks = std::sync::atomic::AtomicUsize::new(0);
         std::thread::scope(|s| {
             let (looks, name) = (&looks, &name);
-            let waits = s.spawn(move || settle_with(std::time::Duration::from_secs(60), PCWSTR(name.as_ptr()), || drop(looks.fetch_add(1, std::sync::atomic::Ordering::Relaxed))));
+            let waits = s.spawn(move || settle_with(std::time::Duration::from_secs(60), std::time::Duration::from_secs(2), PCWSTR(name.as_ptr()), SESSIONS, || drop(looks.fetch_add(1, std::sync::atomic::Ordering::Relaxed))));
             while !waits.is_finished() {
                 tell_to_leave(PCWSTR(name.as_ptr()));
                 std::thread::sleep(std::time::Duration::from_millis(20));
@@ -777,6 +942,29 @@ mod tests {
     }
 
     #[test]
+    fn what_explorer_writes_down_is_seen_at_once() {
+        let t = Trial::new("at once");
+        t.0.write("6", "begun", "1").unwrap();
+        let name = HSTRING::from(format!("Local\\PixelR test at once {}", std::process::id()));
+        let (start, minute) = (std::time::Instant::now(), std::time::Duration::from_secs(60));
+        std::thread::scope(|s| {
+            let (base, name) = (t.0.base.clone(), &name);
+            // It looks by itself only once in a minute.
+            s.spawn(move || {
+                let keys = Keys { root: HKEY_CURRENT_USER, base };
+                settle_with(minute, minute, PCWSTR(name.as_ptr()), &keys.base, || {
+                    if keys.has(r"6\DirectLaunchHandlers", TASKBAR_ICON) && keys.forget(r"6\DirectLaunchHandlers", TASKBAR_ICON).is_ok() {
+                        tell_to_leave(PCWSTR(name.as_ptr()));
+                    }
+                });
+            });
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            t.0.write(r"6\DirectLaunchHandlers", TASKBAR_ICON, "65894").unwrap();
+        });
+        assert!(start.elapsed().as_secs() < 20 && !t.0.has(r"6\DirectLaunchHandlers", TASKBAR_ICON));
+    }
+
+    #[test]
     fn a_drive_arrives_whole() {
         // Windows' rules for quotes turn "C:\" into C:"
         assert_eq!(folder_in("C:\""), Path::new(r"C:\"));
@@ -784,10 +972,20 @@ mod tests {
     }
 
     #[test]
+    fn what_a_copy_with_more_rights_did_is_told_by_its_number() {
+        for done in [Ok(Done::All), Ok(Done::ButNetwork), Err(TAKEN.to_string()), Err(NOT_THEIRS.to_string())] {
+            assert_eq!(said(number(&done)), done);
+        }
+        assert!(said(number(&Err("anything".into()))).is_err() && said(-7).is_err());
+    }
+
+    #[test]
     fn the_command_line_says_what_and_whether() {
         let of = |s: &str| asked(&s.split(' ').map(String::from).collect::<Vec<_>>());
         assert_eq!(of("--default folders on"), Some((What::Folders, true)));
         assert_eq!(of("--default tasks off"), Some((What::Tasks, false)));
+        assert_eq!((of("--default network on"), of("--default both off")), (Some((What::Network, true)), Some((What::Both, false))));
+        assert_eq!(of("--default both on"), None, "both are only taken away together");
         assert_eq!((of("--default"), of("--default tasks maybe"), of("folders on now")), (None, None, None));
     }
 }

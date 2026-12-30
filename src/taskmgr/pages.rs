@@ -41,6 +41,7 @@ pub enum Act {
     Show(String),
     /// Opens it in the explorer.
     Folder(PathBuf),
+    Copy(String),
     Elevate,
 }
 

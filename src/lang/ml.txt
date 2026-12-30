@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	മറ്റേ പിസി അ�
 These are too many files for one time. Pack them first.	ഒറ്റത്തവണയ്ക്ക് ഇവ വളരെയധികം ഫയലുകളാണ്. ആദ്യം പാക്ക് ചെയ്യുക.
 # file	# ഫയൽ
 # files	# ഫയലുകൾ
+Network speed of each app	ഓരോ ആപ്പിന്റെയും നെറ്റ്‌വർക്ക് വേഗം
+Shows without asking each time. Comes on with Replace Task Manager.	ഓരോ തവണയും ചോദിക്കാതെ കാണിക്കും. ടാസ്ക് മാനേജറിന് പകരമാക്കുക എന്നതിനൊപ്പം ഓണാകും.
+This works only where your own account is an administrator.	നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ട് അഡ്മിനിസ്ട്രേറ്റർ ആണെങ്കിൽ മാത്രം ഇത് പ്രവർത്തിക്കും.
+Change…	മാറ്റുക…
+To someone far away, with a code	ദൂരെയുള്ള ഒരാൾക്ക്, ഒരു കോഡ് വഴി
+There is nothing to undo	പഴയപടിയാക്കാൻ ഒന്നുമില്ല
+How much room each folder takes	ഓരോ ഫോൾഡറും എത്ര ഇടം എടുക്കുന്നു
+Large pictures instead of a list	ലിസ്റ്റിന് പകരം വലിയ ചിത്രങ്ങൾ
+See what is in a file without opening it	തുറക്കാതെ ഫയലിൽ എന്തുണ്ടെന്ന് കാണുക
+Two folders side by side	രണ്ട് ഫോൾഡറുകൾ അടുത്തടുത്ത്
+By kind, size, day or colour	തരം, വലുപ്പം, ദിവസം, നിറം അനുസരിച്ച്
+How this folder looks, and in which groups	ഈ ഫോൾഡർ എങ്ങനെ കാണണം, ഏത് ഗ്രൂപ്പുകളിൽ
+Find by its window	വിൻഡോ വഴി കണ്ടെത്തുക
+Pull this onto a window to see its process	പ്രോസസ് കാണാൻ ഇത് ഒരു വിൻഡോയിലേക്ക് വലിക്കുക
+Choose what the list shows	ലിസ്റ്റിൽ എന്ത് കാണിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക
+Remove PixelR?	PixelR നീക്കണോ?
+The program and its entries in the Start menu go.	പ്രോഗ്രാമും സ്റ്റാർട്ട് മെനുവിലെ എൻട്രികളും പോകും.
+Folders and Task Manager open with Windows' own programs again.	ഫോൾഡറുകളും ടാസ്ക് മാനേജറും വീണ്ടും Windows-ന്റെ സ്വന്തം പ്രോഗ്രാമുകളിൽ തുറക്കും.
+Your own files stay as they are.	നിങ്ങളുടെ സ്വന്തം ഫയലുകൾ അതേപടി ഇരിക്കും.
+Delete what it has kept too	അത് സൂക്ഷിച്ചതും ഇല്ലാതാക്കുക
+30 days of history, pinned folders and settings.	30 ദിവസത്തെ ചരിത്രം, പിൻ ചെയ്ത ഫോൾഡറുകൾ, ക്രമീകരണം.
+Windows asks for an administrator once, to give Task Manager back.	ടാസ്ക് മാനേജർ തിരികെ നൽകാൻ Windows ഒരിക്കൽ അഡ്മിനിസ്ട്രേറ്ററെ ചോദിക്കും.
+Remove PixelR	PixelR നീക്കുക
+Removing…	നീക്കുന്നു…
+Keep it	ഇരിക്കട്ടെ
+PixelR is gone	PixelR പോയി
+What it has kept is still there, for the next time.	അത് സൂക്ഷിച്ചത് അടുത്ത തവണത്തേക്ക് അവിടെയുണ്ട്.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	എന്തോ ഇപ്പോഴും PixelR-ന്റെ ഫയൽ ഉപയോഗിക്കുന്നു, അതിനാൽ അത് അവിടെയുണ്ട്. അൽപ്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.

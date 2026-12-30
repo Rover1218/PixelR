@@ -5,8 +5,10 @@
 //! What Windows starts by itself at a time or on an occasion: the tasks of its
 //! scheduler, starting one now, and switching it off or on.
 
+use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
+use windows::Win32::Security::{DACL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION};
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance};
-use windows::Win32::System::TaskScheduler::{IExecAction, IRegisteredTask, ITaskFolder, ITaskService, TASK_ENUM_HIDDEN, TASK_STATE_DISABLED, TASK_STATE_RUNNING, TaskScheduler};
+use windows::Win32::System::TaskScheduler::{IExecAction, IRegisteredTask, ITaskFolder, ITaskService, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN, TASK_LOGON_INTERACTIVE_TOKEN, TASK_STATE_DISABLED, TASK_STATE_RUNNING, TaskScheduler};
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, Interface, Result};
 
@@ -99,6 +101,37 @@ pub fn all() -> Vec<Task> {
 
 fn one(path: &str) -> Result<IRegisteredTask> {
     unsafe { service()?.GetFolder(&BSTR::from("\\"))?.GetTask(&BSTR::from(path)) }
+}
+
+/// Makes a task, or changes the one of that name. `rights`: who may do what with
+/// it; None: as Windows does it, which lets whoever made it change it.
+pub fn register(name: &str, text: &str, rights: Option<&str>) -> Result<()> {
+    let none = VARIANT::default();
+    let rights = rights.map_or_else(VARIANT::default, |r| VARIANT::from(BSTR::from(r)));
+    unsafe { service()?.GetFolder(&BSTR::from("\\"))?.RegisterTask(&BSTR::from(name), &BSTR::from(text), TASK_CREATE_OR_UPDATE.0, &none, &none, TASK_LOGON_INTERACTIVE_TOKEN, &rights) }.map(drop)
+}
+
+/// Takes one away; it is no trouble if it isn't there.
+pub fn delete(name: &str) -> Result<()> {
+    match unsafe { service()?.GetFolder(&BSTR::from("\\"))?.DeleteTask(&BSTR::from(name), 0) } {
+        Err(e) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() => Ok(()),
+        done => done,
+    }
+}
+
+/// Who may do what with one, and whose it is.
+pub fn rights_of(name: &str) -> Result<String> {
+    let what = OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
+    unsafe { one(name)?.GetSecurityDescriptor(what.0 as i32) }.map(|t| String::from_utf16_lossy(&t))
+}
+
+pub fn set_rights(name: &str, rights: &str) -> Result<()> {
+    unsafe { one(name)?.SetSecurityDescriptor(&BSTR::from(rights), 0) }
+}
+
+/// Starts one and hands it a text: `$(Arg0)` in what it is started with.
+pub fn start_with(name: &str, text: &str) -> Result<()> {
+    unsafe { one(name)?.Run(&VARIANT::from(BSTR::from(text))) }.map(drop)
 }
 
 pub fn run_now(path: &str) -> Result<()> {

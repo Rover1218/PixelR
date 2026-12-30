@@ -86,7 +86,7 @@ use crate::taskmgr::threads::{self, Module, Thread};
 use crate::taskmgr::sockets::{self, Socket};
 use crate::taskmgr::tasks::{self, Task};
 use crate::taskmgr::list::Column;
-use crate::taskmgr::{endtask, holding, startup, sys, wire};
+use crate::taskmgr::{endtask, hints, holding, startup, sys, wire};
 use crate::ui::controls::{self, Pointer, faint, ink};
 use crate::defaults;
 use crate::links;
@@ -140,6 +140,8 @@ const TIMER_PLACES: usize = 4;
 const PLACES_MS: u32 = 800;
 const RETRY_MS: u32 = 1000;
 const TIMER_BAND: usize = 5;
+/// The pointer rests: is there something to say about what is under it?
+const TIMER_HINT: usize = 7;
 /// How often a box scrolls on while it is held beyond the edge.
 const BAND_MS: u32 = 30;
 /// After so many readings the drives are asked again how warm they are.
@@ -194,12 +196,15 @@ enum News {
     /// A cloud drive was added, or why not.
     Cloud(std::result::Result<Spot, String>, Arc<Progress>),
     /// What went over the network in the last second; None: it is over.
-    Flow(Option<wire::Flow>),
+    /// From the listener with this number.
+    Flow(u32, Option<wire::Flow>),
     /// Another device has taken or sent something.
     Shared(share::News),
     /// What is sent to somebody far away, and what comes from there.
     Away(u64, away::News),
     Coming(away::News),
+    /// The folder for what comes.
+    Into(PathBuf),
     Came(std::result::Result<Vec<PathBuf>, archive::Fail>),
     /// What was chosen for that.
     ToSend(Vec<PathBuf>),
@@ -231,6 +236,8 @@ enum News {
     Trouble(String),
     /// It was put into the programs folder, or why not.
     Installed(std::result::Result<(), String>),
+    /// PixelR is off this PC.
+    Left(std::result::Result<(), String>),
     /// Whether this window's program is pinned to the taskbar. None: it can't be asked.
     Pinned(Option<bool>),
     /// The copy that runs as administrator is on its way.
@@ -351,6 +358,8 @@ struct Win {
     coming: Option<Coming>,
     /// Somebody listens to the network as long as this is here.
     wire: Option<wire::Watch>,
+    /// How often one was begun.
+    wires: u32,
     pulled: Option<Pulled>,
     watch: Option<Watch>,
     started: Instant,
@@ -393,7 +402,7 @@ pub struct Start {
 pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
     unsafe {
         let instance = GetModuleHandleW(None)?;
-        let installs = matches!(start.begin, Begin::Install(_));
+        let installs = matches!(start.begin, Begin::Install(_) | Begin::Leave(_));
         let start_ready = start.begin == Begin::Ready;
         let class = if installs { INSTALLS } else { class(start.role) };
         let icon = |size| LoadImageW(Some(instance.into()), PCWSTR(links::icon(start.role) as _), IMAGE_ICON, size, size, LR_DEFAULTCOLOR).map(|h| HICON(h.0)).unwrap_or_default();
@@ -465,6 +474,10 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
                 win.remember(start.begin == Begin::Usual);
             }
             win.click(Hit::Page(if start.role == Role::Files { Page::Files } else { Page::Processes }));
+            // One that waits begins when it is shown.
+            if start.role == Role::Tasks && !start_ready {
+                win.listen_or_not();
+            }
             match start.begin {
                 // The tab that is open anyway is still at Home: it goes there.
                 Begin::Folder(folder) => win.click(Hit::Shortcut(folder)),
@@ -714,6 +727,7 @@ impl Win {
         let mut view = View::new(sys::machine());
         view.role = role;
         view.files.downloads = shell::downloads();
+        view.files.receives = away::kept_place();
         view.columns = columns::load();
         view.rules = rules::load();
         view.background = autostart::is_on();
@@ -757,6 +771,7 @@ impl Win {
             offers: 0,
             coming: None,
             wire: None,
+            wires: 0,
             pulled: None,
             watch: None,
             started: Instant::now(),
@@ -787,6 +802,10 @@ impl Win {
     }
 
     fn handle(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
+        // Whoever does something has read it.
+        if matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MOUSEWHEEL | WM_MOUSELEAVE | WM_KEYDOWN | WM_SYSKEYDOWN) {
+            self.forget_hint();
+        }
         match msg {
             WM_CLOSE => {
                 self.keep_tabs();
@@ -849,6 +868,7 @@ impl Win {
                 // Closed, but still finishing a copy: it stays after all.
                 (self.closing, self.warms) = (false, 0);
                 self.wake();
+                self.listen_or_not();
                 // A test never takes the keyboard from whoever is typing.
                 if !cfg!(test) {
                     self.come_forward();
@@ -996,6 +1016,15 @@ impl Win {
             WM_CAPTURECHANGED => {
                 self.pulled = None;
                 self.let_go();
+            }
+            WM_TIMER if wparam.0 == TIMER_HINT => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd), TIMER_HINT);
+                }
+                self.view.hint = self.view.ptr.at.and_then(|at| self.view.hint_at(&self.hits, at));
+                if self.view.hint.is_some() {
+                    self.redraw();
+                }
             }
             // It goes on scrolling while the pointer rests beyond the edge.
             WM_TIMER if wparam.0 == TIMER_BAND => {
@@ -1172,7 +1201,24 @@ impl Win {
         let now = (under(Some(at)), down);
         let graph = matches!(self.view.page, Page::Performance | Page::History) && now.0.is_none();
         self.view.ptr = Pointer { at: Some(at), down };
+        // Each move begins the wait anew, until the pointer rests.
+        let read = self.view.hint.as_ref().is_some_and(|h| h.at.contains(at.0, at.1));
+        if !read {
+            self.forget_hint();
+            if !down {
+                unsafe { SetTimer(Some(self.hwnd), TIMER_HINT, hints::RESTS_MS, None) };
+            }
+        }
         if was != now || graph {
+            self.redraw();
+        }
+    }
+
+    fn forget_hint(&mut self) {
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd), TIMER_HINT);
+        }
+        if self.view.hint.take().is_some() {
             self.redraw();
         }
     }
@@ -1377,10 +1423,7 @@ impl Win {
                 }
             }
             Want::Columns => {
-                if !self.view.columns.contains(&Column::Net) {
-                    self.wire = None;
-                    self.view.hear(None);
-                }
+                self.listen_or_not();
                 if let Err(e) = columns::save(&self.view.columns) {
                     crate::log::debug(&format!("the columns weren't kept: {e}"));
                 }
@@ -1411,10 +1454,7 @@ impl Win {
                     Err(e) => self.view.pages.trouble = Some(format!("That wasn't kept: {e}")),
                 }
             }
-            Want::Listen => {
-                let post = self.post.clone();
-                self.wire = Some(wire::watch(move |f| post.send(News::Flow(f))));
-            }
+            Want::Listen => self.listen(false),
             Want::Seek(part) => self.tell_player(|p| p.seek(part)),
             Want::Mute => self.tell_player(play::Player::mute),
             Want::Install => {
@@ -1429,6 +1469,13 @@ impl Win {
                 let post = self.post.clone();
                 shell::aside("stay", move || post.send(News::Installed(setup::stay())));
             }
+            Want::Leave(all) => {
+                self.view.pages.trouble = None;
+                self.view.working = true;
+                let post = self.post.clone();
+                shell::aside("leave", move || post.send(News::Left(setup::leave(all))));
+            }
+            Want::Enough => self.close(),
             Want::PinBar => {
                 let post = self.post.clone();
                 shell::aside("pin", move || {
@@ -1619,6 +1666,10 @@ impl Win {
                 self.view.welcome = Some(setup::Stage::Install { update });
                 return self.redraw();
             }
+            Begin::Leave(leaving) => {
+                self.view.welcome = Some(setup::Stage::Leave(leaving));
+                return self.redraw();
+            }
             Begin::Welcome => {
                 self.view.welcome = Some(setup::Stage::Choose);
                 self.view.click(Hit::Page(Page::Settings))
@@ -1765,6 +1816,14 @@ impl Win {
             Want::ChooseToSend(begin) => {
                 let hwnd = self.hwnd.0 as isize;
                 shell::aside("choose", move || post.send(News::ToSend(shell::choose_files(hwnd, begin.as_deref(), &lang::tr("Send to someone far away")))));
+            }
+            Want::ChooseInto(now) => {
+                let hwnd = self.hwnd.0 as isize;
+                shell::aside("choose", move || {
+                    if let Some(dir) = shell::choose_folder(hwnd, &now, &lang::tr("Get files with a code")) {
+                        post.send(News::Into(dir));
+                    }
+                });
             }
             Want::GetAway(code, dir) => {
                 let Some(progress) = self.job("Looking for the other PC".into()) else { return };
@@ -2555,6 +2614,14 @@ impl Win {
                         Err(why) => self.view.pages.trouble = Some(why),
                     }
                 }
+                News::Left(done) => {
+                    self.view.working = false;
+                    match (done, &mut self.view.welcome) {
+                        (Err(why), _) => self.view.pages.trouble = Some(why),
+                        (Ok(()), Some(setup::Stage::Leave(l))) => l.gone = true,
+                        _ => {}
+                    }
+                }
                 News::Pinned(is) => self.view.pinned = is,
                 News::Heat(drives) => self.view.heat.drives = drives,
                 News::About(about, cards) => {
@@ -2607,13 +2674,13 @@ impl Win {
                 }
                 News::Tags(tags) => self.view.set_tags(tags),
                 News::Checked(op) => self.change(op),
-                News::Flow(None) => {
+                // One that was stopped may say something still.
+                News::Flow(who, _) if who != self.wires || self.wire.is_none() => {}
+                News::Flow(_, None) => {
                     self.wire = None;
                     self.view.hear(None);
                 }
-                // One that was stopped may say something still.
-                News::Flow(flow) if self.wire.is_some() => self.view.hear(flow),
-                News::Flow(_) => {}
+                News::Flow(_, flow) => self.view.hear(flow),
                 News::Shared(what) => {
                     if let Some(s) = &mut self.view.shared {
                         s.news.push(match &what {
@@ -2627,6 +2694,12 @@ impl Win {
                     if which == self.offers {
                         self.away_said(what);
                     }
+                }
+                News::Into(dir) => {
+                    if let Err(e) = away::keep_place(&dir) {
+                        crate::log::debug(&format!("the folder isn't remembered: {e}"));
+                    }
+                    self.view.files.receive_into(dir);
                 }
                 News::ToSend(files) if files.is_empty() => {}
                 News::ToSend(files) => self.send_away(files),
@@ -2753,6 +2826,7 @@ impl Win {
                 News::Defaults(done) => {
                     self.view.pages.trouble = done.err();
                     self.view.defaults = defaults::now();
+                    self.listen_or_not();
                 }
                 News::Trouble(words) if self.view.page == Page::Files => self.view.file_trouble = Some(words),
                 News::Trouble(words) => self.view.pages.trouble = Some(words),
@@ -2895,7 +2969,29 @@ impl Win {
     fn wake(&mut self) {
         if std::mem::take(&mut self.rests) {
             (self.sampler, self.counter) = (measure(&self.post), count(&self.post));
+            // The other window may have changed something meanwhile.
+            self.view.defaults = defaults::now();
             self.redraw();
+        }
+    }
+
+    fn listen(&mut self, quietly: bool) {
+        let post = self.post.clone();
+        self.wires += 1;
+        let who = self.wires;
+        self.wire = Some(wire::watch(quietly, move |f| post.send(News::Flow(who, f))));
+    }
+
+    /// What each app sends and receives shows by itself where the user has
+    /// allowed that, and as long as there is a column for it.
+    fn listen_or_not(&mut self) {
+        let shows = self.view.role == Role::Tasks && self.view.columns.contains(&Column::Net);
+        if !shows {
+            self.wire = None;
+            self.view.hear(None);
+        } else if self.wire.is_none() && !cfg!(test) && !crate::stand_in::is_alone() && wire::listens_by_itself(shows, self.rests, self.view.defaults.network) {
+            self.view.asks_flow = true;
+            self.listen(true);
         }
     }
 
@@ -2981,7 +3077,7 @@ fn icon_thread(post: Post) -> Sender<String> {
                 let _ = pictures.send((path.clone(), file.to_string()));
                 continue;
             }
-            let icon = if path.starts_with('*') { kind_icon(&path) } else { file_icon(&path, ICON_PX) }.ok();
+            let icon = if path.starts_with('*') { kind_icon(&path) } else if crate::render::image::has_lost_icon(std::path::Path::new(&path)) { kind_icon("*folder") } else { file_icon(&path, ICON_PX) }.ok();
             post.send(News::Icon(path, icon));
         }
     });

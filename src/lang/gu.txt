@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	બીજા પીસીએ મ�
 These are too many files for one time. Pack them first.	એક વખત માટે આ ઘણી બધી ફાઇલો છે. પહેલાં તેમને પેક કરો.
 # file	# ફાઇલ
 # files	# ફાઇલો
+Network speed of each app	દરેક ઍપની નેટવર્ક ઝડપ
+Shows without asking each time. Comes on with Replace Task Manager.	દર વખતે પૂછ્યા વિના દેખાય છે. ટાસ્ક મેનેજરને બદલે વાપરો સાથે ચાલુ થાય છે.
+This works only where your own account is an administrator.	તમારું પોતાનું ખાતું એડમિનિસ્ટ્રેટર હોય તો જ આ ચાલે છે.
+Change…	બદલો…
+To someone far away, with a code	દૂરની કોઈ વ્યક્તિને, કોડથી
+There is nothing to undo	પાછું લેવા જેવું કંઈ નથી
+How much room each folder takes	દરેક ફોલ્ડર કેટલી જગ્યા લે છે
+Large pictures instead of a list	યાદીને બદલે મોટાં ચિત્રો
+See what is in a file without opening it	ખોલ્યા વિના જુઓ કે ફાઇલમાં શું છે
+Two folders side by side	બે ફોલ્ડર બાજુબાજુમાં
+By kind, size, day or colour	પ્રકાર, કદ, દિવસ કે રંગ પ્રમાણે
+How this folder looks, and in which groups	આ ફોલ્ડર કેવું દેખાય, કયા જૂથમાં
+Find by its window	વિન્ડોથી શોધો
+Pull this onto a window to see its process	પ્રોસેસ જોવા આને વિન્ડો પર ખેંચો
+Choose what the list shows	યાદીમાં શું દેખાય તે પસંદ કરો
+Remove PixelR?	PixelR દૂર કરવું?
+The program and its entries in the Start menu go.	પ્રોગ્રામ અને સ્ટાર્ટ મેનૂમાં તેની નોંધો જશે.
+Folders and Task Manager open with Windows' own programs again.	ફોલ્ડર અને ટાસ્ક મેનેજર ફરી Windows ના પોતાના પ્રોગ્રામમાં ખૂલશે.
+Your own files stay as they are.	તમારી પોતાની ફાઇલો જેમ છે તેમ રહેશે.
+Delete what it has kept too	તેણે સાચવેલું પણ કાઢી નાખો
+30 days of history, pinned folders and settings.	30 દિવસનો ઇતિહાસ, પિન કરેલાં ફોલ્ડર અને સેટિંગ્સ.
+Windows asks for an administrator once, to give Task Manager back.	ટાસ્ક મેનેજર પાછું આપવા Windows એક વાર એડમિનિસ્ટ્રેટર માગશે.
+Remove PixelR	PixelR દૂર કરો
+Removing…	દૂર થઈ રહ્યું છે…
+Keep it	રહેવા દો
+PixelR is gone	PixelR ગયું
+What it has kept is still there, for the next time.	તેણે સાચવેલું આગલી વખત માટે હજી છે.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	કંઈક હજી PixelR ની ફાઇલ વાપરે છે, તેથી તે હજી છે. થોડી વારમાં ફરી પ્રયાસ કરો.

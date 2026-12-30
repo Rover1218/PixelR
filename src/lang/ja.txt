@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	相手の PC から正しくない
 These are too many files for one time. Pack them first.	一度に送るにはファイルが多すぎます。先に圧縮してください。
 # file	# 個のファイル
 # files	# 個のファイル
+Network speed of each app	アプリごとのネットワーク速度
+Shows without asking each time. Comes on with Replace Task Manager.	毎回確認せずに表示します。「タスク マネージャーを置き換える」と一緒にオンになります。
+This works only where your own account is an administrator.	ご自身のアカウントが管理者の場合にのみ使えます。
+Change…	変更…
+To someone far away, with a code	遠くの人へ、コードで
+There is nothing to undo	元に戻すものはありません
+How much room each folder takes	各フォルダーが使っている容量
+Large pictures instead of a list	一覧の代わりに大きな画像
+See what is in a file without opening it	開かずにファイルの中身を見る
+Two folders side by side	2 つのフォルダーを並べる
+By kind, size, day or colour	種類、サイズ、日付、色で
+How this folder looks, and in which groups	このフォルダーの表示とグループ
+Find by its window	ウィンドウから探す
+Pull this onto a window to see its process	ウィンドウの上にドラッグするとプロセスがわかります
+Choose what the list shows	一覧に表示する項目を選ぶ
+Remove PixelR?	PixelR を削除しますか?
+The program and its entries in the Start menu go.	プログラムとスタート メニューの項目がなくなります。
+Folders and Task Manager open with Windows' own programs again.	フォルダーとタスク マネージャーは再び Windows 標準のもので開きます。
+Your own files stay as they are.	ご自身のファイルはそのまま残ります。
+Delete what it has kept too	保存した内容も削除する
+30 days of history, pinned folders and settings.	30 日間の履歴、ピン留めしたフォルダー、設定。
+Windows asks for an administrator once, to give Task Manager back.	タスク マネージャーを元に戻すため、Windows が一度だけ管理者の確認を求めます。
+Remove PixelR	PixelR を削除
+Removing…	削除しています…
+Keep it	残す
+PixelR is gone	PixelR を削除しました
+What it has kept is still there, for the next time.	保存した内容は次回のために残っています。
+Something still uses PixelR's file, so it is still there. Try again in a moment.	PixelR のファイルがまだ使われているため、残っています。少し待ってもう一度お試しください。

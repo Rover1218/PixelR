@@ -35,6 +35,8 @@ does what, and on the traps that were already found.
   through PDH, the cards as below, the drives by property 52, asked every 5 s and only
   while the Performance page shows. A sleeping card says its last temperature for ever, so
   only one that is busy is asked. One figure an hour is kept in `Load::heat`.
+- **Hints** (`hints.rs`): what a button without words is for, 450 ms after the pointer rests. A new symbol needs a line there.
+- **Right click in lists**: `open_row_menu` offers what the bar below offers, and keeps the acts it was opened with.
 - **Choosing several**: files by `Files::pick` and by a box (`Band`; it begins on
   `FileHit::Blank` or `Beside`, the room next to a name); processes by `picked` and
   `also`, table rows by `Table::choose`. What can't be ended is left out of `end_all`.
@@ -108,7 +110,9 @@ does what, and on the traps that were already found.
   connections; whatever comes goes into a new `PixelR.part`, and out of it only when it is whole. Tests use 127.0.0.1 only
   (`Net::Here`), so no firewall asks. `live_away` measures what the program itself lets through.
 - **Network of each app** (`taskmgr/wire.rs`): `pixelr --listen <pipe>` with more rights writes numbers into a
-  pipe, nothing else. **Player** (`render/play.rs`): opened only on Play; `stop_playing` before files change.
+  pipe, nothing else. Started with "runas", or, once allowed in Settings, by a task of ours (`own_tasks.rs`) that
+  starts only the copy in Program Files; the user may start that task, never change it (`is_guarded` reads its rights back:
+  Windows words them differently and adds a read right). An older listener is ended by name, so it must not stop a newer one. **Player** (`render/play.rs`): opened only on Play; `stop_playing` before files change.
 - **When the PC is stuck** (`ready.rs`): the task manager's window waits hidden (`--ready`), rests after four
   readings (`Win::rest`: no sampler, no counter, no drawing) and is shown with `WM_SHOW`; SC_CLOSE rests, a posted
   WM_CLOSE really closes. The counter sees to it that one waits. One started as administrator never waits, and a hidden
@@ -116,8 +120,10 @@ does what, and on the traps that were already found.
 - **In Task Manager's place** (`stand_in.rs`): Windows starts it for everybody, and may do so as administrator. So the
   registry names a copy in Program Files, where nobody else can write; it only leads on to the user's own PixelR
   (`HKCU\Software\PixelR`), never with more rights than the desktop has. Never register a program in a folder of the user's there.
-- **Installing** (`setup.rs`): the program puts itself into the user's programs, and takes itself off;
-  `--settle` sees to the taskbar's icon after a sign-in. Two copies are told apart by path (`defaults::same`).
+- **Installing** (`setup.rs`): the program puts itself into the user's programs. `--uninstall` starts a copy in the
+  temp folder with `--leave`, which has a window of its own (`Stage::Leave`) and deletes the rest; `kept::data_dir` is the
+  installed one's there. `--settle` sees to the taskbar's icon after a sign-in: started by a task with a logon trigger, as
+  Windows runs the Run entries one after another (38 s late on 2026-12-30), and woken by the registry itself. Two copies are told apart by path (`defaults::same`).
 - **Redo**: what is new clears it (`begins`, in both panes); an undo answers with how to do it again.
 - **Closing** waits for packing to clean up and for copies to finish (`may_close`).
 

@@ -7,9 +7,11 @@
 
 use std::path::{Path, PathBuf};
 
-use windows::Win32::Foundation::{CloseHandle, GlobalFree, HANDLE, HWND};
+use windows::Win32::Foundation::{CloseHandle, GlobalFree, HANDLE, HLOCAL, HWND, LocalFree};
+use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStringSidToSidW};
+use windows::Win32::Security::{GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE, TOKEN_QUERY, TOKEN_USER, TokenUser};
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
-use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
 use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock};
@@ -17,11 +19,11 @@ use windows::Win32::System::Ole::{CF_HDROP, CF_UNICODETEXT};
 use windows::Win32::UI::Shell::{
     CFSTR_PREFERREDDROPEFFECT, DROPFILES, DragQueryFileW, FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Music, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Videos, HDROP,
     KF_FLAG_DEFAULT, SEE_MASK_INVOKEIDLIST, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, SHGetKnownFolderPath, ShellExecuteExW, SHOpenFolderAndSelectItems, SHParseDisplayName, ShellExecuteW,
-    FOS_ALLOWMULTISELECT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FileOpenDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName, SIGDN_FILESYSPATH};
+    FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName, SIGDN_FILESYSPATH};
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetShellWindow, GetWindowThreadProcessId, HICON, SW_SHOWNORMAL};
 use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetLogicalDrives, GetVolumeInformationW};
 use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, REG_SAM_FLAGS};
-use windows::core::{GUID, HSTRING, PCSTR, PCWSTR, Result, w};
+use windows::core::{GUID, HSTRING, PCSTR, PCWSTR, PWSTR, Result, w};
 
 use crate::files::draw::{Drive, Shortcut};
 
@@ -67,11 +69,20 @@ fn servers() -> Vec<Shortcut> {
 
 /// Lets the user choose files, in Windows' own window. Empty: none after all.
 pub fn choose_files(hwnd: isize, begin: Option<&Path>, title: &str) -> Vec<PathBuf> {
+    choose(hwnd, begin, title, FOS_ALLOWMULTISELECT | FOS_FILEMUSTEXIST)
+}
+
+/// The same for one folder.
+pub fn choose_folder(hwnd: isize, begin: &Path, title: &str) -> Option<PathBuf> {
+    choose(hwnd, Some(begin), title, FOS_PICKFOLDERS | FOS_PATHMUSTEXIST).pop()
+}
+
+fn choose(hwnd: isize, begin: Option<&Path>, title: &str, how: FILEOPENDIALOGOPTIONS) -> Vec<PathBuf> {
     let ask = || -> Result<Vec<PathBuf>> {
         // SAFETY: plain calls on objects that live until the end; the texts are given back.
         unsafe {
             let window: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
-            window.SetOptions(window.GetOptions()? | FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST)?;
+            window.SetOptions(window.GetOptions()? | FOS_FORCEFILESYSTEM | how)?;
             window.SetTitle(&HSTRING::from(title))?;
             if let Some(folder) = begin.and_then(|b| SHCreateItemFromParsingName::<_, _, IShellItem>(&HSTRING::from(b.as_os_str()), None).ok()) {
                 window.SetFolder(&folder)?;
@@ -110,6 +121,69 @@ pub fn downloads() -> Option<PathBuf> {
 /// Whether PixelR runs as administrator.
 pub fn is_admin() -> bool {
     unsafe { windows::Win32::UI::Shell::IsUserAnAdmin() }.as_bool()
+}
+
+/// What Windows calls somebody, as text.
+pub fn sid_text(sid: PSID) -> Option<String> {
+    unsafe {
+        let mut text = PWSTR::null();
+        ConvertSidToStringSidW(sid, &mut text).ok()?;
+        let s = text.to_string().ok();
+        LocalFree(Some(HLOCAL(text.0.cast())));
+        s
+    }
+}
+
+/// Whose this program is.
+pub fn user_sid() -> Option<String> {
+    sid_of(unsafe { GetCurrentProcess() })
+}
+
+/// Whose a process is.
+fn sid_of(process: HANDLE) -> Option<String> {
+    unsafe {
+        let mut token = HANDLE::default();
+        OpenProcessToken(process, TOKEN_QUERY, &mut token).ok()?;
+        // u64 keeps the pointer in it where it belongs.
+        let mut buf = [0u64; 32];
+        let mut len = 0;
+        let read = GetTokenInformation(token, TokenUser, Some(buf.as_mut_ptr().cast()), size_of_val(&buf) as u32, &mut len);
+        let _ = CloseHandle(token);
+        read.ok()?;
+        // SAFETY: a TOKEN_USER, and the SID it points to lies in `buf` too.
+        sid_text((*buf.as_ptr().cast::<TOKEN_USER>()).User.Sid)
+    }
+}
+
+/// Who sits before the screen.
+pub fn desktop_sid() -> Option<String> {
+    unsafe {
+        let mut pid = 0;
+        GetWindowThreadProcessId(GetShellWindow(), Some(&mut pid));
+        let desktop = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let theirs = sid_of(desktop);
+        let _ = CloseHandle(desktop);
+        theirs
+    }
+}
+
+/// Whether this program is theirs. An administrator somebody else has called
+/// for isn't.
+pub fn is_the_desktops() -> bool {
+    desktop_sid().is_some_and(|theirs| user_sid() == Some(theirs))
+}
+
+/// The name of somebody Windows knows by this number.
+pub fn name_of(sid: &str) -> Option<String> {
+    unsafe {
+        let mut psid = PSID::default();
+        ConvertStringSidToSidW(&HSTRING::from(sid), &mut psid).ok()?;
+        let (mut name, mut domain) = ([0u16; 256], [0u16; 256]);
+        let (mut n, mut d) = (name.len() as u32, domain.len() as u32);
+        let found = LookupAccountSidW(None, psid, Some(PWSTR(name.as_mut_ptr())), &mut n, Some(PWSTR(domain.as_mut_ptr())), &mut d, &mut SID_NAME_USE::default());
+        LocalFree(Some(HLOCAL(psid.0)));
+        found.ok().map(|()| String::from_utf16_lossy(&name[..n as usize]))
+    }
 }
 
 /// Starts this program again as administrator; false when the user said no.
@@ -337,6 +411,13 @@ pub fn clipboard_number() -> u32 {
     unsafe { windows::Win32::System::DataExchange::GetClipboardSequenceNumber() }
 }
 
+/// What is left of such a program that was uninstalled: a folder with nothing of
+/// the user's in it. With anything in it, it is shown.
+fn is_left_over(folder: &Path) -> bool {
+    let is_empty = || std::fs::read_dir(folder).is_ok_and(|all| all.flatten().all(|e| e.file_name().eq_ignore_ascii_case("desktop.ini")));
+    crate::render::image::has_lost_icon(folder) && is_empty()
+}
+
 /// The folders that are kept in a cloud, by the programs that do that.
 fn clouds() -> Vec<(String, PathBuf)> {
     const ROOTS: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager";
@@ -350,7 +431,7 @@ fn clouds() -> Vec<(String, PathBuf)> {
     let mut all: Vec<(String, PathBuf)> = Vec::new();
     for (name, path) in told.chain(one) {
         // Another user's can't be looked into.
-        if !all.iter().any(|a| a.1 == path) && std::fs::read_dir(&path).is_ok() {
+        if !all.iter().any(|a| a.1 == path) && std::fs::read_dir(&path).is_ok() && !is_left_over(&path) {
             all.push((path.file_name().map_or(name, |n| n.to_string_lossy().into_owned()), path));
         }
     }
@@ -453,6 +534,16 @@ pub fn text_on_clipboard(hwnd: HWND) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cloud_that_is_gone_isnt_shown_unless_something_is_in_it() {
+        let dir = crate::kept::TestDir::new("left over");
+        assert!(!is_left_over(&dir.0), "an empty folder may be a new one");
+        std::fs::write(dir.0.join("desktop.ini"), "[.ShellClassInfo]\r\nIconResource=C:\\nothing here\\OneDrive.exe,5\r\n").unwrap();
+        assert!(is_left_over(&dir.0));
+        std::fs::write(dir.0.join("letter.txt"), "mine").unwrap();
+        assert!(!is_left_over(&dir.0), "nothing of the user's is hidden");
+    }
 
     #[test]
     fn windows_still_has_its_run_box() {

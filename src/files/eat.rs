@@ -511,7 +511,7 @@ mod tests {
         let (root, outside) = (dir.0.join("a"), dir.0.join("outside"));
         std::fs::create_dir_all(root.join("fine")).unwrap();
         std::fs::create_dir(&outside).unwrap();
-        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(root.join("in")).arg(&outside).stdout(std::process::Stdio::null()).status().unwrap().success());
+        crate::kept::link_folder(&root.join("in"), &outside);
         assert!(leads_away(&root, Path::new("in/x.txt")) && leads_away(&root, Path::new("in")));
         assert!(!leads_away(&root, Path::new("fine/x.txt")) && !leads_away(&root, Path::new("new/deep/x.txt")));
     }
@@ -527,7 +527,7 @@ mod tests {
         }
         // A link in its place.
         let link = dir.0.join("link");
-        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&link).arg(&own).stdout(std::process::Stdio::null()).status().unwrap().success());
+        crate::kept::link_folder(&link, &own);
         assert!(!may_go_on_in(&link, &archive, &dir.0));
     }
 

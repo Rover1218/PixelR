@@ -14,6 +14,7 @@ mod lang;
 mod layout;
 mod links;
 mod log;
+mod own_tasks;
 mod reader;
 mod ready;
 mod render;
@@ -48,7 +49,7 @@ const RENEW: &str = "--renew";
 /// How long that one gets to end.
 const AFTER_MS: u32 = 10_000;
 /// How long the taskbar's icon is looked after when somebody has signed in.
-const SETTLE_TIME: Duration = Duration::from_secs(120);
+const SETTLE_TIME: Duration = Duration::from_secs(300);
 /// How long a second start looks for the first one's window. On a PC that is
 /// stuck that one may take long, and nobody's key press is to be lost.
 const FIRST_WAIT: Duration = Duration::from_secs(60);
@@ -81,10 +82,6 @@ fn run() -> Result<()> {
     if args.first().is_some_and(|a| a == setup::UNINSTALL) {
         std::process::exit(setup::uninstall());
     }
-    if args.first().is_some_and(|a| a == setup::GONE) {
-        setup::gone(&args[1..]);
-        return Ok(());
-    }
     if let Some(wanted) = defaults::asked(&args) {
         std::process::exit(defaults::run(wanted));
     }
@@ -111,7 +108,14 @@ fn run() -> Result<()> {
     }
     // One that was just downloaded asks first, and touches nothing before.
     let fresh = if args.is_empty() { setup::stage() } else { None };
+    // Before anything is read: it goes by what the installed one keeps.
+    let leaving = args.first().is_some_and(|a| a == setup::LEAVE);
+    let left = if leaving { setup::leaving() } else { None };
+    if leaving && left.is_none() {
+        return Ok(());
+    }
     let (role, begin) = match fresh {
+        _ if let Some(left) = left => (Role::Files, Begin::Leave(left)),
         Some(setup::Stage::Install { update }) => (Role::Files, Begin::Install(update)),
         _ => start::wanted(&args, Path::is_dir),
     };
@@ -127,7 +131,7 @@ fn run() -> Result<()> {
     links::go_by(role);
     lang::begin();
     let alone = matches!(begin, Begin::Alone(_));
-    let _one = if fresh.is_none() && !alone {
+    let _one = if fresh.is_none() && !alone && !leaving {
         let Some(one) = first(role, &begin)? else { return Ok(()) };
         // The copy that stands in for Task Manager isn't the user's own one.
         if !std::env::current_exe().is_ok_and(|exe| stand_in::is_it(&exe)) {

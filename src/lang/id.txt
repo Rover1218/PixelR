@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	PC lain mengirim sesuatu yang tida
 These are too many files for one time. Pack them first.	Terlalu banyak file untuk sekali kirim. Kemas dulu.
 # file	# file
 # files	# file
+Network speed of each app	Kecepatan jaringan tiap aplikasi
+Shows without asking each time. Comes on with Replace Task Manager.	Tampil tanpa bertanya setiap kali. Ikut aktif dengan Gantikan Manajer Tugas.
+This works only where your own account is an administrator.	Ini hanya berfungsi jika akun Anda sendiri adalah administrator.
+Change…	Ubah…
+To someone far away, with a code	Ke seseorang yang jauh, dengan kode
+There is nothing to undo	Tidak ada yang bisa diurungkan
+How much room each folder takes	Berapa ruang yang dipakai tiap folder
+Large pictures instead of a list	Gambar besar, bukan daftar
+See what is in a file without opening it	Lihat isi file tanpa membukanya
+Two folders side by side	Dua folder berdampingan
+By kind, size, day or colour	Menurut jenis, ukuran, hari, atau warna
+How this folder looks, and in which groups	Tampilan folder ini dan kelompoknya
+Find by its window	Cari lewat jendelanya
+Pull this onto a window to see its process	Tarik ke sebuah jendela untuk melihat prosesnya
+Choose what the list shows	Pilih apa yang ditampilkan daftar
+Remove PixelR?	Hapus PixelR?
+The program and its entries in the Start menu go.	Program dan entrinya di menu Start akan hilang.
+Folders and Task Manager open with Windows' own programs again.	Folder dan Manajer Tugas dibuka lagi dengan program milik Windows.
+Your own files stay as they are.	File Anda sendiri tetap seperti apa adanya.
+Delete what it has kept too	Hapus juga yang disimpannya
+30 days of history, pinned folders and settings.	Riwayat 30 hari, folder yang disematkan, dan pengaturan.
+Windows asks for an administrator once, to give Task Manager back.	Windows meminta administrator sekali, untuk mengembalikan Manajer Tugas.
+Remove PixelR	Hapus PixelR
+Removing…	Menghapus…
+Keep it	Biarkan saja
+PixelR is gone	PixelR sudah tidak ada
+What it has kept is still there, for the next time.	Yang disimpannya masih ada, untuk lain kali.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	Ada yang masih memakai file PixelR, jadi file itu masih ada. Coba lagi sebentar lagi.

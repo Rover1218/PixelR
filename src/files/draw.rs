@@ -54,6 +54,8 @@ pub enum FileHit {
     Address,
     Answer,
     CancelAsk,
+    /// Another folder for what somebody sends.
+    ReceiveInto,
     StopJob,
     /// What goes on below the list: shows more of it, where there is more.
     Job,
@@ -347,8 +349,11 @@ fn draw_way(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let mut x = c.x;
     for (glyph, cmd) in [('\u{E72B}', Cmd::Back), ('\u{E72A}', Cmd::Forward), ('\u{E74A}', Cmd::Up), ('\u{E72C}', Cmd::Refresh)] {
         let r = RectF { x, y: BAR_Y, w: 32.0, h: 34.0 };
-        glyph_button(p, a.ptr, r, glyph, true);
-        hits.push((r, FileHit::Cmd(cmd)));
+        let leads = f.leads(cmd);
+        glyph_button(p, a.ptr, r, glyph, leads);
+        if leads {
+            hits.push((r, FileHit::Cmd(cmd)));
+        }
         x += 34.0;
     }
     let search_w = (c.w * 0.34).min(260.0);
@@ -568,15 +573,27 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
     if f.typed.trim().is_empty() {
         let mut right = c.right();
         let shows = FileHit::Panel(Panel::Style);
-        let all = [('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), a.two), ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview), ('\u{F168}', shows, f.panel == Some(Panel::Style)), ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid()), ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized), ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false)];
-        for (glyph, hit, on) in all {
+        // Home has tiles of its own: none of these would change them.
+        let rows = f.tab().place != Place::Home;
+        let all = [
+            ('\u{E89F}', FileHit::Cmd(Cmd::TwoPanes), a.two, true),
+            ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview, true),
+            ('\u{F168}', shows, f.panel == Some(Panel::Style), rows),
+            ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid() && rows, rows),
+            ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized && rows, rows),
+            ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false, f.can_undo()),
+        ];
+        for (glyph, hit, on, works) in all {
             let r = RectF { x: right - 32.0, y: CMD_Y, w: 32.0, h: BUTTON_H };
             if r.x < x + 1.0 {
                 break;
             }
-            p.round_rect(r, R_CONTROL, line_fill(on, a.ptr.look(r)));
-            p.icon(glyph, r, 15.0, if on { p.theme.accent } else { ink() });
-            hits.push((r, hit));
+            p.round_rect(r, R_CONTROL, line_fill(on, if works { a.ptr.look(r) } else { Look::Idle }));
+            p.icon(glyph, r, 15.0, if on { p.theme.accent } else if works { ink() } else { faint(0x50) });
+            // Undo says also why it can't.
+            if works || hit == FileHit::Cmd(Cmd::Undo) {
+                hits.push((r, hit));
+            }
             right -= COMMAND_W;
         }
     } else {
@@ -637,18 +654,13 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
     p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
     p.text("Add a server or a cloud drive", b, &add);
     hits.push((b.clipped(area), FileHit::Cmd(Cmd::Connect)));
-    // Beside it, where there is room for them.
-    let mut left = b.x;
-    for (words, cmd) in [("Get files with a code…", Cmd::GetAway), ("Send to someone far away…", Cmd::SendAway)] {
-        let w = p.text_width(words, &add).ceil() + 18.0;
-        let b = RectF { x: left - w - 6.0, w, ..b };
-        if b.x < area.x + 100.0 {
-            break;
-        }
-        p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
-        p.text(words, b, &add);
-        hits.push((b.clipped(area), FileHit::Cmd(cmd)));
-        left = b.x;
+    // Beside it, where there is room.
+    let w = p.text_width("Get files with a code…", &add).ceil() + 18.0;
+    let get = RectF { x: b.x - w - 6.0, w, ..b };
+    if get.x >= area.x + 100.0 {
+        p.round_rect(get, R_CONTROL, line_fill(false, a.ptr.look(get)));
+        p.text("Get files with a code…", get, &add);
+        hits.push((get.clipped(area), FileHit::Cmd(Cmd::GetAway)));
     }
     let mut fills = Vec::new();
     for (s, at) in a.places.iter().zip(&places) {
@@ -1388,7 +1400,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         (Asked::Free(_), _) => (470.0, 34.0),
         (Asked::SignIn(_), _) => (420.0, 86.0),
         (Asked::Connect(_), _) => (500.0, 126.0),
-        (Asked::Code(_), _) => (440.0, 26.0),
+        (Asked::Code(_), _) => (460.0, 78.0),
         _ => (400.0, 0.0),
     };
     let w = f32::min(w, c.w - 16.0);
@@ -1442,12 +1454,23 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let shown = if secret { ask.field.hidden() } else { ask.field.clone() };
     let hint = if matches!(ask.what, Asked::Code(_)) { "XXXX-XXXX-XXXX-XXXX" } else { "" };
     shown.draw(p, RectF { x: b.x + 10.0, w: b.w - 20.0, ..b }, hint, !ask.in_secret);
-    if let Asked::Code(dir) = &ask.what
-        && ask.trouble.is_none()
-    {
+    if let Asked::Code(dir) = &ask.what {
         let st = TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() };
-        p.text_fit("Whoever sends them has this code. They come into this folder:", RectF { y: b.bottom() + 8.0, h: 18.0, ..b }, &st);
-        p.name(&dir.display().to_string(), RectF { y: b.bottom() + 26.0, h: 18.0, ..b }, &TextStyle { color: faint(0xE0), ..st });
+        if ask.trouble.is_none() {
+            p.text_fit("Whoever sends them has this code. They come into this folder:", RectF { y: b.bottom() + 8.0, h: 18.0, ..b }, &st);
+        }
+        let row = RectF { y: b.bottom() + 32.0, h: 44.0, ..b };
+        p.round_rect(row, R_CONTROL, faint(0x08));
+        let other = button(p, a.ptr, row.right() - 8.0, row.y + row.h / 2.0, "Change…", false);
+        hits.push((other, FileHit::ReceiveInto));
+        let words = RectF { x: row.x + 12.0, w: (other.x - row.x - 20.0).max(0.0), ..row };
+        let free = free_on(a.places, dir);
+        let (y, h) = if free.is_some() { (row.y + 4.0, 19.0) } else { (row.y, row.h) };
+        p.name(&dir.display().to_string(), RectF { y, h, ..words }, &TextStyle { size: 13.0, color: ink(), ..st });
+        if let Some(free) = free {
+            // Enough for all of it, or it doesn't begin.
+            p.text(&format!("{} free", words::size(free)), RectF { y: row.y + 22.0, h: 17.0, ..words }, &TextStyle { size: 12.0, ..st });
+        }
     }
     if let Some(plan) = &ask.plan {
         draw_plan(p, RectF { x: b.x, y: b.bottom() + 22.0, w: b.w, h: more }, ask, plan, a, hits);
@@ -1458,6 +1481,12 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     if let Some(why) = &ask.trouble {
         p.text(why, RectF { x: b.x, y: b.bottom() + 4.0, w: b.w, h: 18.0 }, &TextStyle { size: 12.0, color: crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF), ..TextStyle::default() });
     }
+}
+
+/// How much room there is on the drive a folder lies on.
+fn free_on(places: &[Shortcut], dir: &std::path::Path) -> Option<u64> {
+    let top = dir.components().next()?.as_os_str().to_ascii_lowercase();
+    places.iter().find(|s| s.drive.is_some() && s.path.components().next().is_some_and(|c| c.as_os_str().to_ascii_lowercase() == top)).and_then(|s| s.drive.as_ref()).map(|d| d.free)
 }
 
 /// A box to type into, with what goes in it before it.

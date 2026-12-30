@@ -9,17 +9,17 @@
 //! first: otherwise nothing would open them any more.
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::{CloseHandle, ERROR_FILE_NOT_FOUND, HWND, LPARAM, WPARAM};
-use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, HWND, LPARAM, WPARAM};
+use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_DWORD, REG_SZ, RegDeleteTreeW, RegSetKeyValueW};
-use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
 use windows::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Programs, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId, IDYES, MB_ICONINFORMATION, MB_ICONQUESTION, MB_ICONWARNING, MB_OK, MB_SETFOREGROUND, MB_YESNO, MESSAGEBOX_STYLE, MessageBoxW, PostMessageW, WM_CLOSE};
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_SETFOREGROUND, MESSAGEBOX_STYLE, MessageBoxW, PostMessageW, WM_CLOSE};
 use windows::core::{GUID, HSTRING};
 
-use crate::defaults::same;
+use crate::defaults::{Defaults, What, same};
 use crate::lang::tr;
 use crate::taskmgr::sys::{ProcReader, exe_path};
 use crate::taskmgr::view::Role;
@@ -27,9 +27,9 @@ use crate::{autostart, background, defaults, links};
 
 /// Windows starts this from its list of installed apps.
 pub const UNINSTALL: &str = "--uninstall";
-/// A copy in the folder for passing things takes the last file away, as a
-/// program can't delete itself.
-pub const GONE: &str = "--gone";
+/// That starts a copy in the folder for passing things: a program can't delete
+/// itself. The copy asks, and does it.
+pub const LEAVE: &str = "--leave";
 /// The first start after it was installed.
 pub const WELCOME: &str = "--welcome";
 
@@ -49,6 +49,36 @@ pub enum Stage {
     Install { update: bool },
     /// It is new here: what is it to do?
     Choose,
+    /// Is it to go?
+    Leave(Leaving),
+}
+
+/// What there is to say before PixelR goes, and what was chosen.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Leaving {
+    /// It stands in for one of Windows' own programs, which come back.
+    pub leads: bool,
+    /// Windows will ask for an administrator.
+    pub admin: bool,
+    /// What it has kept goes too.
+    pub all: bool,
+    pub gone: bool,
+}
+
+/// Set in the copy that takes PixelR off: it goes by what the installed one keeps.
+static LEAVES: OnceLock<PathBuf> = OnceLock::new();
+
+/// The folder of the one that is to go, in the program that takes it off.
+pub fn leaves() -> Option<&'static Path> {
+    LEAVES.get().map(PathBuf::as_path)
+}
+
+/// What the window begins with. None: nothing is installed.
+pub fn leaving() -> Option<Leaving> {
+    let dir = LEAVES.get_or_init(|| place().unwrap_or_default());
+    let exe = dir.join(PROGRAM);
+    let leads = defaults::depends_on(&exe);
+    exe.is_file().then_some(Leaving { leads: leads.folders || leads.tasks, admin: leads.tasks || leads.network, ..Leaving::default() })
 }
 
 fn known(id: &GUID) -> Option<PathBuf> {
@@ -96,6 +126,17 @@ impl Spots {
             }
         }
         let _ = unlist(&self.listed);
+    }
+
+    /// Everything goes, and the entries last: so it can be tried again from
+    /// Windows' list should a file stay.
+    fn leave(&self, all: bool) -> Result<(), String> {
+        clear(&self.dir, all);
+        if self.dir.join(PROGRAM).exists() {
+            return Err("Something still uses PixelR's file, so it is still there. Try again in a moment.".into());
+        }
+        self.empty();
+        Ok(())
     }
 }
 
@@ -240,79 +281,59 @@ fn close_all(only: Option<&Path>, longest: Duration) -> bool {
     }
 }
 
-fn say(text: &str, how: MESSAGEBOX_STYLE) -> bool {
-    unsafe { MessageBoxW(None, &HSTRING::from(tr(text).as_ref()), windows::core::w!("PixelR"), how | MB_SETFOREGROUND) == IDYES }
+fn say(text: &str, how: MESSAGEBOX_STYLE) {
+    unsafe { MessageBoxW(None, &HSTRING::from(tr(text).as_ref()), windows::core::w!("PixelR"), how | MB_SETFOREGROUND) };
 }
 
-/// Takes PixelR off this PC, after asking. The number is for whoever started us.
+/// Windows' list of installed apps wants PixelR gone. A copy elsewhere asks and
+/// does it, so that the last file can go too. The number is for Windows.
 pub fn uninstall() -> i32 {
     crate::lang::begin();
-    let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
     let (Ok(exe), Some(dir)) = (std::env::current_exe(), place()) else { return 1 };
     if !exe.parent().is_some_and(|d| same(d, &dir)) {
         say("This PixelR was never installed. Switch both off in its Settings, then delete its folder.", MB_OK | MB_ICONINFORMATION);
         return 1;
     }
-    if !say("Take PixelR off this PC? Folders and Task Manager open with Windows' own programs again.", MB_YESNO | MB_ICONQUESTION) {
+    let copy = std::env::temp_dir().join(format!("pixelr-gone-{}.exe", std::process::id()));
+    let begun = std::fs::copy(&exe, &copy).and_then(|_| std::process::Command::new(&copy).arg(LEAVE).spawn());
+    if let Err(e) = begun {
+        crate::log::debug(&format!("it can't be taken off: {e}"));
+        say("There is no room for the last step. Nothing was deleted.", MB_OK | MB_ICONWARNING);
         return 1;
     }
-    let all = say("Delete what it has kept too? That is the history of 30 days, pinned folders and settings.", MB_YESNO | MB_ICONQUESTION);
-    match take_off(&exe, all) {
-        Ok(()) => 0,
-        Err(why) => {
-            say(why, MB_OK | MB_ICONWARNING);
-            1
-        }
-    }
+    0
 }
 
-fn take_off(exe: &Path, all: bool) -> Result<(), &'static str> {
+/// What has to be switched off before it goes. Windows asks at most once.
+fn to_leave(leads: Defaults) -> Vec<What> {
+    let raised = match (leads.tasks, leads.network) {
+        (true, true) => Some(What::Both),
+        (true, false) => Some(What::Tasks),
+        (false, true) => Some(What::Network),
+        (false, false) => None,
+    };
+    leads.folders.then_some(What::Folders).into_iter().chain(raised).collect()
+}
+
+/// Takes it off this PC. Takes a while, and COM on this thread.
+pub fn leave(all: bool) -> Result<(), String> {
+    let spots = Spots::real().ok_or("Windows doesn't say where programs go.")?;
+    let exe = spots.dir.join(PROGRAM);
     // Before anything is changed: what still runs could not be taken away.
-    if !close_all(Some(exe), Duration::from_secs(20)) {
-        return Err("PixelR is still doing something. Wait until it is done, then try again.");
+    if !close_all(Some(&exe), Duration::from_secs(20)) {
+        return Err("PixelR is still doing something. Wait until it is done, then try again.".into());
     }
-    // What would lead nowhere without us. What another copy does stays.
-    let leads = defaults::depends_on(exe);
-    for (what, on) in [(defaults::What::Folders, leads.folders), (defaults::What::Tasks, leads.tasks)] {
-        if on {
-            let _ = defaults::switch(what, false);
-        }
+    // What would lead nowhere without it. What another copy does stays.
+    for what in to_leave(defaults::depends_on(&exe)) {
+        let _ = defaults::switch(what, false);
     }
-    let leads = defaults::depends_on(exe);
-    if leads.folders || leads.tasks {
-        return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.");
+    let leads = defaults::depends_on(&exe);
+    if leads.folders || leads.tasks || leads.network {
+        return Err("Windows still opens PixelR in the place of its own programs, so it stays. Try again and allow the change.".into());
     }
-    autostart::leave(exe);
-    defaults::forget_own_program(exe);
-    // The last file is taken away by a copy elsewhere.
-    let copy = std::env::temp_dir().join(format!("pixelr-gone-{}.exe", std::process::id()));
-    std::fs::copy(exe, &copy).map_err(|_| "There is no room for the last step. Nothing was deleted.")?;
-    let mut last = std::process::Command::new(&copy);
-    last.arg(GONE).arg(std::process::id().to_string()).args(all.then_some("all"));
-    last.spawn().map(drop).map_err(|_| "Windows didn't let the last step start. Everything is switched off, and PixelR is still there: try again.")
-}
-
-/// The last step: waits for the one that was started from there, and deletes
-/// its files. `args`: its number, and whether to delete what it kept too.
-pub fn gone(args: &[String]) {
-    const LONGEST_MS: u32 = 20_000;
-    let Some(dir) = place() else { return };
-    if let Some(pid) = args.first().and_then(|a| a.parse().ok())
-        && let Ok(process) = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) }
-    {
-        unsafe {
-            WaitForSingleObject(process, LONGEST_MS);
-            let _ = CloseHandle(process);
-        }
-    }
-    clear(&dir, args.get(1).is_some_and(|a| a == "all"));
-    // Last, so it can be tried again from Windows' list should its file stay.
-    if !dir.join(PROGRAM).exists()
-        && let Some(spots) = Spots::real()
-    {
-        let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
-        spots.empty();
-    }
+    autostart::leave(&exe);
+    defaults::forget_own_program(&exe);
+    spots.leave(all)
 }
 
 /// Deletes what is ours in `dir`, by name, and the folder when nothing else is
@@ -325,6 +346,10 @@ fn clear(dir: &Path, all: bool) {
             break;
         }
         std::thread::sleep(Duration::from_millis(250));
+    }
+    if dir.join(PROGRAM).exists() {
+        // It stays, and with it what it needs.
+        return;
     }
     let _ = std::fs::remove_file(dir.join("pixelr.new"));
     sweep(dir);
@@ -341,6 +366,8 @@ fn clear(dir: &Path, all: bool) {
 mod tests {
     use super::*;
     use crate::kept::TestDir;
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
     use windows::Win32::System::Registry::{RRF_RT_REG_SZ, RegGetValueW};
 
     #[test]
@@ -380,6 +407,13 @@ mod tests {
     }
 
     #[test]
+    fn windows_asks_at_most_once_when_it_goes() {
+        let of = |folders, tasks, network| to_leave(Defaults { folders, tasks, network, tasks_astray: false });
+        assert_eq!((of(true, true, true), of(false, true, false)), (vec![What::Folders, What::Both], vec![What::Tasks]));
+        assert_eq!((of(true, false, true), of(false, false, false)), (vec![What::Folders, What::Network], vec![]));
+    }
+
+    #[test]
     fn windows_is_told_how_to_take_it_off() {
         let key = format!(r"Software\PixelR test {} listed", std::process::id());
         let dir = TestDir::new("setup list");
@@ -414,8 +448,12 @@ mod tests {
         std::fs::copy(&exe, elsewhere.join(PROGRAM)).unwrap();
         links::make(&elsewhere.join(PROGRAM), &elsewhere).unwrap();
         std::fs::copy(elsewhere.join("PixelR Files.lnk"), spots.programs.join("PixelR Files.lnk")).unwrap();
-        spots.empty();
-        clear(&spots.dir, true);
+        // While somebody uses its file it stays in Windows' list.
+        let held = std::fs::File::options().read(true).share_mode(1).open(&program).unwrap();
+        assert!(spots.leave(true).is_err() && spots.programs.join("PixelR Task Manager.lnk").exists());
+        drop(held);
+        spots.leave(true).unwrap();
+        assert!(!spots.dir.exists());
         let mut left: Vec<String> = std::fs::read_dir(&spots.programs).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
         left.sort();
         assert_eq!(left, ["Other.lnk", "PixelR Files.lnk"]);

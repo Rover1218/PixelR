@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	दुसऱ्या पीसी
 These are too many files for one time. Pack them first.	एका वेळी इतक्या फाइल्स पाठवता येत नाहीत. आधी त्या पॅक करा.
 # file	# फाइल
 # files	# फाइल्स
+Network speed of each app	प्रत्येक ॲपचा नेटवर्क वेग
+Shows without asking each time. Comes on with Replace Task Manager.	दर वेळी न विचारता दिसतो. टास्क मॅनेजरऐवजी वापरा सोबत चालू होतो.
+This works only where your own account is an administrator.	तुमचे स्वतःचे खाते ॲडमिनिस्ट्रेटर असेल तरच हे चालते.
+Change…	बदला…
+To someone far away, with a code	दूरच्या व्यक्तीला, कोड वापरून
+There is nothing to undo	पूर्ववत करण्यासारखे काही नाही
+How much room each folder takes	प्रत्येक फोल्डर किती जागा घेते
+Large pictures instead of a list	यादीऐवजी मोठी चित्रे
+See what is in a file without opening it	न उघडता फाइलमध्ये काय आहे ते पाहा
+Two folders side by side	दोन फोल्डर शेजारी शेजारी
+By kind, size, day or colour	प्रकार, आकार, दिवस किंवा रंगानुसार
+How this folder looks, and in which groups	हे फोल्डर कसे दिसेल, कोणत्या गटांत
+Find by its window	विंडोवरून शोधा
+Pull this onto a window to see its process	प्रोसेस पाहण्यासाठी हे विंडोवर ओढा
+Choose what the list shows	यादीत काय दिसावे ते निवडा
+Remove PixelR?	PixelR काढायचे?
+The program and its entries in the Start menu go.	प्रोग्राम आणि स्टार्ट मेनूमधील त्याच्या नोंदी जातील.
+Folders and Task Manager open with Windows' own programs again.	फोल्डर आणि टास्क मॅनेजर पुन्हा Windows च्या स्वतःच्या प्रोग्राममध्ये उघडतील.
+Your own files stay as they are.	तुमच्या स्वतःच्या फाइल्स जशा आहेत तशाच राहतील.
+Delete what it has kept too	त्याने जपलेलेही हटवा
+30 days of history, pinned folders and settings.	30 दिवसांचा इतिहास, पिन केलेले फोल्डर आणि सेटिंग्ज.
+Windows asks for an administrator once, to give Task Manager back.	टास्क मॅनेजर परत देण्यासाठी Windows एकदा ॲडमिनिस्ट्रेटर विचारेल.
+Remove PixelR	PixelR काढा
+Removing…	काढत आहे…
+Keep it	राहू द्या
+PixelR is gone	PixelR गेले
+What it has kept is still there, for the next time.	त्याने जपलेले पुढच्या वेळेसाठी अजून आहे.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	काहीतरी अजून PixelR ची फाइल वापरत आहे, म्हणून ती अजून आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.

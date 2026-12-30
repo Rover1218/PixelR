@@ -1,5 +1,15 @@
 # Changelog
 
+## Not released yet
+
+- Folders open in PixelR from the first second after a sign-in.
+- Network speed of each app without being asked each time: one yes, in Settings.
+- Buttons without words say what they are for, and those that can do nothing are grey.
+- A right click works in every list of the task manager.
+- Files that somebody sends can go into any folder, which shows its free room.
+- A window of its own for uninstalling.
+- A cloud drive that was uninstalled is no longer shown.
+
 ## 0.1.0 (30 December 2026)
 
 The first public version. PixelR is still being built.

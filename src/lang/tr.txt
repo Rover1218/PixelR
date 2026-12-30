@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	Diğer bilgisayar doğru olmayan b
 These are too many files for one time. Pack them first.	Bunlar tek seferde çok fazla dosya. Önce paketleyin.
 # file	# dosya
 # files	# dosya
+Network speed of each app	Her uygulamanın ağ hızı
+Shows without asking each time. Comes on with Replace Task Manager.	Her seferinde sormadan gösterir. Görev Yöneticisi'nin yerine geç ile birlikte açılır.
+This works only where your own account is an administrator.	Bu yalnızca kendi hesabınız yöneticiyse çalışır.
+Change…	Değiştir…
+To someone far away, with a code	Uzaktaki birine, bir kodla
+There is nothing to undo	Geri alınacak bir şey yok
+How much room each folder takes	Her klasörün kapladığı yer
+Large pictures instead of a list	Liste yerine büyük resimler
+See what is in a file without opening it	Bir dosyayı açmadan içine bakın
+Two folders side by side	Yan yana iki klasör
+By kind, size, day or colour	Tür, boyut, gün veya renge göre
+How this folder looks, and in which groups	Bu klasörün görünümü ve grupları
+Find by its window	Penceresinden bul
+Pull this onto a window to see its process	İşlemini görmek için bunu bir pencerenin üzerine sürükleyin
+Choose what the list shows	Listenin ne göstereceğini seçin
+Remove PixelR?	PixelR kaldırılsın mı?
+The program and its entries in the Start menu go.	Program ve Başlat menüsündeki girişleri gider.
+Folders and Task Manager open with Windows' own programs again.	Klasörler ve Görev Yöneticisi yeniden Windows'un kendi programlarıyla açılır.
+Your own files stay as they are.	Kendi dosyalarınız olduğu gibi kalır.
+Delete what it has kept too	Sakladıklarını da sil
+30 days of history, pinned folders and settings.	30 günlük geçmiş, sabitlenen klasörler ve ayarlar.
+Windows asks for an administrator once, to give Task Manager back.	Görev Yöneticisi'ni geri vermek için Windows bir kez yönetici ister.
+Remove PixelR	PixelR'ı kaldır
+Removing…	Kaldırılıyor…
+Keep it	Kalsın
+PixelR is gone	PixelR kaldırıldı
+What it has kept is still there, for the next time.	Sakladıkları bir dahaki sefer için hâlâ duruyor.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	Bir şey hâlâ PixelR'ın dosyasını kullanıyor, bu yüzden dosya duruyor. Birazdan yeniden deneyin.

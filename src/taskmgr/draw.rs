@@ -106,6 +106,11 @@ const NAV: [(Page, char, &str); 9] = [
     (Page::Disks, '\u{EDA2}', "Disks"),
 ];
 const SETTINGS: (Page, char, &str) = (Page::Settings, '\u{E713}', "Settings");
+/// What a page is called in the sidebar.
+pub fn name_of(page: Page) -> &'static str {
+    NAV.iter().chain([&SETTINGS]).find(|n| n.0 == page).map_or("", |n| n.2)
+}
+
 const NAV_H: f32 = 38.0;
 const NAV_TOP: f32 = 84.0;
 /// Below the sidebar's last line.
@@ -167,6 +172,9 @@ impl View {
         if let Some(Stage::Install { update }) = self.welcome {
             return self.draw_install(p, update, hits);
         }
+        if let Some(Stage::Leave(leaving)) = self.welcome {
+            return self.draw_leave(p, leaving, hits);
+        }
         self.draw_sidebar(p, icons, hits);
         match self.page {
             Page::Processes => self.draw_processes(p, icons, hits),
@@ -177,6 +185,7 @@ impl View {
             _ => self.draw_table_page(p, icons, hits),
         }
         self.draw_menu(p, hits);
+        self.draw_hint(p);
     }
 
     fn draw_sidebar(&self, p: &mut Painter, icons: &Icons, hits: &mut Hits) {
@@ -574,7 +583,10 @@ impl View {
             } else {
                 12.0
             };
-            p.text(label, RectF { x: row.x + lead, w: row.w - lead - 8.0, ..row }, &TextStyle { size: 13.0, color: faint(if *works { 0xF0 } else { 0x60 }), ..TextStyle::default() });
+            // Not all that are chosen may offer it: then it says how many do.
+            let few = if let MenuItem::Act(i) = item { self.menu_acts.get(*i).map(Vec::len).filter(|n| self.menu_rows > 1 && *n < self.menu_rows) } else { None };
+            let label = few.map_or_else(|| label.to_string(), |n| format!("{} · {n}", crate::lang::tr(label)));
+            p.text(&label, RectF { x: row.x + lead, w: row.w - lead - 8.0, ..row }, &TextStyle { size: 13.0, color: faint(if *works { 0xF0 } else { 0x60 }), ..TextStyle::default() });
         }
     }
 }
@@ -1084,7 +1096,7 @@ pub mod tests {
         pace.see(now, (1 << 30) - (22 << 20));
         pace.see(now + Duration::from_secs(2), 1 << 30);
         let begin = picture("away-home", &v, false);
-        assert_eq!(begin.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::SendAway))).count(), 2, "above, and on Home");
+        assert_eq!(begin.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(Cmd::SendAway))).count(), 1, "once is enough");
         assert_eq!(v.click(Hit::File(FileHit::Cmd(Cmd::SendAway))), Want::File(crate::files::view::Want::ChooseToSend(None)));
         let mut hits = Vec::new();
         for (name, step, light) in [("away-waits", Step::Waits, false), ("away-goes", Step::Goes { straight: true }, false), ("away-relay", Step::Goes { straight: false }, true), ("away-gone", Step::Gone, false), ("away-there", Step::Arrived, true), ("away-trouble", Step::Trouble("This PC isn't online.".into()), false)] {
@@ -1105,13 +1117,27 @@ pub mod tests {
         assert_eq!((v.click(Hit::File(FileHit::StopJob)), v.sending.is_none()), (Want::StopSending, true));
         // And the other side: from Home they go where downloads go.
         v.files.downloads = Some(r"C:\Users\Me\Downloads".into());
+        v.shortcuts = vec![crate::files::draw::Shortcut { name: "D:".into(), path: r"D:\".into(), glyph: '\u{EDA2}', drive: Some(crate::files::draw::Drive { label: "Films".into(), system: "NTFS".into(), free: 402 << 30, all: 500 << 30 }), pinned: false }];
+        let hits = picture("away-home", &v, false);
+        let offers = |c: Cmd| hits.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(c.clone()))).count();
+        assert_eq!((offers(Cmd::GetAway), offers(Cmd::SendAway)), (1, 1), "only in the row above");
+        assert_eq!((offers(Cmd::Sizes), offers(Cmd::Grid), offers(Cmd::TwoPanes)), (0, 0, 1), "what does nothing here can't be pressed");
         v.file_cmd(Cmd::GetAway);
-        picture("away-code", &v, false);
+        // Another folder for what comes, and that one is meant the next time too.
+        let hits = picture("away-code", &v, false);
+        assert!(find(&hits, Hit::File(FileHit::ReceiveInto)));
+        assert_eq!(v.click(Hit::File(FileHit::ReceiveInto)), Want::File(crate::files::view::Want::ChooseInto(r"C:\Users\Me\Downloads".into())));
+        v.insert("7K2M");
+        v.files.receive_into(r"D:\From friends".into());
+        picture("away-code-elsewhere", &v, false);
+        v.click(Hit::File(FileHit::CancelAsk));
+        v.file_cmd(Cmd::GetAway);
         v.insert("7K2M 9QXD");
         assert_eq!(v.key(Key::Enter), Want::Nothing);
         picture("away-code-wrong", &v, true);
         v.insert(" 4trb hw3e");
-        let Want::File(crate::files::view::Want::GetAway(code, _)) = v.key(Key::Enter) else { panic!("it is asked for") };
+        let Want::File(crate::files::view::Want::GetAway(code, dir)) = v.key(Key::Enter) else { panic!("it is asked for") };
+        assert_eq!(dir, std::path::Path::new(r"D:\From friends"));
         assert!(code == Code::read("7K2M-9QXD-4TRB-HW3E").unwrap());
         v.size = (640.0, 440.0);
         v.sending = Some(Sending { code: code.text(), files: 1, progress, step: Step::Goes { straight: false }, pace, hidden: false, since: now });

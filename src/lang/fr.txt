@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	L’autre PC a envoyé quelque cho
 These are too many files for one time. Pack them first.	Cela fait trop de fichiers en une fois. Compressez-les d’abord.
 # file	# fichier
 # files	# fichiers
+Network speed of each app	Débit réseau de chaque application
+Shows without asking each time. Comes on with Replace Task Manager.	S’affiche sans demander à chaque fois. S’active avec Remplacer le Gestionnaire des tâches.
+This works only where your own account is an administrator.	Cela ne marche que si votre propre compte est administrateur.
+Change…	Modifier…
+To someone far away, with a code	À quelqu’un de loin, avec un code
+There is nothing to undo	Il n’y a rien à annuler
+How much room each folder takes	La place que prend chaque dossier
+Large pictures instead of a list	De grandes images au lieu d’une liste
+See what is in a file without opening it	Voir ce que contient un fichier sans l’ouvrir
+Two folders side by side	Deux dossiers côte à côte
+By kind, size, day or colour	Par type, taille, jour ou couleur
+How this folder looks, and in which groups	L’aspect de ce dossier et ses groupes
+Find by its window	Trouver par sa fenêtre
+Pull this onto a window to see its process	Faites-le glisser sur une fenêtre pour voir son processus
+Choose what the list shows	Choisir ce que montre la liste
+Remove PixelR?	Supprimer PixelR ?
+The program and its entries in the Start menu go.	Le programme et ses entrées du menu Démarrer disparaissent.
+Folders and Task Manager open with Windows' own programs again.	Les dossiers et le Gestionnaire des tâches s’ouvrent à nouveau avec les programmes de Windows.
+Your own files stay as they are.	Vos propres fichiers restent tels quels.
+Delete what it has kept too	Effacer aussi ce qu’il a gardé
+30 days of history, pinned folders and settings.	30 jours d’historique, dossiers épinglés et paramètres.
+Windows asks for an administrator once, to give Task Manager back.	Windows demande un administrateur une fois, pour rendre le Gestionnaire des tâches.
+Remove PixelR	Supprimer PixelR
+Removing…	Suppression…
+Keep it	Le garder
+PixelR is gone	PixelR est parti
+What it has kept is still there, for the next time.	Ce qu’il a gardé est encore là, pour la prochaine fois.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	Quelque chose utilise encore le fichier de PixelR, il est donc encore là. Réessayez dans un instant.

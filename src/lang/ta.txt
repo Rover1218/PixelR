@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	மற்ற பிசி சர�
 These are too many files for one time. Pack them first.	ஒரே முறைக்கு இவை மிக அதிகக் கோப்புகள். முதலில் சுருக்கவும்.
 # file	# கோப்பு
 # files	# கோப்புகள்
+Network speed of each app	ஒவ்வொரு ஆப்பின் நெட்வொர்க் வேகம்
+Shows without asking each time. Comes on with Replace Task Manager.	ஒவ்வொரு முறையும் கேட்காமல் காட்டும். பணி நிர்வாகிக்குப் பதிலாக என்பதுடன் இயங்கும்.
+This works only where your own account is an administrator.	உங்கள் சொந்தக் கணக்கு நிர்வாகியாக இருந்தால் மட்டுமே இது வேலை செய்யும்.
+Change…	மாற்று…
+To someone far away, with a code	தூரத்தில் உள்ள ஒருவருக்கு, குறியீட்டுடன்
+There is nothing to undo	செயல்தவிர்க்க எதுவும் இல்லை
+How much room each folder takes	ஒவ்வொரு கோப்புறையும் எடுக்கும் இடம்
+Large pictures instead of a list	பட்டியலுக்குப் பதிலாகப் பெரிய படங்கள்
+See what is in a file without opening it	திறக்காமலே கோப்பில் என்ன உள்ளது எனப் பாருங்கள்
+Two folders side by side	இரண்டு கோப்புறைகள் அருகருகே
+By kind, size, day or colour	வகை, அளவு, நாள் அல்லது நிறம்
+How this folder looks, and in which groups	இந்தக் கோப்புறையின் தோற்றமும் குழுக்களும்
+Find by its window	சாளரம் மூலம் கண்டறி
+Pull this onto a window to see its process	இதை ஒரு சாளரத்தின் மீது இழுத்தால் அதன் செயல்முறை தெரியும்
+Choose what the list shows	பட்டியல் காட்டுவதைத் தேர்ந்தெடுங்கள்
+Remove PixelR?	PixelR-ஐ அகற்றவா?
+The program and its entries in the Start menu go.	நிரலும் தொடக்க மெனுவில் உள்ள அதன் பதிவுகளும் போய்விடும்.
+Folders and Task Manager open with Windows' own programs again.	கோப்புறைகளும் பணி நிர்வாகியும் மீண்டும் Windows-இன் சொந்த நிரல்களில் திறக்கும்.
+Your own files stay as they are.	உங்கள் சொந்தக் கோப்புகள் அப்படியே இருக்கும்.
+Delete what it has kept too	அது சேமித்ததையும் நீக்கு
+30 days of history, pinned folders and settings.	30 நாள் வரலாறு, பின் செய்த கோப்புறைகள், அமைப்புகள்.
+Windows asks for an administrator once, to give Task Manager back.	பணி நிர்வாகியைத் திருப்பித் தர Windows ஒருமுறை நிர்வாகியைக் கேட்கும்.
+Remove PixelR	PixelR-ஐ அகற்று
+Removing…	அகற்றப்படுகிறது…
+Keep it	இருக்கட்டும்
+PixelR is gone	PixelR போய்விட்டது
+What it has kept is still there, for the next time.	அது சேமித்தது அடுத்த முறைக்காக இன்னும் உள்ளது.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	ஏதோ ஒன்று இன்னும் PixelR கோப்பைப் பயன்படுத்துகிறது, அதனால் அது இன்னும் உள்ளது. சிறிது நேரத்தில் மீண்டும் முயலுங்கள்.

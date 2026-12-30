@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	对方电脑发送的内容不正�
 These are too many files for one time. Pack them first.	一次发送的文件太多。请先打包。
 # file	# 个文件
 # files	# 个文件
+Network speed of each app	每个应用的网络速度
+Shows without asking each time. Comes on with Replace Task Manager.	无需每次询问即可显示。随“替换任务管理器”一起开启。
+This works only where your own account is an administrator.	只有你自己的帐户是管理员时才能使用。
+Change…	更改…
+To someone far away, with a code	用代码发给远方的人
+There is nothing to undo	没有可撤销的操作
+How much room each folder takes	每个文件夹占用多少空间
+Large pictures instead of a list	用大图代替列表
+See what is in a file without opening it	不打开文件即可查看内容
+Two folders side by side	两个文件夹并排显示
+By kind, size, day or colour	按类型、大小、日期或颜色
+How this folder looks, and in which groups	此文件夹的显示方式和分组
+Find by its window	通过窗口查找
+Pull this onto a window to see its process	拖到某个窗口上即可查看其进程
+Choose what the list shows	选择列表显示的内容
+Remove PixelR?	要删除 PixelR 吗？
+The program and its entries in the Start menu go.	程序及其在开始菜单中的条目将被删除。
+Folders and Task Manager open with Windows' own programs again.	文件夹和任务管理器将重新用 Windows 自带的程序打开。
+Your own files stay as they are.	你自己的文件保持不变。
+Delete what it has kept too	同时删除它保存的内容
+30 days of history, pinned folders and settings.	30 天的历史记录、固定的文件夹和设置。
+Windows asks for an administrator once, to give Task Manager back.	为恢复任务管理器，Windows 会请求一次管理员权限。
+Remove PixelR	删除 PixelR
+Removing…	正在删除…
+Keep it	保留
+PixelR is gone	PixelR 已删除
+What it has kept is still there, for the next time.	它保存的内容仍在，供下次使用。
+Something still uses PixelR's file, so it is still there. Try again in a moment.	仍有程序在使用 PixelR 的文件，所以它还在。请稍后再试。

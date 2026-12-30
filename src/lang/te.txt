@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	మరో పీసీ సరి�
 These are too many files for one time. Pack them first.	ఒకేసారికి ఇవి చాలా ఎక్కువ ఫైళ్లు. ముందు వాటిని ప్యాక్ చేయండి.
 # file	# ఫైల్
 # files	# ఫైళ్లు
+Network speed of each app	ఒక్కో యాప్ నెట్‌వర్క్ వేగం
+Shows without asking each time. Comes on with Replace Task Manager.	ప్రతిసారీ అడగకుండా చూపిస్తుంది. టాస్క్ మేనేజర్‌కు బదులుగాతో పాటు ఆన్ అవుతుంది.
+This works only where your own account is an administrator.	మీ సొంత ఖాతా అడ్మినిస్ట్రేటర్ అయితేనే ఇది పనిచేస్తుంది.
+Change…	మార్చండి…
+To someone far away, with a code	దూరంగా ఉన్నవారికి, ఒక కోడ్‌తో
+There is nothing to undo	రద్దు చేయడానికి ఏమీ లేదు
+How much room each folder takes	ఒక్కో ఫోల్డర్ ఎంత స్థలం తీసుకుంటుందో
+Large pictures instead of a list	జాబితాకు బదులు పెద్ద చిత్రాలు
+See what is in a file without opening it	తెరవకుండానే ఫైల్‌లో ఏముందో చూడండి
+Two folders side by side	రెండు ఫోల్డర్లు పక్కపక్కనే
+By kind, size, day or colour	రకం, పరిమాణం, రోజు లేదా రంగు ద్వారా
+How this folder looks, and in which groups	ఈ ఫోల్డర్ ఎలా కనిపించాలి, ఏ గుంపుల్లో
+Find by its window	విండో ద్వారా కనుగొనండి
+Pull this onto a window to see its process	ప్రాసెస్ చూడటానికి దీన్ని విండోపైకి లాగండి
+Choose what the list shows	జాబితా ఏమి చూపాలో ఎంచుకోండి
+Remove PixelR?	PixelR తీసివేయాలా?
+The program and its entries in the Start menu go.	ప్రోగ్రామ్, స్టార్ట్ మెనూలో దాని ఎంట్రీలు పోతాయి.
+Folders and Task Manager open with Windows' own programs again.	ఫోల్డర్లు, టాస్క్ మేనేజర్ మళ్లీ Windows సొంత ప్రోగ్రామ్‌లతో తెరుచుకుంటాయి.
+Your own files stay as they are.	మీ సొంత ఫైళ్లు అలాగే ఉంటాయి.
+Delete what it has kept too	అది దాచినదీ తొలగించండి
+30 days of history, pinned folders and settings.	30 రోజుల చరిత్ర, పిన్ చేసిన ఫోల్డర్లు, సెట్టింగ్‌లు.
+Windows asks for an administrator once, to give Task Manager back.	టాస్క్ మేనేజర్‌ను తిరిగి ఇవ్వడానికి Windows ఒకసారి అడ్మినిస్ట్రేటర్‌ను అడుగుతుంది.
+Remove PixelR	PixelR తీసివేయండి
+Removing…	తీసివేస్తోంది…
+Keep it	ఉంచండి
+PixelR is gone	PixelR పోయింది
+What it has kept is still there, for the next time.	అది దాచినది తర్వాతి సారి కోసం ఇంకా ఉంది.
+Something still uses PixelR's file, so it is still there. Try again in a moment.	ఏదో ఇంకా PixelR ఫైల్‌ను వాడుతోంది, అందుకే అది ఇంకా ఉంది. కాసేపట్లో మళ్లీ ప్రయత్నించండి.

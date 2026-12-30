@@ -20,17 +20,16 @@ use std::path::{Component, Path, PathBuf, Prefix};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use windows::Win32::Foundation::{CloseHandle, HANDLE, HLOCAL, LocalFree};
-use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, GetNamedSecurityInfoW, SE_FILE_OBJECT};
-use windows::Win32::Security::{GetTokenInformation, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID, TOKEN_QUERY, TOKEN_USER, TokenUser};
+use windows::Win32::Foundation::{HLOCAL, LocalFree};
+use windows::Win32::Security::Authorization::{GetNamedSecurityInfoW, SE_FILE_OBJECT};
+use windows::Win32::Security::{OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID};
 use windows::Win32::Storage::FileSystem::{
     FILE_ATTRIBUTE_READONLY, FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_SYSTEM, GetDriveTypeW, GetVolumeInformationW, GetVolumeNameForVolumeMountPointW, MOVE_FILE_FLAGS, MoveFileExW,
 };
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
-use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows::Win32::UI::Shell::{SHELLSTATEA, SHGetSetSettings, SSF_NOCONFIRMRECYCLE};
-use windows::core::{HSTRING, PWSTR};
+use windows::core::HSTRING;
 
 use super::archive::Progress;
 use super::{folder, sizes};
@@ -115,7 +114,7 @@ impl Bin {
         if unsafe { GetDriveTypeW(&drive) } != FIXED || !system.starts_with(&[0x4E, 0x54, 0x46, 0x53, 0]) || asks_first() {
             return None;
         }
-        let user = user_sid()?;
+        let user = crate::shell::user_sid()?;
         let dir = top.join(&user);
         // The one Windows made for this user, and not something in its place:
         // others may write into the drive too.
@@ -298,36 +297,11 @@ fn asks_first() -> bool {
     ruled || state._bitfield1 & 4 == 0
 }
 
-fn sid_text(sid: PSID) -> Option<String> {
-    unsafe {
-        let mut text = PWSTR::null();
-        ConvertSidToStringSidW(sid, &mut text).ok()?;
-        let s = text.to_string().ok();
-        LocalFree(Some(HLOCAL(text.0.cast())));
-        s
-    }
-}
-
-fn user_sid() -> Option<String> {
-    unsafe {
-        let mut token = HANDLE::default();
-        OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).ok()?;
-        // u64 keeps the pointer in it where it belongs.
-        let mut buf = [0u64; 32];
-        let mut len = 0;
-        let read = GetTokenInformation(token, TokenUser, Some(buf.as_mut_ptr().cast()), size_of_val(&buf) as u32, &mut len);
-        let _ = CloseHandle(token);
-        read.ok()?;
-        // SAFETY: a TOKEN_USER, and the SID it points to lies in `buf` too.
-        sid_text((*buf.as_ptr().cast::<TOKEN_USER>()).User.Sid)
-    }
-}
-
 fn owner_of(path: &Path) -> Option<String> {
     unsafe {
         let (mut owner, mut all) = (PSID::default(), PSECURITY_DESCRIPTOR::default());
         GetNamedSecurityInfoW(&HSTRING::from(path), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, Some(&mut owner), None, None, None, &mut all).ok().ok()?;
-        let text = sid_text(owner);
+        let text = crate::shell::sid_text(owner);
         LocalFree(Some(HLOCAL(all.0)));
         text
     }

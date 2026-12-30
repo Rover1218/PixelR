@@ -15,10 +15,11 @@ use windows::Win32::Graphics::Imaging::{
     WICBitmapUsePremultipliedAlpha,
 };
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+use windows::Win32::System::WindowsProgramming::GetPrivateProfileStringW;
 use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL};
 use windows::Win32::UI::Shell::{IShellItemImageFactory, SHCreateItemFromParsingName, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_USEFILEATTRIBUTES, SHGetFileInfoW, SIIGBF, SIIGBF_ICONONLY, SIIGBF_RESIZETOFIT};
 use windows::Win32::UI::WindowsAndMessaging::DestroyIcon;
-use windows::core::{HSTRING, Result};
+use windows::core::{HSTRING, PCWSTR, Result, w};
 
 use super::device::RenderDevice;
 
@@ -55,6 +56,22 @@ fn shell_image(path: &str, px: i32, what: SIIGBF) -> Result<Pixels> {
         conv.CopyPixels(std::ptr::null(), w * 4, &mut bgra)?;
         Ok(Pixels { w, h, bgra: premultiplied(bgra) })
     }
+}
+
+/// Whether a folder says it has an icon of its own in a file that is gone: what
+/// is left of a program that was uninstalled. Windows draws an empty page then.
+pub fn has_lost_icon(folder: &std::path::Path) -> bool {
+    let (ini, mut buf) = (HSTRING::from(folder.join("desktop.ini").as_path()), [0u16; 1024]);
+    // SAFETY: Windows writes no more than fits into `buf`.
+    let n = unsafe { GetPrivateProfileStringW(w!(".ShellClassInfo"), w!("IconResource"), PCWSTR::null(), Some(&mut buf), &ini) } as usize;
+    let said = crate::taskmgr::startup::unfolded(&String::from_utf16_lossy(&buf[..n]));
+    // Behind the last comma is which of the file's icons.
+    let file = said.rsplit_once(',').map_or(said.as_str(), |(file, _)| file).trim().trim_matches('"');
+    // A name alone is one of Windows' own files; and no other computer is asked,
+    // whoever has written this into a folder.
+    let file = std::path::Path::new(file);
+    let on_a_drive = matches!(file.components().next(), Some(std::path::Component::Prefix(p)) if matches!(p.kind(), std::path::Prefix::Disk(_)));
+    on_a_drive && file.is_absolute() && !file.exists()
 }
 
 /// The icon all files of a kind share: `*.jpg`, or `*folder`.
@@ -124,6 +141,19 @@ mod tests {
         assert_eq!(premultiplied(vec![255, 255, 255, 128]), vec![128, 128, 128, 128]);
         assert_eq!(premultiplied(vec![128, 128, 128, 128]), vec![128, 128, 128, 128]);
         assert_eq!(premultiplied(vec![10, 20, 30, 255]), vec![10, 20, 30, 255]);
+    }
+
+    #[test]
+    fn a_folder_whose_own_icon_is_gone_is_known() {
+        let dir = crate::kept::TestDir::new("lost icon");
+        assert!(!has_lost_icon(&dir.0), "it has none of its own");
+        let own = |icon: &str| std::fs::write(dir.0.join("desktop.ini"), format!("[.ShellClassInfo]\r\nIconResource={icon}\r\n")).unwrap();
+        own(r"%SystemRoot%\System32\shell32.dll,3");
+        assert!(!has_lost_icon(&dir.0));
+        own(r"\\nobody.invalid\share\x.ico,0");
+        assert!(!has_lost_icon(&dir.0), "no other computer is asked for that");
+        own(r"C:\nothing here\OneDrive.exe,5");
+        assert!(has_lost_icon(&dir.0));
     }
 
     #[test]

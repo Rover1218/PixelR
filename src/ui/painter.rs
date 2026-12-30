@@ -270,6 +270,13 @@ impl Painter<'_> {
         }
     }
 
+    /// What is drawn here is only for the eye.
+    pub fn unheard(&mut self, draw: impl FnOnce(&mut Painter)) {
+        let heard = self.cache.heard.borrow_mut().take();
+        draw(self);
+        *self.cache.heard.borrow_mut() = heard;
+    }
+
     /// Something is laid over all that was drawn: only what comes now is heard.
     pub fn over(&self) {
         if let Some(heard) = &mut *self.cache.heard.borrow_mut() {

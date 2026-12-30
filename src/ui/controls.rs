@@ -14,7 +14,7 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 pub const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
 pub const BLACK: Rgba = Rgba(0, 0, 0, 0xFF);
 /// What can't be undone.
-const DANGER: Rgba = Rgba(0xC4, 0x2B, 0x1C, 0xFF);
+pub const DANGER: Rgba = Rgba(0xC4, 0x2B, 0x1C, 0xFF);
 
 thread_local! {
     /// Drawing for a light window: dark words.

@@ -14,6 +14,9 @@ use serde::de::DeserializeOwned;
 /// Where everything is kept: `data`, next to the program. A user can't keep
 /// anything beside the one in Program Files; an administrator keeps it there.
 pub fn data_dir() -> PathBuf {
+    if let Some(dir) = crate::setup::leaves() {
+        return dir.join("data");
+    }
     let exe = std::env::current_exe().unwrap_or_default();
     if crate::stand_in::is_it(&exe)
         && !crate::stand_in::is_alone()
@@ -55,6 +58,16 @@ pub fn save<T: Serialize>(file: &Path, v: &T) -> io::Result<()> {
     f.sync_all()?;
     drop(f);
     std::fs::rename(&new, file)
+}
+
+/// Makes a link of the kind that needs no administrator, from `link` to the
+/// folder `to`, without a console window on the user's screen.
+#[cfg(test)]
+pub fn link_folder(link: &Path, to: &Path) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let made = std::process::Command::new("cmd").creation_flags(CREATE_NO_WINDOW).args(["/c", "mklink", "/J"]).arg(link).arg(to).output().unwrap();
+    assert!(made.status.success(), "{} wasn't made", link.display());
 }
 
 /// A folder of its own for one test, gone when it is dropped.

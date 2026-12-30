@@ -666,3 +666,31 @@ The other PC sent something that isn't right.	ਦੂਜੇ ਪੀਸੀ ਨੇ �
 These are too many files for one time. Pack them first.	ਇੱਕ ਵਾਰ ਲਈ ਇਹ ਬਹੁਤ ਜ਼ਿਆਦਾ ਫ਼ਾਈਲਾਂ ਹਨ। ਪਹਿਲਾਂ ਉਹਨਾਂ ਨੂੰ ਪੈਕ ਕਰੋ।
 # file	# ਫ਼ਾਈਲ
 # files	# ਫ਼ਾਈਲਾਂ
+Network speed of each app	ਹਰ ਐਪ ਦੀ ਨੈੱਟਵਰਕ ਰਫ਼ਤਾਰ
+Shows without asking each time. Comes on with Replace Task Manager.	ਹਰ ਵਾਰ ਪੁੱਛੇ ਬਿਨਾਂ ਦਿਖਦੀ ਹੈ। ਟਾਸਕ ਮੈਨੇਜਰ ਦੀ ਥਾਂ ਵਰਤੋ ਨਾਲ ਚਾਲੂ ਹੁੰਦੀ ਹੈ।
+This works only where your own account is an administrator.	ਇਹ ਤਾਂ ਹੀ ਚੱਲਦਾ ਹੈ ਜੇ ਤੁਹਾਡਾ ਆਪਣਾ ਖਾਤਾ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਹੋਵੇ।
+Change…	ਬਦਲੋ…
+To someone far away, with a code	ਦੂਰ ਬੈਠੇ ਕਿਸੇ ਨੂੰ, ਇੱਕ ਕੋਡ ਨਾਲ
+There is nothing to undo	ਵਾਪਸ ਲੈਣ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ
+How much room each folder takes	ਹਰ ਫੋਲਡਰ ਕਿੰਨੀ ਥਾਂ ਲੈਂਦਾ ਹੈ
+Large pictures instead of a list	ਸੂਚੀ ਦੀ ਥਾਂ ਵੱਡੀਆਂ ਤਸਵੀਰਾਂ
+See what is in a file without opening it	ਬਿਨਾਂ ਖੋਲ੍ਹੇ ਦੇਖੋ ਕਿ ਫਾਈਲ ਵਿੱਚ ਕੀ ਹੈ
+Two folders side by side	ਦੋ ਫੋਲਡਰ ਨਾਲੋ-ਨਾਲ
+By kind, size, day or colour	ਕਿਸਮ, ਆਕਾਰ, ਦਿਨ ਜਾਂ ਰੰਗ ਨਾਲ
+How this folder looks, and in which groups	ਇਹ ਫੋਲਡਰ ਕਿਵੇਂ ਦਿਖੇ, ਕਿਹੜੇ ਸਮੂਹਾਂ ਵਿੱਚ
+Find by its window	ਵਿੰਡੋ ਰਾਹੀਂ ਲੱਭੋ
+Pull this onto a window to see its process	ਪ੍ਰੋਸੈੱਸ ਦੇਖਣ ਲਈ ਇਸਨੂੰ ਵਿੰਡੋ ਉੱਤੇ ਖਿੱਚੋ
+Choose what the list shows	ਚੁਣੋ ਕਿ ਸੂਚੀ ਕੀ ਦਿਖਾਵੇ
+Remove PixelR?	PixelR ਹਟਾਉਣਾ ਹੈ?
+The program and its entries in the Start menu go.	ਪ੍ਰੋਗਰਾਮ ਅਤੇ ਸਟਾਰਟ ਮੀਨੂ ਵਿੱਚ ਉਸ ਦੀਆਂ ਐਂਟਰੀਆਂ ਚਲੀਆਂ ਜਾਣਗੀਆਂ।
+Folders and Task Manager open with Windows' own programs again.	ਫੋਲਡਰ ਅਤੇ ਟਾਸਕ ਮੈਨੇਜਰ ਫਿਰ Windows ਦੇ ਆਪਣੇ ਪ੍ਰੋਗਰਾਮਾਂ ਵਿੱਚ ਖੁੱਲ੍ਹਣਗੇ।
+Your own files stay as they are.	ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਫਾਈਲਾਂ ਜਿਵੇਂ ਹਨ ਤਿਵੇਂ ਰਹਿਣਗੀਆਂ।
+Delete what it has kept too	ਜੋ ਇਸ ਨੇ ਸਾਂਭਿਆ ਹੈ ਉਹ ਵੀ ਮਿਟਾਓ
+30 days of history, pinned folders and settings.	30 ਦਿਨਾਂ ਦਾ ਇਤਿਹਾਸ, ਪਿੰਨ ਕੀਤੇ ਫੋਲਡਰ ਅਤੇ ਸੈਟਿੰਗਾਂ।
+Windows asks for an administrator once, to give Task Manager back.	ਟਾਸਕ ਮੈਨੇਜਰ ਵਾਪਸ ਦੇਣ ਲਈ Windows ਇੱਕ ਵਾਰ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਮੰਗੇਗਾ।
+Remove PixelR	PixelR ਹਟਾਓ
+Removing…	ਹਟਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…
+Keep it	ਰਹਿਣ ਦਿਓ
+PixelR is gone	PixelR ਚਲਾ ਗਿਆ
+What it has kept is still there, for the next time.	ਜੋ ਇਸ ਨੇ ਸਾਂਭਿਆ ਸੀ ਉਹ ਅਗਲੀ ਵਾਰ ਲਈ ਪਿਆ ਹੈ।
+Something still uses PixelR's file, so it is still there. Try again in a moment.	ਕੋਈ ਚੀਜ਼ ਹਾਲੇ PixelR ਦੀ ਫਾਈਲ ਵਰਤ ਰਹੀ ਹੈ, ਇਸ ਲਈ ਉਹ ਹਾਲੇ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।

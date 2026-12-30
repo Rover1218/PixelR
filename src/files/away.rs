@@ -143,6 +143,27 @@ impl Code {
     }
 }
 
+/// Where what somebody sends goes, once the user has chosen a folder for it.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct Kept {
+    into: Option<PathBuf>,
+}
+
+fn kept_file() -> PathBuf {
+    crate::kept::data_dir().join("receive.json")
+}
+
+/// None: nowhere in particular. Not asked whether it is still there: that may
+/// take long for a folder on another computer.
+pub fn kept_place() -> Option<PathBuf> {
+    crate::kept::load::<Kept>(&kept_file()).unwrap_or_default().into
+}
+
+pub fn keep_place(dir: &Path) -> io::Result<()> {
+    crate::kept::save(&kept_file(), &Kept { into: Some(dir.to_path_buf()) })
+}
+
 /// What goes on, for whoever has the window open.
 #[derive(Clone, PartialEq, Debug)]
 pub enum News {

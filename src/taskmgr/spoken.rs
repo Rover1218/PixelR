@@ -84,7 +84,7 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         Hit::Aim => return None,
         Hit::Rule(to) => (Kind::Button, if *to { "is off" } else { "is on" }),
         Hit::Sort(_) | Hit::TableSort(_) | Hit::PastSort(_) => (Kind::Button, "sort"),
-        Hit::Background(to) | Hit::Ready(to) | Hit::Remember(to) | Hit::Default(_, to) => (Kind::Button, if *to { "is off" } else { "is on" }),
+        Hit::Background(to) | Hit::LeaveAll(to) | Hit::Ready(to) | Hit::Remember(to) | Hit::Default(_, to) => (Kind::Button, if *to { "is off" } else { "is on" }),
         Hit::Core(_) => (Kind::Button, "processor"),
         Hit::Moment(_) | Hit::PastDay(_) | Hit::Scroll(_) | Hit::CloseMenu => return None,
         _ => (Kind::Button, ""),
