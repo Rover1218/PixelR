@@ -14,7 +14,7 @@
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/HwNubv9J5U)
 ![Being built right now](https://img.shields.io/badge/status-being%20built%20right%20now-F59E0B)
 
-### [⬇ Download](https://github.com/Rover1218/PixelR/releases) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions) · [Discord](https://discord.gg/HwNubv9J5U)
+### [⬇ Download](https://github.com/Rover1218/PixelR/releases) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions) · [Discord](https://discord.gg/HwNubv9J5U) · [Sponsor](https://github.com/sponsors/Rover1218)
 
 ![A PC hangs, three keys open the task manager, and it ends what hangs; files are found while one types; a map shows what fills the drive; and a file goes to a friend far away with a code](docs/pictures/film.webp)
 
@@ -217,6 +217,15 @@ to keep the [NOTICE](NOTICE) file, and we ask you to say where it comes from:
 ```markdown
 Built with [PixelR](https://github.com/Rover1218/PixelR) by Rover1218
 ```
+
+## Sponsors
+
+PixelR is free here and stays free. If you or your company want to help pay for
+the work, you can [sponsor it on GitHub](https://github.com/sponsors/Rover1218).
+If you want, your name (from $100 a month) or your logo (from $500 a month) goes
+here with a link while you sponsor.
+
+Sponsors don't decide what gets built.
 
 ## Thanks
 
