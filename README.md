@@ -20,12 +20,6 @@
 
 </div>
 
-> [!WARNING]
-> **This is an early version.** It works and is tested, but it hasn't met many PCs
-> yet. Keep a backup of what matters to you, and please
-> [tell us](https://github.com/Rover1218/PixelR/issues/new/choose) what goes wrong.
-> [What nobody has tried yet](#what-nobody-has-tried-yet) is written down below.
-
 ![The task manager: apps and background processes with processor, memory, disk and graphics card](docs/pictures/processes.png)
 
 ## What it is
