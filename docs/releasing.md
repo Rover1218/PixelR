@@ -28,6 +28,13 @@ key they know (`res/update-key.txt`).
 To try the building alone, start "Release" by hand on GitHub's Actions page: it makes the files
 and no release.
 
+## Built on the PC instead
+
+So 0.2.0 was made. After steps 1 and 2: build for both processors from a clean copy of that commit, then
+`scripts\package.ps1 -Arm64 -NoBuild`, which packs and signs. Have Windows Defender look at the files, and ask
+an older PixelR about them: `PIXELR_AS=0.1.0 PIXELR_FILES=<dist> cargo test live_what_an_older -- --ignored
+--nocapture`. The commit the tag is on says `[skip ci]`, or GitHub builds a release of its own beside it.
+
 ## Two signatures
 
 | | What for | Who has the key |

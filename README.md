@@ -336,7 +336,7 @@ A film doesn't get smaller in a ZIP, so PixelR doesn't try for long; that is why
 
 | | |
 |---|---|
-| Download | 16.0 MB (ARM64: 13.4 MB; as a ZIP: 7.2 MB) |
+| Download | 16.4 MB (ARM64: 13.8 MB; as a ZIP: 7.4 MB) |
 | On the drive | that, and the list of all file names for the search: about 40 MB for each million files |
 | Memory, explorer open | about 85 MB, and about 100 MB more while it searches all drives |
 | Memory, task manager open | about 92 MB |

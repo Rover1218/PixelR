@@ -368,6 +368,25 @@ mod tests {
         assert!(is_time(1_900_000_000, 1_800_000_000), "the clock was wrong before");
     }
 
+    /// What a version that people have (`PIXELR_AS=0.1.0`) makes of the files of a
+    /// release: those in a folder (`PIXELR_FILES`), or the ones on GitHub.
+    #[test]
+    #[ignore = "asks GitHub"]
+    fn live_what_an_older_one_makes_of_it() {
+        let _ = unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) };
+        let old = version_of(&std::env::var("PIXELR_AS").unwrap()).unwrap();
+        let dir = TestDir::new("update as");
+        let store = Store(dir.0.join("update"));
+        let found = match std::env::var_os("PIXELR_FILES") {
+            Some(files) => store.look(old, |name| std::fs::read(PathBuf::from(&files).join(name)).map(Some).map_err(|e| e.to_string())),
+            None => {
+                let net = Net::new().unwrap();
+                store.look(old, |name| net.bytes_up_to(&format!("{FEED}{name}"), MAX_SIZE as u32).map_err(|e| e.to_string()))
+            }
+        };
+        println!("{found:?}, {} bytes are here", std::fs::metadata(store.0.join(PROGRAM)).map_or(0, |m| m.len()));
+    }
+
     /// Asks GitHub for real.
     #[test]
     #[ignore = "asks GitHub"]
