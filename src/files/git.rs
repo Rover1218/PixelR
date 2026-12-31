@@ -54,14 +54,13 @@ struct Entry {
 struct Left {
     files: usize,
     bytes: u64,
-    /// The folders that were looked at on the way to a file: whether each is one,
-    /// and no link that may lead anywhere.
-    real: HashMap<PathBuf, bool>,
+    /// The folders that were looked at on the way to a file.
+    ways: HashMap<PathBuf, Way>,
 }
 
 impl Left {
     fn new() -> Left {
-        Left { files: FILES, bytes: BYTES, real: HashMap::new() }
+        Left { files: FILES, bytes: BYTES, ways: HashMap::new() }
     }
 }
 
@@ -88,6 +87,7 @@ const RULE: usize = 300;
 const SMALL: u64 = 1 << 20;
 
 const FILES: usize = 20_000;
+const DIRS: usize = 20_000;
 const BYTES: u64 = 64 << 20;
 /// A list larger than this belongs to a project of millions of files.
 const LIST: u64 = 64 << 20;
@@ -108,7 +108,7 @@ pub fn marks(dir: &Path, names: &[(String, bool)], stop: &AtomicBool) -> Option<
         return None;
     }
     let list = git.join("index");
-    let all = match std::fs::symlink_metadata(&list) {
+    let all = match std::fs::symlink_metadata(folder::long(&list)) {
         Ok(_) => entries(&plain_file(&list, LIST)?)?,
         // Nothing was ever added: all of it is new.
         Err(_) => Vec::new(),
@@ -156,7 +156,8 @@ pub fn marks(dir: &Path, names: &[(String, bool)], stop: &AtomicBool) -> Option<
 fn is_on_a_drive(path: &Path) -> bool {
     const REMOTE: u32 = 4;
     let Some(Component::Prefix(p)) = path.components().next() else { return false };
-    let (Prefix::Disk(letter) | Prefix::VerbatimDisk(letter)) = p.kind() else { return false };
+    // Of the other ways to write it none is needed, and each has rules of its own.
+    let Prefix::Disk(letter) = p.kind() else { return false };
     let root = windows::core::HSTRING::from(format!("{}:\\", char::from(letter)));
     path.is_absolute() && unsafe { windows::Win32::Storage::FileSystem::GetDriveTypeW(&root) } != REMOTE
 }
@@ -166,50 +167,84 @@ fn is_link(path: &Path) -> bool {
     std::fs::symlink_metadata(folder::long(path)).is_ok_and(|m| m.file_type().is_symlink())
 }
 
-/// Whether no link lies on the way from `top`, which is open already, to `to`.
-/// Looked at from above, one after the other: what lies behind a link isn't
-/// touched, as it may be on another computer.
-fn is_straight(top: &Path, to: &Path, known: &mut HashMap<PathBuf, bool>) -> bool {
+/// What lies on the way to something in a project.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Way {
+    /// Only folders.
+    Straight,
+    /// It isn't there.
+    Gone,
+    /// A link, which may lead anywhere; or nobody wants to look any further.
+    Led,
+}
+
+/// How one gets from `top`, which is open already, to the folder `to`. Looked at
+/// from above, one after the other: what lies behind a link isn't touched, as it
+/// may be on another computer. All of it by the long form of the path, in which
+/// each name is only itself, and so it has to be read afterwards, too.
+fn way(top: &Path, to: &Path, known: &mut HashMap<PathBuf, Way>) -> Way {
     let mut at = PathBuf::new();
     let mut is_ours = true;
     let mut open = top.components();
     for part in to.components() {
         is_ours = is_ours && open.next() == Some(part);
-        // Windows goes up by the name alone, whatever lies there.
-        if part == Component::ParentDir {
-            at.pop();
-            continue;
-        }
         at.push(part);
         if is_ours || matches!(part, Component::Prefix(_) | Component::RootDir) {
             continue;
         }
-        if !*known.entry(at.clone()).or_insert_with(|| !is_link(&at)) {
-            return false;
+        let is = match known.get(&at) {
+            Some(is) => *is,
+            None if known.len() >= DIRS => Way::Led,
+            None => {
+                let is = match std::fs::symlink_metadata(folder::long(&at)) {
+                    Ok(m) if m.file_type().is_symlink() => Way::Led,
+                    Ok(m) if m.is_dir() => Way::Straight,
+                    _ => Way::Gone,
+                };
+                known.insert(at.clone(), is);
+                is
+            }
+        };
+        if is != Way::Straight {
+            return is;
         }
     }
-    true
+    Way::Straight
+}
+
+/// The same path without going up and down again, as Windows takes it: by the
+/// names alone.
+fn plain_way(path: &Path) -> PathBuf {
+    path.components().fold(PathBuf::new(), |mut at, part| {
+        if part == Component::ParentDir {
+            at.pop();
+        } else {
+            at.push(part);
+        }
+        at
+    })
 }
 
 /// What is in a file of a project: only of a real one, as a link may lead
 /// anywhere, and not of one that is larger than such a file ever is.
 fn plain_file(path: &Path, most: u64) -> Option<Vec<u8>> {
-    std::fs::symlink_metadata(path).ok().filter(|m| m.is_file() && m.len() <= most)?;
+    let path = folder::long(path);
+    std::fs::symlink_metadata(&path).ok().filter(|m| m.is_file() && m.len() <= most)?;
     std::fs::read(path).ok()
 }
 
 /// Where Git keeps its things for the project whose top folder this is.
 fn project(top: &Path) -> Option<PathBuf> {
     let git = top.join(".git");
-    let m = std::fs::symlink_metadata(&git).ok()?;
+    let m = std::fs::symlink_metadata(folder::long(&git)).ok()?;
     let dir = if m.is_dir() {
         git
     } else {
         // A second place for the same project, or a project in a project.
         let text = String::from_utf8(plain_file(&git, PATH as u64)?).ok()?;
-        top.join(text.strip_prefix("gitdir:")?.trim())
+        plain_way(&top.join(text.strip_prefix("gitdir:")?.trim()))
     };
-    if !is_on_a_drive(&dir) || !is_straight(top, &dir, &mut HashMap::new()) {
+    if !is_on_a_drive(&dir) || way(top, &dir, &mut HashMap::new()) != Way::Straight {
         return None;
     }
     // One with longer sums isn't understood.
@@ -277,9 +312,11 @@ fn is_same(e: &Entry, top: &Path, left: &mut Left) -> bool {
     }
     left.files -= 1;
     let path = top.join(&e.path);
-    // Behind a link it isn't the project's file any more, and nobody knows whose.
-    if !path.parent().is_some_and(|dir| is_straight(top, dir, &mut left.real)) {
-        return true;
+    match path.parent().map_or(Way::Led, |dir| way(top, dir, &mut left.ways)) {
+        Way::Straight => {}
+        Way::Gone => return false,
+        // Behind a link it isn't the project's file any more, and nobody knows whose.
+        Way::Led => return true,
     }
     let path = folder::long(&path);
     let Ok(m) = std::fs::symlink_metadata(&path) else { return false };
@@ -576,17 +613,29 @@ mod tests {
         std::fs::remove_file(top.join(".git/index")).unwrap();
         assert_eq!(marks(&top, &[("led".into(), true)], &AtomicBool::new(false)), Some([("led".to_string(), Mark::New)].into()));
         assert!(is_link(&top.join("led")) && !is_link(&top) && !is_link(&away.join("none")));
-        assert!(!is_straight(&top, &top.join("led/sub"), &mut HashMap::new()) && is_straight(&top, &top.join(".git"), &mut HashMap::new()));
+        let to = |p: &str| way(&top, &top.join(p), &mut HashMap::new());
+        assert_eq!((to("led/sub"), to(".git"), to("none/sub"), to("led.")), (Way::Led, Way::Straight, Way::Gone, Way::Gone));
         // Nor on the way to where Git keeps its things.
         std::fs::write(away.join("HEAD"), "ref: x").unwrap();
         let other = dir.0.join("other");
         std::fs::create_dir(&other).unwrap();
-        std::fs::write(other.join(".git"), "gitdir: ../project/led").unwrap();
-        assert_eq!(project(&other), None);
+        // Also when it is written in a way that most of Windows takes for the same.
+        for led in ["../project/led", "../project/led.", "../project/led ./", "../project/./led/../led", "../project/led/sub/..", r"..\project\led"] {
+            std::fs::write(other.join(".git"), format!("gitdir: {led}")).unwrap();
+            assert_eq!(project(&other), None, "{led}");
+        }
         std::fs::write(other.join(".git"), "gitdir: ../elsewhere").unwrap();
         assert!(project(&other).is_some());
         // The links go before what they lead to.
         std::fs::remove_dir(top.join("led")).unwrap();
+    }
+
+    #[test]
+    fn only_so_many_folders_are_remembered() {
+        let dir = TestDir::new("git ways");
+        let mut known: HashMap<PathBuf, Way> = (0..DIRS).map(|i| (PathBuf::from(i.to_string()), Way::Straight)).collect();
+        std::fs::create_dir(dir.0.join("a")).unwrap();
+        assert_eq!((way(&dir.0, &dir.0.join("a"), &mut known), known.len()), (Way::Led, DIRS));
     }
 
     #[test]
