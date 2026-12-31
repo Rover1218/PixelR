@@ -172,7 +172,7 @@ impl View {
 #[cfg(test)]
 mod tests {
     use super::super::draw::tests::{made_up, picture};
-    use super::super::past::tests::some;
+    use super::super::past::tests::{month, some};
     use super::*;
     use crate::taskmgr::view::Page;
     use crate::ui::controls::Pointer;
@@ -199,5 +199,10 @@ mod tests {
         v.size = (640.0, 480.0);
         v.ptr = Pointer::default();
         picture("history-narrow", &v, false);
+        // As it is after a month: this one is in the README and the wiki.
+        let mut v = made_up((1000.0, 700.0));
+        v.click(Hit::Page(Page::History));
+        (v.past, v.background) = (month(), true);
+        picture("history-month", &v, false);
     }
 }

@@ -12,7 +12,6 @@
 ![Windows 11 and 10](https://img.shields.io/badge/Windows-11%20%7C%2010%20%C2%B7%20x64%20%7C%20ARM64-0078D4)
 ![20 languages](https://img.shields.io/badge/languages-20-7C3AED)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/HwNubv9J5U)
-![Early version](https://img.shields.io/badge/status-early%20version-F59E0B)
 
 ### [⬇ Download](https://github.com/Rover1218/PixelR/releases/latest) · [Wiki](https://github.com/Rover1218/PixelR/wiki) · [Discussions](https://github.com/Rover1218/PixelR/discussions) · [Discord](https://discord.gg/HwNubv9J5U) · [Sponsor](https://github.com/sponsors/Rover1218)
 
