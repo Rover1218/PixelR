@@ -95,14 +95,12 @@ So nearly everything can be tested without a window. To add something: a `Hit`, 
 
 ## Making a release
 
-Only the maintainer does this, as the files are signed on one PC.
-
-1. Version in `Cargo.toml`, `CHANGELOG.md`, `README.md`.
-2. `cargo test`, and the pictures.
-3. `scripts/package.ps1 -Arm64`: builds, makes the portable ZIPs, signs `update.json` and
-   `update-arm64.json`, writes `SHA256SUMS.txt` into `dist`.
-4. A release on GitHub with all files of `dist`. Installed copies look at the newest one once
-   a day, and take only what is signed with the key they know (`res/update-key.txt`).
+Only the maintainer does this: [docs/releasing.md](docs/releasing.md). In short: a tag has GitHub
+build the programs into a draft (`.github/workflows/release.yml`), and `scripts/publish-release.ps1`
+checks them, signs the updates and publishes, on the one PC that has the key. The version stands in
+`Cargo.toml` only; the program's own details come from there (`res/app.rc`). `scripts/package.ps1`
+makes the files people download. An AI helper never pushes a tag, never publishes and never touches the
+key without a yes for that very release.
 
 ## State
 

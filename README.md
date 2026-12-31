@@ -74,6 +74,7 @@ All pictures show made-up files and programs.
 [Shortcuts](#shortcuts) ·
 [Uninstalling](#uninstalling-step-by-step) ·
 [Private](#private) ·
+[Code signing policy](#code-signing-policy) ·
 [For developers and AI helpers](#for-developers-and-ai-helpers)
 
 <a href="https://discord.gg/HwNubv9J5U"><img src="docs/pictures/discord.webp" alt="Join our Discord: get help, tell us your idea, and build PixelR with us"></a>
@@ -333,7 +334,7 @@ A film doesn't get smaller in a ZIP, so PixelR doesn't try for long; that is why
 | On the drive | that, and the list of all file names for the search: about 40 MB for each million files |
 | Memory, explorer open | about 85 MB, and about 100 MB more while it searches all drives |
 | Memory, task manager open | about 92 MB |
-| Memory, task manager waiting out of sight | about 9 MB once it has rested a while, up to 70 MB before |
+| Memory, task manager waiting out of sight | about 50 MB (version 0.1.0: up to 160 MB after it was used, on a PC with Intel's graphics) |
 | Processor while nothing happens | 0.04 % for the explorer, 0.2 % for the open task manager, nothing while it waits |
 
 ## Shortcuts
@@ -396,6 +397,17 @@ place of Windows, then delete the folder.
 No account, no advertising, no tracking. The only thing that goes online by itself
 is a look for a newer version, once a day, and you can turn it off. What goes online
 when you send files or add a server is in [PRIVACY.md](PRIVACY.md).
+
+## Code signing policy
+
+PixelR's programs aren't signed by a certificate yet, so Windows warns before the first start.
+We want to have them signed for free by [SignPath Foundation](https://signpath.org), which signs
+open source programs.
+
+- **Who writes and reviews the code:** [Rover1218](https://github.com/Rover1218). What others send
+  comes in only as a pull request that Rover1218 has read.
+- **Who approves a release:** [Rover1218](https://github.com/Rover1218), each one by hand.
+- **Privacy:** what PixelR keeps and what goes online is in [PRIVACY.md](PRIVACY.md).
 
 ## What nobody has tried yet
 

@@ -1,0 +1,169 @@
+# PixelR, https://github.com/Rover1218/PixelR
+# Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
+# Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
+
+# Makes the files of a release from a tag (v1.2.3) and puts them into a DRAFT nobody else
+# sees. It never publishes: scripts/publish-release.ps1 does, on the maintainer's PC, where
+# the key for updates is. See docs/releasing.md. Started by hand it makes the same files
+# and no release.
+#
+# SignPath signs the programs once these are set in the repository's settings:
+#   variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT, SIGNPATH_POLICY; secret SIGNPATH_API_TOKEN
+#
+# Each action is named by its commit: a tag could be moved to something else.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml
+
+  build:
+    name: Build for ${{ matrix.name }}
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - name: x64
+            args: ""
+            exe: target/release/pixelr.exe
+          - name: arm64
+            args: --target aarch64-pc-windows-msvc
+            exe: target/aarch64-pc-windows-msvc/release/pixelr.exe
+    outputs:
+      # Each of the two sets only its own.
+      x64: ${{ steps.which.outputs.x64 }}
+      arm64: ${{ steps.which.outputs.arm64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version, and the changelog knows it
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = python scripts/notes.py --version
+          if ($env:TAG -ne "v$version") { throw "The tag is $env:TAG, and Cargo.toml says $version." }
+          python scripts/notes.py $version
+          if ($LASTEXITCODE) { exit 1 }
+      - name: The other kind of processor
+        if: matrix.name == 'arm64'
+        run: rustup target add aarch64-pc-windows-msvc
+      # From nothing: what an earlier run has kept is no part of a release.
+      - run: cargo build --release --locked ${{ matrix.args }}
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-${{ matrix.name }}
+          path: ${{ matrix.exe }}
+          if-no-files-found: error
+      - id: which
+        shell: pwsh
+        env:
+          NAME: ${{ matrix.name }}
+          ID: ${{ steps.upload.outputs.artifact-id }}
+        run: '"$env:NAME=$env:ID" >> $env:GITHUB_OUTPUT'
+
+  sign:
+    name: Signed by SignPath, ${{ matrix.name }}
+    needs: build
+    if: github.ref_type == 'tag' && vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    # It waits until the maintainer has said yes to it at SignPath.
+    timeout-minutes: 340
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      matrix:
+        name: [x64, arm64]
+    steps:
+      - uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          github-artifact-id: ${{ needs.build.outputs[matrix.name] }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 19800
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ matrix.name }}
+          path: signed/pixelr.exe
+          if-no-files-found: error
+
+  draft:
+    name: The files, and a draft
+    needs: [build, sign]
+    # Without SignPath the programs are as they were built. When it was asked and
+    # didn't sign, there is no release.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      IS_SIGNED: ${{ needs.sign.result == 'success' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.sign.result == 'success' && 'signed' || 'unsigned' }}-x64
+          path: target/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.sign.result == 'success' && 'signed' || 'unsigned' }}-arm64
+          path: target/aarch64-pc-windows-msvc/release
+      - name: What people download
+        shell: powershell
+        # The key for updates isn't here, and never will be.
+        run: ./scripts/package.ps1 -Arm64 -NoBuild -Unsigned -MustBeSigned:($env:IS_SIGNED -eq 'true')
+      - name: GitHub's word that they were built here, from this source
+        if: github.ref_type == 'tag'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.exe
+            dist/*.zip
+      - name: A draft with all of it
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python scripts/notes.py $env:TAG.Substring(1) | Out-File notes.md -Encoding utf8
+          if ($LASTEXITCODE) { exit 1 }
+          gh release create $env:TAG --draft --verify-tag --title "PixelR $($env:TAG.Substring(1))" --notes-file notes.md (Get-ChildItem dist -File).FullName
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files of the release
+          path: dist/*
+          if-no-files-found: error

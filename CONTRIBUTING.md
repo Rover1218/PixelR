@@ -48,7 +48,8 @@ How the code is put together is in [docs/how-it-works.md](docs/how-it-works.md).
 - **Never lose a file.** Nothing is written over without a question. What comes
   in goes into a new file or folder first.
 - **Never end the wrong process.** Always by its number *and* start time.
-- **Nothing goes online by itself.**
+- **Nothing goes online by itself**, but the look for a newer version once a day, which can be
+  switched off.
 
 ## Translations
 

@@ -2,7 +2,7 @@
 # Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
 # Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
 
-# Builds PixelR and runs its tests, for every push and every pull request.
+# Builds PixelR and runs its tests, for every push and every pull request, and before a release.
 name: Build
 
 on:
@@ -10,12 +10,14 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "docs/**"]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  # `github.workflow` is the one that calls: a release never ends a push's tests.
+  group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
