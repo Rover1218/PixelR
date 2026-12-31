@@ -6,7 +6,7 @@ to GitHub: whoever got into the account could send an update to everybody otherw
 
 **How far it was tried:** GitHub has built all files once, without a release (31 December 2026), and
 `publish-release.ps1` was run on those with a stand-in for GitHub. The draft, GitHub's word for each
-file and SignPath are new with the first real release. Version 0.1.0 was built and signed on one PC.
+file and SignPath are new with the first real release. Versions 0.1.0 and 0.2.0 were built and signed on one PC.
 
 ## Step by step
 

@@ -54,6 +54,15 @@ struct Entry {
 struct Left {
     files: usize,
     bytes: u64,
+    /// The folders that were looked at on the way to a file: whether each is one,
+    /// and no link that may lead anywhere.
+    real: HashMap<PathBuf, bool>,
+}
+
+impl Left {
+    fn new() -> Left {
+        Left { files: FILES, bytes: BYTES, real: HashMap::new() }
+    }
 }
 
 /// When it has to be over, or whether somebody has stopped it.
@@ -107,7 +116,7 @@ pub fn marks(dir: &Path, names: &[(String, bool)], stop: &AtomicBool) -> Option<
     let rules = Rules::of(&top, &git, &inner);
     let prefix = inner.iter().map(|p| format!("{p}/")).collect::<String>();
     let small = prefix.to_lowercase();
-    let mut left = Left { files: FILES, bytes: BYTES };
+    let mut left = Left::new();
     let (mut known, mut marks) = (HashSet::new(), Marks::new());
     for e in &all {
         if end.is_now() {
@@ -133,8 +142,9 @@ pub fn marks(dir: &Path, names: &[(String, bool)], stop: &AtomicBool) -> Option<
         if known.contains(&low) || low == ".git" || rules.is_out(&format!("{prefix}{name}"), *is_dir, &end) {
             continue;
         }
-        // Git knows no empty folders.
-        if !is_dir || std::fs::read_dir(folder::long(&dir.join(name))).is_ok_and(|mut d| d.next().is_some()) {
+        // Git knows no empty folders. A link is one thing to it, and isn't gone into.
+        let path = dir.join(name);
+        if !is_dir || is_link(&path) || std::fs::read_dir(folder::long(&dir.join(name))).is_ok_and(|mut d| d.next().is_some()) {
             marks.insert(low, Mark::New);
         }
     }
@@ -149,6 +159,36 @@ fn is_on_a_drive(path: &Path) -> bool {
     let (Prefix::Disk(letter) | Prefix::VerbatimDisk(letter)) = p.kind() else { return false };
     let root = windows::core::HSTRING::from(format!("{}:\\", char::from(letter)));
     path.is_absolute() && unsafe { windows::Win32::Storage::FileSystem::GetDriveTypeW(&root) } != REMOTE
+}
+
+/// A link, or another folder in this one's place. What is only in the cloud is none.
+fn is_link(path: &Path) -> bool {
+    std::fs::symlink_metadata(folder::long(path)).is_ok_and(|m| m.file_type().is_symlink())
+}
+
+/// Whether no link lies on the way from `top`, which is open already, to `to`.
+/// Looked at from above, one after the other: what lies behind a link isn't
+/// touched, as it may be on another computer.
+fn is_straight(top: &Path, to: &Path, known: &mut HashMap<PathBuf, bool>) -> bool {
+    let mut at = PathBuf::new();
+    let mut is_ours = true;
+    let mut open = top.components();
+    for part in to.components() {
+        is_ours = is_ours && open.next() == Some(part);
+        // Windows goes up by the name alone, whatever lies there.
+        if part == Component::ParentDir {
+            at.pop();
+            continue;
+        }
+        at.push(part);
+        if is_ours || matches!(part, Component::Prefix(_) | Component::RootDir) {
+            continue;
+        }
+        if !*known.entry(at.clone()).or_insert_with(|| !is_link(&at)) {
+            return false;
+        }
+    }
+    true
 }
 
 /// What is in a file of a project: only of a real one, as a link may lead
@@ -169,7 +209,7 @@ fn project(top: &Path) -> Option<PathBuf> {
         let text = String::from_utf8(plain_file(&git, PATH as u64)?).ok()?;
         top.join(text.strip_prefix("gitdir:")?.trim())
     };
-    if !is_on_a_drive(&dir) {
+    if !is_on_a_drive(&dir) || !is_straight(top, &dir, &mut HashMap::new()) {
         return None;
     }
     // One with longer sums isn't understood.
@@ -236,7 +276,12 @@ fn is_same(e: &Entry, top: &Path, left: &mut Left) -> bool {
         return true;
     }
     left.files -= 1;
-    let path = folder::long(&top.join(&e.path));
+    let path = top.join(&e.path);
+    // Behind a link it isn't the project's file any more, and nobody knows whose.
+    if !path.parent().is_some_and(|dir| is_straight(top, dir, &mut left.real)) {
+        return true;
+    }
+    let path = folder::long(&path);
     let Ok(m) = std::fs::symlink_metadata(&path) else { return false };
     if !m.is_file() {
         return false;
@@ -286,7 +331,9 @@ impl Rules {
             String::from_utf8_lossy(&text).lines().filter_map(|l| rule(l, of)).collect()
         };
         let mut all = read(crate::shell::home().join(r".config\git\ignore"), "");
-        all.extend(read(git.join("info").join("exclude"), ""));
+        if !is_link(&git.join("info")) {
+            all.extend(read(git.join("info").join("exclude"), ""));
+        }
         all.extend(read(top.join(".gitignore"), ""));
         let (mut dir, mut of) = (top.to_path_buf(), String::new());
         for part in inner {
@@ -482,7 +529,7 @@ mod tests {
         assert_eq!(entries(b"DIRC\0\0\0\x02\0\0\0\x05short"), None);
         assert_eq!(entries(b"nothing"), None);
         let e = |path: &str| Entry { path: path.into(), when: (0, 0), size: 1, id: [0; 20], is_file: true, is_left: false };
-        let mut left = Left { files: 9, bytes: 9 };
+        let mut left = Left { files: 9, ..Left::new() };
         for path in ["../a", "a/../../b", "C:/Windows/win.ini", r"a\..\b"] {
             assert!(is_same(&e(path), Path::new(r"C:\there is no such folder"), &mut left), "{path}");
         }
@@ -507,6 +554,39 @@ mod tests {
         assert_eq!(project(&dir.0), Some(dir.0.join("real")));
         std::fs::write(dir.0.join("real/config"), vec![b' '; 2 << 20]).unwrap();
         assert!(project(&dir.0).is_some(), "settings that are too large are left out");
+    }
+
+    #[test]
+    fn a_link_in_a_project_isnt_followed() {
+        let dir = TestDir::new("git links");
+        let (top, away) = (dir.0.join("project"), dir.0.join("elsewhere"));
+        for d in [&top.join(".git"), &away.join("sub")] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(top.join(".git/HEAD"), "ref: x").unwrap();
+        std::fs::write(away.join("a.txt"), "a").unwrap();
+        std::fs::write(away.join("sub/b.txt"), "b").unwrap();
+        crate::kept::link_folder(&top.join("led"), &away);
+        // Both are said to have been another file: only looking would tell that they are not that one.
+        std::fs::write(top.join(".git/index"), index(&[("led/a.txt", &away.join("a.txt")), ("led/sub/b.txt", &away.join("sub/b.txt"))])).unwrap();
+        std::fs::write(away.join("a.txt"), "another one").unwrap();
+        std::fs::remove_file(away.join("sub/b.txt")).unwrap();
+        assert_eq!(marks(&top, &[("led".into(), true)], &AtomicBool::new(false)), Some(Marks::new()));
+        // New to Git it is one thing, whatever is in it.
+        std::fs::remove_file(top.join(".git/index")).unwrap();
+        assert_eq!(marks(&top, &[("led".into(), true)], &AtomicBool::new(false)), Some([("led".to_string(), Mark::New)].into()));
+        assert!(is_link(&top.join("led")) && !is_link(&top) && !is_link(&away.join("none")));
+        assert!(!is_straight(&top, &top.join("led/sub"), &mut HashMap::new()) && is_straight(&top, &top.join(".git"), &mut HashMap::new()));
+        // Nor on the way to where Git keeps its things.
+        std::fs::write(away.join("HEAD"), "ref: x").unwrap();
+        let other = dir.0.join("other");
+        std::fs::create_dir(&other).unwrap();
+        std::fs::write(other.join(".git"), "gitdir: ../project/led").unwrap();
+        assert_eq!(project(&other), None);
+        std::fs::write(other.join(".git"), "gitdir: ../elsewhere").unwrap();
+        assert!(project(&other).is_some());
+        // The links go before what they lead to.
+        std::fs::remove_dir(top.join("led")).unwrap();
     }
 
     #[test]

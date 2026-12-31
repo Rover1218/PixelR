@@ -4,7 +4,7 @@
 
 [package]
 name = "pixelr"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Rover1218"]
 description = "A fast file explorer and task manager for Windows 11 and 10, in one small program"
 license = "Apache-2.0"

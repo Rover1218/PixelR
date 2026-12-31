@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.2.0 (1 January 2027)
 
 - The task manager that waits out of sight gives back the memory it needed while it was used: about
   47 MB instead of up to 160 MB on a PC with Intel's graphics. The open windows need less, too.
