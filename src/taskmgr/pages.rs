@@ -40,7 +40,11 @@ fn publisher(who: &Signed) -> String {
 pub enum Act {
     /// To the process on the first page.
     Goto(u32),
+    /// To the first of these that still runs.
+    GotoAny(Vec<u32>),
     End(ProcId),
+    /// All of these: a row may stand for several.
+    EndAll(Vec<ProcId>),
     Startup { place: Place, name: String, on: bool },
     Service { name: String, run: bool },
     /// Cuts a connection off.
@@ -130,6 +134,15 @@ fn end(apps: &[AppRow], pid: u32) -> Option<(&'static str, Act, bool)> {
     let app = apps.iter().find(|a| a.procs.iter().any(|p| p.id.pid == pid)).filter(|a| !a.protected)?;
     let proc = app.procs.iter().find(|p| p.id.pid == pid)?;
     Some(if proc.admin { ("Restart PixelR as administrator", Act::Elevate, false) } else { ("End process", Act::End(proc.id), true) })
+}
+
+/// The same for a row that stands for several. What only an administrator can end
+/// is left out, as long as there is something else.
+fn end_all(apps: &[AppRow], ids: &[ProcId]) -> Option<(&'static str, Act, bool)> {
+    let [first, _, ..] = ids else { return end(apps, ids.first()?.pid) };
+    let can = |id: &&ProcId| matches!(end(apps, id.pid), Some((_, Act::End(found), _)) if found == **id);
+    let all: Vec<ProcId> = ids.iter().filter(can).copied().collect();
+    if all.is_empty() { end(apps, first.pid) } else { Some(("End all of them", Act::EndAll(all), true)) }
 }
 
 /// Whether the user would miss it: not what Windows and programs keep for
@@ -244,26 +257,27 @@ impl Pages {
             // One file is asked about.
             return;
         }
-        let mut by: BTreeMap<(String, String, What), Vec<u32>> = BTreeMap::new();
+        let mut by: BTreeMap<(String, String, What), Vec<ProcId>> = BTreeMap::new();
         let mut programs: BTreeMap<String, (String, Option<String>)> = BTreeMap::new();
         for h in &self.all_held {
             let Some(app) = apps.iter().find(|a| a.procs.iter().any(|p| p.id == h.id)) else { continue };
             if self.every_held || is_users(h, app.path.as_deref(), &self.windows_dir) {
-                by.entry((app.key.clone(), h.path.clone(), h.what)).or_default().push(h.id.pid);
+                by.entry((app.key.clone(), h.path.clone(), h.what)).or_default().push(h.id);
                 programs.entry(app.key.clone()).or_insert_with(|| (app.name.clone(), app.path.clone()));
             }
         }
-        let rows = by.into_iter().map(|((app, path, what), pids)| {
+        let rows = by.into_iter().map(|((app, path, what), ids)| {
             let (name, icon) = programs[&app].clone();
             let (kind, does) = match what {
                 What::Folder => ("Folder", "is in this folder, or watches it"),
                 What::File => ("File", "has this file open"),
                 What::Program => ("Program", "runs from this file"),
             };
-            let acts = [("Show in folder", Act::Show(path.clone()), false), ("Show process", Act::Goto(pids[0]), false)].into_iter().chain(end(apps, pids[0]));
+            let goto = if let [one] = &ids[..] { Act::Goto(one.pid) } else { Act::GotoAny(ids.iter().map(|i| i.pid).collect()) };
+            let acts = [("Show in folder", Act::Show(path.clone()), false), ("Show process", goto, false)].into_iter().chain(end_all(apps, &ids));
             Row {
                 key: format!("{app}|{path}|{kind}"),
-                about: format!("{name} {does}{}", if pids.len() > 1 { format!(", {} times", pids.len()) } else { String::new() }),
+                about: format!("{name} {does}{}", if ids.len() > 1 { format!(", {} times", ids.len()) } else { String::new() }),
                 icon,
                 cells: vec![Cell::text(name), Cell::text(path), Cell::text(kind)],
                 acts: acts.collect(),
@@ -612,6 +626,10 @@ mod tests {
         assert_eq!(rows(&p), [("Editor".into(), r"E:\Work".into()), ("Mine".into(), r"E:\Work\app\mine.exe".to_string())]);
         assert!(p.holders.rows.iter().any(|r| r.about.ends_with("2 times")));
         assert!(p.title(Page::InUse).1.contains("2 things are held") && p.title(Page::InUse).1.contains("3 processes"));
+        // Two of them hold the same: both are meant, not only the first one.
+        let both = p.holders.rows.iter().find(|r| r.about.ends_with("2 times")).unwrap();
+        assert!(both.acts.iter().any(|a| matches!(&a.1, Act::GotoAny(all) if all.len() == 2)));
+        assert!(both.acts.iter().any(|a| a.0 == "End all of them" && matches!(&a.1, Act::EndAll(all) if all.len() == 2)), "{:?}", both.acts);
         p.every_held = true;
         p.show_all_held(&apps);
         assert_eq!(rows(&p).len(), 5, "with what is Windows' and the programs' own");

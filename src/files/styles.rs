@@ -13,6 +13,7 @@ use super::folder::{By, Entry, Listing, Sort};
 use super::kinds::Genre;
 use super::query::{Facts, Query};
 use super::tags::Tag;
+use super::view::{TILE_H, TILE_W};
 use crate::taskmgr::words;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -37,11 +38,36 @@ pub struct Style {
     pub group: Group,
     /// Pictures in rows instead of a list.
     pub grid: bool,
+    /// How large those are: 0 as usual, one step smaller is -1.
+    pub size: i8,
 }
 
+/// The smallest and the largest pictures.
+const SIZES: std::ops::RangeInclusive<i8> = -1..=2;
+
 impl Style {
+    /// One step larger or smaller; what is smaller than the smallest is a list.
+    pub fn zoomed(self, larger: bool) -> Style {
+        match (self.grid, larger) {
+            (false, true) => Style { grid: true, size: *SIZES.start(), ..self },
+            (false, false) => self,
+            (true, false) if self.size <= *SIZES.start() => Style { grid: false, size: 0, ..self },
+            (true, _) => Style { size: (self.size + if larger { 1 } else { -1 }).clamp(*SIZES.start(), *SIZES.end()), ..self },
+        }
+    }
+
+    /// The room one picture has with its name.
+    pub fn tile(self) -> (f32, f32) {
+        match self.size {
+            i8::MIN..=-1 => (92.0, 106.0),
+            0 => (TILE_W, TILE_H),
+            1 => (170.0, 184.0),
+            2.. => (250.0, 264.0),
+        }
+    }
+
     /// Where downloads go, what came last comes first.
-    pub const NEWEST: Style = Style { sort: Sort { by: By::Recent, down: true }, group: Group::Day, grid: false };
+    pub const NEWEST: Style = Style { sort: Sort { by: By::Recent, down: true }, group: Group::Day, grid: false, size: 0 };
 }
 
 #[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
@@ -250,7 +276,7 @@ mod tests {
 
     fn told(group: Group, sort: Sort) -> Vec<String> {
         let list = some();
-        let style = Style { sort, group, grid: false };
+        let style = Style { sort, group, grid: false, size: 0 };
         let tag = |i: usize, _: &Entry| (i == 2).then_some(Tag::Blue);
         let (rows, heads) = rows(&list, &Wish { style, query: &Query::default(), hidden: false, today: 100, offset_ms: 0, tag: &tag });
         rows.iter().map(|r| if *r >= HEADINGS { format!("# {}", heads[(r - HEADINGS) as usize]) } else { list.name(&list.entries[*r as usize]).to_string() }).collect()
@@ -308,5 +334,22 @@ mod tests {
         let mut many = Styles::default();
         (0..MOST + 5).for_each(|i| many.take(&Chosen::For(i.to_string(), grid)));
         assert!(many.of("4").is_none() && many.of("5").is_some());
+    }
+
+    #[test]
+    fn pictures_get_larger_and_smaller_and_become_a_list_in_the_end() {
+        let list = Style::default();
+        assert_eq!(list.zoomed(false), list);
+        let mut all = vec![list];
+        for _ in 0..6 {
+            all.push(all[all.len() - 1].zoomed(true));
+        }
+        assert_eq!(all.iter().map(|s| (s.grid, s.size)).collect::<Vec<_>>(), [(false, 0), (true, -1), (true, 0), (true, 1), (true, 2), (true, 2), (true, 2)]);
+        assert!(all[1..5].windows(2).all(|w| w[0].tile().0 < w[1].tile().0 && w[0].tile().1 < w[1].tile().1));
+        let back = (0..4).fold(all[4], |s, _| s.zoomed(false));
+        assert_eq!(back, list);
+        // One kept by a version that knew no sizes.
+        let old: Style = serde_json::from_str(r#"{"grid":true}"#).unwrap();
+        assert_eq!((old.size, old.tile()), (0, (TILE_W, TILE_H)));
     }
 }

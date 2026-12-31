@@ -871,3 +871,76 @@ power lost # times	# సార్లు కరెంటు పోయింది
 # errors	# లోపాలు
 On for #, that is # days	# ఆన్‌లో ఉంది, అంటే # రోజులు
 This drive doesn't say how long it was on or how worn it is.	ఈ డ్రైవ్ ఎంతసేపు నడిచిందో, ఎంత అరిగిందో చెప్పదు.
+Properties	లక్షణాలు
+Copy or move	కాపీ లేదా తరలింపు
+Picture	చిత్రం
+Tools	సాధనాలు
+How it looks	ఎలా కనిపించాలి
+Keep this search	ఈ శోధనను ఉంచు
+Slideshow	స్లైడ్‌షో
+Open with…	దీనితో తెరువు…
+Run as administrator	అడ్మినిస్ట్రేటర్‌గా నడుపు
+Open as a drive	డ్రైవ్‌గా తెరువు
+Copy to…	ఇక్కడికి కాపీ చేయి…
+Move to…	ఇక్కడికి తరలించు…
+Make a copy	ఒక కాపీ చేయి
+New folder with these	వీటితో కొత్త ఫోల్డర్
+Turn right	కుడికి తిప్పు
+Turn left	ఎడమకు తిప్పు
+Make one PDF of these	వీటిని ఒకే PDF చేయి
+Make a PDF of it	దీన్ని PDF చేయి
+Copy the text in it	ఇందులోని పాఠాన్ని కాపీ చేయి
+Use as desktop background	డెస్క్‌టాప్ నేపథ్యంగా వాడు
+Copy name	పేరును కాపీ చేయి
+Make a link to it…	దీనికి లింక్ చేయి…
+Shortcut on the desktop	డెస్క్‌టాప్‌పై షార్ట్‌కట్
+Checksum…	చెక్‌సమ్…
+Choose the others	మిగతావి ఎంచుకో
+Medium	మధ్యస్థం
+Large	పెద్దది
+Very large	చాలా పెద్దది
+Opened lately	ఇటీవల తెరిచినవి
+Forget these	వీటిని మరిచిపో
+Empty the Recycle Bin	రీసైకిల్ బిన్ ఖాళీ చేయి
+Copy to	ఎక్కడికి కాపీ చేయాలి
+Move to	ఎక్కడికి తరలించాలి
+Where is the link to be?	లింక్ ఎక్కడ ఉండాలి?
+Another folder…	మరో ఫోల్డర్…
+Checksum	చెక్‌సమ్
+Copy it	కాపీ చేయి
+Empty the Recycle Bin?	రీసైకిల్ బిన్ ఖాళీ చేయాలా?
+Empty it	ఖాళీ చేయి
+Then they are gone from all drives. This can't be undone.	అవి అన్ని డ్రైవ్‌ల నుండి పోతాయి. ఈ చర్యను రద్దు చేయలేరు.
+Reading all of it…	అంతా చదువుతోంది…
+This is its SHA-256. Paste the one from the download page:	ఇది దీని SHA-256. డౌన్‌లోడ్ పేజీలోనిది ఇక్కడ అతికించండి:
+They are the same: the file is the right one.	రెండూ ఒకటే: ఫైల్ సరైనదే.
+They are different: this is another file, or it is damaged.	రెండూ వేరు: ఇది మరో ఫైల్, లేదా పాడైంది.
+That is no SHA-256. It has 64 letters and numbers.	ఇది SHA-256 కాదు. అందులో 64 అక్షరాలు, అంకెలు ఉంటాయి.
+Take it out safely	సురక్షితంగా తీయి
+Open the closed tab again	మూసిన ట్యాబ్‌ను మళ్లీ తెరువు
+Search online	ఆన్‌లైన్‌లో వెతుకు
+End all of them	అన్నింటినీ ముగించు
+That process has ended already.	ఆ ప్రాసెస్ ఇప్పటికే ముగిసింది.
+# process couldn't be ended. Windows or an administrator runs it.	# ప్రాసెస్‌ను ముగించలేకపోయాం. దాన్ని Windows లేదా అడ్మినిస్ట్రేటర్ నడుపుతున్నారు.
+# processes couldn't be ended. Windows or an administrator runs it.	# ప్రాసెస్‌లను ముగించలేకపోయాం. వాటిని Windows లేదా అడ్మినిస్ట్రేటర్ నడుపుతున్నారు.
+It stands in the sidebar then	అప్పుడు అది సైడ్‌బార్‌లో ఉంటుంది
+Reading @	@ చదువుతోంది
+Turning # picture	# చిత్రాన్ని తిప్పుతోంది
+Turning # pictures	# చిత్రాలను తిప్పుతోంది
+Making the PDF	PDF తయారవుతోంది
+It is the background of your desktop now.	ఇది ఇప్పుడు మీ డెస్క్‌టాప్ నేపథ్యం.
+Reading the text in it…	ఇందులోని పాఠాన్ని చదువుతోంది…
+There is no text in it that Windows can read.	Windows చదవగల పాఠం ఇందులో లేదు.
+The text in it is copied. Paste it where you want it.	ఇందులోని పాఠం కాపీ అయింది. కావలసిన చోట అతికించండి.
+Opening it as a drive…	డ్రైవ్‌గా తెరుస్తోంది…
+Emptying the Recycle Bin…	రీసైకిల్ బిన్ ఖాళీ అవుతోంది…
+The Recycle Bin is empty.	రీసైకిల్ బిన్ ఖాళీగా ఉంది.
+Taking it out…	తీస్తోంది…
+@ can be taken out now.	@ ఇప్పుడు తీయవచ్చు.
+@ is still in use by @. Close it there first.	@ ఇంకా @ వాడుకలో ఉంది. ముందు అక్కడ మూసివేయండి.
+Something still uses @. Close what is open from it, and try again.	ఏదో ఇంకా @ వాడుతోంది. దాని నుండి తెరిచినవి మూసి మళ్లీ ప్రయత్నించండి.
+This drive can't be taken out.	ఈ డ్రైవ్‌ను తీయలేరు.
+Screenshot	స్క్రీన్‌షాట్
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	ఫైల్ లింక్ అదే డ్రైవ్‌లో ఉంటుంది. మరో డ్రైవ్‌కు షార్ట్‌కట్ వాడండి.
+This drive can't have links.	ఈ డ్రైవ్‌లో లింక్‌లు ఉండవు.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	మీ ఏ భాషలోనూ Windows పాఠాన్ని చదవలేదు. Windows సెట్టింగ్‌లలో పాఠాన్ని గుర్తించే భాషను చేర్చండి.

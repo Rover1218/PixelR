@@ -871,3 +871,76 @@ power lost # times	# वेळा वीज गेली
 # errors	# त्रुटी
 On for #, that is # days	# चालू होती, म्हणजे # दिवस
 This drive doesn't say how long it was on or how worn it is.	ही ड्राइव्ह किती वेळ चालली किंवा किती झिजली ते सांगत नाही.
+Properties	गुणधर्म
+Copy or move	कॉपी करा किंवा हलवा
+Picture	चित्र
+Tools	साधने
+How it looks	कसे दिसावे
+Keep this search	हा शोध ठेवा
+Slideshow	स्लाइडशो
+Open with…	यासह उघडा…
+Run as administrator	ॲडमिनिस्ट्रेटर म्हणून चालवा
+Open as a drive	ड्राइव्ह म्हणून उघडा
+Copy to…	येथे कॉपी करा…
+Move to…	येथे हलवा…
+Make a copy	एक प्रत बनवा
+New folder with these	यांच्यासह नवीन फोल्डर
+Turn right	उजवीकडे फिरवा
+Turn left	डावीकडे फिरवा
+Make one PDF of these	यांची एक PDF बनवा
+Make a PDF of it	याची PDF बनवा
+Copy the text in it	यातील मजकूर कॉपी करा
+Use as desktop background	डेस्कटॉप पार्श्वभूमी करा
+Copy name	नाव कॉपी करा
+Make a link to it…	याची लिंक बनवा…
+Shortcut on the desktop	डेस्कटॉपवर शॉर्टकट
+Checksum…	चेकसम…
+Choose the others	उरलेले निवडा
+Medium	मध्यम
+Large	मोठे
+Very large	खूप मोठे
+Opened lately	अलीकडे उघडलेल्या
+Forget these	या विसरा
+Empty the Recycle Bin	रीसायकल बिन रिकामे करा
+Copy to	कुठे कॉपी करायचे
+Move to	कुठे हलवायचे
+Where is the link to be?	लिंक कुठे असावी?
+Another folder…	दुसरे फोल्डर…
+Checksum	चेकसम
+Copy it	कॉपी करा
+Empty the Recycle Bin?	रीसायकल बिन रिकामे करायचे?
+Empty it	रिकामे करा
+Then they are gone from all drives. This can't be undone.	त्या सर्व ड्राइव्हवरून जातील. हे पूर्ववत करता येणार नाही.
+Reading all of it…	संपूर्ण वाचले जात आहे…
+This is its SHA-256. Paste the one from the download page:	हा याचा SHA-256 आहे. डाउनलोड पानावरील येथे पेस्ट करा:
+They are the same: the file is the right one.	दोन्ही सारखे आहेत: फाइल बरोबर आहे.
+They are different: this is another file, or it is damaged.	दोन्ही वेगळे आहेत: ही दुसरी फाइल आहे किंवा खराब आहे.
+That is no SHA-256. It has 64 letters and numbers.	हा SHA-256 नाही. त्यात 64 अक्षरे आणि अंक असतात.
+Take it out safely	सुरक्षितपणे काढा
+Open the closed tab again	बंद केलेला टॅब पुन्हा उघडा
+Search online	ऑनलाइन शोधा
+End all of them	सर्व बंद करा
+That process has ended already.	ती प्रोसेस आधीच संपली आहे.
+# process couldn't be ended. Windows or an administrator runs it.	# प्रोसेस बंद करता आली नाही. ती Windows किंवा ॲडमिनिस्ट्रेटर चालवत आहे.
+# processes couldn't be ended. Windows or an administrator runs it.	# प्रोसेस बंद करता आल्या नाहीत. त्या Windows किंवा ॲडमिनिस्ट्रेटर चालवत आहे.
+It stands in the sidebar then	मग तो साइडबारमध्ये राहतो
+Reading @	@ वाचले जात आहे
+Turning # picture	# चित्र फिरवले जात आहे
+Turning # pictures	# चित्रे फिरवली जात आहेत
+Making the PDF	PDF बनवली जात आहे
+It is the background of your desktop now.	ही आता तुमच्या डेस्कटॉपची पार्श्वभूमी आहे.
+Reading the text in it…	यातील मजकूर वाचला जात आहे…
+There is no text in it that Windows can read.	यात Windows वाचू शकेल असा मजकूर नाही.
+The text in it is copied. Paste it where you want it.	यातील मजकूर कॉपी झाला. हवा तेथे पेस्ट करा.
+Opening it as a drive…	ड्राइव्ह म्हणून उघडत आहे…
+Emptying the Recycle Bin…	रीसायकल बिन रिकामे होत आहे…
+The Recycle Bin is empty.	रीसायकल बिन रिकामे आहे.
+Taking it out…	काढले जात आहे…
+@ can be taken out now.	@ आता काढता येईल.
+@ is still in use by @. Close it there first.	@ अजून @ वापरत आहे. आधी तेथे बंद करा.
+Something still uses @. Close what is open from it, and try again.	काहीतरी अजून @ वापरत आहे. त्यातून उघडलेले बंद करून पुन्हा प्रयत्न करा.
+This drive can't be taken out.	हा ड्राइव्ह काढता येत नाही.
+Screenshot	स्क्रीनशॉट
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	फाइलची लिंक त्याच ड्राइव्हवर राहते. दुसऱ्या ड्राइव्हसाठी शॉर्टकट घ्या.
+This drive can't have links.	या ड्राइव्हवर लिंक करता येत नाहीत.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	तुमच्या कोणत्याही भाषेतील मजकूर Windows वाचू शकत नाही. Windows सेटिंग्जमध्ये मजकूर ओळखणारी भाषा जोडा.

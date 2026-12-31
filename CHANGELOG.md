@@ -9,6 +9,27 @@
 - A switch changed in the settings of one window changes in the other one, too. When a virus scanner
   has taken away the part for administrators, the settings say so.
 - The program says its name and version in Windows.
+- **Properties** is in the right-click menu, for files, folders and drives, and on Alt+Enter.
+- The right-click menu is shorter: what is wanted now and then stands in groups, like *Pack*, *Picture*
+  and *Tools*.
+- **Tabs:** a middle click opens a folder in a tab beside this one and closes a tab; Ctrl+Shift+T opens
+  the last closed one again.
+- **Files:** *Open with…*, *Run as administrator*, *Copy to…* and *Move to…* with the folders used last,
+  *Make a copy* (Ctrl+D), *New folder with these*, *Make a link*, *Shortcut on the desktop*, *Copy name*,
+  *Choose the others* and a *Checksum* that is compared with the one from the download page.
+- **Pictures:** turn them without losing anything, a slideshow, one PDF of several, the text in a picture
+  onto the clipboard, as desktop background. In a folder they have four sizes, with Ctrl and the wheel.
+- A screenshot on the clipboard can be pasted into a folder: it becomes a PNG.
+- **Home** shows what was opened lately, and can empty the Recycle Bin.
+- **Drives:** an ISO opens like a drive; pendrives, cards and discs can be taken out safely, and PixelR
+  says which app still uses them.
+- A search can be kept in the sidebar. A folder opens when files are held over it for a second.
+- In a folder of code it is marked what has changed or is new since Git wrote it down.
+- While something is copied, packed or sent the PC doesn't go to sleep, and the button on the taskbar
+  lights up when it is over.
+- The preview springs open and closed.
+- Task Manager: *Search online* in the right-click menu. On the page *In use* the buttons work for a
+  program that holds something several times, and say so when it has ended already.
 - Temperatures are green, yellow and red.
 - Home shows how full the drives are now: after something was deleted, with Refresh, and when one comes
   back to the window.

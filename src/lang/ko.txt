@@ -871,3 +871,76 @@ power lost # times	전원 끊김 #회
 # errors	오류 #개
 On for #, that is # days	# 사용, 약 #일
 This drive doesn't say how long it was on or how worn it is.	이 드라이브는 사용 시간이나 마모 정도를 알려 주지 않습니다.
+Properties	속성
+Copy or move	복사 또는 이동
+Picture	사진
+Tools	도구
+How it looks	보기 방식
+Keep this search	이 검색 저장
+Slideshow	슬라이드 쇼
+Open with…	연결 프로그램…
+Run as administrator	관리자 권한으로 실행
+Open as a drive	드라이브로 열기
+Copy to…	복사할 위치…
+Move to…	이동할 위치…
+Make a copy	사본 만들기
+New folder with these	선택한 항목으로 새 폴더
+Turn right	오른쪽으로 회전
+Turn left	왼쪽으로 회전
+Make one PDF of these	하나의 PDF로 만들기
+Make a PDF of it	PDF로 만들기
+Copy the text in it	사진 속 글자 복사
+Use as desktop background	바탕 화면 배경으로 사용
+Copy name	이름 복사
+Make a link to it…	링크 만들기…
+Shortcut on the desktop	바탕 화면에 바로 가기
+Checksum…	체크섬…
+Choose the others	나머지 선택
+Medium	보통
+Large	크게
+Very large	아주 크게
+Opened lately	최근에 연 파일
+Forget these	목록 지우기
+Empty the Recycle Bin	휴지통 비우기
+Copy to	복사할 위치
+Move to	이동할 위치
+Where is the link to be?	링크를 어디에 둘까요?
+Another folder…	다른 폴더…
+Checksum	체크섬
+Copy it	복사하기
+Empty the Recycle Bin?	휴지통을 비울까요?
+Empty it	비우기
+Then they are gone from all drives. This can't be undone.	모든 드라이브에서 사라집니다. 이 작업은 되돌릴 수 없습니다.
+Reading all of it…	전체를 읽는 중…
+This is its SHA-256. Paste the one from the download page:	이 파일의 SHA-256입니다. 다운로드 페이지의 값을 붙여 넣으세요:
+They are the same: the file is the right one.	같습니다. 올바른 파일입니다.
+They are different: this is another file, or it is damaged.	다릅니다. 다른 파일이거나 손상되었습니다.
+That is no SHA-256. It has 64 letters and numbers.	SHA-256이 아닙니다. 64자의 영문자와 숫자입니다.
+Take it out safely	안전하게 꺼내기
+Open the closed tab again	닫은 탭 다시 열기
+Search online	온라인 검색
+End all of them	모두 끝내기
+That process has ended already.	그 프로세스는 이미 끝났습니다.
+# process couldn't be ended. Windows or an administrator runs it.	프로세스 #개를 끝내지 못했습니다. Windows 또는 관리자가 실행 중입니다.
+# processes couldn't be ended. Windows or an administrator runs it.	프로세스 #개를 끝내지 못했습니다. Windows 또는 관리자가 실행 중입니다.
+It stands in the sidebar then	그러면 사이드바에 표시됩니다
+Reading @	@ 읽는 중
+Turning # picture	사진 #장 회전 중
+Turning # pictures	사진 #장 회전 중
+Making the PDF	PDF 만드는 중
+It is the background of your desktop now.	이제 바탕 화면 배경입니다.
+Reading the text in it…	글자를 읽는 중…
+There is no text in it that Windows can read.	Windows가 읽을 수 있는 글자가 없습니다.
+The text in it is copied. Paste it where you want it.	글자를 복사했습니다. 원하는 곳에 붙여 넣으세요.
+Opening it as a drive…	드라이브로 여는 중…
+Emptying the Recycle Bin…	휴지통을 비우는 중…
+The Recycle Bin is empty.	휴지통이 비어 있습니다.
+Taking it out…	꺼내는 중…
+@ can be taken out now.	이제 @ 드라이브를 분리해도 됩니다.
+@ is still in use by @. Close it there first.	@ 드라이브를 아직 @에서 사용 중입니다. 먼저 그곳에서 닫으세요.
+Something still uses @. Close what is open from it, and try again.	아직 @ 드라이브를 사용 중인 것이 있습니다. 열린 것을 닫고 다시 시도하세요.
+This drive can't be taken out.	이 드라이브는 꺼낼 수 없습니다.
+Screenshot	스크린샷
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	파일 링크는 그 파일이 있는 드라이브에만 둘 수 있습니다. 다른 드라이브에는 바로 가기를 쓰세요.
+This drive can't have links.	이 드라이브에는 링크를 만들 수 없습니다.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	사용 중인 언어의 글자를 Windows가 읽을 수 없습니다. Windows 설정에서 텍스트 인식이 되는 언어를 추가하세요.

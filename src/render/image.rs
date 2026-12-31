@@ -5,21 +5,21 @@
 //! Programs' icons: read from the shell as pixels (on any COM thread), then
 //! handed to Direct2D on the UI thread.
 
-use windows::Win32::Foundation::{E_OUTOFMEMORY, SIZE};
+use windows::Win32::Foundation::{E_OUTOFMEMORY, GENERIC_READ, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::{D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT};
 use windows::Win32::Graphics::Direct2D::{ID2D1Device, D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, ID2D1Bitmap1};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Gdi::{DeleteObject, HPALETTE};
 use windows::Win32::Graphics::Imaging::{
-    CLSID_WICImagingFactory, GUID_WICPixelFormat32bppPBGRA, IWICImagingFactory, WICBitmapDitherTypeNone, WICBitmapPaletteTypeMedianCut,
-    WICBitmapUsePremultipliedAlpha, WICDecodeMetadataCacheOnDemand,
+    CLSID_WICImagingFactory, GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppPBGRA, IWICBitmapSource, IWICImagingFactory, WICBitmapCacheOnLoad, WICBitmapDitherTypeNone, WICBitmapInterpolationModeFant,
+    WICBitmapPaletteTypeMedianCut, WICBitmapTransformOptions, WICBitmapUsePremultipliedAlpha, WICDecodeMetadataCacheOnDemand,
 };
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, IStream};
 use windows::Win32::System::WindowsProgramming::GetPrivateProfileStringW;
 use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL};
 use windows::Win32::UI::Shell::{IShellItemImageFactory, SHCreateItemFromParsingName, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_USEFILEATTRIBUTES, SHGetFileInfoW, SIIGBF, SIIGBF_ICONONLY, SIIGBF_RESIZETOFIT};
 use windows::Win32::UI::WindowsAndMessaging::DestroyIcon;
-use windows::core::{HSTRING, PCWSTR, Result, w};
+use windows::core::{HSTRING, Interface, PCWSTR, Result, w};
 
 use super::device::RenderDevice;
 
@@ -97,6 +97,50 @@ pub fn decoded(from: &IStream) -> Result<Pixels> {
     }
 }
 
+/// A picture as large as it is seen on a screen of this size, at most, and held
+/// as the camera was.
+pub fn fitted(path: &std::path::Path, most: (u32, u32)) -> Result<Pixels> {
+    // SAFETY: plain calls on objects that live until the end.
+    unsafe {
+        let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let decoder = wic.CreateDecoderFromFilename(&HSTRING::from(crate::files::folder::long(path).as_path()), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?;
+        let frame = decoder.GetFrame(0)?;
+        let turn = crate::files::convert::turn_of(&decoder, &frame);
+        let (mut w, mut h) = (0u32, 0u32);
+        frame.GetSize(&mut w, &mut h)?;
+        // To the side it is as high as it was wide.
+        let most = if turn & 1 == 1 { (most.1, most.0) } else { most };
+        let part = (f64::from(most.0) / f64::from(w.max(1))).min(f64::from(most.1) / f64::from(h.max(1))).min(1.0);
+        let size = (((f64::from(w) * part) as u32).max(1), ((f64::from(h) * part) as u32).max(1));
+        let in_colours = |of: &IWICBitmapSource| -> Result<IWICBitmapSource> {
+            let c = wic.CreateFormatConverter()?;
+            c.Initialize(of, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeMedianCut)?;
+            c.cast()
+        };
+        let mut picture: IWICBitmapSource = frame.cast()?;
+        // A JPG is read smaller at once, which is much quicker; a palette can't be mixed.
+        if picture.GetPixelFormat()? != GUID_WICPixelFormat24bppBGR {
+            picture = in_colours(&picture)?;
+        }
+        if size != (w, h) {
+            let scaler = wic.CreateBitmapScaler()?;
+            scaler.Initialize(&picture, size.0, size.1, WICBitmapInterpolationModeFant)?;
+            picture = scaler.cast()?;
+        }
+        picture = in_colours(&picture)?;
+        if turn != 0 {
+            let whole = wic.CreateBitmapFromSource(&picture, WICBitmapCacheOnLoad)?;
+            let turner = wic.CreateBitmapFlipRotator()?;
+            turner.Initialize(&whole, WICBitmapTransformOptions(turn))?;
+            picture = turner.cast()?;
+        }
+        picture.GetSize(&mut w, &mut h)?;
+        let mut bgra = vec![0u8; bytes_of(w, h).ok_or(E_OUTOFMEMORY)?];
+        picture.CopyPixels(std::ptr::null(), w * 4, &mut bgra)?;
+        Ok(Pixels { w, h, bgra })
+    }
+}
+
 /// The icon all files of a kind share: `*.jpg`, or `*folder`.
 pub fn kind_icon(kind: &str) -> Result<Pixels> {
     let folder = kind == "*folder";
@@ -164,6 +208,25 @@ mod tests {
         assert_eq!(premultiplied(vec![255, 255, 255, 128]), vec![128, 128, 128, 128]);
         assert_eq!(premultiplied(vec![128, 128, 128, 128]), vec![128, 128, 128, 128]);
         assert_eq!(premultiplied(vec![10, 20, 30, 255]), vec![10, 20, 30, 255]);
+    }
+
+    #[test]
+    fn a_picture_is_read_as_large_as_the_screen_shows_it() {
+        use crate::files::convert::{Format, Into, tests, written};
+        tests::com();
+        let dir = crate::kept::TestDir::new("fitted");
+        let (png, jpg) = (dir.0.join("ছবি.png"), dir.0.join("a.jpg"));
+        tests::made(&png, Format::Png, (400, 200), |x, _| if x < 200 { [0, 0, 255, 255] } else { [255, 0, 0, 255] });
+        let p = fitted(&png, (100, 100)).unwrap();
+        assert_eq!((p.w, p.h, p.bgra.len()), (100, 50, 20_000));
+        assert_eq!((fitted(&png, (4000, 4000)).map(|p| (p.w, p.h)).unwrap(), &p.bgra[..4]), ((400, 200), &[0, 0, 255, 255][..]));
+        // Held to the side, it is as high as it was wide.
+        std::fs::write(&jpg, written(&png, Into { format: Format::Jpg, size: None }, |h| h).unwrap()).unwrap();
+        crate::files::turn::run(&[jpg.clone()], true, &crate::files::archive::Progress::default());
+        let p = fitted(&jpg, (100, 100)).unwrap();
+        assert_eq!((p.w, p.h), (50, 100));
+        assert!(p.bgra[2] > 200 && p.bgra[p.bgra.len() - 4] > 200, "red above, blue below");
+        assert!(fitted(&dir.0.join("none.png"), (9, 9)).is_err());
     }
 
     #[test]

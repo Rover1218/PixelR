@@ -210,11 +210,16 @@ second, and more of what can be packed. Hardly any line at home is that fast.
 
 | | |
 |---|---|
-| **Getting around** | tabs that can be moved and pulled out into a window, and that come back next time; two panes side by side; the address can be typed; pinned folders; a terminal here; Home with your folders, all drives and how full they are |
-| **Search** | over all drives while you type, or in this folder; narrowed by kind, size, day or colour, with buttons or typed, like `type:pictures size:>5mb date:week` |
-| **How it looks** | list or pictures; groups by day, kind, size, letter or colour; each folder keeps its own; Downloads shows what came last first |
+| **Getting around** | tabs that can be moved and pulled out into a window, and that come back next time; two panes side by side; the address can be typed; pinned folders; a terminal here; Home with your folders, all drives, how full they are and what you opened lately; a middle click opens a folder in a tab beside this one and closes a tab, and a closed tab can be opened again |
+| **Search** | over all drives while you type, or in this folder; narrowed by kind, size, day or colour, with buttons or typed, like `type:pictures size:>5mb date:week`; the pin keeps a search in the sidebar |
+| **How it looks** | list or pictures in four sizes (Ctrl and the mouse wheel); groups by day, kind, size, letter or colour; each folder keeps its own; Downloads shows what came last first |
 | **Preview** | pictures, text, code with colours and line numbers, PDFs page by page, what is in an archive, films and music with play and mute; who has signed a program |
-| **Changing files** | copy and move, thousands of small files quickly; undo and redo, also for moving, renaming and deleting; rename many at once by a pattern; deleted files go to the Recycle Bin; says which app holds a file that can't be moved |
+| **Changing files** | copy and move, thousands of small files quickly; undo and redo, also for moving, renaming and deleting; rename many at once by a pattern; deleted files go to the Recycle Bin, which can be emptied from Home; says which app holds a file that can't be moved |
+| **To another folder** | *Copy to…* and *Move to…* with the folders you used last; a copy beside it; a new folder with what is chosen; a link to a file or folder; a shortcut on the desktop; a folder opens by itself when files are held over it; a screenshot is pasted as a PNG |
+| **Pictures** | turn them without losing anything (a picture that would lose something is left alone), a slideshow, several as one PDF, the text in a picture onto the clipboard (read on your PC, nothing is sent), as desktop background |
+| **Checking a download** | its SHA-256, compared with the one you paste |
+| **Folders of code** | what is changed or new since Git wrote it down is marked. Git isn't started for that, so a folder from somebody else can't run anything |
+| **Drives that come and go** | an ISO opens like a drive; pendrives, cards and discs are taken out safely, and PixelR says which app still uses them |
 | **Archives** | looks into ZIP, 7z, RAR, tar and its kinds like into folders; packs ZIP, 7z, tar, gz, bz2, xz and zst, with a password (AES-256) and in parts; adds to a ZIP and deletes from it; with 7-Zip on the PC also ISO, CAB, WIM, MSI, DMG and more; can **unpack and free the archive's room at the same time** where the drive is nearly full |
 | **Finding room** | a picture map of what fills a drive, folder sizes, duplicates compared byte for byte, with one button to choose all but one of each |
 | **Two folders in sync** | both ways, for example with a pendrive; what is deleted waits in the Recycle Bin; when both sides changed a file, both versions stay |
@@ -226,6 +231,7 @@ second, and more of what can be packed. Hardly any line at home is that fast.
 | **Other places** | phones on a cable, computers in the network, drag and drop in and out |
 | **For other programs** | PixelR's own window where they open or save a file, if you switch it on |
 | **When the window is closed** | sending, getting, packing, copying and converting go on, with an icon by the clock |
+| **While something is on its way** | the PC doesn't go to sleep, and the button on the taskbar lights up when it is over |
 
 #### Packing: what the choices mean
 
@@ -282,7 +288,7 @@ power in the middle, it goes on from there the next time.
 | | |
 |---|---|
 | **When the PC is stuck** | it waits out of sight, already loaded, and goes before other programs |
-| **Processes** | apps and what belongs to them, as a list or as a tree of what started what, with the columns you choose; search by name or number; pull the aim onto a window to find its process |
+| **Processes** | apps and what belongs to them, as a list or as a tree of what started what, with the columns you choose; search by name or number; pull the aim onto a window to find its process; *Search online* asks what a program is |
 | **Ending** | end, force, end with all it started, pause, restart Explorer, run something new; what Windows needs can't be ended by mistake |
 | **One process** | its files, connections, libraries and threads; its priority and processors, and a rule that keeps them so |
 | **Performance** | processor, memory, every disk, network, graphics card and NPU by itself, live, over 24 hours or 30 days; click a moment to see who was busy |
@@ -354,19 +360,25 @@ A film doesn't get smaller in a ZIP, so PixelR doesn't try for long; that is why
 | **F6** or **Tab** | to the other pane |
 | **Ctrl+P** or **Space** | the preview, on and off |
 | **Ctrl+T**, **Ctrl+W** | new tab, close the tab |
+| **Ctrl+Shift+T** | opens the tab again that was closed last |
+| **middle click** | a folder in a tab beside this one; on a tab: closes it |
 | **Ctrl+Tab**, **Ctrl+1** to **9** | the next tab, or that one |
 | just type, or **Ctrl+F** | search |
 | **Ctrl+L** or **Alt+D** | type an address |
 | **Ctrl+C**, **Ctrl+X**, **Ctrl+V** | copy, cut, paste |
-| **Ctrl+A** | choose all |
+| **Ctrl+A**, **Ctrl+Shift+A** | choose all, choose the others |
+| **Ctrl+D** | a copy beside it |
 | **Ctrl+Z**, **Ctrl+Y** | undo, redo |
 | **Ctrl+Shift+N** | new folder |
 | **Ctrl+G** | pictures or a list |
+| **Ctrl+mouse wheel**, **Ctrl++**, **Ctrl+-** | larger or smaller pictures |
+| **←**, **→**, **Space**, **Esc** | in a slideshow: back, on, stand still, end |
 | **Ctrl+H** | show or hide hidden files |
 | **F2**, **F5** | rename (several at once too), refresh |
 | **Delete**, **Shift+Delete** | to the Recycle Bin, or for good |
 | **Enter**, **Backspace** | open, up |
 | **Alt+←**, **Alt+→**, **Alt+↑** | back, forward, up |
+| **Alt+Enter** | properties |
 | **Shift+F10** or **Shift+right-click** | Windows' own menu |
 
 **In PixelR Task Manager**
@@ -418,6 +430,7 @@ in real life, so please tell us how it goes:
 - sending between two homes over the internet, and with many kinds of phones
 - cloud drives, and servers on the internet
 - photos in the HEIC format
+- taking a pendrive or a card out, and opening an ISO like a drive
 
 ## For developers and AI helpers
 

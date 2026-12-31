@@ -45,6 +45,9 @@ Windows only. You need the Visual Studio C++ build tools. For ARM64 also clang.
 | `src/files/share.rs` | files for a phone or PC nearby: a small web server and its page |
 | `src/files/sync.rs`, `syncing.rs` | two folders in sync |
 | `src/files/same.rs`, `map.rs` | duplicates, picture map |
+| `src/files/menu.rs`, `recent.rs`, `searches.rs` | the right-click menu's groups; what was opened last; kept searches |
+| `src/files/turn.rs`, `onepdf.rs`, `slides.rs`, `shot.rs` | turning pictures, one PDF of several, slideshow, pasted screenshots |
+| `src/files/disc.rs`, `git.rs`, `sums.rs` | ISO files as drives and taking drives out; what has changed in a folder of code; checksums |
 | `src/files/server.rs`, `sftp.rs` | FTP, SFTP, cloud drives |
 | `src/files/pick.rs`, `asker.rs`, `src/pickers.rs`, `dialog/` | PixelR's window where other programs open or save a file. `dialog/` is a library that runs **inside other programs** |
 | `src/ui/`, `src/render/` | painter, controls, text fields; graphics device, pictures, PDF, films |
@@ -66,7 +69,7 @@ So nearly everything can be tested without a window. To add something: a `Hit`, 
 ## Rules
 
 - **Never lose a file.** Nothing is written over. Files are moved and deleted through
-  Windows' engine, or by `bin.rs`, `erase.rs`, `sync.rs` and `ops::rename_all`, which are careful;
+  Windows' engine, or by `bin.rs`, `erase.rs`, `sync.rs`, `turn.rs` and `ops::rename_all`, which are careful;
   `half.rs` deletes only what it has put into its own folder. Unpacking and getting go into
   a new folder, never outside of it: names from elsewhere pass through `archive::inside`.
 - **Never end the wrong process:** always by number *and* start time (`ProcId`), and never

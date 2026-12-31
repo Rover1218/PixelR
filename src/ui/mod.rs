@@ -6,3 +6,4 @@ pub mod charts;
 pub mod controls;
 pub mod field;
 pub mod painter;
+pub mod spring;

@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use windows::Win32::Foundation::GENERIC_READ;
 use windows::Win32::Graphics::Imaging::{
-    CLSID_WICImagingFactory, GUID_ContainerFormatBmp, GUID_ContainerFormatJpeg, GUID_ContainerFormatPng, GUID_ContainerFormatTiff, GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppBGRA, GUID_WICPixelFormat32bppPBGRA, IWICBitmapFrameDecode,
+    CLSID_WICImagingFactory, GUID_ContainerFormatBmp, GUID_ContainerFormatJpeg, GUID_ContainerFormatPng, GUID_ContainerFormatTiff, GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppBGRA, GUID_WICPixelFormat32bppPBGRA, IWICBitmapDecoder, IWICBitmapFrameDecode,
     IWICBitmapSource, IWICImagingFactory, WICBitmapCacheOnLoad, WICBitmapDitherTypeNone, WICBitmapEncoderNoCache, WICBitmapInterpolationModeFant, WICBitmapPaletteTypeCustom, WICBitmapTransformOptions,
     WICColorContextExifColorSpace, WICColorContextProfile, WICDecodeMetadataCacheOnDemand,
 };
@@ -297,6 +297,13 @@ fn turned(orientation: u16) -> i32 {
     }
 }
 
+/// How WIC has to turn a picture so that it is seen as the camera was held.
+pub fn turn_of(decoder: &IWICBitmapDecoder, frame: &IWICBitmapFrameDecode) -> i32 {
+    // In a HEIC the turn is part of the picture, and is done by whoever reads it.
+    let is_heif = unsafe { decoder.GetContainerFormat() }.is_ok_and(|c| c == HEIF);
+    if is_heif { 0 } else { turned(orientation(frame)) }
+}
+
 fn orientation(frame: &IWICBitmapFrameDecode) -> u16 {
     unsafe {
         let mut v = PROPVARIANT::default();
@@ -317,6 +324,12 @@ pub fn fitted((w, h): (u32, u32), side: Option<u32>) -> (u32, u32) {
 }
 
 fn converted(file: &Path, into: Into) -> Result<Vec<u8>> {
+    written(file, into, |held| held)
+}
+
+/// The picture in `file` in another format, as bytes. `turn` says how it is to
+/// be held, from how the camera was.
+pub fn written(file: &Path, into: Into, turn: impl Fn(u16) -> u16) -> Result<Vec<u8>> {
     unsafe {
         let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
         let decoder = wic.CreateDecoderFromFilename(&HSTRING::from(folder::long(file).as_path()), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?;
@@ -343,7 +356,7 @@ fn converted(file: &Path, into: Into) -> Result<Vec<u8>> {
         }
         picture = in_colours(&picture, &GUID_WICPixelFormat32bppBGRA)?;
         // In a HEIC the turn is part of the picture, and is done by whoever reads it.
-        let turn = if decoder.GetContainerFormat()? == HEIF { 0 } else { turned(orientation(&frame)) };
+        let turn = if decoder.GetContainerFormat()? == HEIF { 0 } else { turned(turn(orientation(&frame))) };
         if turn != 0 {
             // It is read from all sides then: once from the file is enough.
             let whole = wic.CreateBitmapFromSource(&picture, WICBitmapCacheOnLoad)?;
@@ -419,7 +432,7 @@ fn too_large() -> windows::core::Error {
     windows::core::Error::new(windows::Win32::Foundation::E_OUTOFMEMORY, "It is too large.")
 }
 
-fn all_of(s: &IStream) -> Result<Vec<u8>> {
+pub fn all_of(s: &IStream) -> Result<Vec<u8>> {
     unsafe {
         let mut size = 0u64;
         s.Seek(0, STREAM_SEEK_END, Some(&mut size))?;
@@ -455,7 +468,7 @@ pub mod tests {
     use crate::kept::TestDir;
 
     /// A picture of these pixels, written with Windows' own means.
-    fn made(file: &Path, format: Format, (w, h): (u32, u32), pixel: impl Fn(u32, u32) -> [u8; 4]) {
+    pub fn made(file: &Path, format: Format, (w, h): (u32, u32), pixel: impl Fn(u32, u32) -> [u8; 4]) {
         unsafe {
             let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
             let bgra: Vec<u8> = (0..h).flat_map(|y| (0..w).map(move |x| (x, y))).flat_map(|(x, y)| pixel(x, y)).collect();
@@ -476,7 +489,7 @@ pub mod tests {
         }
     }
 
-    fn seen(file: &Path) -> ((u32, u32), Vec<u8>) {
+    pub fn seen(file: &Path) -> ((u32, u32), Vec<u8>) {
         unsafe {
             let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
             let frame = wic.CreateDecoderFromFilename(&HSTRING::from(file), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand).unwrap().GetFrame(0).unwrap();
@@ -506,7 +519,7 @@ pub mod tests {
         }
     }
 
-    fn com() {
+    pub fn com() {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }

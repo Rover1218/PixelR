@@ -50,6 +50,20 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   signed with the project's key (`scripts/sign-update.ps1`; the public half is `res/update-key.txt`). Checked when fetched and again
   before `setup::renew` puts it in place, which happens only on a press; `--after <pid>` starts the new one once the old one is gone.
   An installed copy believes this one key only, so a lost key ends all updates.
+- **Right-click menu** (`files/menu.rs`): `offers` in `files/draw.rs` is the flat list of all that can be done, `menu::lines` puts what
+  belongs together behind one line (`Part`). A part with one line in it is no part. A new command needs its place in `Part::of`.
+- **Pictures** (`turn.rs`, `onepdf.rs`, `slides.rs`, `render/words_in.rs`): a JPG and a TIFF are turned by their note how they are held, so
+  all else in them stays to the last bit. PNG and BMP are written anew, only where 8 bits a colour are enough; a PNG's other parts go along one by
+  one, and one that moves (`acTL`) or has a part we don't know is refused. The new file takes the old one's place with ReplaceFileW once it is
+  whole. That is no loss, so undo turns it back (`Undo::Turn`) and the Recycle Bin has nothing to do with it.
+- **Marks in folders of code** (`git.rs`): reads `.git/index` and the `.gitignore` files itself. **Never start `git` for it**: a project's
+  own settings can name programs to run (fsmonitor, filters), and a folder that was only looked at must not run anything. Nor ask another
+  computer (it would hear who is asking): `is_on_a_drive` looks at the kind of the path, not at how it is written. All it reads is limited.
+- **Drives that come and go** (`disc.rs`): an ISO through virtdisk, which takes no administrator; taking out through the device manager for what
+  is plugged in, and by locking the volume for discs and cards. Whatever we have open there goes first (`Want::TakeOut`). No test does it.
+- **Kept lists**: `recent.rs` (what was opened, where something was put) and `searches.rs` (the sidebar has them as `search:<text>`, which is no
+  path: ask `searches::text_of` before a `Hit::Shortcut` is taken for a folder).
+- **Awake** (`Win::keep_awake`): looked at with each drawing, so it follows whatever goes on. `Win::call_back` lights up the taskbar's button.
 - **About** (`about_draw.rs`): every address the program opens in a browser stands in `Link`; `shell::browse` takes only what is fixed in the code.
 - **Hints** (`hints.rs`): what a button without words is for, 450 ms after the pointer rests. A new symbol needs a line there.
 - **Right click in lists**: `open_row_menu` offers what the bar below offers, and keeps the acts it was opened with.
@@ -73,7 +87,7 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   Windows' engine then deletes the wrong file. Use `folder::long`, and never hand such a
   path to the shell.
 - **Windows' own menu** (`more.rs`) is shown by `pixelr --menu`, a process of its own: other
-  programs' code runs in it.
+  programs' code runs in it. Properties (`more::properties`) is the same process, which does that one line without showing the menu.
 - **Places on no drive** (`far.rs`, `Place::Far`): phones, the network, `shell:` places. Their
   things go by the shell's names (`Listing::far`). Only what is on a device can be deleted.
 - **Words**: English in the code; `Painter::text` looks them up (`lang.rs`, `lang/words.rs`),
@@ -186,7 +200,8 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
 ## Rules
 
 - **Never lose a file.** Files are changed through Windows' engine; beside it only
-  `bin.rs`, `erase.rs`, `sync.rs` and `ops::rename_all` move or delete, never over another file;
+  `bin.rs`, `erase.rs`, `sync.rs` and `ops::rename_all` move or delete, never over another file; `turn.rs` puts a turned picture in the
+  place of the same picture;
   `half.rs` deletes only what it has put into its own folder, and
   `copy.rs` and `convert.rs` only make new ones. No whole drive or share is ever deleted. Unpacking
   goes into a new folder, never over something, never outside.

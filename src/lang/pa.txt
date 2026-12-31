@@ -871,3 +871,76 @@ power lost # times	# ਵਾਰ ਬਿਜਲੀ ਗਈ
 # errors	# ਗਲਤੀਆਂ
 On for #, that is # days	# ਚਾਲੂ ਰਹੀ, ਯਾਨੀ # ਦਿਨ
 This drive doesn't say how long it was on or how worn it is.	ਇਹ ਡਰਾਈਵ ਨਹੀਂ ਦੱਸਦੀ ਕਿ ਕਿੰਨੀ ਦੇਰ ਚੱਲੀ ਜਾਂ ਕਿੰਨੀ ਘਸੀ ਹੈ।
+Properties	ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ
+Copy or move	ਕਾਪੀ ਕਰੋ ਜਾਂ ਲਿਜਾਓ
+Picture	ਤਸਵੀਰ
+Tools	ਟੂਲ
+How it looks	ਦਿੱਖ
+Keep this search	ਇਹ ਖੋਜ ਰੱਖੋ
+Slideshow	ਸਲਾਈਡਸ਼ੋ
+Open with…	ਇਸ ਨਾਲ ਖੋਲ੍ਹੋ…
+Run as administrator	ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਵਜੋਂ ਚਲਾਓ
+Open as a drive	ਡਰਾਈਵ ਵਜੋਂ ਖੋਲ੍ਹੋ
+Copy to…	ਇੱਥੇ ਕਾਪੀ ਕਰੋ…
+Move to…	ਇੱਥੇ ਲਿਜਾਓ…
+Make a copy	ਇੱਕ ਕਾਪੀ ਬਣਾਓ
+New folder with these	ਇਹਨਾਂ ਨਾਲ ਨਵਾਂ ਫੋਲਡਰ
+Turn right	ਸੱਜੇ ਘੁਮਾਓ
+Turn left	ਖੱਬੇ ਘੁਮਾਓ
+Make one PDF of these	ਇਹਨਾਂ ਦੀ ਇੱਕ PDF ਬਣਾਓ
+Make a PDF of it	ਇਸਦੀ PDF ਬਣਾਓ
+Copy the text in it	ਇਸ ਵਿਚਲੀ ਲਿਖਤ ਕਾਪੀ ਕਰੋ
+Use as desktop background	ਡੈਸਕਟਾਪ ਬੈਕਗ੍ਰਾਊਂਡ ਬਣਾਓ
+Copy name	ਨਾਮ ਕਾਪੀ ਕਰੋ
+Make a link to it…	ਇਸਦਾ ਲਿੰਕ ਬਣਾਓ…
+Shortcut on the desktop	ਡੈਸਕਟਾਪ 'ਤੇ ਸ਼ਾਰਟਕੱਟ
+Checksum…	ਚੈੱਕਸਮ…
+Choose the others	ਬਾਕੀ ਚੁਣੋ
+Medium	ਦਰਮਿਆਨਾ
+Large	ਵੱਡਾ
+Very large	ਬਹੁਤ ਵੱਡਾ
+Opened lately	ਹੁਣੇ ਖੋਲ੍ਹੀਆਂ
+Forget these	ਇਹ ਭੁੱਲ ਜਾਓ
+Empty the Recycle Bin	ਰੀਸਾਈਕਲ ਬਿਨ ਖਾਲੀ ਕਰੋ
+Copy to	ਕਿੱਥੇ ਕਾਪੀ ਕਰਨਾ ਹੈ
+Move to	ਕਿੱਥੇ ਲਿਜਾਣਾ ਹੈ
+Where is the link to be?	ਲਿੰਕ ਕਿੱਥੇ ਹੋਵੇ?
+Another folder…	ਹੋਰ ਫੋਲਡਰ…
+Checksum	ਚੈੱਕਸਮ
+Copy it	ਕਾਪੀ ਕਰੋ
+Empty the Recycle Bin?	ਰੀਸਾਈਕਲ ਬਿਨ ਖਾਲੀ ਕਰਨਾ ਹੈ?
+Empty it	ਖਾਲੀ ਕਰੋ
+Then they are gone from all drives. This can't be undone.	ਇਹ ਸਾਰੀਆਂ ਡਰਾਈਵਾਂ ਤੋਂ ਚਲੇ ਜਾਣਗੇ। ਇਸਨੂੰ ਅਣਕੀਤਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।
+Reading all of it…	ਸਾਰਾ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…
+This is its SHA-256. Paste the one from the download page:	ਇਹ ਇਸਦਾ SHA-256 ਹੈ। ਡਾਊਨਲੋਡ ਪੰਨੇ ਵਾਲਾ ਇੱਥੇ ਪੇਸਟ ਕਰੋ:
+They are the same: the file is the right one.	ਦੋਵੇਂ ਇੱਕੋ ਹਨ: ਫਾਈਲ ਸਹੀ ਹੈ।
+They are different: this is another file, or it is damaged.	ਦੋਵੇਂ ਵੱਖਰੇ ਹਨ: ਇਹ ਹੋਰ ਫਾਈਲ ਹੈ, ਜਾਂ ਖਰਾਬ ਹੈ।
+That is no SHA-256. It has 64 letters and numbers.	ਇਹ SHA-256 ਨਹੀਂ ਹੈ। ਉਸ ਵਿੱਚ 64 ਅੱਖਰ ਅਤੇ ਅੰਕ ਹੁੰਦੇ ਹਨ।
+Take it out safely	ਸੁਰੱਖਿਅਤ ਕੱਢੋ
+Open the closed tab again	ਬੰਦ ਕੀਤੀ ਟੈਬ ਮੁੜ ਖੋਲ੍ਹੋ
+Search online	ਆਨਲਾਈਨ ਖੋਜੋ
+End all of them	ਸਾਰੇ ਬੰਦ ਕਰੋ
+That process has ended already.	ਉਹ ਪ੍ਰੋਸੈਸ ਪਹਿਲਾਂ ਹੀ ਖਤਮ ਹੋ ਚੁੱਕਾ ਹੈ।
+# process couldn't be ended. Windows or an administrator runs it.	# ਪ੍ਰੋਸੈਸ ਬੰਦ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਉਸਨੂੰ Windows ਜਾਂ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਚਲਾ ਰਿਹਾ ਹੈ।
+# processes couldn't be ended. Windows or an administrator runs it.	# ਪ੍ਰੋਸੈਸ ਬੰਦ ਨਹੀਂ ਹੋ ਸਕੇ। ਉਹਨਾਂ ਨੂੰ Windows ਜਾਂ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਚਲਾ ਰਿਹਾ ਹੈ।
+It stands in the sidebar then	ਫਿਰ ਇਹ ਸਾਈਡਬਾਰ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ
+Reading @	@ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ
+Turning # picture	# ਤਸਵੀਰ ਘੁਮਾਈ ਜਾ ਰਹੀ ਹੈ
+Turning # pictures	# ਤਸਵੀਰਾਂ ਘੁਮਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ
+Making the PDF	PDF ਬਣ ਰਹੀ ਹੈ
+It is the background of your desktop now.	ਇਹ ਹੁਣ ਤੁਹਾਡੇ ਡੈਸਕਟਾਪ ਦਾ ਬੈਕਗ੍ਰਾਊਂਡ ਹੈ।
+Reading the text in it…	ਇਸ ਵਿਚਲੀ ਲਿਖਤ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…
+There is no text in it that Windows can read.	ਇਸ ਵਿੱਚ ਅਜਿਹੀ ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਜੋ Windows ਪੜ੍ਹ ਸਕੇ।
+The text in it is copied. Paste it where you want it.	ਇਸ ਵਿਚਲੀ ਲਿਖਤ ਕਾਪੀ ਹੋ ਗਈ। ਜਿੱਥੇ ਚਾਹੋ ਪੇਸਟ ਕਰੋ।
+Opening it as a drive…	ਡਰਾਈਵ ਵਜੋਂ ਖੋਲ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…
+Emptying the Recycle Bin…	ਰੀਸਾਈਕਲ ਬਿਨ ਖਾਲੀ ਹੋ ਰਿਹਾ ਹੈ…
+The Recycle Bin is empty.	ਰੀਸਾਈਕਲ ਬਿਨ ਖਾਲੀ ਹੈ।
+Taking it out…	ਕੱਢਿਆ ਜਾ ਰਿਹਾ ਹੈ…
+@ can be taken out now.	@ ਹੁਣ ਕੱਢੀ ਜਾ ਸਕਦੀ ਹੈ।
+@ is still in use by @. Close it there first.	@ ਹਾਲੇ @ ਵਰਤ ਰਿਹਾ ਹੈ। ਪਹਿਲਾਂ ਉੱਥੇ ਬੰਦ ਕਰੋ।
+Something still uses @. Close what is open from it, and try again.	ਕੋਈ ਹਾਲੇ ਵੀ @ ਵਰਤ ਰਿਹਾ ਹੈ। ਉਸ ਤੋਂ ਜੋ ਖੁੱਲ੍ਹਾ ਹੈ ਬੰਦ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
+This drive can't be taken out.	ਇਹ ਡਰਾਈਵ ਕੱਢੀ ਨਹੀਂ ਜਾ ਸਕਦੀ।
+Screenshot	ਸਕ੍ਰੀਨਸ਼ਾਟ
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	ਫਾਈਲ ਦਾ ਲਿੰਕ ਉਸੇ ਡਰਾਈਵ 'ਤੇ ਰਹਿੰਦਾ ਹੈ। ਹੋਰ ਡਰਾਈਵ ਲਈ ਸ਼ਾਰਟਕੱਟ ਲਓ।
+This drive can't have links.	ਇਸ ਡਰਾਈਵ 'ਤੇ ਲਿੰਕ ਨਹੀਂ ਬਣ ਸਕਦੇ।
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows ਤੁਹਾਡੀ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। Windows ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਲਿਖਤ ਪਛਾਣਨ ਵਾਲੀ ਭਾਸ਼ਾ ਜੋੜੋ।

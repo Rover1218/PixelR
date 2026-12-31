@@ -11,7 +11,8 @@ All of it is in the folder `data` beside the program:
 |---|---|
 | What each app used: processor time, bytes read and written | the 30 days in History |
 | The names, sizes and dates of the files on your drives | the search over all drives |
-| Pinned folders, tabs, colours, rules, columns, language | so they are there next time |
+| Pinned folders, kept searches, tabs, colours, rules, columns, language | so they are there next time |
+| The last 40 files you opened in PixelR and the last 20 folders you put something into | to show them on Home and under *Copy to…*. **Forget these** on Home deletes the list |
 | Addresses of servers you add | to show them on Home. Their passwords are kept by Windows, not by PixelR |
 | What is on its way to or from someone far away: names, sizes, and the code, which only your own Windows account can read | so that it can go on after a crash. Gone as soon as everything has arrived, or when you give it up |
 
@@ -33,4 +34,5 @@ These go online when you use them:
 | send to a phone or PC nearby, or get files from there | the files go over your own network, not encrypted, only to whoever has the address on your screen. Nothing leaves your network |
 | add a server | your name, password and files go to that server. With `ftp://` they aren't encrypted, with `ftps://` and `sftp://` they are. The key of an SFTP server you said yes to is kept on this PC, so that another one can't take its place |
 | add a cloud drive | [rclone](https://rclone.org), a program of its own, talks to the cloud you chose |
+| press **Search online** on a program | your browser asks Google for the program's name, like `notepad.exe`. Where it lies on your PC isn't sent |
 | press a link on the About page | your browser opens it: Discord, GitHub |

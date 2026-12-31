@@ -267,18 +267,25 @@ impl View {
 pub fn shared(rows: &[&Row<Act>]) -> Vec<(&'static str, Vec<Act>, bool, usize)> {
     let mut all: Vec<(&'static str, Vec<Act>, bool, usize)> = Vec::new();
     for (label, act, danger) in rows.iter().flat_map(|r| &r.acts) {
+        // A row that stands for several ends each of them.
+        let (label, acts) = match act {
+            Act::EndAll(ids) => ("End process", ids.iter().map(|id| Act::End(*id)).collect()),
+            _ => (*label, vec![act.clone()]),
+        };
         // The others show something, and that only one at a time.
-        if !matches!(act, Act::End(_) | Act::Startup { .. } | Act::Service { .. } | Act::TaskOn { .. } | Act::Cut { .. }) {
+        if !matches!(acts.first(), Some(Act::End(_) | Act::Startup { .. } | Act::Service { .. } | Act::TaskOn { .. } | Act::Cut { .. })) {
             continue;
         }
-        let at = all.iter().position(|a| a.0 == *label).unwrap_or_else(|| {
+        let at = all.iter().position(|a| a.0 == label).unwrap_or_else(|| {
             all.push((label, Vec::new(), *danger, 0));
             all.len() - 1
         });
         all[at].3 += 1;
-        // Several rows may be of one process.
-        if !all[at].1.contains(act) {
-            all[at].1.push(act.clone());
+        for act in acts {
+            // Several rows may be of one process.
+            if !all[at].1.contains(&act) {
+                all[at].1.push(act);
+            }
         }
     }
     all
@@ -340,6 +347,10 @@ mod tests {
         let rows = [row(vec![("Show process", Act::Goto(1), false), end(1)]), row(vec![end(1)]), row(vec![end(2)]), row(vec![("Restart PixelR as administrator", Act::Elevate, false)])];
         let all = shared(&rows.iter().collect::<Vec<_>>());
         assert_eq!(all, [("End process", vec![end(1).1, end(2).1], true, 3)]);
+        // One row that stands for two, and one of them once more.
+        let id = |pid| super::super::calc::ProcId { pid, create_time: 1 };
+        let rows = [row(vec![("End all of them", Act::EndAll(vec![id(1), id(3)]), true)]), row(vec![end(1)])];
+        assert_eq!(shared(&rows.iter().collect::<Vec<_>>()), [("End process", vec![end(1).1, end(3).1], true, 2)]);
     }
 
     #[test]

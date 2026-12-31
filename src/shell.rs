@@ -12,13 +12,13 @@ use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStr
 use windows::Win32::Security::{GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE, TOKEN_QUERY, TOKEN_USER, TokenUser};
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject};
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::System::Com::{CLSCTX_ALL, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
 use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::System::Ole::{CF_HDROP, CF_UNICODETEXT};
 use windows::Win32::UI::Shell::{
     CFSTR_PREFERREDDROPEFFECT, DROPFILES, DragQueryFileW, FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Music, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Videos, HDROP,
-    KF_FLAG_DEFAULT, SEE_MASK_INVOKEIDLIST, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, SHGetKnownFolderPath, ShellExecuteExW, SHOpenFolderAndSelectItems, SHParseDisplayName, ShellExecuteW,
+    DesktopWallpaper, IDesktopWallpaper, KF_FLAG_DEFAULT, OAIF_ALLOW_REGISTRATION, OAIF_EXEC, OPENASINFO, SEE_MASK_FLAG_NO_UI, SEE_MASK_INVOKEIDLIST, SEE_MASK_NOASYNC, SHOpenWithDialog, SHELLEXECUTEINFOW, SHGetKnownFolderPath, ShellExecuteExW, SHOpenFolderAndSelectItems, SHParseDisplayName, ShellExecuteW,
     FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName, SIGDN_FILESYSPATH};
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetShellWindow, GetWindowThreadProcessId, HICON, SW_SHOWNORMAL};
 use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetLogicalDrives, GetVolumeInformationW};
@@ -56,19 +56,7 @@ pub fn aside_waiting(name: &str, job: impl FnOnce() + Send + 'static) {
 /// Opens one of our own addresses in the browser: never as administrator, also
 /// when we are.
 pub fn browse(address: &'static str) {
-    aside("browse", move || {
-        if crate::ready::is_raised().unwrap_or(true) {
-            let opened = crate::stand_in::as_the_desktop(&PathBuf::from(crate::taskmgr::sys::windows_dir()).join(r"System32\rundll32.exe"), &format!("url.dll,FileProtocolHandler {address}"));
-            if let Err(e) = opened {
-                crate::log::debug(&format!("the browser didn't open: {e}"));
-            }
-            return;
-        }
-        let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(address), None, None, SW_SHOWNORMAL) };
-        if r.0 as usize <= 32 {
-            crate::log::debug("the browser didn't open");
-        }
-    });
+    aside("browse", move || open_address(address));
 }
 
 /// Whether Windows knows files that end like this.
@@ -154,8 +142,17 @@ pub fn home() -> PathBuf {
 
 /// Where downloads go, wherever the user has put that.
 pub fn downloads() -> Option<PathBuf> {
+    known(&FOLDERID_Downloads)
+}
+
+/// The same for what lies on the desktop.
+pub fn desktop() -> Option<PathBuf> {
+    known(&FOLDERID_Desktop)
+}
+
+fn known(folder: &GUID) -> Option<PathBuf> {
     unsafe {
-        let p = SHGetKnownFolderPath(&FOLDERID_Downloads, KF_FLAG_DEFAULT, None).ok()?;
+        let p = SHGetKnownFolderPath(folder, KF_FLAG_DEFAULT, None).ok()?;
         let path = p.to_string().ok().map(PathBuf::from);
         CoTaskMemFree(Some(p.0.cast()));
         path
@@ -418,6 +415,74 @@ pub fn restart_explorer() {
     }
 }
 
+/// Windows' own window that asks which program is to open a file.
+pub fn open_with(hwnd: isize, path: &Path) -> std::result::Result<(), String> {
+    /// What Windows says when the window is closed without a choice.
+    const CANCELLED: windows::core::HRESULT = windows::core::HRESULT(0x8007_04C7_u32 as i32);
+    let file = HSTRING::from(path);
+    let about = OPENASINFO { pcszFile: PCWSTR(file.as_ptr()), pcszClass: PCWSTR::null(), oaifInFlags: OAIF_ALLOW_REGISTRATION | OAIF_EXEC };
+    // SAFETY: `file` lives until the call is over.
+    match unsafe { SHOpenWithDialog(Some(HWND(hwnd as *mut _)), &about) } {
+        Err(e) if e.code() != CANCELLED => Err(e.message()),
+        _ => Ok(()),
+    }
+}
+
+/// Starts a program as administrator, after Windows has asked. Said no: nothing happens.
+pub fn run_as_admin(path: &Path) -> std::result::Result<(), String> {
+    const SAID_NO: u32 = 1223;
+    let (file, dir) = (HSTRING::from(path), path.parent().map(|d| HSTRING::from(d)).unwrap_or_default());
+    let mut info = SHELLEXECUTEINFOW { cbSize: size_of::<SHELLEXECUTEINFOW>() as u32, fMask: SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI, lpVerb: w!("runas"), lpFile: PCWSTR(file.as_ptr()), lpDirectory: PCWSTR(dir.as_ptr()), nShow: SW_SHOWNORMAL.0, ..Default::default() };
+    // SAFETY: the texts live until the call is over.
+    match unsafe { ShellExecuteExW(&mut info) } {
+        Err(e) if e.code() != windows::Win32::Foundation::WIN32_ERROR(SAID_NO).to_hresult() => Err(e.message()),
+        _ => Ok(()),
+    }
+}
+
+/// The address that looks for a program by its name. Nothing else goes there.
+fn search_address(name: &str) -> String {
+    let words: String = name.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.".contains(&b) { char::from(b).to_string() } else { format!("%{b:02X}") }).collect();
+    format!("https://www.google.com/search?q={words}")
+}
+
+/// Asks a search engine, in the browser, what a program is.
+pub fn search_online(name: &str) {
+    let address = search_address(name);
+    aside("online", move || open_address(&address));
+}
+
+/// Opens an address of ours in the browser: never as administrator, also when we are.
+fn open_address(address: &str) {
+    if crate::ready::is_raised().unwrap_or(true) {
+        let opened = crate::stand_in::as_the_desktop(&PathBuf::from(crate::taskmgr::sys::windows_dir()).join(r"System32\rundll32.exe"), &format!("url.dll,FileProtocolHandler {address}"));
+        if let Err(e) = opened {
+            crate::log::debug(&format!("the browser didn't open: {e}"));
+        }
+        return;
+    }
+    let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(address), None, None, SW_SHOWNORMAL) };
+    if r.0 as usize <= 32 {
+        crate::log::debug("the browser didn't open");
+    }
+}
+
+/// This picture is behind everything from now on. Takes COM on this thread.
+pub fn wallpaper(picture: &Path) -> std::result::Result<(), String> {
+    // Nobody's desktop is another one after a test.
+    if cfg!(test) {
+        return Ok(());
+    }
+    let set = || -> Result<()> {
+        // SAFETY: plain calls; no screen named means all of them.
+        unsafe {
+            let desktop: IDesktopWallpaper = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)?;
+            desktop.SetWallpaper(PCWSTR::null(), &HSTRING::from(picture))
+        }
+    };
+    set().map_err(|e| e.message())
+}
+
 /// Opens a file with its program, or a web page.
 pub fn open_file(path: PathBuf) {
     aside("open", move || {
@@ -552,7 +617,8 @@ pub fn shortcuts() -> Vec<Shortcut> {
         let _ = unsafe { GetVolumeInformationW(&HSTRING::from(root.as_str()), Some(&mut label), None, None, None, Some(&mut system)) };
         let text = |t: &[u16]| String::from_utf16_lossy(t.split(|c| *c == 0).next().unwrap_or_default()).trim().to_string();
         let label = Some(text(&label)).filter(|l| !l.is_empty()).unwrap_or_else(|| "Local Disk".into());
-        Some(Shortcut { name: root[..2].into(), path: root.into(), glyph: '\u{EDA2}', drive: Some(Drive { label, system: text(&system), free, all }), pinned: false })
+        let goes = crate::files::disc::may_go(Path::new(&root));
+        Some(Shortcut { name: root[..2].into(), path: root.into(), glyph: '\u{EDA2}', drive: Some(Drive { label, system: text(&system), free, all, goes }), pinned: false })
     });
     let place = |glyph| move |(name, path)| Shortcut { name, path, glyph, drive: None, pinned: false };
     let network = Shortcut { name: "Network".into(), path: crate::files::far::NETWORK.into(), glyph: '\u{E968}', drive: None, pinned: false };
@@ -587,6 +653,12 @@ mod tests {
         assert!(is_left_over(&dir.0));
         std::fs::write(dir.0.join("letter.txt"), "mine").unwrap();
         assert!(!is_left_over(&dir.0), "nothing of the user's is hidden");
+    }
+
+    #[test]
+    fn only_the_name_of_a_program_goes_to_a_search_engine() {
+        assert_eq!(search_address("Setup 1.exe"), "https://www.google.com/search?q=Setup%201.exe");
+        assert_eq!(search_address("a&b=ছ\"|.exe"), "https://www.google.com/search?q=a%26b%3D%E0%A6%9B%22%7C.exe");
     }
 
     #[test]

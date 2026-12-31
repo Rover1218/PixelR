@@ -24,12 +24,13 @@ use windows::Win32::Graphics::Dwm::{
 };
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::{MARGINS, WM_MOUSELEAVE};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetActiveWindow, GetKeyState, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_APPS, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_F10, VK_F2, VK_F5, VK_F6, VK_F7, VK_HOME, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RETURN,
-    GetCapture, ReleaseCapture, SetActiveWindow, SetCapture, VK_RIGHT, VK_SHIFT, VK_TAB, VK_UP,
+    GetCapture, ReleaseCapture, SetActiveWindow, SetCapture, VK_ADD, VK_OEM_MINUS, VK_OEM_PLUS, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_SUBTRACT, VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, BOOL, Interface, PCWSTR, Result, w};
@@ -61,10 +62,12 @@ use crate::files::asker::{self, Asker};
 use crate::files::pick::{Answer, Mode, Pick, Request};
 #[cfg(test)]
 use crate::files::pick_draw::PickHit;
+use crate::files::recent::{self, Recent};
+use crate::files::slides::{EACH_MS, SLIDE, Step as Slide};
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
 use crate::files::unfinished::{self, Book, Note};
-use crate::files::{eat, map, same, share, styles, tags};
+use crate::files::{bin, disc, eat, git, map, menu, onepdf, same, searches, share, shot, styles, sums, tags, turn};
 use crate::files::view::{self as explorer, Cmd, Files, Place, Reach};
 use crate::files::watch::Watch;
 use crate::lang;
@@ -162,6 +165,11 @@ const TIMER_BAND: usize = 5;
 const TIMER_HINT: usize = 7;
 /// Says how far it is what goes on without the window.
 const TIMER_UNSEEN: usize = 8;
+/// Moves the preview into its place.
+const TIMER_SLIDE: usize = 9;
+const SLIDE_MS: u32 = 10;
+/// The next picture, when they go on by themselves.
+const TIMER_NEXT: usize = 10;
 const UNSEEN_MS: u32 = if cfg!(test) { 50 } else { 1000 };
 /// So long its last words can be read before the icon goes.
 const READS: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10_000 });
@@ -263,6 +271,24 @@ enum News {
     /// Packing or unpacking has ended; what to ask for a password about.
     JobDone(std::result::Result<PathBuf, archive::Fail>, Option<Unpacked>),
     Shortcuts(Vec<Shortcut>),
+    /// What was opened last, and the searches that are kept.
+    Kept(Recent, Vec<String>),
+    /// How much is in the Recycle Bin, and how many things.
+    Bin(Option<(u64, u64)>),
+    /// The sum of this file, or why there is none.
+    Summed(PathBuf, std::result::Result<String, String>, Arc<Progress>),
+    /// Something new was made for the pane at that side. None: it was stopped.
+    Made(std::result::Result<Option<PathBuf>, String>, Option<Arc<Progress>>, bool),
+    /// The words in a picture.
+    Words(std::result::Result<String, String>),
+    /// A disc's file is this drive now.
+    Mounted(PathBuf),
+    /// Whether this drive can be pulled out, and who has something open on it.
+    TookOut(PathBuf, std::result::Result<(), disc::Stays>, Vec<String>),
+    /// What has changed in this folder since Git wrote it down.
+    Git(PathBuf, Option<git::Marks>),
+    /// One of the pictures that fill the screen, by its key.
+    Slide(String, Option<Pixels>),
     /// A page of a PDF, counted from 0.
     Page(PathBuf, usize, Option<Pixels>),
     Peek(Box<Peek>, Option<Pixels>),
@@ -430,6 +456,24 @@ struct Win {
     /// So many readings until one that was started to wait does so: by then
     /// everything it needs has been used once.
     warms: u8,
+    /// When it was begun to wait until what was ended is gone.
+    watched: Instant,
+    /// Since when the preview moves, and whether it opens.
+    slides: Option<(Instant, bool)>,
+    /// What the middle button went down on.
+    middle: Option<Hit>,
+    /// What files are held over, and since when.
+    hovers: Option<(Hit, Instant)>,
+    /// The PC is kept awake; and the screen, too.
+    awake: (bool, bool),
+    /// How the window was before pictures filled the screen.
+    full: Option<(WINDOWPLACEMENT, isize)>,
+    /// Which of them are there or on their way.
+    slide_keys: Vec<String>,
+    /// How far a checksum is that somebody waits for.
+    summing: Option<Arc<Progress>>,
+    /// Ends the looking what has changed in a folder of code.
+    asks_git: Arc<AtomicBool>,
     /// Whether it says how much memory it needs: a test shares its process.
     holds: bool,
     /// What was asked to close or ended, until it is gone.
@@ -915,6 +959,15 @@ impl Win {
             rests: false,
             warms: 0,
             holds: !cfg!(test),
+            watched: Instant::now(),
+            slides: None,
+            middle: None,
+            hovers: None,
+            awake: (false, false),
+            full: None,
+            slide_keys: Vec::new(),
+            summing: None,
+            asks_git: Arc::default(),
             ending: Vec::new(),
             counter,
         })
@@ -1026,6 +1079,10 @@ impl Win {
                 if wparam.0 & 0xFFFF != 0 && self.view.page == Page::Files && self.view.files.is_home() {
                     self.read_places();
                 }
+                // What was changed may have been written down meanwhile.
+                if wparam.0 & 0xFFFF != 0 && self.view.page == Page::Files {
+                    self.look_at_git();
+                }
                 if wparam.0 & 0xFFFF == 0 && self.view.role == Role::Tasks && !cfg!(test) {
                     unsafe {
                         let _ = SetWindowPos(self.hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -1095,6 +1152,15 @@ impl Win {
             }
             WM_TIMER if wparam.0 == WM_RETRY => self.renew(),
             WM_TIMER if wparam.0 == TIMER_GONE => self.look_if_gone(),
+            WM_TIMER if wparam.0 == TIMER_SLIDE => {
+                self.slide_on();
+                self.redraw();
+            }
+            WM_TIMER if wparam.0 == TIMER_NEXT => {
+                if self.view.slides.as_ref().is_some_and(|s| s.plays) {
+                    self.click(Hit::Slide(Slide::Next));
+                }
+            }
             WM_TIMER if wparam.0 == TIMER_JOB => {
                 self.see_the_pace();
                 self.rest_timer();
@@ -1132,12 +1198,15 @@ impl Win {
                 let want = self.view.file_cmd(if (wparam.0 >> 16) & 0xFFFF == 1 { Cmd::Back } else { Cmd::Forward });
                 self.carry_out(want);
             }
+            // Alt+Enter and Alt+D were taken already: Windows would beep.
+            WM_SYSCHAR if self.view.page == Page::Files && matches!(wparam.0 as u8, b'\r' | b'd' | b'D') => {}
             WM_SYSKEYDOWN => {
                 let cmd = match VIRTUAL_KEY(wparam.0 as u16) {
                     VK_LEFT => Cmd::Back,
                     VK_RIGHT => Cmd::Forward,
                     VK_UP => Cmd::Up,
                     VK_F10 if mods().1 => Cmd::More,
+                    VK_RETURN if self.view.page == Page::Files => Cmd::Properties,
                     // Alt+D
                     VIRTUAL_KEY(0x44) if self.view.page == Page::Files => {
                         self.view.type_address();
@@ -1178,7 +1247,7 @@ impl Win {
             }
             drag::WM_DRAG_OVER | drag::WM_DROPPED => return Some(LRESULT(self.dragged_over(msg == drag::WM_DROPPED, wparam, lparam) as isize)),
             drag::WM_DRAG_LEAVE => {
-                self.view.drop_on = None;
+                (self.view.drop_on, self.hovers) = (None, None);
                 self.redraw();
             }
             WM_MOUSEMOVE if self.view.aim.is_some() => self.aim(),
@@ -1298,6 +1367,15 @@ impl Win {
                 }
                 self.redraw();
             }
+            WM_MBUTTONDOWN => self.middle = self.thing_at(self.dip(lparam)).map(|h| h.1),
+            WM_MBUTTONUP => {
+                // Let go of somewhere else it isn't meant.
+                let hit = self.thing_at(self.dip(lparam)).map(|h| h.1);
+                if let Some(hit) = self.middle.take().filter(|m| Some(m) == hit.as_ref()) {
+                    let want = self.view.middle_click(hit);
+                    self.carry_out(want);
+                }
+            }
             WM_RBUTTONUP => {
                 let at = self.dip(lparam);
                 let hit = self.thing_at(at).map(|h| h.1);
@@ -1307,7 +1385,13 @@ impl Win {
             }
             WM_MOUSEWHEEL => {
                 let turns = f32::from(((wparam.0 >> 16) & 0xFFFF) as i16) / WHEEL_DELTA as f32;
-                match self.view.wheel_in_preview(turns) {
+                if is_held(VK_CONTROL) && self.view.page == Page::Files {
+                    self.view.zoom(turns > 0.0);
+                    self.redraw();
+                    return Some(LRESULT(0));
+                }
+                let in_preview = if self.view.slides.is_some() { None } else { self.view.wheel_in_preview(turns) };
+                match in_preview {
                     Some(want) => self.carry_out(want),
                     None => self.view.wheel(turns),
                 }
@@ -1436,12 +1520,22 @@ impl Win {
     }
 
     fn on_key(&mut self, vk: VIRTUAL_KEY) -> Option<LRESULT> {
+        if self.view.slides.is_some() {
+            let want = if vk == VK_SPACE { self.view.click(Hit::Slide(Slide::Play)) } else { self.view.key(key_of(vk)?) };
+            self.carry_out(want);
+            return Some(LRESULT(0));
+        }
         let ctrl = is_held(VK_CONTROL);
         if ctrl {
             let pages = [Page::Processes, Page::Performance, Page::History, Page::Connections, Page::InUse, Page::Startup, Page::Services, Page::Tasks, Page::Disks, Page::Settings];
             let at = pages.iter().position(|p| *p == self.view.page).unwrap_or(0);
             if self.view.page == Page::Files && self.view.files.ask.is_none() {
                 let shift = mods().1;
+                if matches!(vk, VK_ADD | VK_OEM_PLUS | VK_SUBTRACT | VK_OEM_MINUS) {
+                    self.view.zoom(matches!(vk, VK_ADD | VK_OEM_PLUS));
+                    self.redraw();
+                    return Some(LRESULT(0));
+                }
                 let cmd = match vk.0 as u8 {
                     // In the search box these are about the text.
                     b'L' => {
@@ -1457,8 +1551,11 @@ impl Win {
                     b'A' | b'Z' | b'Y' if self.view.types_text() && !self.view.searching => None,
                     b'X' => Some(Cmd::Cut),
                     b'V' => Some(Cmd::Paste),
+                    b'A' if shift => Some(Cmd::Invert),
                     b'A' if self.view.searching && !self.view.search.text.is_empty() => None,
                     b'A' => Some(Cmd::SelectAll),
+                    b'D' => Some(Cmd::Duplicate),
+                    b'T' if shift => Some(Cmd::Reopen),
                     b'T' => Some(Cmd::NewTab),
                     b'W' => Some(Cmd::CloseTab),
                     b'N' if shift => Some(Cmd::NewFolder),
@@ -1534,6 +1631,9 @@ impl Win {
         const CTRL_V: u16 = 0x16;
         const BACKSPACE: u16 = 0x08;
         const CTRL_BACKSPACE: u16 = 0x7F;
+        if self.view.slides.is_some() {
+            return;
+        }
         // In the explorer these are about files, and were handled as keys.
         let files = self.view.page == Page::Files && self.view.files.ask.is_none() && self.view.address.is_none();
         let want = match unit {
@@ -1600,7 +1700,12 @@ impl Win {
                 self.watch(procs);
             }
             Want::Force(procs) => {
-                self.view.forced(endtask::force(&procs), now);
+                let ended = endtask::force(&procs);
+                self.view.forced(ended, now);
+                // On the first page the row itself says how it went.
+                if ended < procs.len() && self.view.page != Page::Processes {
+                    self.view.pages.trouble = Some(format!("{} couldn't be ended. Windows or an administrator runs it.", crate::taskmgr::words::count(procs.len() - ended, "process", "processes")));
+                }
                 self.watch(procs);
             }
             Want::CloseAndForce(close, force) => {
@@ -1732,6 +1837,7 @@ impl Win {
             }),
             Want::OtherWindow => start::another(if self.view.role == Role::Files { Role::Tasks } else { Role::Files }, &Begin::Usual),
             Want::Show(path) => shell::show_in_folder(path),
+            Want::Online(name) => shell::search_online(&name),
             Want::Copy(text) => {
                 if let Err(e) = shell::copy_text(self.hwnd, &text) {
                     crate::log::debug(&format!("copying failed: {e}"));
@@ -1926,7 +2032,14 @@ impl Win {
     /// The user's folders, the drives and what else is plugged in.
     fn read_places(&self) {
         let post = self.post.clone();
-        shell::aside("places", move || post.send(News::Shortcuts(shell::shortcuts())));
+        shell::aside("places", move || {
+            post.send(News::Shortcuts(shell::shortcuts()));
+            // What is in the bin of whoever runs a test, and what they have opened, is nobody's business.
+            if !cfg!(test) {
+                post.send(News::Kept(recent::load(), searches::load()));
+                post.send(News::Bin(bin::held()));
+            }
+        });
     }
 
     /// Has the file names ready to be searched.
@@ -1998,7 +2111,138 @@ impl Win {
                     post.send(News::Listing(id, place, list));
                 });
             }
-            Want::Open(path) => shell::open_file(path),
+            Want::Open(path) => {
+                // Programs and web pages are no files one works on.
+                if path.is_absolute() && !far::is_far(&path) && !menu::is_program(&path) {
+                    self.note(vec![path.clone()], Vec::new());
+                }
+                shell::open_file(path);
+            }
+            Want::OpenWith(path) | Want::RunAs(path) if folder::is_mistaken(&path) => {
+                self.view.file_trouble = Some("A name that ends with a dot or a space has to be renamed first.".into());
+            }
+            Want::OpenWith(path) => {
+                let hwnd = self.hwnd.0 as isize;
+                self.note(vec![path.clone()], Vec::new());
+                shell::aside("open with", move || {
+                    if let Err(why) = shell::open_with(hwnd, &path) {
+                        post.send(News::Trouble(why));
+                    }
+                });
+            }
+            Want::RunAs(path) => shell::aside("run as", move || {
+                if let Err(why) = shell::run_as_admin(&path) {
+                    post.send(News::Trouble(why));
+                }
+            }),
+            Want::Sum(file) => {
+                // One thing after the other; reading changes nothing, so what can be done again stays.
+                if self.view.job.is_some() {
+                    return self.view.files.set_sum(&file, Err("Something else is still being done. Look again when it is.".into()));
+                }
+                let progress = Arc::new(Progress::default());
+                self.summing = Some(progress.clone());
+                let name = file.file_name().unwrap_or_default().to_string_lossy();
+                self.show_job(Job { title: format!("Reading {}", lang::named(&name)), progress: progress.clone(), copies: false, since: Instant::now() });
+                shell::aside("sum", move || {
+                    let sum = sums::of(&file, &progress);
+                    post.send(News::Summed(file, sum, progress));
+                });
+            }
+            Want::NoSum => {
+                if let Some(progress) = self.summing.take() {
+                    progress.stop.store(true, Ordering::Relaxed);
+                }
+            }
+            Want::Turn(files, _) if files.is_empty() => {}
+            Want::Turn(files, right) => {
+                let Some(progress) = self.job(format!("Turning {}", crate::taskmgr::words::count(files.len(), "picture", "pictures"))) else { return };
+                self.changing += 1;
+                let side = self.view.right;
+                shell::aside("turn", move || post.send(News::FilesDone(Ok(turn::run(&files, right, &progress)), Some(progress), ops::Turn::New, side)));
+            }
+            Want::OnePdf(files) => {
+                let Some(progress) = self.job("Making the PDF".into()) else { return };
+                let side = self.view.right;
+                shell::aside("pdf", move || {
+                    let made = onepdf::make(&files, &progress);
+                    post.send(News::Made(made, Some(progress), side));
+                });
+            }
+            Want::Wallpaper(path) => shell::aside("background", move || {
+                post.send(News::Trouble(shell::wallpaper(&path).err().unwrap_or_else(|| "It is the background of your desktop now.".into())));
+            }),
+            Want::TextOut(path) => {
+                self.view.file_trouble = Some("Reading the text in it…".into());
+                shell::aside_waiting("words", move || post.send(News::Words(crate::render::words_in::words_in(&path))));
+            }
+            Want::Mount(path) => {
+                self.view.file_trouble = Some("Opening it as a drive…".into());
+                shell::aside("disc", move || post.send(match disc::open(&path) {
+                    Ok(root) => News::Mounted(root),
+                    Err(why) => News::Trouble(format!("It wasn't opened as a drive: {why}")),
+                }));
+            }
+            Want::ChooseTo { files, way } => {
+                let hwnd = self.hwnd.0 as isize;
+                let title = lang::tr(match way {
+                    ops::Way::Copy => "Copy to",
+                    ops::Way::Move => "Move to",
+                    ops::Way::Link => "Where is the link to be?",
+                })
+                .into_owned();
+                shell::aside("choose", move || {
+                    let begin = files.first().and_then(|f| f.parent()).map_or_else(shell::home, std::path::Path::to_path_buf);
+                    if let Some(to) = shell::choose_folder(hwnd, &begin, &title) {
+                        post.send(News::Checked(way.op(files, to)));
+                    }
+                });
+            }
+            Want::OnDesktop(files) => match shell::desktop() {
+                Some(to) => self.change(Op::Shortcut { files, to }),
+                None => self.view.file_trouble = Some("Windows doesn't say where your desktop is.".into()),
+            },
+            Want::Forget => shell::aside("recent", move || {
+                if !cfg!(test)
+                    && let Err(e) = recent::forget()
+                {
+                    post.send(News::Trouble(format!("They weren't forgotten: {e}")));
+                }
+            }),
+            Want::EmptyBin => {
+                std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(Files::forget_undo);
+                self.view.file_trouble = Some("Emptying the Recycle Bin…".into());
+                shell::aside("bin", move || {
+                    let done = bin::empty();
+                    post.send(News::Trouble(done.map_or_else(|e| format!("The Recycle Bin wasn't emptied: {}", e.message()), |()| "The Recycle Bin is empty.".into())));
+                    if !cfg!(test) {
+                        post.send(News::Bin(bin::held()));
+                    }
+                    post.send(News::Shortcuts(shell::shortcuts()));
+                });
+            }
+            Want::TakeOut(root) => {
+                // Whatever we have open on it is let go of first.
+                (self.watch, self.finder) = (None, None);
+                self.asks_git.store(true, Ordering::Relaxed);
+                self.stop_playing();
+                for want in std::iter::once(&mut self.view.files).chain(&mut self.view.other).map(Files::refresh).collect::<Vec<_>>() {
+                    self.explore(want);
+                }
+                self.view.file_trouble = Some("Taking it out…".into());
+                shell::aside("take out", move || {
+                    std::thread::sleep(Duration::from_millis(300));
+                    let done = disc::take_out(&root);
+                    let mut names: Vec<String> = if done == Err(disc::Stays::InUse) { holding::all_who_hold(&[root.clone()]).keys().map(|pid| app_name(*pid)).collect() } else { Vec::new() };
+                    names.sort();
+                    names.dedup();
+                    post.send(News::TookOut(root, done, names));
+                });
+            }
+            Want::KeepSearch(text, on) => match searches::set(&text, on) {
+                Ok(all) => self.view.searches = all,
+                Err(e) => self.view.file_trouble = Some(format!("The sidebar couldn't be changed: {e}")),
+            },
             Want::Terminal(dir) => {
                 if let Err(e) = shell::terminal(&dir) {
                     self.view.file_trouble = Some(format!("The command line didn't open: {e}"));
@@ -2157,6 +2401,10 @@ impl Win {
                         shell::clear_clipboard(self.hwnd);
                         self.view.cut.clear();
                     }
+                } else if !cfg!(test) && !far::is_far(&to) && shot::is_there() {
+                    // A screenshot becomes a file.
+                    let side = self.view.right;
+                    shell::aside("paste", move || post.send(News::Made(shot::paste(&to).map(Some), None, side)));
                 }
             }
             Want::Pack { files, dir, plan } => {
@@ -2207,10 +2455,15 @@ impl Win {
                 }
             }
             Want::WhoHolds(path) => self.who_holds(path),
-            Want::More(about) => {
+            Want::More(_) | Want::Properties(_) => {
                 let (at, hwnd) = (self.menu_point(), self.hwnd.0 as isize);
+                let (show, about): (fn(&more::About, POINT, HWND) -> _, _) = match want {
+                    Want::Properties(about) => (more::properties, about),
+                    Want::More(about) => (more::show, about),
+                    _ => return,
+                };
                 shell::aside("menu", move || {
-                    if let Err(why) = more::show(&about, at, HWND(hwnd as *mut _)) {
+                    if let Err(why) = show(&about, at, HWND(hwnd as *mut _)) {
                         post.send(News::Trouble(why));
                     }
                 });
@@ -2258,6 +2511,7 @@ impl Win {
             self.scroll_at_edge(at);
         }
         let over = self.thing_at(at);
+        self.spring(over.as_ref().map(|o| &o.1).filter(|_| !dropped), &files);
         if let Some((archive, folder)) = self.view.drop_inside(over.as_ref().map(|o| &o.1)).filter(|(a, _)| !files.is_empty() && !files.contains(a)) {
             drag::goes_to(&archive.file_name().unwrap_or_default().to_string_lossy());
             if dropped {
@@ -2279,6 +2533,28 @@ impl Win {
             self.change(if moved { Op::Move { files, to } } else { Op::Copy { files, to } });
         }
         if moved { MOVE } else { COPY }
+    }
+
+    /// A folder that files are held over for a while opens, so one gets to where
+    /// they are to go without letting go of them.
+    fn spring(&mut self, hit: Option<&Hit>, files: &[PathBuf]) {
+        const AFTER: Duration = Duration::from_millis(900);
+        // Not into what is dragged itself.
+        let is_own = |h: &Hit| self.view.drop_folder(Some(h)).is_some_and(|d| files.contains(&d));
+        let Some(hit) = hit.filter(|h| !files.is_empty() && self.view.springs(h) && !is_own(h)).cloned() else {
+            self.hovers = None;
+            return;
+        };
+        match &self.hovers {
+            Some((h, since)) if *h == hit => {
+                if since.elapsed() >= AFTER {
+                    self.hovers = None;
+                    let want = self.view.spring_open(hit);
+                    self.carry_out(want);
+                }
+            }
+            _ => self.hovers = Some((hit, Instant::now())),
+        }
     }
 
     /// What is seen at the pointer while these are dragged: the one that was
@@ -2582,6 +2858,11 @@ impl Win {
         // A file that is played can't be renamed or deleted.
         self.stop_playing();
         self.changing += 1;
+        if let Op::Copy { to, .. } | Op::Move { to, .. } | Op::Link { to, .. } = &op
+            && !far::is_far(to)
+        {
+            self.note(Vec::new(), vec![to.clone()]);
+        }
         for f in std::iter::once(&mut self.view.files).chain(&mut self.view.other) {
             f.changing = true;
             if op.turn() == ops::Turn::New {
@@ -2624,6 +2905,123 @@ impl Win {
         });
     }
 
+    /// What was opened or used just now is what one looks for the next time.
+    fn note(&mut self, files: Vec<PathBuf>, folders: Vec<PathBuf>) {
+        self.view.recent = self.view.recent.with(&files, &folders);
+        if !cfg!(test) {
+            shell::aside("recent", move || recent::note(&files, &folders));
+        }
+    }
+
+    /// Looks what has changed in the folders that are shown, where they are of a
+    /// project that Git keeps.
+    fn look_at_git(&mut self) {
+        self.asks_git.store(true, Ordering::Relaxed);
+        let all: Vec<_> = std::iter::once(&self.view.files).chain(&self.view.other).filter_map(Files::names_here).collect();
+        if all.is_empty() || cfg!(test) {
+            return;
+        }
+        let (stop, post) = (Arc::new(AtomicBool::new(false)), self.post.clone());
+        self.asks_git = stop.clone();
+        shell::aside("git", move || {
+            for (dir, names) in all {
+                let marks = git::marks(&dir, &names, &stop);
+                if stop.load(Ordering::Relaxed) {
+                    return;
+                }
+                post.send(News::Git(dir, marks));
+            }
+        });
+    }
+
+    /// Pictures fill the whole screen, or no longer; and the next ones are read.
+    fn see_to_slides(&mut self) {
+        let wanted = self.view.slides.as_ref().map(|s| s.wanted()).unwrap_or_default();
+        self.fill_screen(!wanted.is_empty());
+        let keys: Vec<String> = wanted.iter().map(|p| format!("{SLIDE}{}", p.display())).collect();
+        if keys == self.slide_keys {
+            return;
+        }
+        let old = std::mem::replace(&mut self.slide_keys, keys);
+        self.icons.keep_only(SLIDE, &self.slide_keys);
+        // Each stays as long as the others, also when one has gone on by hand.
+        unsafe {
+            if self.slide_keys.is_empty() {
+                let _ = KillTimer(Some(self.hwnd), TIMER_NEXT);
+            } else {
+                SetTimer(Some(self.hwnd), TIMER_NEXT, EACH_MS, None);
+            }
+        }
+        let screen = self.screen().map_or((1920, 1080), |r| ((r.right - r.left).max(1) as u32, (r.bottom - r.top).max(1) as u32));
+        for (path, key) in wanted.into_iter().zip(self.slide_keys.clone()).filter(|(_, k)| !old.contains(k)) {
+            let post = self.post.clone();
+            shell::aside("slide", move || post.send(News::Slide(key, crate::render::image::fitted(&path, screen).inspect_err(|e| crate::log::debug(&format!("a picture isn't shown: {e}"))).ok())));
+        }
+    }
+
+    /// All of the screen this window is on.
+    fn screen(&self) -> Option<RECT> {
+        let mut screen = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        unsafe { GetMonitorInfoW(MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTOPRIMARY), &mut screen) }.as_bool().then_some(screen.rcMonitor)
+    }
+
+    fn fill_screen(&mut self, on: bool) {
+        if on == self.full.is_some() || cfg!(test) {
+            return;
+        }
+        // SAFETY: plain calls about our own window.
+        unsafe {
+            if on {
+                let mut before = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+                let (Some(r), true) = (self.screen(), GetWindowPlacement(self.hwnd, &mut before).is_ok()) else { return };
+                let style = GetWindowLongPtrW(self.hwnd, GWL_STYLE);
+                self.full = Some((before, style));
+                SetWindowLongPtrW(self.hwnd, GWL_STYLE, style & !(WS_OVERLAPPEDWINDOW.0 as isize));
+                let _ = SetWindowPos(self.hwnd, Some(HWND_TOP), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_FRAMECHANGED);
+            } else if let Some((before, style)) = self.full.take() {
+                SetWindowLongPtrW(self.hwnd, GWL_STYLE, style);
+                let _ = SetWindowPlacement(self.hwnd, &before);
+                let _ = SetWindowPos(self.hwnd, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+            }
+        }
+    }
+
+    /// The PC doesn't go to sleep while something is on its way, nor the screen
+    /// while pictures go by.
+    fn keep_awake(&mut self) {
+        let shows = self.view.slides.as_ref().is_some_and(|s| s.plays);
+        let works = shows || self.changing > 0 || self.on_its_way().is_some() || self.view.syncs.iter().any(Shown::is_at_work);
+        if self.awake == (works, shows) {
+            return;
+        }
+        self.awake = (works, shows);
+        let mut how = ES_CONTINUOUS;
+        if works {
+            how |= ES_SYSTEM_REQUIRED;
+        }
+        if shows {
+            how |= ES_DISPLAY_REQUIRED;
+        }
+        // It holds as long as this thread is there, or until it is said otherwise.
+        unsafe { SetThreadExecutionState(how) };
+    }
+
+    /// The button on the taskbar lights up when something is over that took a
+    /// while, and somebody is at something else by now.
+    fn call_back(&self, since: Instant) {
+        const A_WHILE: Duration = Duration::from_secs(8);
+        if since.elapsed() < A_WHILE || cfg!(test) {
+            return;
+        }
+        // SAFETY: plain calls about our own window.
+        unsafe {
+            if GetForegroundWindow() != self.hwnd {
+                let how = FLASHWINFO { cbSize: size_of::<FLASHWINFO>() as u32, hwnd: self.hwnd, dwFlags: FLASHW_TRAY | FLASHW_TIMERNOFG, uCount: 3, dwTimeout: 0 };
+                let _ = FlashWindowEx(&how);
+            }
+        }
+    }
+
     /// Starts showing how far something is. None: one job at a time.
     fn job(&mut self, title: String) -> Option<Arc<Progress>> {
         if self.view.job.is_some() {
@@ -2649,7 +3047,9 @@ impl Win {
     }
 
     fn hide_job(&mut self) {
-        self.view.job = None;
+        if let Some(job) = self.view.job.take().filter(|j| !j.progress.stop.load(Ordering::Relaxed)) {
+            self.call_back(job.since);
+        }
         self.rest_timer();
     }
 
@@ -2766,6 +3166,7 @@ impl Win {
 
     fn away_said(&mut self, what: away::News) {
         let Some(s) = self.view.sending.as_mut().filter(|_| self.away.is_some()) else { return };
+        let mut arrived = None;
         s.step = match what {
             away::News::Ready(files, _) => {
                 s.files = files;
@@ -2778,6 +3179,7 @@ impl Win {
             away::News::Taken => {
                 // Whoever has gone on to something else wants to know.
                 s.hidden = false;
+                arrived = Some(s.since);
                 Step::Arrived
             }
             away::News::Trouble(why) => {
@@ -2793,6 +3195,9 @@ impl Win {
                 return;
             }
         };
+        if let Some(since) = arrived {
+            self.call_back(since);
+        }
     }
 
     /// What would be cut off if the window went now, and how far it is, in words.
@@ -2816,6 +3221,9 @@ impl Win {
     /// Closed by whoever uses it while something is on its way: that goes on, and
     /// an icon by the clock says how far it is.
     fn go_unseen(&mut self) {
+        // Before the window hides: it gets its old size back, which shows it.
+        self.view.slides = None;
+        self.see_to_slides();
         if !cfg!(test) {
             unsafe {
                 let _ = ShowWindow(self.hwnd, SW_HIDE);
@@ -2841,6 +3249,7 @@ impl Win {
     /// Says how far it is what goes on without the window; and when nothing does any
     /// more, that, and a little later the window goes for good.
     fn see_to_the_icon(&mut self) {
+        self.keep_awake();
         let now = self.on_its_way();
         let Some(u) = &mut self.unseen else { return };
         if let Some((what, far)) = now {
@@ -3062,18 +3471,57 @@ impl Win {
 
     /// Looks often whether these are gone, so the list shows it at once.
     fn watch(&mut self, procs: Vec<ProcId>) {
-        self.ending = procs;
+        (self.ending, self.watched) = (procs, Instant::now());
         unsafe {
             SetTimer(Some(self.hwnd), TIMER_GONE, GONE_MS, None);
         }
     }
 
+    /// The preview begins to move, where Windows' own windows do so too.
+    fn begin_to_slide(&mut self) {
+        let Some(opens) = self.view.moves.take() else { return };
+        self.view.slides_out = !opens;
+        // One that has no room doesn't move; nor does anything in a test.
+        if cfg!(test) || self.view.panes().2.is_none() || !crate::ui::spring::is_wanted() {
+            (self.view.slides_out, self.view.slide, self.slides) = (false, 0.0, None);
+            return;
+        }
+        self.slides = Some((Instant::now(), opens));
+        unsafe {
+            SetTimer(Some(self.hwnd), TIMER_SLIDE, SLIDE_MS, None);
+        }
+        self.slide_on();
+    }
+
+    /// Where it is by now.
+    fn slide_on(&mut self) {
+        let Some((since, opens)) = self.slides else { return };
+        let ms = since.elapsed().as_secs_f32() * 1000.0;
+        match if opens { crate::ui::spring::opening(ms) } else { crate::ui::spring::closing(ms) } {
+            Some(left) => self.view.slide = left,
+            None => {
+                (self.view.slides_out, self.view.slide, self.slides) = (false, 0.0, None);
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd), TIMER_SLIDE);
+                }
+            }
+        }
+    }
+
     fn look_if_gone(&mut self) {
         let gone = !endtask::any_alive(&self.ending);
-        if gone && let Some(s) = &self.sampler {
-            s.read_now();
+        if gone {
+            if let Some(s) = &self.sampler {
+                s.read_now();
+            }
+            // What they held is free now.
+            if self.view.page == Page::InUse {
+                self.read(Page::InUse);
+            }
         }
-        if gone || self.view.ending.is_none() {
+        // Another page has no row that waits, but its list does.
+        const PATIENCE: Duration = Duration::from_secs(10);
+        if gone || (self.view.ending.is_none() && (self.view.page == Page::Processes || self.watched.elapsed() > PATIENCE)) {
             self.ending.clear();
             unsafe {
                 let _ = KillTimer(Some(self.hwnd), TIMER_GONE);
@@ -3186,6 +3634,7 @@ impl Win {
                     self.measure(id);
                     self.compare();
                     self.follow_tags();
+                    self.look_at_git();
                 }
                 News::Sizes(all) => self.view.measured(all, now),
                 News::Leads(tab, from, leads) => {
@@ -3394,6 +3843,11 @@ impl Win {
                     }
                     match done {
                         Ok(done) => {
+                            if let Some(ops::Undo::Turn(files, _)) = &done.undo {
+                                // They look another way now, also in the preview.
+                                self.icons.forget_pictures(files);
+                                self.peeked = None;
+                            }
                             self.view.file_trouble = done.trouble.clone();
                             self.view.pane(right).done(done, turn);
                         }
@@ -3406,6 +3860,64 @@ impl Win {
                     }
                 }
                 News::JobDone(done, from) => self.job_done(done, from),
+                News::Kept(recent, searches) => (self.view.recent, self.view.searches) = (recent, searches),
+                News::Bin(held) => self.view.bin = held,
+                News::Git(dir, marks) => std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(|f| f.set_git(&dir, marks.clone())),
+                News::Slide(key, picture) => {
+                    // One may have gone on by now.
+                    if self.slide_keys.contains(&key) {
+                        self.icons.insert(key, picture.and_then(|px| upload(&self.dev, &px).ok()));
+                    }
+                }
+                News::Summed(file, sum, progress) => {
+                    if self.view.job.as_ref().is_some_and(|j| Arc::ptr_eq(&j.progress, &progress)) {
+                        self.hide_job();
+                    }
+                    // Stopped by hand: then nobody waits for it either.
+                    let sum = sum.map_err(|why| if why.is_empty() { "It was stopped.".to_string() } else { why });
+                    // The other pane may be in use by now.
+                    std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(|f| f.set_sum(&file, sum.clone()));
+                }
+                News::Made(made, progress, right) => {
+                    if self.view.job.as_ref().zip(progress).is_some_and(|(job, p)| Arc::ptr_eq(&job.progress, &p)) {
+                        self.hide_job();
+                    }
+                    match made {
+                        Ok(Some(new)) => {
+                            self.view.sizes_are_old(&new);
+                            let pane = self.view.pane(right);
+                            pane.done(ops::Done { whole: true, undo: Some(ops::Undo::Remove(vec![new.clone()])), trouble: None }, ops::Turn::New);
+                            let want = pane.seek(&new);
+                            self.explore(want);
+                        }
+                        Ok(None) => {}
+                        Err(why) => self.view.file_trouble = Some(why),
+                    }
+                }
+                News::Words(found) => {
+                    let said = match found {
+                        Ok(text) if text.trim().is_empty() => "There is no text in it that Windows can read.".into(),
+                        Ok(text) => shell::copy_text(self.hwnd, &text).map_or_else(|e| e.message(), |()| "The text in it is copied. Paste it where you want it.".into()),
+                        Err(why) => why,
+                    };
+                    self.view.file_trouble = Some(said);
+                }
+                News::Mounted(root) => {
+                    self.read_places();
+                    if self.view.page == Page::Files && self.view.files.ask.is_none() {
+                        self.click(Hit::Shortcut(root));
+                    }
+                }
+                News::TookOut(root, done, names) => {
+                    let name = lang::named(root.to_string_lossy().trim_end_matches('\\'));
+                    self.view.file_trouble = Some(match done {
+                        Ok(()) => format!("{name} can be taken out now."),
+                        Err(disc::Stays::Why(why)) => why,
+                        Err(disc::Stays::InUse) if names.is_empty() => format!("Something still uses {name}. Close what is open from it, and try again."),
+                        Err(disc::Stays::InUse) => format!("{name} is still in use by {}. Close it there first.", lang::named(&names.join(", "))),
+                    });
+                    self.read_places();
+                }
                 News::Shortcuts(all) => {
                     self.view.shortcuts = all;
                     self.view.set_pins(pins::load());
@@ -3509,6 +4021,9 @@ impl Win {
     }
 
     fn redraw(&mut self) {
+        self.begin_to_slide();
+        self.see_to_slides();
+        self.keep_awake();
         self.keep_styles();
         self.look();
         self.ask_signers();
@@ -3760,6 +4275,8 @@ impl Win {
                 }
                 // Those of the old device can't be drawn any more.
                 self.icons.forget();
+                // The pictures that fill the screen are read again, too.
+                self.slide_keys.clear();
                 self.layout();
             }
             Err(e) => crate::log::debug(&format!("no graphics device yet: {e}")),
@@ -3823,6 +4340,7 @@ fn count(post: &Post) -> Option<Counter> {
 /// Reads icons one after the other, away from the window.
 fn icon_thread(post: Post) -> Sender<String> {
     const PICTURE_PX: i32 = 192;
+    const LARGE_PX: i32 = 400;
     const PAINTERS: usize = 4;
     let (ask, asked) = channel::<String>();
     let (pictures, wanted) = channel::<(String, String)>();
@@ -3831,7 +4349,9 @@ fn icon_thread(post: Post) -> Sender<String> {
         let (wanted, post) = (wanted.clone(), post.clone());
         shell::aside("pictures", move || {
             while let Some((key, file)) = wanted.lock().ok().and_then(|w| w.recv().ok()) {
-                post.send(News::Icon(key, crate::render::image::thumbnail(&file, PICTURE_PX).ok()));
+                // Before the path of one that is drawn large there is a mark.
+                let (file, px) = file.strip_prefix('+').map_or((file.as_str(), PICTURE_PX), |f| (f, LARGE_PX));
+                post.send(News::Icon(key, crate::render::image::thumbnail(file, px).ok()));
             }
         });
     }
@@ -4801,6 +5321,106 @@ mod tests {
         w.click(Hit::Pick(PickHit::Windows));
         gone(&w);
         assert_eq!(program.join().unwrap()["windows"], serde_json::json!(true));
+    }
+
+    #[test]
+    fn pictures_are_turned_and_back_become_a_pdf_and_fill_the_screen() {
+        use crate::files::convert::{Format, tests::{made, seen}};
+        use crate::files::view::Asked;
+        let dir = TestDir::new("window pictures");
+        let _queue = crate::ui_thread().unwrap();
+        let (a, b) = (dir.0.join("a.png"), dir.0.join("ছবি.png"));
+        for f in [&a, &b] {
+            made(f, Format::Png, (40, 20), |x, _| [x as u8 * 6, 90, 200, 255]);
+        }
+        std::fs::create_dir(dir.0.join("in")).unwrap();
+        let w = explorer_in(&dir.0, 3);
+        let row = |name: &str| (0..3).find(|r| state(w.0).unwrap().view.files.entry(*r).is_some_and(|e| e.0 == name)).unwrap();
+        let done = |cmd: Cmd| {
+            let win = state(w.0).unwrap();
+            let want = win.view.file_cmd(cmd);
+            win.carry_out(want);
+        };
+        let both = || {
+            let win = state(w.0).unwrap();
+            win.view.files.pick(row("a.png"), false, false);
+            win.view.files.pick(row("ছবি.png"), true, false);
+        };
+        let before = (seen(&a), seen(&b));
+        both();
+        done(Cmd::Turn(true));
+        w.until("both are turned", |w| w.changing == 0 && w.view.job.is_none());
+        assert_eq!((seen(&a).0, seen(&b).0, state(w.0).unwrap().view.file_trouble.clone()), ((20, 40), (20, 40), None));
+        done(Cmd::Undo);
+        w.until("they are turned back", |w| w.changing == 0 && w.view.job.is_none());
+        assert!((seen(&a), seen(&b)) == before);
+        both();
+        done(Cmd::OnePdf);
+        w.until("the PDF is there, and chosen", |w| picked(w) == ["a.pdf"]);
+        assert!(std::fs::read(dir.0.join("a.pdf")).unwrap().starts_with(b"%PDF"));
+
+        state(w.0).unwrap().view.files.pick(1, false, false);
+        done(Cmd::Checksum);
+        w.until("its sum is known", |w| matches!(w.view.files.ask.as_ref().map(|a| &a.what), Some(Asked::Sum { sum: Some(Ok(s)), .. }) if s.len() == 64));
+        assert!(state(w.0).unwrap().view.job.is_none());
+        w.click(Hit::File(FileHit::CancelAsk));
+        // Nobody waits any more: that stops, and nothing else that goes on.
+        done(Cmd::Checksum);
+        let (win, other) = (state(w.0).unwrap(), Arc::new(Progress::default()));
+        let its_own = win.summing.clone().unwrap();
+        win.view.files.set_sum(&dir.0.join("nothing.txt"), Ok(String::new()));
+        win.view.job = Some(Job { title: "Something else".into(), progress: other.clone(), copies: false, since: Instant::now() });
+        let want = win.view.click(Hit::File(FileHit::CancelAsk));
+        win.carry_out(want);
+        assert!(its_own.stop.load(Ordering::Relaxed) && !other.stop.load(Ordering::Relaxed));
+        win.hide_job();
+
+        done(Cmd::Slides);
+        let key = |w: &Win| w.view.slides.as_ref().map(|s| format!("{SLIDE}{}", s.now().display()));
+        w.until("the picture fills the window", |w| key(w).is_some_and(|k| w.icons.get_ready(&k).is_some()));
+        unsafe { SendMessageW(w.0, WM_KEYDOWN, Some(WPARAM(VK_ESCAPE.0 as usize)), None) };
+        let win = state(w.0).unwrap();
+        assert!(win.view.slides.is_none() && win.slide_keys.is_empty());
+
+        // The middle button, on the folder and on its tab.
+        let middle = |hit: Hit| {
+            let ((x, y), k) = (w.at(&hit), state(w.0).unwrap().scale);
+            let at = LPARAM(((y * k) as isize) << 16 | (x * k) as isize);
+            unsafe {
+                SendMessageW(w.0, WM_MBUTTONDOWN, None, Some(at));
+                SendMessageW(w.0, WM_MBUTTONUP, None, Some(at));
+            }
+            state(w.0).unwrap().view.files.tabs.len()
+        };
+        assert_eq!(middle(Hit::File(FileHit::Row(row("in")))), 2);
+        assert_eq!(middle(Hit::File(FileHit::Tab(1))), 1);
+    }
+
+    #[test]
+    fn a_folder_opens_while_files_are_held_over_it() {
+        let dir = TestDir::new("window spring");
+        std::fs::create_dir_all(dir.0.join("in/deeper")).unwrap();
+        std::fs::write(dir.0.join("z.txt"), "z").unwrap();
+        let _queue = crate::ui_thread().unwrap();
+        let w = explorer_in(&dir.0, 2);
+        let over = |hit: Hit, file: &str| {
+            drag::pretend(vec![dir.0.join(file)]);
+            let ((x, y), k) = (w.at(&hit), state(w.0).unwrap().scale);
+            let mut at = POINT { x: (x * k) as i32, y: (y * k) as i32 };
+            let _ = unsafe { windows::Win32::Graphics::Gdi::ClientToScreen(w.0, &mut at) };
+            unsafe { SendMessageW(w.0, drag::WM_DRAG_OVER, Some(WPARAM(0)), Some(LPARAM((at.y as u32 as isize) << 32 | at.x as u32 as isize))) };
+        };
+        let first = Hit::File(FileHit::Row(0));
+        let long_ago = || state(w.0).unwrap().hovers.as_mut().map(|h| h.1 = Instant::now().checked_sub(Duration::from_secs(2)).unwrap());
+        // Held over itself it stays closed.
+        over(first.clone(), "in");
+        assert!(long_ago().is_none());
+        over(first.clone(), "z.txt");
+        assert_eq!(state(w.0).unwrap().view.files.tab().place, Place::Folder(dir.0.clone()), "not at once");
+        assert!(long_ago().is_some());
+        over(first, "z.txt");
+        w.until("it is open", |w| w.view.files.tab().place == Place::Folder(dir.0.join("in")) && w.view.files.rows() == 1);
+        assert!(dir.0.join("z.txt").exists());
     }
 
     #[test]

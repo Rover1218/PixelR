@@ -8,7 +8,6 @@
 use super::draw::Hits;
 use super::heat::{self, Level, Sensor};
 use super::performance::{Graph, busiest_h, draw_busiest, draw_figures, figures_h};
-use super::parts::HEAT;
 use super::sampler::Totals;
 use super::view::{Hit, Metric, Range, View};
 use crate::config::Rgba;
@@ -192,6 +191,7 @@ mod tests {
     use super::super::draw::tests::{made_up, picture};
     use super::super::heat::DriveHeat;
     use super::*;
+    use crate::taskmgr::parts::HEAT;
     use crate::taskmgr::view::Page;
 
     pub fn warm(size: (f32, f32)) -> View {

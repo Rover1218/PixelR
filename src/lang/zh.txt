@@ -871,3 +871,76 @@ power lost # times	断电 # 次
 # errors	# 个错误
 On for #, that is # days	已通电 #，即 # 天
 This drive doesn't say how long it was on or how worn it is.	此驱动器不报告通电时间或磨损程度。
+Properties	属性
+Copy or move	复制或移动
+Picture	图片
+Tools	工具
+How it looks	外观
+Keep this search	保留此搜索
+Slideshow	幻灯片放映
+Open with…	打开方式…
+Run as administrator	以管理员身份运行
+Open as a drive	作为驱动器打开
+Copy to…	复制到…
+Move to…	移动到…
+Make a copy	创建副本
+New folder with these	用这些新建文件夹
+Turn right	向右旋转
+Turn left	向左旋转
+Make one PDF of these	合并成一个 PDF
+Make a PDF of it	制作成 PDF
+Copy the text in it	复制其中的文字
+Use as desktop background	设为桌面背景
+Copy name	复制名称
+Make a link to it…	创建链接…
+Shortcut on the desktop	在桌面创建快捷方式
+Checksum…	校验和…
+Choose the others	选择其余项
+Medium	中
+Large	大
+Very large	超大
+Opened lately	最近打开
+Forget these	清除这些记录
+Empty the Recycle Bin	清空回收站
+Copy to	复制到
+Move to	移动到
+Where is the link to be?	链接放在哪里？
+Another folder…	其他文件夹…
+Checksum	校验和
+Copy it	复制
+Empty the Recycle Bin?	要清空回收站吗？
+Empty it	清空
+Then they are gone from all drives. This can't be undone.	它们将从所有驱动器中消失。此操作无法撤消。
+Reading all of it…	正在读取全部内容…
+This is its SHA-256. Paste the one from the download page:	这是它的 SHA-256。请粘贴下载页面上的值：
+They are the same: the file is the right one.	两者相同：文件正确。
+They are different: this is another file, or it is damaged.	两者不同：这是另一个文件，或者已损坏。
+That is no SHA-256. It has 64 letters and numbers.	这不是 SHA-256。它由 64 个字母和数字组成。
+Take it out safely	安全弹出
+Open the closed tab again	重新打开关闭的标签页
+Search online	在线搜索
+End all of them	全部结束
+That process has ended already.	该进程已经结束。
+# process couldn't be ended. Windows or an administrator runs it.	无法结束 # 个进程。它由 Windows 或管理员运行。
+# processes couldn't be ended. Windows or an administrator runs it.	无法结束 # 个进程。它们由 Windows 或管理员运行。
+It stands in the sidebar then	之后它会显示在侧边栏
+Reading @	正在读取 @
+Turning # picture	正在旋转 # 张图片
+Turning # pictures	正在旋转 # 张图片
+Making the PDF	正在制作 PDF
+It is the background of your desktop now.	它现在是您的桌面背景。
+Reading the text in it…	正在读取其中的文字…
+There is no text in it that Windows can read.	其中没有 Windows 能读取的文字。
+The text in it is copied. Paste it where you want it.	文字已复制。请粘贴到需要的地方。
+Opening it as a drive…	正在作为驱动器打开…
+Emptying the Recycle Bin…	正在清空回收站…
+The Recycle Bin is empty.	回收站是空的。
+Taking it out…	正在弹出…
+@ can be taken out now.	现在可以取出 @ 了。
+@ is still in use by @. Close it there first.	@ 仍在被 @ 使用。请先在那里关闭。
+Something still uses @. Close what is open from it, and try again.	仍有程序在使用 @。请关闭从中打开的内容，然后重试。
+This drive can't be taken out.	无法弹出此驱动器。
+Screenshot	屏幕截图
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	文件链接只能放在该文件所在的驱动器上。其他驱动器请使用快捷方式。
+This drive can't have links.	此驱动器不支持链接。
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows 无法读取您所用语言的文字。请在 Windows 设置中添加支持文字识别的语言。

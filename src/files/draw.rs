@@ -19,20 +19,24 @@ use super::convert::{Format, Into, Subject};
 use super::folder::{By, ending};
 use super::kinds::Genre;
 use super::map;
+use super::menu::{self, Line, Part};
+use super::ops;
 use super::pick::is_out_of_place;
 use super::query;
+use super::recent::Recent;
 use super::share::Way;
 use super::styles::Group;
+use super::sums;
 use super::sync_draw;
 use super::unfinished::Note;
 use super::syncing::{Act, Shown};
 use super::tags::Tag;
 use super::peek::Peek;
 use super::code::Shade;
-use super::view::{Asked, Cmd, Files, Panel, Place, ROW_H, TILE_H, TILE_W};
+use super::view::{Asked, Cmd, Files, Panel, Place, ROW_H, TILE_H};
 use crate::layout::RectF;
 use crate::render::play::Playing;
-use crate::taskmgr::draw::{Icons, PICTURE, app_icon};
+use crate::taskmgr::draw::{Icons, LARGE, PICTURE, app_icon};
 use crate::taskmgr::words;
 use crate::ui::charts::sheet;
 use crate::ui::controls::{self, BLACK, BUTTON_H, Bar, Look, Pointer, R_CARD, R_CONTROL, button, card, chosen_bar, faint, hairline, ink, line_fill, is_light, scrollbar, segments, WHITE};
@@ -89,7 +93,22 @@ pub enum FileHit {
     Cloud(Option<usize>),
     Group(Group),
     Grid(bool),
+    /// How large the pictures are.
+    Size(i8),
     StyleForAll,
+    /// Opens a part of the right-click menu; none: back to all of it.
+    Part(Option<Part>),
+    /// The folder that is asked for: this one.
+    Into(PathBuf),
+    /// A file that was opened lately, and the folder it is in.
+    Recent(PathBuf),
+    RecentPlace(PathBuf),
+    /// None of them is to be seen any more.
+    Forget,
+    /// Asks whether the Recycle Bin is to be emptied.
+    Bin,
+    /// This drive is to be taken out.
+    TakeOut(PathBuf),
 }
 
 pub type Hits = Vec<(RectF, FileHit)>;
@@ -132,6 +151,12 @@ pub struct Around<'a> {
     pub places: &'a [Shortcut],
     /// The folders that are kept the same.
     pub syncs: &'a [Shown],
+    /// What was opened last, and where something was put.
+    pub recent: &'a Recent,
+    /// How much is in the Recycle Bin, and how many things.
+    pub bin: Option<(u64, u64)>,
+    /// What is searched for now is kept in the sidebar.
+    pub is_kept: bool,
 }
 
 const TAB_H: f32 = 32.0;
@@ -161,8 +186,8 @@ fn shows_tick(f: &Files, on: bool, look: Look) -> bool {
 }
 
 /// How many pictures go beside each other.
-pub fn in_line(r: RectF) -> usize {
-    ((r.w / TILE_W) as usize).max(1)
+pub fn in_line(r: RectF, f: &Files) -> usize {
+    ((r.w / f.style().tile().0) as usize).max(1)
 }
 
 /// Where the rows go.
@@ -210,7 +235,7 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
         all.push((Cmd::Copy, "Copy"));
         all.extend(two.then_some((Cmd::CopyOver, "Copy to the other pane")));
         all.extend((n == 1).then_some((Cmd::Rename, "Rename")));
-        all.extend([(Cmd::CopyPath, "Copy path"), (Cmd::Delete, "Delete")]);
+        all.extend([(Cmd::CopyPath, "Copy path"), (Cmd::CopyName, "Copy name"), (Cmd::Delete, "Delete")]);
         return all;
     }
     let chosen = f.chosen();
@@ -228,7 +253,7 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
                 all.extend(two.then_some((Cmd::CopyOver, "Copy to the other pane")));
                 all.push((Cmd::Delete, "Delete"));
             }
-            all.push((Cmd::More, "More options…"));
+            all.extend([(Cmd::Properties, "Properties"), (Cmd::More, "More options…")]);
         }
         return all;
     }
@@ -242,46 +267,68 @@ fn all_offers(f: &Files, two: bool) -> Vec<(Cmd, &'static str)> {
     } else if f.tab().place.takes_long() && chosen.is_empty() {
         all.extend([(Cmd::Refresh, "Look again"), (Cmd::Up, "Show the folder")]);
     } else if chosen.is_empty() {
+        all.extend((!f.typed.trim().is_empty()).then_some((Cmd::KeepSearch, "Keep this search")));
         all.extend([(Cmd::NewFolder, "New folder"), (Cmd::NewFile, "New file"), (Cmd::Paste, "Paste"), (Cmd::Undo, "Undo")]);
         all.extend(f.can_redo().then_some((Cmd::Redo, "Redo")));
         all.extend([(Cmd::SelectAll, "Select all"), (Cmd::Grid, if f.is_grid() { "As a list" } else { "As pictures" }), (Cmd::Preview, "Preview"), (Cmd::Sizes, if f.sized { "Without folder sizes" } else { "Folder sizes" }), (Cmd::TwoPanes, "Two panes"), (Cmd::Compare, if f.marks.is_some() { "Stop comparing" } else { "Compare two folders" })]);
         all.extend(two.then_some((Cmd::SyncPanes, "Keep these two in sync…")));
         all.push((Cmd::Hidden, if f.hidden { "Hide hidden files" } else { "Show hidden files" }));
+        all.extend(f.slides().map(|_| (Cmd::Slides, "Slideshow")));
         if let Some(dir) = f.tab().place.folder() {
             all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
             all.extend(super::same::may_look(dir).then_some((Cmd::Doubles, "Find duplicates")));
             all.extend(may_sync(dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
             all.extend([(Cmd::GetNear, "Get files from a phone or PC nearby…"), (Cmd::GetAway, "Get files with a code…")]);
-            all.push((Cmd::More, "More options…"));
+            all.extend([(Cmd::Properties, "Properties"), (Cmd::More, "More options…")]);
         }
     } else {
         all.push((Cmd::Open, "Open"));
+        let one = if let [one] = &chosen[..] { Some(one) } else { None };
+        // Whatever isn't a folder can go to another program.
+        let is_file = one.is_some() && !f.has_folder();
+        all.extend(is_file.then_some((Cmd::OpenWith, "Open with…")));
+        all.extend(one.filter(|o| is_file && menu::is_program(o)).map(|_| (Cmd::RunAs, "Run as administrator")));
+        all.extend(one.filter(|o| is_file && menu::is_disc(o)).map(|_| (Cmd::Mount, "Open as a drive")));
         if archive {
             all.push((Cmd::Unpack, "Unpack here"));
             all.extend(chosen.first().is_some_and(|c| eat::may_try(c)).then_some((Cmd::UnpackFree, "Unpack and free its room…")));
         }
-        all.extend([(Cmd::Cut, "Cut"), (Cmd::Copy, "Copy")]);
+        all.extend([(Cmd::Cut, "Cut"), (Cmd::Copy, "Copy"), (Cmd::CopyTo, "Copy to…"), (Cmd::MoveTo, "Move to…")]);
+        if two {
+            all.extend([(Cmd::CopyOver, "Copy to the other pane"), (Cmd::MoveOver, "Move to the other pane")]);
+        }
+        if !f.is_scattered() {
+            all.extend([(Cmd::Duplicate, "Make a copy"), (Cmd::Gather, "New folder with these")]);
+        }
+        all.push((Cmd::Rename, if chosen.len() > 1 { "Rename all…" } else { "Rename" }));
         // A ZIP in a ZIP helps nobody; with a password, or in parts, it may.
         if !matches!(&chosen[..], [one] if archive::is_archive(one)) {
             all.extend([(Cmd::Pack(Kind::Zip), "Pack as ZIP"), (Cmd::Pack(Kind::SevenZ), "Pack as 7z")]);
         }
         all.push((Cmd::PackWith, "Pack…"));
-        if two {
-            all.extend([(Cmd::CopyOver, "Copy to the other pane"), (Cmd::MoveOver, "Move to the other pane")]);
+        if !f.has_folder() && chosen.iter().all(|c| menu::is_picture(c)) {
+            all.push((Cmd::Slides, "Slideshow"));
+            if chosen.iter().all(|c| menu::can_turn(c)) {
+                all.extend([(Cmd::Turn(true), "Turn right"), (Cmd::Turn(false), "Turn left")]);
+            }
+            all.push((Cmd::OnePdf, if chosen.len() > 1 { "Make one PDF of these" } else { "Make a PDF of it" }));
+            if one.is_some() {
+                all.extend([(Cmd::TextOut, "Copy the text in it"), (Cmd::Wallpaper, "Use as desktop background")]);
+            }
         }
-        all.push((Cmd::Rename, if chosen.len() > 1 { "Rename all…" } else { "Rename" }));
         if Subject::of(&chosen).is_some() {
             all.push((Cmd::Convert, "Convert…"));
-        }
-        if chosen.len() == 1 {
-            all.push((Cmd::WhoHolds, "What is using it?"));
         }
         if let Some(dir) = f.meant_folder() {
             all.extend([(Cmd::Terminal, "Open in Terminal"), (Cmd::Pin, if f.pins.has(&dir) { "Take out of the sidebar" } else { "Pin to the sidebar" }), (Cmd::Map, "What takes the room?")]);
             all.extend(super::same::may_look(&dir).then_some((Cmd::Doubles, "Find duplicates")));
             all.extend(may_sync(&dir).then_some((Cmd::SyncWith, "Keep in sync with…")));
         }
-        all.extend([(Cmd::Share, "Send to a phone or PC nearby…"), (Cmd::SendAway, "Send to someone far away…"), (Cmd::CopyPath, "Copy path"), (Cmd::Recycle, "Delete"), (Cmd::More, "More options…")]);
+        all.extend([(Cmd::Share, "Send to a phone or PC nearby…"), (Cmd::SendAway, "Send to someone far away…")]);
+        all.extend(one.map(|_| (Cmd::WhoHolds, "What is using it?")));
+        all.extend([(Cmd::CopyPath, "Copy path"), (Cmd::CopyName, "Copy name"), (Cmd::MakeLink, "Make a link to it…"), (Cmd::OnDesktop, "Shortcut on the desktop")]);
+        all.extend(is_file.then_some((Cmd::Checksum, "Checksum…")));
+        all.extend([(Cmd::Invert, "Choose the others"), (Cmd::Recycle, "Delete"), (Cmd::Properties, "Properties"), (Cmd::More, "More options…")]);
     }
     all
 }
@@ -502,7 +549,7 @@ fn chips(p: &mut Painter, a: &Around, at: RectF, all: &[(&str, bool, FileHit)], 
 fn draw_panel(f: &Files, panel: Panel, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let (h, top): (f32, f32) = match panel {
         Panel::Sieve => (386.0, BAR_Y + 38.0),
-        Panel::Style => (190.0, CMD_Y + BUTTON_H + 6.0),
+        Panel::Style => (if f.style().grid { 250.0 } else { 190.0 }, CMD_Y + BUTTON_H + 6.0),
         Panel::Send | Panel::Get => (2.0 * OFFER_H + 14.0, CMD_Y + BUTTON_H + 6.0),
     };
     let offers = offers_of(Some(panel));
@@ -538,6 +585,11 @@ fn draw_panel(f: &Files, panel: Panel, p: &mut Painter, c: RectF, a: &Around, hi
             let style = f.style();
             title(p, "Show as", y);
             y = chips(p, a, RectF { y: y + 22.0, ..inner }, &[("List", !style.grid, FileHit::Grid(false)), ("Pictures", style.grid, FileHit::Grid(true))], hits) + 10.0;
+            if style.grid {
+                title(p, "Size", y);
+                let line = [(-1, "Small"), (0, "Medium"), (1, "Large"), (2, "Very large")].map(|(n, words)| (words, style.size == n, FileHit::Size(n)));
+                y = chips(p, a, RectF { y: y + 22.0, ..inner }, &line, hits) + 10.0;
+            }
             title(p, "In groups by", y);
             let line: Vec<_> = Group::ALL.iter().map(|(g, words)| (*words, style.group == *g, FileHit::Group(*g))).collect();
             y = chips(p, a, RectF { y: y + 22.0, ..inner }, &line, hits) + 12.0;
@@ -664,7 +716,14 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
         }
     } else {
         let at = segments(p, a.ptr, c.right(), CMD_Y + BUTTON_H / 2.0, &["This folder", "All drives"], usize::from(f.everywhere));
+        let left = at.first().map_or(c.right(), |r| r.x);
         hits.extend(at.into_iter().zip([false, true]).map(|(r, all)| (r, FileHit::Everywhere(all))));
+        let pin = RectF { x: left - 42.0, y: CMD_Y, w: 32.0, h: BUTTON_H };
+        if f.pick.is_none() && pin.x > x {
+            p.round_rect(pin, R_CONTROL, line_fill(a.is_kept, a.ptr.look(pin)));
+            p.icon(if a.is_kept { '\u{E77A}' } else { '\u{E718}' }, pin, 14.0, if a.is_kept { p.theme.accent } else { ink() });
+            hits.push((pin, FileHit::Cmd(Cmd::KeepSearch)));
+        }
     }
 }
 
@@ -694,8 +753,64 @@ fn home_places(w: f32, all: &[Shortcut]) -> (Vec<RectF>, f32) {
     (places, y)
 }
 
-pub fn home_h(w: f32, all: &[Shortcut], syncs: &[Shown]) -> f32 {
-    home_places(w, all).1 + sync_draw::height(syncs)
+/// A line about a file that was opened lately, and as many of them as are shown.
+const LATELY: (f32, f32) = (250.0, 46.0);
+const LATELY_ROWS: usize = 3;
+const LATELY_GAP: f32 = 6.0;
+
+/// How many lie beside each other, how many are shown, and how high that is.
+fn lately(w: f32, n: usize) -> (usize, usize, f32) {
+    let columns = (((w + LATELY_GAP) / (LATELY.0 + LATELY_GAP)) as usize).clamp(1, 4);
+    let n = n.min(columns * LATELY_ROWS);
+    (columns, n, if n == 0 { 0.0 } else { SECTION_H + n.div_ceil(columns) as f32 * (LATELY.1 + LATELY_GAP) + 10.0 })
+}
+
+/// `recent`: how many files were opened lately.
+pub fn home_h(w: f32, all: &[Shortcut], recent: usize, syncs: &[Shown]) -> f32 {
+    home_places(w, all).1 + lately(w, recent).2 + sync_draw::height(syncs)
+}
+
+/// A link right of a title on Home.
+fn beside_title(p: &mut Painter, a: &Around, area: RectF, y: f32, words: &str, hit: FileHit, hits: &mut Hits) {
+    let st = TextStyle { size: 12.5, color: p.theme.accent, align: Align::Center, ..TextStyle::default() };
+    let w = p.text_width(words, &st).ceil() + 18.0;
+    let b = RectF { x: area.right() - w - 8.0, y, w, h: 26.0 };
+    p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
+    p.text(words, b, &st);
+    hits.push((b.clipped(area), hit));
+}
+
+/// What was opened lately, each with the folder it is in.
+fn draw_lately(p: &mut Painter, a: &Around, area: RectF, top: f32, hits: &mut Hits) {
+    let (columns, n, _) = lately(area.w, a.recent.files.len());
+    if n == 0 {
+        return;
+    }
+    p.text("Opened lately", RectF { y: top, h: SECTION_H - 6.0, ..area }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+    beside_title(p, a, area, top, "Forget these", FileHit::Forget, hits);
+    let w = (area.w + LATELY_GAP) / columns as f32 - LATELY_GAP;
+    for (i, file) in a.recent.files.iter().take(n).enumerate() {
+        let r = RectF { x: area.x + (i % columns) as f32 * (w + LATELY_GAP), y: top + SECTION_H + (i / columns) as f32 * (LATELY.1 + LATELY_GAP), w, h: LATELY.1 };
+        if r.bottom() < area.y || r.y > area.bottom() {
+            continue;
+        }
+        let look = a.ptr.look(r);
+        p.round_rect(r, R_CONTROL, if look == Look::Idle { faint(0x08) } else { line_fill(false, look) });
+        hits.push((r.clipped(area), FileHit::Recent(file.clone())));
+        let name = file.file_name().unwrap_or(file.as_os_str()).to_string_lossy();
+        app_icon(p, a.icons, Some(&icon_key(Some(file.clone()), &name, false)), RectF { x: r.x + 10.0, y: r.y + 11.0, w: 24.0, h: 24.0 });
+        let place = RectF { x: r.right() - 34.0, y: r.y + 8.0, w: 30.0, h: 30.0 };
+        let words = RectF { x: r.x + 44.0, w: (r.w - 52.0 - if look == Look::Idle { 0.0 } else { 34.0 }).max(0.0), ..r };
+        p.name(&name, RectF { y: r.y + 5.0, h: 19.0, ..words }, &TextStyle { size: 13.0, color: ink(), ..TextStyle::default() });
+        let dir = file.parent().map(|d| d.display().to_string()).unwrap_or_default();
+        p.name(&dir, RectF { y: r.y + 23.0, h: 17.0, ..words }, &TextStyle { size: 11.5, color: faint(0x98), ..TextStyle::default() });
+        // Its folder, while the pointer is over it.
+        if look != Look::Idle {
+            p.round_rect(place, R_CONTROL, line_fill(false, a.ptr.look(place)));
+            p.icon('\u{E838}', place, 14.0, faint(0xC8));
+            hits.push((place.clipped(area), FileHit::RecentPlace(file.clone())));
+        }
+    }
 }
 
 /// Where Home's tiles are seen: there are no columns above them.
@@ -734,6 +849,11 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
     // Where a file is chosen for another program nothing else is begun.
     if f.pick.is_none() {
         draw_beginnings(p, area, a, scroll, hits);
+        let drives = a.places.iter().zip(&places).find(|(s, _)| s.drive.is_some()).map(|(_, r)| area.y + r.y - SECTION_H - scroll);
+        // There is nothing to empty in an empty one.
+        if let (Some(y), Some((bytes, _))) = (drives, a.bin.filter(|b| b.1 > 0)) {
+            beside_title(p, a, area, y, &format!("Empty the Recycle Bin · {}", words::size(bytes)), FileHit::Bin, hits);
+        }
     }
     let mut fills = Vec::new();
     for (s, at) in a.places.iter().zip(&places) {
@@ -752,7 +872,15 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
             Some(d) => {
                 let small = TextStyle { size: 12.0, color: faint(0xB0), ..TextStyle::default() };
                 let right = TextStyle { align: Align::Right, ..small };
-                p.name(&format!("{} ({})", d.label, s.name), RectF { y: r.y + 9.0, h: 19.0, w: words.w - 42.0, ..words }, &name);
+                // One that can be taken out has a button for that.
+                let out = if d.goes && f.pick.is_none() { 28.0 } else { 0.0 };
+                p.name(&format!("{} ({})", d.label, s.name), RectF { y: r.y + 9.0, h: 19.0, w: words.w - 42.0 - out, ..words }, &name);
+                if out > 0.0 {
+                    let b = RectF { x: words.right() - 42.0 - 26.0, y: r.y + 7.0, w: 26.0, h: 22.0 };
+                    p.round_rect(b, R_CONTROL, line_fill(false, a.ptr.look(b)));
+                    p.icon('\u{E898}', b, 12.0, ink());
+                    fills.push((b.clipped(area), FileHit::TakeOut(s.path.clone())));
+                }
                 p.text(&words::percent((d.full() * 100.0).round()), RectF { y: r.y + 9.0, h: 19.0, ..words }, &TextStyle { size: 13.0, weight: 600, ..right });
                 p.text(&format!("{}{}", words::size(d.all), if d.system.is_empty() { String::new() } else { format!("  ·  {}", d.system) }), RectF { y: r.y + 27.0, h: 17.0, ..words }, &small);
                 let ask = TextStyle { size: 12.0, color: p.theme.accent, align: Align::Center, ..TextStyle::default() };
@@ -771,6 +899,11 @@ fn draw_home(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         // Over the tile it is on.
         hits.append(&mut fills);
     }
+    let recent = if f.pick.is_none() { lately(area.w, a.recent.files.len()).2 } else { 0.0 };
+    if recent > 0.0 {
+        draw_lately(p, a, area, area.y + all - scroll, hits);
+    }
+    let all = all + recent;
     sync_draw::draw(p, a, area, area.y + all - scroll, hits);
     p.pop_clip();
     let all = all + sync_draw::height(a.syncs);
@@ -993,6 +1126,14 @@ fn draw_rows(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
             p.text(m.words(), RectF { x: name_x + name_w - w - 6.0, w, ..r }, &st);
             name_w -= w + 14.0;
         }
+        // Where the folder isn't compared with another one: what Git doesn't have yet.
+        if let Some(m) = f.git_of(&name).filter(|_| mark.is_none()) {
+            use crate::taskmgr::{draw::colour, view::Metric};
+            let st = TextStyle { size: 11.5, weight: 600, color: colour(if m == super::git::Mark::New { Metric::Gpu } else { Metric::Disk }), align: Align::Right };
+            let w = p.text_width(m.words(), &st).ceil() + 6.0;
+            p.text(m.words(), RectF { x: name_x + name_w - w - 6.0, w, ..r }, &st);
+            name_w -= w + 14.0;
+        }
         let st = TextStyle { size: 13.0, color: if dim { faint(0x70) } else { ink() }, ..TextStyle::default() };
         if let Some(t) = f.tag_of(row) {
             // Right behind the name, as far as there is room.
@@ -1032,15 +1173,18 @@ fn mark_colour(m: Mark, accent: crate::config::Rgba) -> crate::config::Rgba {
 
 /// The files as pictures with their names.
 fn draw_grid(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits) {
-    let per_line = in_line(area);
+    let per_line = in_line(area, f);
     let w = area.w / per_line as f32;
+    let tile_h = f.style().tile().1;
+    // Larger ones need more to look like something.
+    let kind = if f.style().size > 0 { LARGE } else { PICTURE };
     let (n, scroll) = (f.rows(), f.tab().scroll);
     p.push_clip(area);
-    let first = (scroll / TILE_H) as usize * per_line;
-    let last = first + ((area.h / TILE_H) as usize + 2) * per_line;
+    let first = (scroll / tile_h) as usize * per_line;
+    let last = first + ((area.h / tile_h) as usize + 2) * per_line;
     for row in first..last.min(n) {
         let Some((name, e)) = f.drawn(row) else { continue };
-        let r = RectF { x: area.x + (row % per_line) as f32 * w, y: area.y + (row / per_line) as f32 * TILE_H - scroll, w, h: TILE_H };
+        let r = RectF { x: area.x + (row % per_line) as f32 * w, y: area.y + (row / per_line) as f32 * tile_h - scroll, w, h: tile_h };
         let tile = r.inset(3.0);
         let on = f.is_picked(row);
         p.round_rect(tile, 6.0, line_fill(on, a.ptr.look(tile)));
@@ -1050,7 +1194,7 @@ fn draw_grid(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         hits.push((tile.clipped(area), FileHit::Row(row)));
         let path = f.path_of(row);
         let at = RectF { x: tile.x + 8.0, y: tile.y + 8.0, w: tile.w - 16.0, h: tile.h - 42.0 };
-        match path.as_ref().and_then(|path| a.icons.get(&format!("{PICTURE}{}", path.display()))) {
+        match path.as_ref().and_then(|path| a.icons.get(&format!("{kind}{}", path.display()))) {
             Some(bmp) => p.picture(&bmp, at),
             None => app_icon(p, a.icons, Some(&icon_key(path, name, e.is_dir())), RectF { x: at.x + (at.w - 40.0) / 2.0, y: at.y + (at.h - 40.0) / 2.0, w: 40.0, h: 40.0 }),
         }
@@ -1071,7 +1215,7 @@ fn draw_grid(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
         hits.push((around(corner).clipped(area), FileHit::Tick(row)));
     }
     p.pop_clip();
-    hits.extend(scrollbar(p, a.ptr, area, scroll, n.div_ceil(per_line) as f32 * TILE_H).map(|(r, bar)| (r, FileHit::Scroll(bar))));
+    hits.extend(scrollbar(p, a.ptr, area, scroll, n.div_ceil(per_line) as f32 * tile_h).map(|(r, bar)| (r, FileHit::Scroll(bar))));
 }
 
 /// How large the picture of what is dragged is at most, and where in it the
@@ -1688,10 +1832,11 @@ fn still_reading(names: usize) -> String {
 fn draw_menu(f: &Files, p: &mut Painter, c: RectF, at: (f32, f32), a: &Around, hits: &mut Hits) {
     const DOTS_H: f32 = 36.0;
     hits.push((RectF { x: 0.0, y: 0.0, w: c.right() + 100.0, h: c.h }, FileHit::CloseMenu));
-    let all = offers(f, a.two);
+    let all = menu::lines(&offers(f, a.two), f.part);
+    let is_part = matches!(all.first(), Some(Line::Back(_)));
     // Files on a drive can have a colour.
     let chosen = f.chosen();
-    let colours = if chosen.is_empty() || matches!(f.tab().place, Place::Inside { .. }) && !f.is_scattered() { 0.0 } else { DOTS_H };
+    let colours = if is_part || chosen.is_empty() || matches!(f.tab().place, Place::Inside { .. }) && !f.is_scattered() { 0.0 } else { DOTS_H };
     // In a low window the lines move closer: all of them are to be seen.
     let item_h = ((c.h - 24.0 - colours) / all.len().max(1) as f32).min(31.0);
     let (w, h) = (226.0, all.len() as f32 * item_h + 8.0 + colours);
@@ -1703,11 +1848,28 @@ fn draw_menu(f: &Files, p: &mut Painter, c: RectF, at: (f32, f32), a: &Around, h
         dots(p, a, r.x + 10.0, r.y + h - DOTS_H + 1.0, on, |t| FileHit::Cmd(Cmd::Tag((on != Some(t)).then_some(t))), hits);
         hairline(p, r.x + 8.0, r.y + h - colours - 2.0, r.w - 16.0);
     }
-    for (i, (cmd, label)) in all.into_iter().enumerate() {
+    let st = TextStyle { size: 13.0, color: ink(), ..TextStyle::default() };
+    for (i, line) in all.into_iter().enumerate() {
         let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + i as f32 * item_h, w: r.w - 8.0, h: item_h };
         p.round_rect(row, R_CONTROL, line_fill(false, a.ptr.look(row)));
-        p.text_fit(label, RectF { x: row.x + 12.0, w: row.w - 20.0, ..row }, &TextStyle { size: 13.0, color: ink(), ..TextStyle::default() });
-        hits.push((row, FileHit::Cmd(cmd)));
+        let words = RectF { x: row.x + 12.0, w: row.w - 20.0, ..row };
+        let hit = match line {
+            Line::Do(cmd, label) => {
+                p.text_fit(label, words, &st);
+                FileHit::Cmd(cmd)
+            }
+            Line::Open(part) => {
+                p.text_fit(part.words(), RectF { w: words.w - 18.0, ..words }, &st);
+                p.icon('\u{E76C}', RectF { x: row.right() - 24.0, w: 16.0, ..row }, 9.0, faint(0x98));
+                FileHit::Part(Some(part))
+            }
+            Line::Back(part) => {
+                p.icon('\u{E76B}', RectF { x: row.x + 8.0, w: 16.0, ..row }, 9.0, faint(0xB0));
+                p.text_fit(part.words(), RectF { x: words.x + 18.0, w: words.w - 18.0, ..words }, &TextStyle { weight: 600, ..st });
+                FileHit::Part(None)
+            }
+        };
+        hits.push((row, hit));
     }
 }
 
@@ -1734,7 +1896,14 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         Asked::Sync { .. } => ("Keep these two in sync?", "Start"),
         Asked::Replace(_) => ("Replace it?", "Replace"),
         Asked::Trust { .. } => ("Is this the right server?", "Connect"),
+        Asked::Gather { .. } => ("New folder with these", "Make it"),
+        Asked::To { way: ops::Way::Copy, .. } => ("Copy to", "Another folder…"),
+        Asked::To { way: ops::Way::Move, .. } => ("Move to", "Another folder…"),
+        Asked::To { way: ops::Way::Link, .. } => ("Where is the link to be?", "Another folder…"),
+        Asked::Sum { .. } => ("Checksum", "Copy it"),
+        Asked::EmptyBin { .. } => ("Empty the Recycle Bin?", "Empty it"),
     };
+    let folders = if let Asked::To { .. } = ask.what { to_choose(f, a) } else { Vec::new() };
     let (w, more) = match (&ask.what, &ask.plan) {
         (_, Some(_)) => (520.0, 208.0),
         (Asked::RenameMany(_), _) => (460.0, 124.0),
@@ -1745,6 +1914,8 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         (Asked::Code(_), _) => (460.0, 78.0),
         (Asked::Sync { .. }, _) => sync_draw::ASK,
         (Asked::Trust { .. }, _) => (540.0, 62.0),
+        (Asked::To { .. }, _) => (460.0, folders.len() as f32 * INTO_H - 22.0),
+        (Asked::Sum { .. }, _) => (560.0, 96.0),
         _ => (400.0, 0.0),
     };
     let w = f32::min(w, c.w - 16.0);
@@ -1755,7 +1926,7 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let b = RectF { x: r.x + 20.0, y: r.y + 52.0, w: r.w - 40.0, h: 34.0 };
     let cy = r.bottom() - 32.0;
     let no = button(p, a.ptr, r.right() - 20.0, cy, "Cancel", false);
-    let ok = button(p, a.ptr, no.x - 8.0, cy, yes, matches!(ask.what, Asked::Delete(_) | Asked::ServerDelete(..)));
+    let ok = button(p, a.ptr, no.x - 8.0, cy, yes, matches!(ask.what, Asked::Delete(_) | Asked::ServerDelete(..) | Asked::EmptyBin { .. }));
     hits.push((no, FileHit::CancelAsk));
     hits.push((ok, FileHit::Answer));
     if let Asked::Delete(files) = &ask.what {
@@ -1766,12 +1937,22 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
         p.text(&what, RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
         return p.text("It won't be in the Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
     }
+    if let Asked::EmptyBin { bytes, things } = ask.what {
+        p.text(&format!("{} · {}", words::count(things as usize, "thing", "things"), words::size(bytes)), RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+        return p.text("Then they are gone from all drives. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
+    }
     if let Asked::ServerDelete(_, names) = &ask.what {
         let what = if let [(one, _)] = &names[..] { format!("“{one}”") } else { words::count(names.len(), "item", "items") };
         p.text(&what, RectF { h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
         return p.text("A server has no Recycle Bin. This can't be undone.", RectF { y: b.y + 22.0, h: 20.0, ..b }, &TextStyle { size: 13.0, color: faint(0xB0), ..TextStyle::default() });
     }
+    if let Asked::To { files, .. } = &ask.what {
+        return draw_to(p, b, files, &folders, a, hits);
+    }
     p.round_rect_stroke(ok, R_CONTROL, 1.5, p.theme.accent);
+    if let Asked::Sum { file, sum } = &ask.what {
+        return draw_sum(p, b, ask, file, sum.as_ref(), hits);
+    }
     if let Asked::Trust { spot, key } = &ask.what {
         let st = TextStyle { size: 12.5, color: faint(0xB8), ..TextStyle::default() };
         p.name(&spot.server.host, RectF { h: 20.0, y: b.y - 6.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
@@ -1842,6 +2023,76 @@ fn draw_ask(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     if let Some(why) = &ask.trouble {
         p.text(why, RectF { x: b.x, y: b.bottom() + 4.0, w: b.w, h: 18.0 }, &TextStyle { size: 12.0, color: crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF), ..TextStyle::default() });
     }
+}
+
+/// One of the folders something can go to.
+const INTO_H: f32 = 44.0;
+
+/// The folders one most likely means: where something was put before, then the
+/// user's own. Never the one that is open.
+fn to_choose(f: &Files, a: &Around) -> Vec<PathBuf> {
+    const MOST: usize = 6;
+    let own = a.places.iter().filter(|s| s.drive.is_none() && s.path.components().next().is_some_and(|c| matches!(c, std::path::Component::Prefix(_)))).map(|s| &s.path);
+    let here = f.tab().place.folder().filter(|_| !f.is_scattered());
+    let mut all: Vec<PathBuf> = Vec::new();
+    for p in a.recent.folders.iter().chain(own).filter(|p| Some(p.as_path()) != here) {
+        if all.len() < MOST && !all.contains(p) {
+            all.push(p.clone());
+        }
+    }
+    all
+}
+
+fn draw_to(p: &mut Painter, b: RectF, files: &[PathBuf], folders: &[PathBuf], a: &Around, hits: &mut Hits) {
+    let small = TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() };
+    let what = match files {
+        [one] => crate::lang::named(&one.file_name().unwrap_or(one.as_os_str()).to_string_lossy()),
+        all => words::count(all.len(), "item", "items"),
+    };
+    p.text(&what, RectF { y: b.y - 10.0, h: 20.0, ..b }, &small);
+    for (i, dir) in folders.iter().enumerate() {
+        let r = RectF { x: b.x - 6.0, y: b.y + 16.0 + i as f32 * INTO_H, w: b.w + 12.0, h: INTO_H - 2.0 };
+        p.round_rect(r, R_CONTROL, line_fill(false, a.ptr.look(r)));
+        app_icon(p, a.icons, Some("*folder"), RectF { x: r.x + 10.0, y: r.y + 10.0, w: 22.0, h: 22.0 });
+        let words = RectF { x: r.x + 42.0, w: r.w - 54.0, ..r };
+        let ours = a.places.iter().find(|s| s.path == *dir);
+        let st = TextStyle { size: 13.5, color: ink(), ..TextStyle::default() };
+        match ours {
+            Some(s) => shortcut_name(p, s, RectF { y: r.y + 3.0, h: 20.0, ..words }, &st),
+            None => p.name(&dir.file_name().unwrap_or(dir.as_os_str()).to_string_lossy(), RectF { y: r.y + 3.0, h: 20.0, ..words }, &st),
+        }
+        p.name(&dir.display().to_string(), RectF { y: r.y + 22.0, h: 17.0, ..words }, &TextStyle { size: 11.5, color: faint(0x98), ..small });
+        hits.push((r, FileHit::Into(dir.clone())));
+    }
+}
+
+/// The sum of a file, and whether the one that is pasted below is the same.
+fn draw_sum(p: &mut Painter, b: RectF, ask: &super::view::Ask, file: &std::path::Path, sum: Option<&Result<String, String>>, hits: &mut Hits) {
+    let small = TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() };
+    p.name(&file.file_name().unwrap_or(file.as_os_str()).to_string_lossy(), RectF { y: b.y - 8.0, h: 20.0, ..b }, &TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() });
+    let row = RectF { y: b.y + 18.0, h: 34.0, ..b };
+    p.round_rect(row, R_CONTROL, faint(0x0B));
+    let inner = RectF { x: row.x + 12.0, w: row.w - 24.0, ..row };
+    match sum {
+        None => p.text("Reading all of it…", inner, &small),
+        Some(Err(why)) => p.text(why, inner, &TextStyle { color: WRONG, ..small }),
+        Some(Ok(sum)) => p.name(sum, inner, &TextStyle { size: 12.0, color: ink(), ..small }),
+    }
+    p.text("This is its SHA-256. Paste the one from the download page:", RectF { y: b.y + 60.0, h: 18.0, ..b }, &small);
+    let typed = RectF { y: b.y + 84.0, h: 34.0, ..b };
+    p.round_rect(typed, R_CONTROL, faint(0x0B));
+    p.round_rect_stroke(typed, R_CONTROL, 1.0, faint(0x20));
+    p.round_rect(RectF { x: typed.x + 1.0, y: typed.bottom() - 2.0, w: typed.w - 2.0, h: 2.0 }, 1.0, p.theme.accent);
+    ask.field.draw(p, RectF { x: typed.x + 10.0, w: typed.w - 20.0, ..typed }, "", true);
+    hits.push((typed, FileHit::Box(false)));
+    let Some(Ok(sum)) = sum else { return };
+    let (words, color) = match sums::compared(sum, &ask.field.text) {
+        None => return,
+        Some(sums::Same::Yes) => ("They are the same: the file is the right one.", tag_colour(Tag::Green)),
+        Some(sums::Same::No) => ("They are different: this is another file, or it is damaged.", WRONG),
+        Some(sums::Same::Other) => ("That is no SHA-256. It has 64 letters and numbers.", faint(0xB0)),
+    };
+    p.text(words, RectF { y: typed.bottom() + 6.0, h: 18.0, ..b }, &TextStyle { weight: 600, color, ..small });
 }
 
 /// How much room there is on the drive a folder lies on.
@@ -1985,6 +2236,8 @@ pub struct Drive {
     pub system: String,
     pub free: u64,
     pub all: u64,
+    /// It can be taken out: a stick, a card, a disc.
+    pub goes: bool,
 }
 
 impl Drive {
@@ -2084,7 +2337,10 @@ mod tests {
                 assert!(places[i + 1..].iter().all(|b| { let c = a.clipped(*b); c.w * c.h < 0.5 }), "{w}");
             }
         }
-        assert_eq!(home_h(500.0, &[], &[]), 0.0);
+        assert_eq!(home_h(500.0, &[], 0, &[]), 0.0);
+        // Three rows of what was opened lately, and never more.
+        assert_eq!((lately(520.0, 40).0, lately(520.0, 40).1, lately(520.0, 3).1), (2, 6, 3));
+        assert_eq!(home_h(520.0, &[], 40, &[]), home_h(520.0, &[], 6, &[]));
     }
 
     #[test]

@@ -93,7 +93,7 @@ fn tasks() -> View {
 }
 
 fn place(name: &str, glyph: char, drive: Option<(&str, u64, u64)>) -> Shortcut {
-    Shortcut { name: name.into(), path: format!(r"C:\{name}").into(), glyph, drive: drive.map(|(label, free, all)| Drive { label: label.into(), system: "NTFS".into(), free: free << 30, all: all << 30 }), pinned: false }
+    Shortcut { name: name.into(), path: format!(r"C:\{name}").into(), glyph, drive: drive.map(|(label, free, all)| Drive { label: label.into(), system: "NTFS".into(), free: free << 30, all: all << 30, goes: false }), pinned: false }
 }
 
 fn explorer() -> View {

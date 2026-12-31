@@ -35,10 +35,34 @@ pub enum Op {
     NewFolder { dir: PathBuf, name: String },
     /// An empty file.
     NewFile { dir: PathBuf, name: String },
+    /// A new folder, and these go into it.
+    Gather { dir: PathBuf, name: String, files: Vec<PathBuf> },
+    /// The same files and folders in a second place, without taking room twice.
+    Link { files: Vec<PathBuf>, to: PathBuf },
+    /// Something in this folder that leads to each of them.
+    Shortcut { files: Vec<PathBuf>, to: PathBuf },
     /// Takes something back.
     Back(Undo),
     /// Does again what was taken back.
     Again(Undo),
+}
+
+/// What happens to files that go to another folder.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Way {
+    Copy,
+    Move,
+    Link,
+}
+
+impl Way {
+    pub fn op(self, files: Vec<PathBuf>, to: PathBuf) -> Op {
+        match self {
+            Way::Copy => Op::Copy { files, to },
+            Way::Move => Op::Move { files, to },
+            Way::Link => Op::Link { files, to },
+        }
+    }
 }
 
 /// Where what an operation did belongs: among what can be taken back, or among
@@ -60,6 +84,8 @@ impl Op {
             Op::Recycle(files) | Op::Delete(files) => of(files),
             Op::Rename(_) => Vec::new(),
             Op::NewFolder { dir, .. } | Op::NewFile { dir, .. } => vec![dir.clone()],
+            Op::Gather { dir, files, .. } => [of(files), vec![dir.clone()]].concat(),
+            Op::Link { to, .. } | Op::Shortcut { to, .. } => vec![to.clone()],
             Op::Back(undo) | Op::Again(undo) => undo.folders(),
         };
         all.sort();
@@ -91,6 +117,83 @@ pub fn bad_name(name: &str) -> Option<&'static str> {
         return Some("Windows keeps this name for itself.");
     }
     name.ends_with(['.', ' ']).then_some("A name can't end with a dot or a space.")
+}
+
+/// A place in `dir` for something called like this: where the name is taken it gets a number.
+pub fn free_place(dir: &Path, name: &str) -> PathBuf {
+    let is_free = |p: &PathBuf| std::fs::symlink_metadata(folder::long(p)).is_err();
+    let (stem, end) = match name.rfind('.').filter(|i| *i > 0) {
+        Some(i) => name.split_at(i),
+        None => (name, ""),
+    };
+    std::iter::once(name.to_string()).chain((2..).map(|n| format!("{stem} ({n}){end}"))).map(|n| dir.join(n)).find(is_free).unwrap_or_else(|| dir.join(name))
+}
+
+/// A second place for the same file or folder. It never goes over anything.
+fn link(from: &Path, to: &Path) -> std::result::Result<PathBuf, String> {
+    /// What Windows says when it is another drive, and when the drive knows no links.
+    const NOT_THE_SAME_DRIVE: i32 = 17;
+    const NOT_KNOWN: i32 = 1;
+    let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or("A whole drive can't have a link.")?;
+    let at = free_place(to, &name);
+    let is_dir = std::fs::metadata(folder::long(from)).map_err(|e| e.to_string())?.is_dir();
+    let made = if is_dir { junction(from, &at) } else { std::fs::hard_link(folder::long(from), folder::long(&at)) };
+    match made {
+        Ok(()) => Ok(at),
+        Err(e) if e.raw_os_error() == Some(NOT_THE_SAME_DRIVE) => Err("A link to a file stays on the drive the file is on. For another drive take a shortcut.".into()),
+        Err(e) if e.raw_os_error() == Some(NOT_KNOWN) => Err("This drive can't have links.".into()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// A folder that leads to another one: the kind that takes no administrator.
+fn junction(to: &Path, at: &Path) -> std::io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT};
+    const SET_REPARSE_POINT: u32 = 0x0009_00A4;
+    const MOUNT_POINT: u32 = 0xA000_0003;
+    let text = to.display().to_string();
+    if text.starts_with(r"\\") {
+        return Err(std::io::Error::other("A folder on another computer can't have a link. Take a shortcut."));
+    }
+    let wide = |t: &str| t.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (real, shown) = (wide(&format!(r"\??\{text}")), wide(&text));
+    // Lengths in bytes, without the nothing at each end.
+    let bytes = |v: &[u16]| (v.len() * 2) as u16;
+    let head: [u16; 4] = [0, bytes(&real) - 2, bytes(&real), bytes(&shown) - 2];
+    let rest: Vec<u16> = head.into_iter().chain(real).chain(shown).collect();
+    let mut data: Vec<u16> = vec![MOUNT_POINT as u16, (MOUNT_POINT >> 16) as u16, bytes(&rest), 0];
+    data.extend(rest);
+    std::fs::create_dir(folder::long(at))?;
+    let set = || -> std::io::Result<()> {
+        let dir = std::fs::OpenOptions::new().write(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0 | FILE_FLAG_OPEN_REPARSE_POINT.0).open(folder::long(at))?;
+        let mut got = 0;
+        // SAFETY: the folder is open, and `data` is as long as is said.
+        unsafe { windows::Win32::System::IO::DeviceIoControl(HANDLE(dir.as_raw_handle()), SET_REPARSE_POINT, Some(data.as_ptr().cast()), (data.len() * 2) as u32, None, 0, Some(&mut got), None) }.map_err(Into::into)
+    };
+    set().inspect_err(|_| {
+        // Empty as it was made.
+        let _ = std::fs::remove_dir(folder::long(at));
+    })
+}
+
+/// Makes something new for each of these. What was made before one failed stays,
+/// and can be taken back.
+fn made_for_each(files: &[PathBuf], make: impl Fn(&Path) -> std::result::Result<PathBuf, String>) -> Result<Done> {
+    let mut new = Vec::new();
+    let mut trouble = None;
+    for f in files {
+        match make(f) {
+            Ok(at) => new.push(at),
+            Err(why) => trouble = trouble.or(Some(why)),
+        }
+    }
+    match (new.is_empty(), trouble) {
+        (true, Some(why)) => Err(windows::core::Error::new(E_FAIL, why)),
+        (_, trouble) => Ok(Done { whole: trouble.is_none(), undo: (!new.is_empty()).then_some(Undo::Remove(new)), trouble }),
+    }
 }
 
 fn is_whole_drive(path: &Path) -> bool {
@@ -148,6 +251,12 @@ pub enum Undo {
     /// These very files go into the Recycle Bin again, each with the drive's own
     /// number for it: another one that has the name by now stays.
     Rebin(Vec<(PathBuf, u64)>),
+    /// The folder that was made for something goes, but only when nothing is left in it.
+    Leave(PathBuf),
+    /// It is made again.
+    Make(PathBuf),
+    /// These pictures were turned, to the right or to the left.
+    Turn(Vec<PathBuf>, bool),
     Both(Box<Undo>, Box<Undo>),
 }
 
@@ -156,7 +265,8 @@ impl Undo {
         let of = |f: &PathBuf| f.parent().map(Path::to_path_buf);
         match self {
             Undo::MoveBack(all) => all.iter().flat_map(|(now, was)| [of(now), of(was)]).flatten().collect(),
-            Undo::Remove(files) => files.iter().filter_map(of).collect(),
+            Undo::Remove(files) | Undo::Turn(files, _) => files.iter().filter_map(of).collect(),
+            Undo::Leave(dir) | Undo::Make(dir) => of(dir).into_iter().collect(),
             Undo::Rebin(files) => files.iter().filter_map(|f| of(&f.0)).collect(),
             Undo::Restore(all) => all.iter().filter_map(|(_, was)| of(was)).collect(),
             Undo::Unbin(all) => all.iter().filter_map(|(_, was)| of(was)).collect(),
@@ -407,6 +517,17 @@ pub fn run(op: &Op, owner: Option<HWND>) -> Result<Done> {
             return Ok(Done { whole: true, undo: Undo::rebin(back), trouble });
         }
         Op::Back(Undo::Rebin(files)) => return rebinned(files, |op| run(op, owner)),
+        Op::Back(Undo::Leave(dir)) => {
+            // Windows takes away no folder that has something in it: then it stays.
+            let gone = std::fs::remove_dir(folder::long(dir)).is_ok();
+            return Ok(Done { whole: gone, undo: gone.then(|| Undo::Make(dir.clone())), trouble: None });
+        }
+        Op::Back(Undo::Make(dir)) => {
+            std::fs::create_dir(folder::long(dir))?;
+            return Ok(Done { whole: true, undo: Some(Undo::Leave(dir.clone())), trouble: None });
+        }
+        // Nothing of them was lost: the other way round they are what they were.
+        Op::Back(Undo::Turn(files, right)) => return Ok(super::turn::run(files, !right, &Progress::default())),
         Op::Back(Undo::Both(a, b)) => return both(a, b, |op| run(op, owner)),
         // A whole drive, or all that a computer shares, is never what one means.
         Op::Recycle(files) | Op::Delete(files) if files.iter().any(|f| is_whole_drive(f)) => {
@@ -422,6 +543,29 @@ pub fn run(op: &Op, owner: Option<HWND>) -> Result<Done> {
         Op::Back(Undo::MoveBack(all)) if needs_us(all) => {
             rename_all(all)?;
             return Ok(Done { whole: true, undo: Some(Undo::MoveBack(all.iter().map(|(now, was)| (was.clone(), now.clone())).collect())), trouble: None });
+        }
+        Op::Link { files, to } => return made_for_each(files, |f| link(f, to)),
+        Op::Shortcut { files, to } => return made_for_each(files, |f| crate::links::shortcut(f, to).map_err(|e| e.message())),
+        Op::Gather { dir, name, files } => {
+            let made = run(&Op::NewFolder { dir: dir.clone(), name: name.clone() }, owner)?;
+            let Some(Undo::Remove(new)) = &made.undo else { return Ok(made) };
+            let Some(to) = new.first().cloned() else { return Ok(made) };
+            // Only while there is nothing in it.
+            let leave = || drop(std::fs::remove_dir(folder::long(&to)));
+            return match run(&Op::Move { files: files.clone(), to: to.clone() }, owner) {
+                Ok(done) => match done.undo {
+                    // First they go back, then the folder goes, if it is empty by then.
+                    Some(moved) => Ok(Done { undo: Some(moved.and(Some(Undo::Leave(to)))), ..done }),
+                    None => {
+                        leave();
+                        Ok(done)
+                    }
+                },
+                Err(e) => {
+                    leave();
+                    Err(e)
+                }
+            };
         }
         Op::NewFile { dir, name } => {
             let file = dir.join(name);
@@ -494,7 +638,7 @@ pub fn run(op: &Op, owner: Option<HWND>) -> Result<Done> {
             Op::NewFile { dir, name } => o.NewItem(&item(dir)?, 0x80, &HSTRING::from(name.as_str()), PCWSTR::null(), none)?,
             Op::NewFolder { dir, name } => o.NewItem(&item(dir)?, 0x10, &HSTRING::from(name.as_str()), PCWSTR::null(), none)?,
             // Done above.
-            Op::Again(_) | Op::Back(Undo::Unbin(_) | Undo::Rebin(_) | Undo::Both(..)) => {}
+            Op::Again(_) | Op::Back(Undo::Unbin(_) | Undo::Rebin(_) | Undo::Turn(..) | Undo::Leave(_) | Undo::Make(_) | Undo::Both(..)) | Op::Gather { .. } | Op::Link { .. } | Op::Shortcut { .. } => {}
             Op::Back(Undo::MoveBack(all)) => {
                 for (now, was) in all {
                     into(now, was)?;
@@ -528,7 +672,8 @@ pub fn run(op: &Op, owner: Option<HWND>) -> Result<Done> {
             Op::Copy { .. } | Op::NewFolder { .. } | Op::NewFile { .. } => (!notes.new.is_empty()).then_some(Undo::Remove(notes.new)),
             Op::Move { .. } | Op::Rename(_) => (!notes.moved.is_empty()).then_some(Undo::MoveBack(notes.moved)),
             Op::Recycle(_) => (!notes.recycled.is_empty()).then_some(Undo::Restore(notes.recycled)),
-            Op::Delete(_) => None,
+            // Those were done above.
+            Op::Delete(_) | Op::Gather { .. } | Op::Link { .. } | Op::Shortcut { .. } => None,
         };
         Ok(Done { whole, undo, trouble: None })
     }
@@ -765,5 +910,79 @@ mod tests {
         for bad in ["", "  ", "a/b", "a:b", "what?", "x.", "x "] {
             assert!(bad_name(bad).is_some(), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn a_name_that_is_taken_gets_a_number() {
+        let dir = TestDir::new("ops free");
+        for n in ["a.tar.gz", "note", "note (2)", ".git"] {
+            std::fs::write(dir.0.join(n), "x").unwrap();
+        }
+        let of = |n: &str| free_place(&dir.0, n).file_name().unwrap().to_string_lossy().into_owned();
+        assert_eq!((of("new.txt"), of("a.tar.gz"), of("note"), of(".git")), ("new.txt".into(), "a.tar (2).gz".into(), "note (3)".into(), ".git (2)".into()));
+    }
+
+    #[test]
+    fn a_link_is_the_same_file_or_folder_in_a_second_place() {
+        let dir = TestDir::new("ops link");
+        let (from, to) = (dir.0.join("from"), dir.0.join("to"));
+        std::fs::create_dir_all(from.join("Trip ছবি")).unwrap();
+        std::fs::create_dir(&to).unwrap();
+        std::fs::write(from.join("a.txt"), "one").unwrap();
+        std::fs::write(to.join("a.txt"), "another").unwrap();
+        let files = vec![from.join("a.txt"), from.join("Trip ছবি")];
+        let done = run(&Op::Link { files: files.clone(), to: to.clone() }, None).unwrap();
+        assert_eq!(done.undo, Some(Undo::Remove(vec![to.join("a (2).txt"), to.join("Trip ছবি")])));
+        assert_eq!(std::fs::read_to_string(to.join("a.txt")).unwrap(), "another", "nothing is written over");
+        std::fs::write(to.join("a (2).txt"), "two").unwrap();
+        assert_eq!(std::fs::read_to_string(&files[0]).unwrap(), "two");
+        std::fs::write(to.join("Trip ছবি").join("b.txt"), "x").unwrap();
+        assert!(files[1].join("b.txt").exists() && std::fs::symlink_metadata(to.join("Trip ছবি")).unwrap().file_type().is_symlink());
+        // Taking a link away leaves what it leads to.
+        std::fs::remove_dir(to.join("Trip ছবি")).unwrap();
+        assert!(files[1].join("b.txt").exists());
+        let gone = run(&Op::Link { files: vec![from.join("none")], to }, None);
+        assert!(gone.is_err());
+    }
+
+    #[test]
+    fn files_go_into_a_new_folder_in_one_step_and_back_out_of_it() {
+        unsafe {
+            let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
+        }
+        let dir = TestDir::new("ops gather");
+        let files: Vec<PathBuf> = ["a.txt", "b.txt"].iter().map(|n| dir.0.join(n)).collect();
+        files.iter().for_each(|f| std::fs::write(f, "x").unwrap());
+        std::fs::write(dir.0.join("c.txt"), "x").unwrap();
+        let done = run(&Op::Gather { dir: dir.0.clone(), name: "Both".into(), files: files.clone() }, None).unwrap();
+        let both = dir.0.join("Both");
+        assert!(both.join("a.txt").exists() && both.join("b.txt").exists() && !files[0].exists() && dir.0.join("c.txt").exists());
+        // Back out of it, into it again, and out once more.
+        let back = run(&Op::Back(done.undo.unwrap()), None).unwrap();
+        assert!(back.whole && files.iter().all(|f| f.exists()) && !both.exists());
+        let again = run(&Op::Again(back.undo.unwrap()), None).unwrap();
+        assert!(both.join("a.txt").exists() && both.join("b.txt").exists() && !files[1].exists());
+        // Something else is in it by now: that is nobody's to take away.
+        std::fs::write(both.join("mine.txt"), "mine").unwrap();
+        let back = run(&Op::Back(again.undo.unwrap()), None).unwrap();
+        assert!(!back.whole && back.trouble.is_none() && files.iter().all(|f| f.exists()));
+        assert_eq!(std::fs::read_to_string(both.join("mine.txt")).unwrap(), "mine");
+        // Nothing to put into it: then there is no folder either.
+        let gone = run(&Op::Gather { dir: dir.0.clone(), name: "Empty".into(), files: vec![dir.0.join("none")] }, None);
+        assert!(gone.is_err() && !dir.0.join("Empty").exists());
+    }
+
+    #[test]
+    fn a_shortcut_leads_to_what_it_is_for() {
+        unsafe {
+            let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
+        }
+        let dir = TestDir::new("ops shortcut");
+        let file = dir.0.join("a.txt");
+        std::fs::write(&file, "x").unwrap();
+        let make = || run(&Op::Shortcut { files: vec![file.clone()], to: dir.0.clone() }, None).unwrap().undo;
+        assert_eq!((make(), make()), (Some(Undo::Remove(vec![dir.0.join("a.txt.lnk")])), Some(Undo::Remove(vec![dir.0.join("a.txt (2).lnk")]))));
+        let to = crate::links::leads_to(&dir.0.join("a.txt.lnk")).unwrap();
+        assert_eq!(std::fs::canonicalize(to).unwrap(), std::fs::canonicalize(&file).unwrap());
     }
 }

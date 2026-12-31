@@ -7,6 +7,7 @@ pub mod image;
 pub mod film;
 pub mod pdf;
 pub mod play;
+pub mod words_in;
 
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::core::{PCWSTR, w};

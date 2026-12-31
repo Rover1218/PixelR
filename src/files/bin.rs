@@ -28,8 +28,8 @@ use windows::Win32::Storage::FileSystem::{
 };
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
-use windows::Win32::UI::Shell::{SHELLSTATEA, SHGetSetSettings, SSF_NOCONFIRMRECYCLE};
-use windows::core::HSTRING;
+use windows::Win32::UI::Shell::{SHELLSTATEA, SHEmptyRecycleBinW, SHERB_NOCONFIRMATION, SHERB_NOSOUND, SHGetSetSettings, SHQUERYRBINFO, SHQueryRecycleBinW, SSF_NOCONFIRMRECYCLE};
+use windows::core::{HSTRING, PCWSTR};
 
 use super::archive::Progress;
 use super::{folder, sizes};
@@ -84,6 +84,24 @@ pub fn move_there(from: &Path, to: &Path) -> windows::core::Result<()> {
 /// The `$I` file of a `$R`.
 fn info_of(item: &Path) -> Option<PathBuf> {
     Some(item.with_file_name(format!("$I{}", item.file_name()?.to_str()?.strip_prefix("$R")?)))
+}
+
+/// How much is in the bin of all drives together, and how many things. It can
+/// take a while: not on the window's thread.
+pub fn held() -> Option<(u64, u64)> {
+    let mut info = SHQUERYRBINFO { cbSize: size_of::<SHQUERYRBINFO>() as u32, ..Default::default() };
+    // SAFETY: Windows writes into `info`, which says how large it is.
+    unsafe { SHQueryRecycleBinW(PCWSTR::null(), &mut info) }.ok()?;
+    Some((u64::try_from(info.i64Size).ok()?, u64::try_from(info.i64NumItems).ok()?))
+}
+
+/// All that is in it goes for good. Our own question comes before that.
+pub fn empty() -> windows::core::Result<()> {
+    // Nobody's bin is ever emptied by a test.
+    if cfg!(test) {
+        return Ok(());
+    }
+    unsafe { SHEmptyRecycleBinW(None, PCWSTR::null(), SHERB_NOCONFIRMATION | SHERB_NOSOUND) }
 }
 
 fn refresh_icon() {

@@ -10,6 +10,7 @@ use super::view::{Hit, Page, View};
 use crate::files::pick_draw::PickHit;
 use crate::files::syncing::Act;
 use crate::files::draw::{FileHit, PeekHit};
+use crate::files::slides::Step as Slide;
 use crate::files::query::TAG;
 use crate::files::tags::Tag;
 use crate::files::view::{Cmd, Files, Panel};
@@ -42,6 +43,7 @@ fn cmd(c: Cmd) -> &'static str {
         Cmd::Preview => "Preview",
         Cmd::TwoPanes => "Two panes",
         Cmd::Sizes => "Folder sizes",
+        Cmd::KeepSearch => "Keep this search",
         Cmd::Tag(None) => "No colour",
         Cmd::Tag(Some(t)) => t.words(),
         _ => "",
@@ -69,6 +71,9 @@ fn of_file(h: &FileHit) -> Option<(Kind, &'static str)> {
         FileHit::Panel(Panel::Style) => (Kind::Button, "View"),
         FileHit::Panel(Panel::Send) => (Kind::Button, "Send"),
         FileHit::Panel(Panel::Get) => (Kind::Button, "Get files"),
+        FileHit::TakeOut(_) => (Kind::Button, "Take it out safely"),
+        FileHit::RecentPlace(_) => (Kind::Button, "Show in folder"),
+        FileHit::Recent(_) | FileHit::Into(_) => (Kind::Row, ""),
         FileHit::Only(TAG, value) => (Kind::Button, value.and_then(Tag::named).map_or("No colour", Tag::words)),
         // Rows tell themselves whether they are chosen.
         FileHit::Beside(_) | FileHit::Tick(_) | FileHit::Blank | FileHit::Job | FileHit::Scroll(_) | FileHit::CloseMenu | FileHit::PanelRoom | FileHit::ClosePanel => return None,
@@ -98,6 +103,13 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         Hit::CopyCode => (Kind::Button, "Copy the code"),
         // It is pulled with the mouse.
         Hit::Aim => return None,
+        Hit::Slide(step) => (Kind::Button, match step {
+            Slide::Next => "Forward",
+            Slide::Back => "Back",
+            Slide::Play => "Play or pause",
+            Slide::End => "Close",
+            Slide::First | Slide::Last => "",
+        }),
         Hit::Rule(to) => (Kind::Button, if *to { "is off" } else { "is on" }),
         Hit::Sort(_) | Hit::TableSort(_) | Hit::PastSort(_) => (Kind::Button, "sort"),
         Hit::Background(to) | Hit::Updates(to) | Hit::LeaveAll(to) | Hit::Ready(to) | Hit::Remember(to) | Hit::Default(_, to) => (Kind::Button, if *to { "is off" } else { "is on" }),
@@ -155,7 +167,7 @@ impl View {
     fn focused(&self) -> Option<Hit> {
         if self.page == Page::Files {
             if let Some(ask) = &self.files.ask {
-                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::Sync { .. } | crate::files::view::Asked::Replace(_) | crate::files::view::Asked::Trust { .. } | crate::files::view::Asked::ServerDelete(..));
+                let typed = !matches!(ask.what, crate::files::view::Asked::Delete(_) | crate::files::view::Asked::Convert(_) | crate::files::view::Asked::Free(_) | crate::files::view::Asked::Sync { .. } | crate::files::view::Asked::Replace(_) | crate::files::view::Asked::Trust { .. } | crate::files::view::Asked::ServerDelete(..) | crate::files::view::Asked::To { .. } | crate::files::view::Asked::EmptyBin { .. });
                 return Some(Hit::File(if typed { FileHit::Box(ask.in_secret) } else { FileHit::Answer }));
             }
             if self.address.is_some() {

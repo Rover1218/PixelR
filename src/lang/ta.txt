@@ -871,3 +871,76 @@ power lost # times	# முறை மின்சாரம் போனது
 # errors	# பிழைகள்
 On for #, that is # days	# இயங்கியது, அதாவது # நாட்கள்
 This drive doesn't say how long it was on or how worn it is.	இந்த இயக்ககம் எவ்வளவு நேரம் இயங்கியது, எவ்வளவு தேய்ந்தது என்று சொல்லவில்லை.
+Properties	பண்புகள்
+Copy or move	நகலெடு அல்லது நகர்த்து
+Picture	படம்
+Tools	கருவிகள்
+How it looks	தோற்றம்
+Keep this search	இந்தத் தேடலை வைத்திரு
+Slideshow	படக்காட்சி
+Open with…	இதில் திற…
+Run as administrator	நிர்வாகியாக இயக்கு
+Open as a drive	டிரைவாகத் திற
+Copy to…	இங்கு நகலெடு…
+Move to…	இங்கு நகர்த்து…
+Make a copy	ஒரு நகல் உருவாக்கு
+New folder with these	இவற்றுடன் புதிய கோப்புறை
+Turn right	வலப்பக்கம் சுழற்று
+Turn left	இடப்பக்கம் சுழற்று
+Make one PDF of these	இவற்றை ஒரே PDF ஆக்கு
+Make a PDF of it	இதை PDF ஆக்கு
+Copy the text in it	இதிலுள்ள எழுத்தை நகலெடு
+Use as desktop background	டெஸ்க்டாப் பின்னணியாக்கு
+Copy name	பெயரை நகலெடு
+Make a link to it…	இதற்கு இணைப்பு உருவாக்கு…
+Shortcut on the desktop	டெஸ்க்டாப்பில் குறுக்குவழி
+Checksum…	செக்சம்…
+Choose the others	மற்றவற்றைத் தேர்ந்தெடு
+Medium	நடுத்தரம்
+Large	பெரியது
+Very large	மிகப் பெரியது
+Opened lately	அண்மையில் திறந்தவை
+Forget these	இவற்றை மறந்துவிடு
+Empty the Recycle Bin	மறுசுழற்சித் தொட்டியைக் காலி செய்
+Copy to	எங்கே நகலெடுக்க
+Move to	எங்கே நகர்த்த
+Where is the link to be?	இணைப்பு எங்கே இருக்க வேண்டும்?
+Another folder…	வேறு கோப்புறை…
+Checksum	செக்சம்
+Copy it	நகலெடு
+Empty the Recycle Bin?	மறுசுழற்சித் தொட்டியைக் காலி செய்யவா?
+Empty it	காலி செய்
+Then they are gone from all drives. This can't be undone.	அவை எல்லா டிரைவ்களிலிருந்தும் நீங்கிவிடும். இதைச் செயல்தவிர்க்க முடியாது.
+Reading all of it…	முழுவதும் படிக்கப்படுகிறது…
+This is its SHA-256. Paste the one from the download page:	இதுவே இதன் SHA-256. பதிவிறக்கப் பக்கத்தில் உள்ளதை ஒட்டவும்:
+They are the same: the file is the right one.	இரண்டும் ஒன்றே: கோப்பு சரியானது.
+They are different: this is another file, or it is damaged.	இரண்டும் வேறு: இது வேறு கோப்பு, அல்லது சேதமடைந்தது.
+That is no SHA-256. It has 64 letters and numbers.	இது SHA-256 அல்ல. அதில் 64 எழுத்துகளும் எண்களும் இருக்கும்.
+Take it out safely	பாதுகாப்பாக வெளியேற்று
+Open the closed tab again	மூடிய தாவலை மீண்டும் திற
+Search online	இணையத்தில் தேடு
+End all of them	அனைத்தையும் முடி
+That process has ended already.	அந்தச் செயல்முறை ஏற்கனவே முடிந்துவிட்டது.
+# process couldn't be ended. Windows or an administrator runs it.	# செயல்முறையை முடிக்க முடியவில்லை. அதை Windows அல்லது நிர்வாகி இயக்குகிறார்.
+# processes couldn't be ended. Windows or an administrator runs it.	# செயல்முறைகளை முடிக்க முடியவில்லை. அவற்றை Windows அல்லது நிர்வாகி இயக்குகிறார்.
+It stands in the sidebar then	பிறகு அது பக்கப்பட்டியில் இருக்கும்
+Reading @	@ படிக்கப்படுகிறது
+Turning # picture	# படம் சுழற்றப்படுகிறது
+Turning # pictures	# படங்கள் சுழற்றப்படுகின்றன
+Making the PDF	PDF உருவாகிறது
+It is the background of your desktop now.	இதுவே இப்போது உங்கள் டெஸ்க்டாப் பின்னணி.
+Reading the text in it…	இதிலுள்ள எழுத்து படிக்கப்படுகிறது…
+There is no text in it that Windows can read.	Windows படிக்கக்கூடிய எழுத்து இதில் இல்லை.
+The text in it is copied. Paste it where you want it.	இதிலுள்ள எழுத்து நகலெடுக்கப்பட்டது. வேண்டிய இடத்தில் ஒட்டவும்.
+Opening it as a drive…	டிரைவாகத் திறக்கப்படுகிறது…
+Emptying the Recycle Bin…	மறுசுழற்சித் தொட்டி காலியாகிறது…
+The Recycle Bin is empty.	மறுசுழற்சித் தொட்டி காலியாக உள்ளது.
+Taking it out…	வெளியேற்றப்படுகிறது…
+@ can be taken out now.	@ இப்போது எடுக்கலாம்.
+@ is still in use by @. Close it there first.	@ இன்னும் @ பயன்பாட்டில் உள்ளது. முதலில் அங்கே மூடவும்.
+Something still uses @. Close what is open from it, and try again.	ஏதோ ஒன்று இன்னும் @ பயன்படுத்துகிறது. அதிலிருந்து திறந்தவற்றை மூடி மீண்டும் முயலவும்.
+This drive can't be taken out.	இந்த டிரைவை வெளியேற்ற முடியாது.
+Screenshot	திரைப்பிடிப்பு
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	கோப்பின் இணைப்பு அதே டிரைவில்தான் இருக்கும். வேறு டிரைவுக்குக் குறுக்குவழி எடுக்கவும்.
+This drive can't have links.	இந்த டிரைவில் இணைப்புகள் இருக்க முடியாது.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	உங்கள் எந்த மொழியிலும் Windows எழுத்தைப் படிக்க முடியாது. Windows அமைப்புகளில் எழுத்தை அறியும் மொழி ஒன்றைச் சேர்க்கவும்.

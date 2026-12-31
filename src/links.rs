@@ -72,6 +72,21 @@ pub fn make(exe: &Path, folder: &Path) -> Result<()> {
     Ok(())
 }
 
+/// A shortcut to this in `folder`, beside what is there. Takes COM on this thread.
+pub fn shortcut(to: &Path, folder: &Path) -> Result<std::path::PathBuf> {
+    let name = to.file_name().map_or_else(|| to.display().to_string().replace([':', '\\'], ""), |n| n.to_string_lossy().into_owned());
+    let at = crate::files::ops::free_place(folder, &format!("{name}.lnk"));
+    unsafe {
+        let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+        link.SetPath(&HSTRING::from(to))?;
+        if let Some(dir) = to.parent() {
+            link.SetWorkingDirectory(&HSTRING::from(dir))?;
+        }
+        link.cast::<IPersistFile>()?.Save(&HSTRING::from(at.as_path()), true)?;
+    }
+    Ok(at)
+}
+
 /// The program an entry starts. None: there is none, or it can't be read.
 pub fn leads_to(link: &Path) -> Option<std::path::PathBuf> {
     let mut buf = [0u16; 1024];

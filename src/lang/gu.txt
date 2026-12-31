@@ -871,3 +871,76 @@ power lost # times	# વાર વીજળી ગઈ
 # errors	# ભૂલો
 On for #, that is # days	# ચાલુ રહી, એટલે # દિવસ
 This drive doesn't say how long it was on or how worn it is.	આ ડ્રાઇવ કેટલો સમય ચાલી કે કેટલી ઘસાઈ તે કહેતી નથી.
+Properties	ગુણધર્મો
+Copy or move	કૉપિ કરો કે ખસેડો
+Picture	ચિત્ર
+Tools	ટૂલ
+How it looks	દેખાવ
+Keep this search	આ શોધ રાખો
+Slideshow	સ્લાઇડશો
+Open with…	આનાથી ખોલો…
+Run as administrator	એડમિનિસ્ટ્રેટર તરીકે ચલાવો
+Open as a drive	ડ્રાઇવ તરીકે ખોલો
+Copy to…	અહીં કૉપિ કરો…
+Move to…	અહીં ખસેડો…
+Make a copy	એક કૉપિ બનાવો
+New folder with these	આની સાથે નવું ફોલ્ડર
+Turn right	જમણે ફેરવો
+Turn left	ડાબે ફેરવો
+Make one PDF of these	આની એક PDF બનાવો
+Make a PDF of it	આની PDF બનાવો
+Copy the text in it	અંદરનું લખાણ કૉપિ કરો
+Use as desktop background	ડેસ્કટૉપ બૅકગ્રાઉન્ડ બનાવો
+Copy name	નામ કૉપિ કરો
+Make a link to it…	આની લિંક બનાવો…
+Shortcut on the desktop	ડેસ્કટૉપ પર શૉર્ટકટ
+Checksum…	ચેકસમ…
+Choose the others	બાકીનાં પસંદ કરો
+Medium	મધ્યમ
+Large	મોટું
+Very large	ખૂબ મોટું
+Opened lately	હમણાં ખોલેલી
+Forget these	આ ભૂલી જાઓ
+Empty the Recycle Bin	રિસાઇકલ બિન ખાલી કરો
+Copy to	ક્યાં કૉપિ કરવું
+Move to	ક્યાં ખસેડવું
+Where is the link to be?	લિંક ક્યાં હોવી જોઈએ?
+Another folder…	બીજું ફોલ્ડર…
+Checksum	ચેકસમ
+Copy it	કૉપિ કરો
+Empty the Recycle Bin?	રિસાઇકલ બિન ખાલી કરવું છે?
+Empty it	ખાલી કરો
+Then they are gone from all drives. This can't be undone.	તે બધી ડ્રાઇવમાંથી જતાં રહેશે. આ પૂર્વવત્ કરી શકાશે નહીં.
+Reading all of it…	આખી ફાઇલ વંચાય છે…
+This is its SHA-256. Paste the one from the download page:	આ તેનું SHA-256 છે. ડાઉનલોડ પેજ પરનું અહીં પેસ્ટ કરો:
+They are the same: the file is the right one.	બંને સરખાં છે: ફાઇલ સાચી છે.
+They are different: this is another file, or it is damaged.	બંને અલગ છે: આ બીજી ફાઇલ છે, અથવા બગડેલી છે.
+That is no SHA-256. It has 64 letters and numbers.	આ SHA-256 નથી. તેમાં 64 અક્ષરો અને અંકો હોય છે.
+Take it out safely	સુરક્ષિત રીતે કાઢો
+Open the closed tab again	બંધ કરેલું ટૅબ ફરી ખોલો
+Search online	ઑનલાઇન શોધો
+End all of them	બધાંને બંધ કરો
+That process has ended already.	તે પ્રોસેસ પહેલેથી બંધ થઈ ગઈ છે.
+# process couldn't be ended. Windows or an administrator runs it.	# પ્રોસેસ બંધ થઈ શકી નહીં. તેને Windows કે એડમિનિસ્ટ્રેટર ચલાવે છે.
+# processes couldn't be ended. Windows or an administrator runs it.	# પ્રોસેસ બંધ થઈ શકી નહીં. તેમને Windows કે એડમિનિસ્ટ્રેટર ચલાવે છે.
+It stands in the sidebar then	પછી તે સાઇડબારમાં રહે છે
+Reading @	@ વંચાય છે
+Turning # picture	# ચિત્ર ફેરવાય છે
+Turning # pictures	# ચિત્રો ફેરવાય છે
+Making the PDF	PDF બને છે
+It is the background of your desktop now.	તે હવે તમારા ડેસ્કટૉપનું બૅકગ્રાઉન્ડ છે.
+Reading the text in it…	અંદરનું લખાણ વંચાય છે…
+There is no text in it that Windows can read.	તેમાં Windows વાંચી શકે એવું કોઈ લખાણ નથી.
+The text in it is copied. Paste it where you want it.	અંદરનું લખાણ કૉપિ થયું. જ્યાં જોઈએ ત્યાં પેસ્ટ કરો.
+Opening it as a drive…	ડ્રાઇવ તરીકે ખૂલે છે…
+Emptying the Recycle Bin…	રિસાઇકલ બિન ખાલી થાય છે…
+The Recycle Bin is empty.	રિસાઇકલ બિન ખાલી છે.
+Taking it out…	બહાર કઢાય છે…
+@ can be taken out now.	@ હવે કાઢી શકાય છે.
+@ is still in use by @. Close it there first.	@ હજી @ વાપરે છે. પહેલાં ત્યાં બંધ કરો.
+Something still uses @. Close what is open from it, and try again.	કંઈક હજી @ વાપરે છે. તેમાંથી જે ખુલ્લું હોય તે બંધ કરી ફરી પ્રયાસ કરો.
+This drive can't be taken out.	આ ડ્રાઇવ કાઢી શકાતી નથી.
+Screenshot	સ્ક્રીનશૉટ
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	ફાઇલની લિંક તે જ ડ્રાઇવ પર રહે છે. બીજી ડ્રાઇવ માટે શૉર્ટકટ લો.
+This drive can't have links.	આ ડ્રાઇવ પર લિંક બની શકતી નથી.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows તમારી કોઈ ભાષામાં લખાણ વાંચી શકતું નથી. Windows સેટિંગ્સમાં લખાણ ઓળખતી ભાષા ઉમેરો.

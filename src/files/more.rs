@@ -21,15 +21,17 @@ use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_SHIFT};
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows::Win32::UI::Shell::{
-    BHID_SFObject, BHID_SFUIObject, CMF_EXTENDEDVERBS, CMF_NORMAL, CMIC_MASK_CONTROL_DOWN, CMIC_MASK_PTINVOKE, CMIC_MASK_SHIFT_DOWN, CMINVOKECOMMANDINFOEX, IContextMenu, IContextMenu2, IContextMenu3,
+    BHID_SFObject, BHID_SFUIObject, GCS_VERBW, CMF_EXTENDEDVERBS, CMF_NORMAL, CMIC_MASK_CONTROL_DOWN, CMIC_MASK_PTINVOKE, CMIC_MASK_SHIFT_DOWN, CMINVOKECOMMANDINFOEX, IContextMenu, IContextMenu2, IContextMenu3,
     IShellFolder, SHCreateItemFromIDList, SHCreateShellItemArrayFromIDLists, SHCreateThreadRef, SHParseDisplayName, SHSetInstanceExplorer, SHSetThreadRef, IShellItem,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{BOOL, Error, HSTRING, IUnknown, Interface, PCSTR, PCWSTR, Result, w};
+use windows::core::{BOOL, Error, HSTRING, IUnknown, Interface, PCSTR, PCWSTR, PSTR, Result, w};
 
 /// The argument that makes a process show the menu; where, and for which
 /// window, follows. What it is about comes in through its standard input.
 const MENU: &str = "--menu";
+/// Behind the others: no menu, but at once what this line in it does.
+const PROPERTIES: &str = "properties";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// Our numbers for what is in the menu.
 const FIRST: u32 = 1;
@@ -38,6 +40,9 @@ const LAST: u32 = 0x7FFF;
 const LINGER: Duration = Duration::from_secs(3);
 /// Some never let go again: without a window for this long, nobody is at work.
 const FORGOTTEN: Duration = Duration::from_secs(600);
+/// The window about files has nothing left to do when it is closed: what it
+/// changes in many files it shows with a window, too.
+const CLOSED: Duration = Duration::from_secs(5);
 
 /// What the menu is about.
 #[derive(Clone, PartialEq, Debug)]
@@ -84,9 +89,19 @@ impl About {
 /// Has the menu shown at a point of the screen. Waits until it is done with:
 /// not on the window's thread.
 pub fn show(about: &About, at: POINT, owner: HWND) -> std::result::Result<(), String> {
+    ask(about, at, owner, None)
+}
+
+/// The same for Windows' window about these files, which other programs have
+/// their pages in. Waits until it is closed.
+pub fn properties(about: &About, at: POINT, owner: HWND) -> std::result::Result<(), String> {
+    ask(about, at, owner, Some(PROPERTIES))
+}
+
+fn ask(about: &About, at: POINT, owner: HWND, verb: Option<&str>) -> std::result::Result<(), String> {
     let run = || -> std::io::Result<bool> {
         let args = [at.x.to_string(), at.y.to_string(), (owner.0 as isize).to_string()];
-        let mut child = Command::new(std::env::current_exe()?).arg(MENU).args(args).stdin(Stdio::piped()).creation_flags(CREATE_NO_WINDOW).spawn()?;
+        let mut child = Command::new(std::env::current_exe()?).arg(MENU).args(args).args(verb).stdin(Stdio::piped()).creation_flags(CREATE_NO_WINDOW).spawn()?;
         // It has to come forward, or a click beside the menu wouldn't close it.
         let _ = unsafe { AllowSetForegroundWindow(child.id()) };
         if let Some(mut to) = child.stdin.take() {
@@ -106,15 +121,21 @@ const NO_MENU: i32 = 3;
 
 /// Does what `show` asked this process for. None: it is here for something else.
 pub fn asked(args: &[String]) -> Option<i32> {
-    let [menu, x, y, owner] = args else { return None };
+    let [menu, x, y, owner, verb @ ..] = args else { return None };
     if menu != MENU {
         return None;
     }
+    // Nothing else is done unasked: a name from outside could be any deed.
+    let verb = match verb {
+        [] => None,
+        [one] if one == PROPERTIES => Some(PROPERTIES),
+        _ => return Some(NO_MENU),
+    };
     let at = POINT { x: x.parse().ok()?, y: y.parse().ok()? };
     let owner = HWND(owner.parse::<isize>().ok()? as *mut _);
     let mut text = String::new();
     let about = std::io::stdin().read_to_string(&mut text).ok().and_then(|_| About::of_text(&text));
-    Some(match about.ok_or_else(Error::empty).and_then(|about| run(&about, at, owner)) {
+    Some(match about.ok_or_else(Error::empty).and_then(|about| run(&about, at, owner, verb)) {
         Ok(()) => 0,
         Err(e) => {
             crate::log::debug(&format!("Windows' menu wasn't shown: {e}"));
@@ -148,8 +169,9 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
     unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
 }
 
-/// Shows the menu, does what is chosen, and stays as long as that needs it.
-fn run(about: &About, at: POINT, owner: HWND) -> Result<()> {
+/// Shows the menu, does what is chosen, and stays as long as that needs it. With
+/// `verb` that is what is chosen.
+fn run(about: &About, at: POINT, owner: HWND, verb: Option<&str>) -> Result<()> {
     unsafe {
         OleInitialize(None)?;
         dark_menus();
@@ -166,7 +188,10 @@ fn run(about: &About, at: POINT, owner: HWND) -> Result<()> {
         let popup = Popup::of(&menu, GetKeyState(VK_SHIFT.0.into()) < 0)?;
         OPEN.set(Some(menu.clone()));
         let _ = SetForegroundWindow(window);
-        let picked = TrackPopupMenuEx(popup.0, (TPM_RETURNCMD | TPM_RIGHTBUTTON).0, at.x, at.y, window, None).0 as u32;
+        let picked = match verb {
+            Some(verb) => verbs(&menu, &popup).into_iter().find(|v| v.1 == verb).ok_or_else(Error::empty)?.0,
+            None => TrackPopupMenuEx(popup.0, (TPM_RETURNCMD | TPM_RIGHTBUTTON).0, at.x, at.y, window, None).0 as u32,
+        };
         OPEN.set(None);
         if picked < FIRST {
             let _ = SetForegroundWindow(owner);
@@ -177,12 +202,28 @@ fn run(about: &About, at: POINT, owner: HWND) -> Result<()> {
             }
             // The menu holds on to this process too.
             drop((popup, menu));
-            stay(&raw const held, ours);
+            stay(&raw const held, ours, if verb.is_some() { CLOSED } else { FORGOTTEN });
         }
         // What was copied there is still to be had when this process is gone.
         let _ = OleFlushClipboard();
         OleUninitialize();
         Ok(())
+    }
+}
+
+/// The numbers of the lines that programs know by a name, and those names.
+fn verbs(menu: &IContextMenu, popup: &Popup) -> Vec<(u32, String)> {
+    // SAFETY: the menu is asked for each of its own lines, with the room it is told.
+    unsafe {
+        (0..GetMenuItemCount(Some(popup.0)))
+            .filter_map(|i| {
+                let number = GetMenuItemID(popup.0, i);
+                let mut name = [0u16; 100];
+                (FIRST..=LAST).contains(&number).then_some(())?;
+                menu.GetCommandString((number - FIRST) as usize, GCS_VERBW, None, PSTR(name.as_mut_ptr().cast()), name.len() as u32).ok()?;
+                Some((number, String::from_utf16_lossy(name.split(|c| *c == 0).next()?).to_lowercase()))
+            })
+            .collect()
     }
 }
 
@@ -217,7 +258,7 @@ fn choose(menu: &IContextMenu, number: u32, about: &About, at: POINT, window: HW
 ///
 /// # Safety
 /// `held` is counted by Windows, and lives as long as the process does.
-unsafe fn stay(held: *const i32, ours: i32) {
+unsafe fn stay(held: *const i32, ours: i32, forgotten: Duration) {
     let since = Instant::now();
     let mut seen = since;
     let mut msg = MSG::default();
@@ -230,7 +271,7 @@ unsafe fn stay(held: *const i32, ours: i32) {
             }
             if has_windows() {
                 seen = Instant::now();
-            } else if since.elapsed() > LINGER && (held.read_volatile() <= ours || seen.elapsed() > FORGOTTEN) {
+            } else if since.elapsed() > LINGER && (held.read_volatile() <= ours || seen.elapsed() > forgotten) {
                 return;
             }
         }
@@ -343,7 +384,6 @@ impl Drop for Popup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::UI::Shell::GCS_VERBW;
 
     #[test]
     fn what_it_is_about_arrives_as_it_was() {
@@ -354,24 +394,16 @@ mod tests {
             assert_eq!(About::of_text(bad), None, "{bad}");
         }
         assert_eq!(asked(&["--tasks".into()]), None);
+        // No other deed can be asked for from outside, and nothing is read for it.
+        let with = |more: &[&str]| asked(&[&["--menu", "1", "2", "0"], more].concat().iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!((with(&["delete"]), with(&["properties", "delete"])), (Some(NO_MENU), Some(NO_MENU)));
     }
 
-    /// The names programs know the menu's items by.
     fn verbs(about: &About) -> Vec<String> {
-        unsafe {
-            OleInitialize(None).unwrap();
-            let menu = menu_of(about, HWND::default()).unwrap();
-            let popup = Popup::of(&menu, false).unwrap();
-            (0..GetMenuItemCount(Some(popup.0)))
-                .filter_map(|i| {
-                    let number = GetMenuItemID(popup.0, i);
-                    let mut name = [0u16; 100];
-                    (FIRST..=LAST).contains(&number).then_some(())?;
-                    menu.GetCommandString((number - FIRST) as usize, GCS_VERBW, None, windows::core::PSTR(name.as_mut_ptr().cast()), name.len() as u32).ok()?;
-                    Some(String::from_utf16_lossy(name.split(|c| *c == 0).next()?).to_lowercase())
-                })
-                .collect()
-        }
+        unsafe { OleInitialize(None) }.unwrap();
+        let menu = menu_of(about, HWND::default()).unwrap();
+        let popup = Popup::of(&menu, false).unwrap();
+        super::verbs(&menu, &popup).into_iter().map(|v| v.1).collect()
     }
 
     #[test]

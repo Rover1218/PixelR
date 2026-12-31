@@ -871,3 +871,76 @@ power lost # times	# coupures de courant
 # errors	# erreurs
 On for #, that is # days	En marche #, soit # jours
 This drive doesn't say how long it was on or how worn it is.	Ce disque ne dit ni combien de temps il a tourné ni son usure.
+Properties	Propriétés
+Copy or move	Copier ou déplacer
+Picture	Image
+Tools	Outils
+How it looks	Affichage
+Keep this search	Garder cette recherche
+Slideshow	Diaporama
+Open with…	Ouvrir avec…
+Run as administrator	Exécuter en tant qu’administrateur
+Open as a drive	Ouvrir comme un lecteur
+Copy to…	Copier vers…
+Move to…	Déplacer vers…
+Make a copy	Faire une copie
+New folder with these	Nouveau dossier avec ces éléments
+Turn right	Pivoter à droite
+Turn left	Pivoter à gauche
+Make one PDF of these	En faire un seul PDF
+Make a PDF of it	En faire un PDF
+Copy the text in it	Copier le texte qu’elle contient
+Use as desktop background	Utiliser comme arrière-plan du bureau
+Copy name	Copier le nom
+Make a link to it…	Créer un lien…
+Shortcut on the desktop	Raccourci sur le bureau
+Checksum…	Somme de contrôle…
+Choose the others	Choisir les autres
+Medium	Moyen
+Large	Grand
+Very large	Très grand
+Opened lately	Ouverts récemment
+Forget these	Oublier ces fichiers
+Empty the Recycle Bin	Vider la Corbeille
+Copy to	Copier vers
+Move to	Déplacer vers
+Where is the link to be?	Où doit se trouver le lien ?
+Another folder…	Un autre dossier…
+Checksum	Somme de contrôle
+Copy it	La copier
+Empty the Recycle Bin?	Vider la Corbeille ?
+Empty it	Vider
+Then they are gone from all drives. This can't be undone.	Ils disparaîtront de tous les lecteurs. Cette action est irréversible.
+Reading all of it…	Lecture complète…
+This is its SHA-256. Paste the one from the download page:	Voici son SHA-256. Collez celui de la page de téléchargement :
+They are the same: the file is the right one.	Ils sont identiques : c’est le bon fichier.
+They are different: this is another file, or it is damaged.	Ils sont différents : c’est un autre fichier, ou il est endommagé.
+That is no SHA-256. It has 64 letters and numbers.	Ce n’est pas un SHA-256. Il compte 64 lettres et chiffres.
+Take it out safely	Retirer en toute sécurité
+Open the closed tab again	Rouvrir l’onglet fermé
+Search online	Rechercher en ligne
+End all of them	Tous les arrêter
+That process has ended already.	Ce processus est déjà terminé.
+# process couldn't be ended. Windows or an administrator runs it.	# processus n’a pas pu être arrêté. Windows ou un administrateur l’exécute.
+# processes couldn't be ended. Windows or an administrator runs it.	# processus n’ont pas pu être arrêtés. Windows ou un administrateur les exécute.
+It stands in the sidebar then	Elle figure alors dans la barre latérale
+Reading @	Lecture de @
+Turning # picture	Rotation de # image
+Turning # pictures	Rotation de # images
+Making the PDF	Création du PDF
+It is the background of your desktop now.	C’est maintenant l’arrière-plan de votre bureau.
+Reading the text in it…	Lecture du texte…
+There is no text in it that Windows can read.	Elle ne contient aucun texte que Windows puisse lire.
+The text in it is copied. Paste it where you want it.	Le texte est copié. Collez-le où vous voulez.
+Opening it as a drive…	Ouverture comme un lecteur…
+Emptying the Recycle Bin…	Vidage de la Corbeille…
+The Recycle Bin is empty.	La Corbeille est vide.
+Taking it out…	Retrait en cours…
+@ can be taken out now.	@ peut être retiré maintenant.
+@ is still in use by @. Close it there first.	@ est encore utilisé par @. Fermez-le d’abord là-bas.
+Something still uses @. Close what is open from it, and try again.	Quelque chose utilise encore @. Fermez ce qui en est ouvert, puis réessayez.
+This drive can't be taken out.	Ce lecteur ne peut pas être retiré.
+Screenshot	Capture d’écran
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	Un lien vers un fichier reste sur le lecteur du fichier. Pour un autre lecteur, prenez un raccourci.
+This drive can't have links.	Ce lecteur n’accepte pas les liens.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows ne sait lire le texte dans aucune de vos langues. Ajoutez-en une avec la reconnaissance de texte dans les paramètres de Windows.

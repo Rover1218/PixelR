@@ -16,8 +16,10 @@ use super::compare::{Mark, Marks};
 use super::convert::{Into, Subject};
 use super::far::{self, Far};
 use super::folder::{By, Entry, Listing, Sort};
+use super::git;
+use super::menu;
 use super::more::About;
-use super::ops::{Done, Op, Turn, Undo, bad_name};
+use super::ops::{Done, Op, Turn, Undo, Way, bad_name};
 use super::pins::Pins;
 use super::query::{self, Query};
 use super::rename;
@@ -25,6 +27,7 @@ use super::same::{self, Fact};
 use super::server::{self, Spot, Task};
 use super::away::Code;
 use super::pick::{Outcome, Pick};
+use super::slides::Slides;
 use super::sync::Sum;
 use super::syncing::Act;
 use super::styles::{self, Chosen, Group, HEADINGS, Style, Styles, Wish};
@@ -191,6 +194,42 @@ pub enum Cmd {
     MoveOver,
     /// Windows' own menu for this.
     More,
+    /// Windows' own window about it.
+    Properties,
+    /// Asks which program is to open it.
+    OpenWith,
+    /// A program with an administrator's rights.
+    RunAs,
+    CopyName,
+    /// Chooses what isn't chosen, and nothing else.
+    Invert,
+    /// The tab that was closed last comes back.
+    Reopen,
+    /// One more of each, beside it.
+    Duplicate,
+    /// A new folder, and these go into it.
+    Gather,
+    /// To a folder that is asked for.
+    CopyTo,
+    MoveTo,
+    /// The same file or folder in a second place.
+    MakeLink,
+    /// Something on the desktop that leads here.
+    OnDesktop,
+    /// What tells whether a file is the right one, to the last byte.
+    Checksum,
+    /// Turns pictures by a quarter: to the right, or to the left.
+    Turn(bool),
+    OnePdf,
+    Wallpaper,
+    /// The pictures one after the other, on the whole screen.
+    Slides,
+    /// The words in a picture, onto the clipboard.
+    TextOut,
+    /// Opens a disc's file like a drive.
+    Mount,
+    /// Keeps what is searched for in the sidebar, or no longer.
+    KeepSearch,
     /// How large each folder is.
     Sizes,
     /// What is different in the two panes.
@@ -270,6 +309,28 @@ pub enum Want {
     /// This folder is to be in the sidebar, or no longer.
     Pin(PathBuf, bool),
     More(About),
+    /// Windows' own window about these.
+    Properties(About),
+    OpenWith(PathBuf),
+    RunAs(PathBuf),
+    /// The sum of this file is to be found out; or nobody waits for it any more.
+    Sum(PathBuf),
+    NoSum,
+    Turn(Vec<PathBuf>, bool),
+    OnePdf(Vec<PathBuf>),
+    Wallpaper(PathBuf),
+    TextOut(PathBuf),
+    Mount(PathBuf),
+    /// Asks which folder these are to go to, in Windows' own window.
+    ChooseTo { files: Vec<PathBuf>, way: Way },
+    /// Something on the desktop is to lead to each of these.
+    OnDesktop(Vec<PathBuf>),
+    /// Nobody is to see any more what was opened last.
+    Forget,
+    /// This drive is to be taken out.
+    TakeOut(PathBuf),
+    EmptyBin,
+    KeepSearch(String, bool),
     Convert { files: Vec<PathBuf>, into: Into },
     /// Go where this leads.
     Address(String),
@@ -368,6 +429,14 @@ pub enum Asked {
     Trust { spot: Spot, key: String },
     /// Whether this one is to be written over.
     Replace(PathBuf),
+    /// What the new folder is called that these go into.
+    Gather { dir: PathBuf, files: Vec<PathBuf> },
+    /// Which folder these go to.
+    To { files: Vec<PathBuf>, way: Way },
+    /// What tells this file from all others, once it is known; what is typed is compared.
+    Sum { file: PathBuf, sum: Option<Result<String, String>> },
+    /// Whether what is in the Recycle Bin is to go for good, and how much that is.
+    EmptyBin { bytes: u64, things: u64 },
     /// Whether these are to be kept the same, and what that comes to.
     Sync { a: PathBuf, b: PathBuf, sum: Sum },
 }
@@ -465,6 +534,10 @@ pub struct Files {
     pub tags: Tags,
     /// What lies open below the search or the buttons.
     pub panel: Option<Panel>,
+    /// The part of the right-click menu that is open.
+    pub part: Option<menu::Part>,
+    /// Tabs that were closed, and where they were: the last one comes back first.
+    closed: Vec<(usize, Place)>,
     pub hidden: bool,
     pub typed: String,
     /// All drives are searched, not only this folder.
@@ -485,6 +558,8 @@ pub struct Files {
     pub sized: bool,
     /// How what is here stands to the other pane, while they are compared.
     pub marks: Option<Marks>,
+    /// What has changed in this folder since Git wrote it down.
+    git: Option<(PathBuf, git::Marks)>,
     /// What can be taken back, the latest last.
     undo: Vec<Undo>,
     /// What was taken back.
@@ -528,6 +603,8 @@ impl Files {
             receives: None,
             tags: Tags::default(),
             panel: None,
+            part: None,
+            closed: Vec::new(),
             hidden: false,
             typed: String::new(),
             everywhere: false,
@@ -540,6 +617,7 @@ impl Files {
             preview: false,
             sized: false,
             marks: None,
+            git: None,
             undo: Vec::new(),
             again: Vec::new(),
             pick: None,
@@ -588,6 +666,54 @@ impl Files {
         };
         self.at = (self.at + 1).min(self.tabs.len());
         self.tabs.insert(self.at, tab);
+    }
+
+    /// The open one stays where it is when it is another that goes.
+    pub fn close_tab(&mut self, i: usize) -> Want {
+        const MOST: usize = 25;
+        if self.tabs.len() < 2 || i >= self.tabs.len() {
+            return Want::Nothing;
+        }
+        self.closed.push((i, self.tabs[i].place.clone()));
+        let old = self.closed.len().saturating_sub(MOST);
+        self.closed.drain(..old);
+        self.tabs.remove(i);
+        if i == self.at {
+            return self.show_tab(self.at.saturating_sub(1));
+        }
+        self.at -= usize::from(i < self.at);
+        Want::Nothing
+    }
+
+    /// Another tab beside this one, which stays in front: it is read when it is shown.
+    pub fn open_behind(&mut self, place: Place) {
+        let at = self.at;
+        self.add_tab(place);
+        self.at = at;
+    }
+
+    /// Where a row leads that can have a tab: a folder, or an archive.
+    pub fn leads_to(&self, row: usize) -> Option<Place> {
+        let (name, e) = self.entry(row)?;
+        match &self.tab().place {
+            Place::Inside { archive, folder } if !self.is_scattered() => {
+                let inner = if folder.is_empty() { name.to_string() } else { format!("{folder}/{name}") };
+                e.is_dir().then(|| Place::Inside { archive: archive.clone(), folder: inner })
+            }
+            Place::Server(s) if !self.is_scattered() => e.is_dir().then(|| Place::Server(Arc::new(s.inside(name)))),
+            Place::Far(_) if !self.is_scattered() => None,
+            _ => {
+                let path = self.path_of(row)?;
+                if e.is_dir() { Some(Place::Folder(path)) } else { archive::is_archive(&path).then(|| Place::Inside { archive: path, folder: String::new() }) }
+            }
+        }
+    }
+
+    /// Larger or smaller pictures here; before the smallest comes the list.
+    pub fn zoom(&mut self, larger: bool) {
+        if !self.is_scattered() && !self.is_home() {
+            self.set_style(self.style().zoomed(larger));
+        }
     }
 
     /// Brings another tab forward.
@@ -1142,7 +1268,7 @@ impl Files {
 
     /// How high a line is, and how many files are in one.
     pub fn line(&self) -> (f32, usize) {
-        if self.is_grid() { (TILE_H, self.in_line.max(1)) } else { (ROW_H, 1) }
+        if self.is_grid() { (self.style().tile().1, self.in_line.max(1)) } else { (ROW_H, 1) }
     }
 
     /// Whether the files are shown as pictures.
@@ -1206,6 +1332,13 @@ impl Files {
     /// before would be done again on something else now.
     pub fn begins(&mut self) {
         self.begun += 1;
+        self.again.clear();
+    }
+
+    /// What was deleted can't come back any more, so nothing that was done before
+    /// is offered to be taken back.
+    pub fn forget_undo(&mut self) {
+        self.undo.clear();
         self.again.clear();
     }
 
@@ -1351,6 +1484,13 @@ impl Files {
         }
     }
 
+    /// The chosen files in the order they are seen in.
+    fn in_order(&self, chosen: Vec<PathBuf>) -> Vec<PathBuf> {
+        // There can be a hundred thousand of them.
+        let chosen: std::collections::HashSet<PathBuf> = chosen.into_iter().collect();
+        (0..self.rows()).filter(|r| self.is_picked(*r)).filter_map(|r| self.path_of(r)).filter(|p| chosen.contains(p)).collect()
+    }
+
     /// A map that isn't all there yet: a folder may hold more than it says.
     fn is_measured(&self) -> bool {
         matches!(self.tab().place, Place::Map(_)) && self.tab().finding && !self.shows_found()
@@ -1407,6 +1547,7 @@ impl Files {
                     return Want::Nothing;
                 }
                 Cmd::More => return Want::More(About::These(far)),
+                Cmd::Properties => return if far.is_empty() { Want::Nothing } else { Want::Properties(About::These(far)) },
                 Cmd::NewFolder => {
                     self.ask = self.tab().place.target().and_then(|d| ask(Asked::NewFolder(d), "New folder"));
                     return Want::Nothing;
@@ -1429,7 +1570,8 @@ impl Files {
                     }
                 }
                 Cmd::CopyPath => return Want::CopyText(if names.is_empty() { s.address().to_string() } else { names.iter().map(|(n, _)| s.inside(n).address().to_string()).collect::<Vec<_>>().join("\r\n") }),
-                Cmd::Open | Cmd::Back | Cmd::Forward | Cmd::Up | Cmd::Refresh | Cmd::SelectAll | Cmd::Hidden | Cmd::NewTab | Cmd::CloseTab | Cmd::Preview | Cmd::Undo | Cmd::Redo | Cmd::Connect => return self.run_anywhere(cmd, chosen),
+                Cmd::Open | Cmd::Back | Cmd::Forward | Cmd::Up | Cmd::Refresh | Cmd::SelectAll | Cmd::Hidden | Cmd::NewTab | Cmd::CloseTab | Cmd::Reopen | Cmd::Invert | Cmd::Preview | Cmd::Undo | Cmd::Redo | Cmd::Connect => return self.run_anywhere(cmd, chosen),
+                Cmd::CopyName if !names.is_empty() => return Want::CopyText(names.iter().map(|n| n.0.as_str()).collect::<Vec<_>>().join("\r\n")),
                 _ => {}
             }
             return Want::Nothing;
@@ -1469,6 +1611,17 @@ impl Files {
                 return self.arrive(to, None);
             }
             Cmd::Up => return self.tab().place.up().map_or(Want::Nothing, |up| self.go(up)),
+            Cmd::Invert => {
+                let others: BTreeSet<String> = (0..self.rows()).filter(|r| !self.is_picked(*r)).filter_map(|r| self.key(r)).collect();
+                self.pick_nothing();
+                self.tab_mut().picked = others;
+            }
+            Cmd::KeepSearch => {
+                let typed = self.typed.trim().to_string();
+                return if typed.is_empty() { Want::Nothing } else { Want::KeepSearch(typed, true) };
+            }
+            // It takes the whole window: `View` does it.
+            Cmd::Slides => {}
             Cmd::Refresh => {
                 return match self.refresh() {
                     Want::Read(id, place) if place.takes_long() => Want::Again(id, place),
@@ -1491,9 +1644,16 @@ impl Files {
                 self.everywhere = false;
                 return self.refresh();
             }
-            Cmd::CloseTab if self.tabs.len() > 1 => {
-                self.tabs.remove(self.at);
-                return self.show_tab(self.at.saturating_sub(1));
+            Cmd::CloseTab if self.tabs.len() > 1 => return self.close_tab(self.at),
+            Cmd::Reopen => {
+                let Some((at, place)) = self.closed.pop() else { return Want::Nothing };
+                self.at = at.min(self.tabs.len()).saturating_sub(1);
+                self.add_tab(place);
+                // The first one was at the very front.
+                if at == 0 {
+                    self.move_tab(0);
+                }
+                return self.show_tab(self.at);
             }
             Cmd::Unpack => {
                 if let Place::Inside { archive, folder } = &self.tab().place {
@@ -1581,11 +1741,62 @@ impl Files {
                 }
             }
             Cmd::NewFolder => self.ask = dir.and_then(|d| ask(Asked::NewFolder(d), "New folder")),
+            Cmd::Properties => {
+                let about = if chosen.is_empty() { dir.into_iter().collect() } else { chosen };
+                return if about.is_empty() { Want::Nothing } else { Want::Properties(About::These(about)) };
+            }
             Cmd::More if chosen.is_empty() => return dir.map_or(Want::Nothing, |d| Want::More(About::Space(d))),
             // Windows' own menu deletes, too.
             Cmd::More if self.is_measured() => return Want::Say(STILL_MEASURED.into()),
             Cmd::More => return Want::More(About::These(chosen)),
             _ if chosen.is_empty() => {}
+            Cmd::OpenWith => {
+                if let [one] = &chosen[..] {
+                    return Want::OpenWith(one.clone());
+                }
+            }
+            Cmd::RunAs => {
+                if let [one] = &chosen[..] && menu::is_program(one) {
+                    return Want::RunAs(one.clone());
+                }
+            }
+            Cmd::CopyName => return Want::CopyText(chosen.iter().filter_map(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).collect::<Vec<_>>().join("\r\n")),
+            // Windows numbers what is copied to where it is already.
+            Cmd::Duplicate if !self.is_scattered() => return dir.map_or(Want::Nothing, |to| Want::Do(Op::Copy { files: chosen, to })),
+            Cmd::Duplicate => {}
+            Cmd::Gather => self.ask = dir.filter(|_| !self.is_scattered()).and_then(|dir| ask(Asked::Gather { dir, files: chosen }, "New folder")),
+            Cmd::CopyTo | Cmd::MoveTo | Cmd::MakeLink => {
+                let way = match cmd {
+                    Cmd::CopyTo => Way::Copy,
+                    Cmd::MoveTo => Way::Move,
+                    _ => Way::Link,
+                };
+                self.ask = ask(Asked::To { files: chosen, way }, "");
+            }
+            Cmd::OnDesktop => return Want::OnDesktop(chosen),
+            Cmd::Checksum => {
+                if let [one] = &chosen[..] {
+                    self.ask = ask(Asked::Sum { file: one.clone(), sum: None }, "");
+                    return Want::Sum(one.clone());
+                }
+            }
+            Cmd::Turn(right) => return Want::Turn(chosen.into_iter().filter(|p| menu::can_turn(p)).collect(), right),
+            Cmd::OnePdf => return Want::OnePdf(self.in_order(chosen).into_iter().filter(|p| menu::is_picture(p)).collect()),
+            Cmd::Wallpaper => {
+                if let [one] = &chosen[..] {
+                    return Want::Wallpaper(one.clone());
+                }
+            }
+            Cmd::TextOut => {
+                if let [one] = &chosen[..] {
+                    return Want::TextOut(one.clone());
+                }
+            }
+            Cmd::Mount => {
+                if let [one] = &chosen[..] && menu::is_disc(one) {
+                    return Want::Mount(one.clone());
+                }
+            }
             Cmd::Cut => return Want::Clip { files: chosen, cut: true },
             Cmd::Copy => return Want::Clip { files: chosen, cut: false },
             Cmd::Recycle => return self.checked(Op::Recycle(chosen)),
@@ -1595,7 +1806,7 @@ impl Files {
                     [one] => ask(Asked::Rename(one.clone()), &one.file_name().unwrap_or_default().to_string_lossy()),
                     // In the order they are seen in, so they are counted that way.
                     _ => {
-                        let seen: Vec<PathBuf> = (0..self.rows()).filter(|r| self.is_picked(*r)).filter_map(|r| self.key(r)).filter_map(|k| chosen.iter().find(|c| c.ends_with(&k)).cloned()).collect();
+                        let seen = self.in_order(chosen);
                         // Only in one folder are the names each other's neighbours.
                         if self.is_scattered() { None } else { ask(Asked::RenameMany(seen), "* #") }
                     }
@@ -1645,11 +1856,14 @@ impl Files {
                 let is_zip = ask.plan.as_ref().is_none_or(|p| p.kind == Kind::Zip);
                 (is_zip && !ask.secret.text.is_ascii()).then(|| "A ZIP's password can only have English letters, numbers and signs. 7z takes any.".to_string())
             }),
-            Asked::NewFile(dir) if dir.join(&text).exists() => Some("There is one with this name already.".to_string()),
-            Asked::Rename(_) | Asked::NewFolder(_) | Asked::NewFile(_) => bad_name(&text).map(str::to_string),
+            Asked::NewFile(dir) | Asked::Gather { dir, .. } if bad_name(&text).is_none() && dir.join(&text).exists() => Some("There is one with this name already.".to_string()),
+            Asked::Rename(_) | Asked::NewFolder(_) | Asked::NewFile(_) | Asked::Gather { .. } => bad_name(&text).map(str::to_string),
             Asked::RenameMany(files) => self.names_for(files, &ask.field.text).err(),
             // Spaces may belong to a password.
-            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } | Asked::Replace(_) | Asked::Trust { .. } => None,
+            Asked::Delete(_) | Asked::Convert(_) | Asked::Free(_) | Asked::ServerDelete(..) | Asked::Sync { .. } | Asked::Replace(_) | Asked::Trust { .. } | Asked::To { .. } | Asked::EmptyBin { .. } => None,
+            // It is still being read.
+            Asked::Sum { sum: None, .. } => return Want::Nothing,
+            Asked::Sum { .. } => None,
             Asked::ServerFolder(_) | Asked::ServerRename(..) => (text.is_empty() || text.contains(['/', '\\'])).then(|| "This name can't be used on the server.".to_string()),
             Asked::SignIn(_) => text.is_empty().then(|| "Type your name on that server.".to_string()),
             Asked::Connect(None) => connects_to(&text).is_none().then(|| "Type its address, like sftp://example.com".to_string()),
@@ -1685,6 +1899,14 @@ impl Files {
                 let plan = ask.plan.unwrap_or_else(|| Plan::new(&text, Kind::Zip));
                 Want::Pack { files, dir, plan: Plan { stem: text, password: Some(ask.secret.text).filter(|p| !p.is_empty() && plan.kind.is_full()), split: plan.split.filter(|_| plan.kind.is_full()), ..plan } }
             }
+            Asked::Gather { dir, files } => {
+                self.tab_mut().seek = Some(text.clone());
+                Want::Do(Op::Gather { dir, name: text, files })
+            }
+            // None of those that are shown: another one is asked for.
+            Asked::To { files, way } => Want::ChooseTo { files, way },
+            Asked::Sum { sum, .. } => sum.and_then(Result::ok).map_or(Want::Nothing, Want::CopyText),
+            Asked::EmptyBin { .. } => Want::EmptyBin,
             Asked::Delete(files) => self.checked(Op::Delete(files)),
             Asked::Sync { a, b, .. } => Want::KeepSame(a, b),
             Asked::Replace(file) => Want::Picked(vec![file]),
@@ -1711,6 +1933,77 @@ impl Files {
                 if all.is_empty() { Want::Nothing } else { Want::Do(Op::Rename(all)) }
             }
         }
+    }
+
+    /// One of the folders that are shown is the one.
+    pub fn send_to(&mut self, to: PathBuf) -> Want {
+        match self.ask.take().map(|a| a.what) {
+            Some(Asked::To { files, way }) => Want::Do(way.op(files, to)),
+            _ => Want::Nothing,
+        }
+    }
+
+    /// The sum of a file is known, or why it isn't; if somebody still waits for it.
+    pub fn set_sum(&mut self, of: &Path, found: Result<String, String>) {
+        if let Some(Asked::Sum { file, sum }) = self.ask.as_mut().map(|a| &mut a.what)
+            && file == of
+        {
+            *sum = Some(found);
+        }
+    }
+
+    /// The pictures that are chosen, or all that are here, and which comes first.
+    pub fn slides(&self) -> Option<Slides> {
+        let is_one = |r: &usize| self.entry(*r).is_some_and(|(_, e)| !e.is_dir()) && self.path_of(*r).is_some_and(|p| menu::is_picture(&p));
+        let rows: Vec<usize> = (0..self.rows()).filter(is_one).collect();
+        let picked: Vec<usize> = rows.iter().copied().filter(|r| self.is_picked(*r)).collect();
+        // One alone is where it begins.
+        let (rows, first) = if picked.len() > 1 { (picked, 0) } else { let first = picked.first().and_then(|p| rows.iter().position(|r| r == p)).unwrap_or(0); (rows, first) };
+        Slides::new(rows.into_iter().filter_map(|r| self.path_of(r)).collect(), first)
+    }
+
+    /// How what is in this folder stands to what Git has of it.
+    pub fn set_git(&mut self, dir: &Path, marks: Option<git::Marks>) {
+        if self.tab().place.folder() == Some(dir) {
+            self.git = marks.filter(|m| !m.is_empty()).map(|m| (dir.to_path_buf(), m));
+        }
+    }
+
+    pub fn git_of(&self, name: &str) -> Option<git::Mark> {
+        let (dir, marks) = self.git.as_ref()?;
+        (!self.is_scattered() && self.tab().place.folder() == Some(dir)).then(|| marks.get(&name.to_lowercase()).copied())?
+    }
+
+    /// What is here, each with whether it is a folder, for looking what has changed.
+    pub fn names_here(&self) -> Option<(PathBuf, Vec<(String, bool)>)> {
+        let (dir, list) = self.listing().filter(|_| matches!(self.tab().place, Place::Folder(_)))?;
+        Some((dir.to_path_buf(), list.entries.iter().map(|e| (list.name(e).to_string(), e.is_dir())).collect()))
+    }
+
+    /// No tab stays on a drive that is taken out: those go Home.
+    pub fn leave_drive(&mut self, root: &Path) {
+        for t in &mut self.tabs {
+            let is_on = match &t.place {
+                Place::Folder(p) | Place::Same(p) | Place::Map(p) | Place::Inside { archive: p, .. } => p.starts_with(root),
+                Place::Home | Place::Far(_) | Place::Server(_) => false,
+            };
+            if is_on {
+                (t.place, t.reading) = (Place::Home, true);
+                (t.list, t.listed) = (Arc::default(), None);
+                (t.shown, t.heads, t.picked) = (Vec::new(), Vec::new(), BTreeSet::new());
+                (t.cursor, t.anchor, t.scroll) = (None, None, 0.0);
+            }
+        }
+        self.git = None;
+    }
+
+    /// Whether a folder is among what is chosen.
+    pub fn has_folder(&self) -> bool {
+        (0..self.rows()).any(|r| self.is_picked(r) && self.entry(r).is_some_and(|(_, e)| e.is_dir()))
+    }
+
+    pub fn has_closed(&self) -> bool {
+        !self.closed.is_empty()
     }
 
     /// A server that was never seen before shows its key.

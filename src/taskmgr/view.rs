@@ -47,6 +47,9 @@ use crate::render::play::Playing;
 use crate::files::draw::{CUT_OFF_GAP, CUT_OFF_H, PeekHit, Sending, Shared};
 use crate::files::unfinished::Note;
 use crate::files::sizes::Size;
+use crate::files::recent::Recent;
+use crate::files::searches;
+use crate::files::slides::{Slides, Step as Slide};
 use crate::files::pick_draw::{self, PickHit};
 use crate::files::syncing::Act as SyncAct;
 use crate::files::view::Files;
@@ -221,6 +224,8 @@ pub enum Hit {
     /// In the preview beside the files.
     Peek(PeekHit),
     Ready(bool),
+    /// Another of the pictures that fill the screen.
+    Slide(Slide),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -250,6 +255,8 @@ pub enum MenuItem {
     Details,
     Show,
     CopyPath,
+    /// Asks a search engine what this is.
+    Online,
     /// Explorer only: the desktop and the taskbar come new.
     Restart,
     /// It stands still, or goes on again.
@@ -260,10 +267,13 @@ pub enum MenuItem {
     TabOut(usize),
     TabClose(usize),
     TabOthers(usize),
+    TabReopen,
     /// About a place in the sidebar.
     PlaceTab,
     PlacePin(bool),
     PlaceMore,
+    PlaceProperties,
+    PlaceOut,
     /// What the chosen rows of a list offer, by its place in the menu.
     Act(usize),
 }
@@ -329,6 +339,8 @@ pub enum Want {
     RestartExplorer,
     /// Show this file in its folder.
     Show(String),
+    /// Look for this program in the browser.
+    Online(String),
     /// Open this folder in the explorer.
     Folder(PathBuf),
     OtherWindow,
@@ -464,6 +476,12 @@ pub struct View {
     pub comparing: bool,
     /// The next window opens with the tabs of this one.
     pub remembers: bool,
+    /// The preview was just opened (true) or closed: it moves.
+    pub moves: Option<bool>,
+    /// How far it still is from its place, 1 to 0, and a little beyond.
+    pub slide: f32,
+    /// It is on its way out, and still has its room.
+    pub slides_out: bool,
     /// How far its lines are scrolled.
     pub peek_from: f32,
     pub peek: Option<Peek>,
@@ -486,6 +504,14 @@ pub struct View {
     /// The explorer's menu, where the pointer was.
     pub file_menu: Option<(f32, f32)>,
     pub shortcuts: Vec<Shortcut>,
+    /// What is searched for again and again.
+    pub searches: Vec<String>,
+    /// What was opened last, and where something was put.
+    pub recent: Recent,
+    /// How much is in the Recycle Bin, and how many things.
+    pub bin: Option<(u64, u64)>,
+    /// The pictures that fill the screen now.
+    pub slides: Option<Slides>,
     /// The folders that are kept the same, and how they are doing.
     pub syncs: Vec<crate::files::syncing::Shown>,
     pub role: Role,
@@ -566,6 +592,9 @@ impl View {
             right: false,
             comparing: false,
             remembers: true,
+            moves: None,
+            slide: 0.0,
+            slides_out: false,
             peek_from: 0.0,
             peek: None,
             playing: None,
@@ -578,6 +607,10 @@ impl View {
             drop_on: None,
             file_menu: None,
             shortcuts: Vec::new(),
+            searches: Vec::new(),
+            recent: Recent::default(),
+            bin: None,
+            slides: None,
             syncs: Vec::new(),
             job: None,
             cut: Vec::new(),
@@ -672,21 +705,10 @@ impl View {
 
     fn act(&mut self, act: Act) -> Want {
         match act {
-            Act::Goto(pid) => {
-                let Some(found) = self.apps().iter().find_map(|a| a.procs.iter().find(|p| p.id.pid == pid).map(|p| (a.key.clone(), p.id, a.procs.len()))) else { return Want::Nothing };
-                self.go(Page::Processes);
-                let (key, id, n) = found;
-                let pick = if n > 1 {
-                    self.open.insert(key.clone());
-                    Pick::Proc(key, id)
-                } else {
-                    Pick::App(key)
-                };
-                self.pick(Some(pick));
-                self.show_picked();
-                Want::Nothing
-            }
-            Act::End(id) => Want::Force(vec![id]),
+            Act::Goto(pid) => self.go_to_process(&[pid]),
+            Act::GotoAny(pids) => self.go_to_process(&pids),
+            Act::End(id) => self.end_these(&[id]),
+            Act::EndAll(ids) => self.end_these(&ids),
             Act::Startup { place, name, on } => Want::Startup { place, name, on },
             Act::Service { name, run } => Want::Service { name, run },
             Act::Show(path) => Want::Show(path),
@@ -708,6 +730,36 @@ impl View {
             }
             Act::Elevate => Want::Elevate,
         }
+    }
+
+    /// To the first of these that still runs.
+    fn go_to_process(&mut self, pids: &[u32]) -> Want {
+        let of = |pid: &u32| self.apps().iter().find_map(|a| a.procs.iter().find(|p| p.id.pid == *pid).map(|p| (a.key.clone(), p.id, a.procs.len())));
+        let Some((key, id, n)) = pids.iter().find_map(of) else { return self.has_ended() };
+        self.go(Page::Processes);
+        let pick = if n > 1 {
+            self.open.insert(key.clone());
+            Pick::Proc(key, id)
+        } else {
+            Pick::App(key)
+        };
+        self.pick(Some(pick));
+        self.show_picked();
+        Want::Nothing
+    }
+
+    /// Those of them that still run.
+    fn end_these(&mut self, ids: &[ProcId]) -> Want {
+        let runs = |id: &&ProcId| self.apps().iter().any(|a| a.procs.iter().any(|p| p.id == **id));
+        let there: Vec<ProcId> = ids.iter().filter(runs).copied().collect();
+        self.pages.trouble = None;
+        if there.is_empty() { self.has_ended() } else { Want::Force(there) }
+    }
+
+    /// A list is older than what is there now: it says so, and is read again.
+    fn has_ended(&mut self) -> Want {
+        self.pages.trouble = Some("That process has ended already.".into());
+        Want::Read(self.page)
     }
 
     fn asks_to_install(&self) -> bool {
@@ -930,6 +982,11 @@ impl View {
             Hit::Default(what, on) => return Want::Default(what, on),
             Hit::Menu(item) => return self.choose(item),
             Hit::CloseMenu => {}
+            Hit::Slide(step) => {
+                if self.slides.as_mut().is_some_and(|s| !s.step(step)) {
+                    self.slides = None;
+                }
+            }
             Hit::Back => return self.go(Page::Processes),
             Hit::File(hit) => {
                 let back = (self.page != Page::Files).then(|| self.go(Page::Files));
@@ -941,6 +998,7 @@ impl View {
                 self.swap_panes();
                 return self.click_file(hit);
             }
+            Hit::Shortcut(path) if let Some(text) = searches::text_of(&path).map(str::to_string) => return self.search_again(&text),
             Hit::Shortcut(path) => {
                 let place = self.named(path);
                 return self.go_to(place);
@@ -1062,6 +1120,16 @@ impl View {
     }
 
     pub fn key(&mut self, key: Key) -> Want {
+        if self.slides.is_some() {
+            return self.click(Hit::Slide(match key {
+                Key::Escape => Slide::End,
+                Key::Up | Key::Left | Key::PageUp => Slide::Back,
+                Key::Home => Slide::First,
+                Key::End => Slide::Last,
+                Key::Delete | Key::ForceDelete => return Want::Nothing,
+                Key::Down | Key::Right | Key::PageDown | Key::Enter => Slide::Next,
+            }));
+        }
         // Behind the question whether to install there is nothing to use yet.
         if self.asks_to_install() {
             return Want::Nothing;
@@ -1139,8 +1207,10 @@ impl View {
         // In a large window there is more room to read.
         let preview_w = (c.w * 0.36).clamp(300.0, 620.0).round();
         let needed = if self.other.is_some() { 2.0 * 360.0 } else { 400.0 };
-        let beside = (self.files.preview && c.w - preview_w - GAP >= needed).then(|| RectF { x: c.right() - preview_w, w: preview_w, ..c });
+        let beside = ((self.files.preview || self.slides_out) && c.w - preview_w - GAP >= needed).then(|| RectF { x: c.right() - preview_w, w: preview_w, ..c });
         let rest = RectF { w: c.w - beside.map_or(0.0, |b| b.w + GAP), ..c };
+        // It comes from beyond the window's edge.
+        let beside = beside.map(|b| RectF { x: b.x + self.slide * (b.w + GAP), ..b });
         if self.other.is_none() {
             return (rest, None, beside);
         }
@@ -1164,8 +1234,10 @@ impl View {
     fn fit_files(&mut self) {
         let c = self.panes().0;
         let r = files::list_rect(c);
-        self.files.in_line = files::in_line(r);
-        self.files.home_h = files::home_h(r.w, &self.shortcuts, &self.syncs);
+        self.files.in_line = files::in_line(r, &self.files);
+        // Where a file is chosen for another program they aren't shown.
+        let recent = if self.files.pick.is_some() { 0 } else { self.recent.files.len() };
+        self.files.home_h = files::home_h(r.w, &self.shortcuts, recent, &self.syncs);
         self.files.room = if self.files.is_home() { files::home_rect(c).h } else { r.h };
     }
 
@@ -1312,6 +1384,7 @@ impl View {
         match hit? {
             Hit::File(hit) => of(&self.files, hit),
             Hit::Other(hit) => of(self.other.as_ref()?, hit),
+            Hit::Shortcut(path) if searches::text_of(path).is_some() => None,
             Hit::Shortcut(path) => Some(path.clone()),
             _ => None,
         }
@@ -1348,7 +1421,7 @@ impl View {
         self.fit_files();
         if let (Some(o), Some(c)) = (&mut self.other, there) {
             let r = files::list_rect(c);
-            (o.room, o.in_line) = (r.h, files::in_line(r));
+            (o.room, o.in_line) = (r.h, files::in_line(r, o));
         }
         let (files, step) = if own != 0.0 { (Some(&mut self.files), own) } else { (self.other.as_mut(), theirs) };
         let Some(f) = files.filter(|_| step != 0.0) else { return false };
@@ -1558,10 +1631,31 @@ impl View {
                 self.files.show_tab(i)
             }
             // On the menu it is about what is chosen; opening then is a double click.
-            FileHit::Cmd(cmd) => {
-                let _ = menu;
-                return self.file_cmd(cmd);
+            FileHit::Cmd(cmd) => return self.file_cmd(cmd),
+            // It stays where it is, with other lines.
+            FileHit::Part(part) => {
+                (self.file_menu, self.files.part) = (menu, part);
+                files::Want::Nothing
             }
+            FileHit::Into(dir) => self.files.send_to(dir),
+            FileHit::Recent(file) => files::Want::Open(file),
+            FileHit::RecentPlace(file) => {
+                let Some(dir) = file.parent() else { return Want::Nothing };
+                self.search.clear();
+                let want = self.files.go(files::Place::Folder(dir.into()));
+                self.files.seek(&file);
+                want
+            }
+            FileHit::Forget => {
+                self.recent = Recent::default();
+                files::Want::Forget
+            }
+            FileHit::Bin => {
+                let (bytes, things) = self.bin.unwrap_or_default();
+                self.files.ask = Some(crate::files::view::Ask::new(Asked::EmptyBin { bytes, things }, ""));
+                files::Want::Nothing
+            }
+            FileHit::TakeOut(root) => self.take_out(root),
             FileHit::Sort(by) => {
                 self.files.sort_by(by);
                 files::Want::Nothing
@@ -1600,6 +1694,10 @@ impl View {
                 self.files.set_style(Style { grid, ..self.files.style() });
                 files::Want::Nothing
             }
+            FileHit::Size(size) => {
+                self.files.set_style(Style { size, ..self.files.style() });
+                files::Want::Nothing
+            }
             FileHit::StyleForAll => {
                 self.files.style_for_all();
                 self.files.panel = None;
@@ -1619,8 +1717,9 @@ impl View {
             FileHit::Answer => self.files.answer(),
             FileHit::ReceiveInto => self.files.asks_where(),
             FileHit::CancelAsk => {
-                self.files.ask = None;
-                files::Want::Nothing
+                let was = self.files.ask.take();
+                // Nobody waits for that any more.
+                if matches!(was.map(|a| a.what), Some(Asked::Sum { sum: None, .. })) { files::Want::NoSum } else { files::Want::Nothing }
             }
             FileHit::StopJob if self.job.is_none() && self.sending.is_some() => return self.click(Hit::StopSending),
             FileHit::StopJob if self.job.is_none() && self.shared.is_some() => return self.click(Hit::StopShare),
@@ -1654,6 +1753,107 @@ impl View {
             }
         };
         self.file_want(want)
+    }
+
+    /// A search from the sidebar: on all drives, from whatever page is shown.
+    fn search_again(&mut self, text: &str) -> Want {
+        let read = (self.page != Page::Files).then(|| self.go(Page::Files));
+        self.address = None;
+        self.search.set(text);
+        self.files.panel = None;
+        self.files.search(text);
+        let want = self.files.set_everywhere(true);
+        let want = self.file_want(want);
+        match read {
+            Some(read) => Want::Many(vec![read, want]),
+            None => want,
+        }
+    }
+
+    /// A drive is to be taken out: nothing of it stays open here.
+    fn take_out(&mut self, root: PathBuf) -> files::Want {
+        for f in std::iter::once(&mut self.files).chain(&mut self.other) {
+            f.leave_drive(&root);
+        }
+        files::Want::TakeOut(root)
+    }
+
+    /// The mouse's middle button: a folder gets a tab beside this one, and a tab
+    /// is closed.
+    pub fn middle_click(&mut self, hit: Hit) -> Want {
+        let is_free = self.page == Page::Files && self.files.ask.is_none() && self.file_menu.is_none() && self.slides.is_none() && !self.shows_shared() && !self.shows_sending();
+        if !is_free {
+            return Want::Nothing;
+        }
+        self.menu = None;
+        let place = match &hit {
+            Hit::Shortcut(path) if searches::text_of(path).is_none() => Some(self.named(path.clone())),
+            Hit::Home => Some(files::Place::Home),
+            _ => None,
+        };
+        if let Some(place) = place {
+            self.files.open_behind(place);
+            return Want::Nothing;
+        }
+        let is_own = matches!(hit, Hit::File(_));
+        let (f, hit) = match (hit, &mut self.other) {
+            (Hit::File(hit), _) => (&mut self.files, hit),
+            (Hit::Other(hit), Some(other)) => (other, hit),
+            _ => return Want::Nothing,
+        };
+        let want = match hit {
+            FileHit::Tab(i) => {
+                let want = f.close_tab(i);
+                // Another one is in front now, and it is shown without a search.
+                if is_own && want != files::Want::Nothing {
+                    self.search.clear();
+                }
+                want
+            }
+            FileHit::Row(row) => {
+                if let Some(place) = f.leads_to(row) {
+                    f.open_behind(place);
+                }
+                files::Want::Nothing
+            }
+            FileHit::Crumb(place) => {
+                f.open_behind(place);
+                files::Want::Nothing
+            }
+            _ => files::Want::Nothing,
+        };
+        self.file_want(want)
+    }
+
+    /// A folder opens when files are held over it for a while: whether this is one,
+    /// and what it is.
+    pub fn springs(&self, hit: &Hit) -> bool {
+        let is_dir = |f: &Files, hit: &FileHit| match hit {
+            FileHit::Row(row) => f.leads_to(*row).is_some_and(|p| matches!(p, files::Place::Folder(_))),
+            FileHit::Tab(i) => *i != f.at,
+            FileHit::Crumb(place) => *place != f.tab().place,
+            _ => false,
+        };
+        match hit {
+            Hit::File(h) => is_dir(&self.files, h),
+            Hit::Other(h) => self.other.as_ref().is_some_and(|o| is_dir(o, h)),
+            Hit::Shortcut(path) => searches::text_of(path).is_none() && self.files.tab().place.path() != Some(path),
+            _ => false,
+        }
+    }
+
+    /// Opens what files were held over long enough.
+    pub fn spring_open(&mut self, hit: Hit) -> Want {
+        self.drop_on = None;
+        self.mods = (false, false);
+        match hit {
+            Hit::File(FileHit::Row(row)) => self.open_file_row(row),
+            Hit::Other(FileHit::Row(row)) => {
+                self.swap_panes();
+                self.open_file_row(row)
+            }
+            hit => self.click(hit),
+        }
     }
 
     /// The two folders that are kept the same, side by side.
@@ -1897,7 +2097,7 @@ impl View {
 
     /// A command of the explorer, from a key, a button or the menu.
     pub fn file_cmd(&mut self, cmd: files::Cmd) -> Want {
-        if self.asks_to_install() {
+        if self.asks_to_install() || self.slides.is_some() {
             return Want::Nothing;
         }
         self.file_menu = None;
@@ -1913,17 +2113,31 @@ impl View {
         if matches!(cmd, files::Cmd::TwoPanes | files::Cmd::OtherPane | files::Cmd::CopyOver | files::Cmd::MoveOver | files::Cmd::Compare | files::Cmd::SyncPanes) {
             return self.both_panes(cmd);
         }
+        if cmd == files::Cmd::Slides {
+            self.slides = self.files.slides();
+            return Want::Nothing;
+        }
         self.fit_files();
         let before = self.files.tab().place.clone();
         let picked = self.picks_now();
-        let want = self.files.run(cmd);
+        let want = match self.files.run(cmd) {
+            // Once more takes it out again.
+            files::Want::KeepSearch(text, _) => {
+                let on = !self.searches.contains(&text);
+                files::Want::KeepSearch(text, on)
+            }
+            want => want,
+        };
         // Also when all of them were chosen by a key.
         self.tell_pick(picked);
-        if cmd == files::Cmd::Preview && self.files.preview && self.panes().2.is_none() {
-            self.file_trouble = Some("The preview needs a wider window.".into());
+        if cmd == files::Cmd::Preview {
+            self.moves = Some(self.files.preview);
+            if self.files.preview && self.panes().2.is_none() {
+                self.file_trouble = Some("The preview needs a wider window.".into());
+            }
         }
         // In another folder one starts without a search.
-        if self.files.tab().place != before || matches!(cmd, files::Cmd::NewTab | files::Cmd::CloseTab) {
+        if self.files.tab().place != before || matches!(cmd, files::Cmd::NewTab | files::Cmd::CloseTab | files::Cmd::Reopen) {
             self.search.clear();
         }
         self.file_want(want)
@@ -2129,7 +2343,21 @@ impl View {
         Some(Want::Nothing)
     }
 
+    /// Larger or smaller pictures in the pane that is in use; the list comes
+    /// before the smallest.
+    pub fn zoom(&mut self, larger: bool) {
+        if self.page == Page::Files && self.files.ask.is_none() && self.slides.is_none() {
+            (self.menu, self.file_menu) = (None, None);
+            self.files.zoom(larger);
+            self.fit_files();
+        }
+    }
+
     pub fn wheel(&mut self, turns: f32) {
+        if self.slides.is_some() {
+            self.click(Hit::Slide(if turns < 0.0 { Slide::Next } else { Slide::Back }));
+            return;
+        }
         self.menu = None;
         if self.page == Page::Files {
             self.file_menu = None;
@@ -2164,15 +2392,26 @@ impl View {
     }
 
     fn right_click_itself(&mut self, hit: Option<Hit>, at: (f32, f32)) -> Want {
+        if self.slides.is_some() {
+            return Want::Nothing;
+        }
         self.menu = None;
         self.file_menu = None;
         if self.page == Page::Files && self.files.ask.is_none() {
+            if let Some(Hit::Shortcut(path)) = &hit && searches::text_of(path).is_some() {
+                self.menu_place = Some(path.clone());
+                self.menu = Some(Menu { at, items: vec![(MenuItem::PlacePin(false), "Take out of the sidebar", true)] });
+                return Want::Nothing;
+            }
             if let Some(Hit::Shortcut(path)) = hit.as_ref().filter(|_| !self.mods.1) {
                 let pinned = self.shortcuts.iter().any(|s| s.path == *path && s.pinned);
                 let mut items = vec![(MenuItem::PlaceTab, "Open in a new tab", true)];
                 let taken = pinned || path.to_str().is_some_and(|p| crate::files::server::is_address(p) && !p.starts_with("cloud"));
                 items.extend(taken.then_some((MenuItem::PlacePin(false), "Take out of the sidebar", true)));
-                items.push((MenuItem::PlaceMore, "More options…", self.named(path.clone()).folder().is_some()));
+                let is_here = self.named(path.clone()).folder().is_some();
+                let goes = self.shortcuts.iter().any(|s| s.path == *path && s.drive.as_ref().is_some_and(|d| d.goes));
+                items.extend(goes.then_some((MenuItem::PlaceOut, "Take it out safely", true)));
+                items.extend([(MenuItem::PlaceProperties, "Properties", is_here), (MenuItem::PlaceMore, "More options…", is_here)]);
                 self.menu_place = Some(path.clone());
                 self.menu = Some(Menu { at, items });
                 return Want::Nothing;
@@ -2182,7 +2421,7 @@ impl View {
                     self.swap_panes();
                 }
                 let more = self.files.tabs.len() > 1;
-                self.menu = Some(Menu { at, items: vec![(MenuItem::TabOut(*i), "Into a new window", true), (MenuItem::TabClose(*i), "Close tab", more), (MenuItem::TabOthers(*i), "Close the others", more)] });
+                self.menu = Some(Menu { at, items: vec![(MenuItem::TabOut(*i), "Into a new window", true), (MenuItem::TabClose(*i), "Close tab", more), (MenuItem::TabOthers(*i), "Close the others", more), (MenuItem::TabReopen, "Open the closed tab again", self.files.has_closed())] });
                 return Want::Nothing;
             }
             let place = match &hit {
@@ -2208,6 +2447,7 @@ impl View {
                 return self.file_cmd(files::Cmd::More);
             }
             self.file_menu = self.files.ask.is_none().then_some(at);
+            self.files.part = None;
             return Want::Nothing;
         }
         if self.page == Page::Processes && matches!(hit, Some(Hit::Sort(_) | Hit::Columns)) {
@@ -2274,6 +2514,7 @@ impl View {
             (MenuItem::Details, "What it has open", true),
             (MenuItem::Show, "Show in folder", app.path.is_some()),
             (MenuItem::CopyPath, "Copy path", app.path.is_some()),
+            (MenuItem::Online, "Search online", app.path.is_some()),
         ];
         if is_explorer(app) {
             offers.push((MenuItem::Restart, "Restart Explorer", true));
@@ -2321,6 +2562,16 @@ impl View {
                 let want = self.files.refresh();
                 self.file_want(want)
             }
+            (MenuItem::TabReopen, _) => self.file_cmd(files::Cmd::Reopen),
+            (MenuItem::PlaceOut, _) => {
+                let Some(root) = self.menu_place.take() else { return Want::Nothing };
+                let want = self.take_out(root);
+                self.file_want(want)
+            }
+            (MenuItem::PlacePin(_), _) if let Some(text) = self.menu_place.as_deref().and_then(searches::text_of).map(str::to_string) => {
+                self.menu_place = None;
+                Want::File(files::Want::KeepSearch(text, false))
+            }
             (MenuItem::PlaceTab, _) => {
                 let Some(place) = self.menu_place.take().map(|p| self.named(p)) else { return Want::Nothing };
                 self.files.run(files::Cmd::NewTab);
@@ -2331,12 +2582,21 @@ impl View {
                 let Some(place) = self.menu_place.take().map(|p| self.named(p)) else { return Want::Nothing };
                 self.file_want(Files::more_of(&place))
             }
+            (MenuItem::PlaceProperties, _) => {
+                let Some(place) = self.menu_place.take().map(|p| self.named(p)) else { return Want::Nothing };
+                self.file_want(match Files::more_of(&place) {
+                    files::Want::More(about) => files::Want::Properties(about),
+                    other => other,
+                })
+            }
             (MenuItem::Act(i), _) => {
                 let mut acts = std::mem::take(&mut self.menu_acts).into_iter().nth(i).unwrap_or_default();
                 if acts.len() == 1 { self.act(acts.remove(0)) } else { self.act_on_all(acts) }
             }
             (MenuItem::Show, Some(path)) => Want::Show(path),
             (MenuItem::CopyPath, Some(path)) => Want::Copy(path),
+            // Only its name: where it lies on this PC is nobody's business.
+            (MenuItem::Online, Some(path)) => Want::Online(Path::new(&path).file_name().unwrap_or_default().to_string_lossy().into_owned()),
             _ => Want::Nothing,
         }
     }
@@ -2439,7 +2699,7 @@ impl View {
     fn act_on_all(&mut self, acts: Vec<Act>) -> Want {
         let ends: Vec<ProcId> = acts.iter().filter_map(|a| if let Act::End(id) = a { Some(*id) } else { None }).collect();
         if !ends.is_empty() {
-            return Want::Force(ends);
+            return self.end_these(&ends);
         }
         Want::Many(acts.into_iter().map(|a| self.act(a)).collect())
     }
@@ -2908,11 +3168,13 @@ pub mod tests {
         v.right_click(Some(Hit::Row(pick("notes"))), (300.0, 200.0));
         let menu = v.menu.clone().unwrap();
         assert_eq!((v.picked.clone(), menu.at), (Some(pick("notes")), (300.0, 200.0)));
-        assert_eq!(menu.items.iter().map(|(i, _, on)| (*i, *on)).collect::<Vec<_>>(), [(MenuItem::End, true), (MenuItem::Force, true), (MenuItem::Tree, true), (MenuItem::Pause(true), true), (MenuItem::Details, true), (MenuItem::Show, true), (MenuItem::CopyPath, true)]);
+        assert_eq!(menu.items.iter().map(|(i, _, on)| (*i, *on)).collect::<Vec<_>>(), [(MenuItem::End, true), (MenuItem::Force, true), (MenuItem::Tree, true), (MenuItem::Pause(true), true), (MenuItem::Details, true), (MenuItem::Show, true), (MenuItem::CopyPath, true), (MenuItem::Online, true)]);
         assert_eq!(v.click(Hit::Menu(MenuItem::Show)), Want::Show(r"C:\Apps\Notes.exe".into()));
         assert_eq!(v.menu, None, "it closes with the click");
         v.right_click(Some(Hit::Row(pick("notes"))), (300.0, 200.0));
         assert_eq!(v.click(Hit::Menu(MenuItem::CopyPath)), Want::Copy(r"C:\Apps\Notes.exe".into()));
+        v.right_click(Some(Hit::Row(pick("notes"))), (300.0, 200.0));
+        assert_eq!(v.click(Hit::Menu(MenuItem::Online)), Want::Online("Notes.exe".into()), "its name, and not where it is");
         assert_eq!(v.click(Hit::Menu(MenuItem::End)), Want::Close(vec![id(1)]));
         v.right_click(Some(Hit::Row(pick("windows"))), (300.0, 200.0));
         assert!(!v.menu.as_ref().unwrap().items[0].2);
@@ -3061,7 +3323,19 @@ pub mod tests {
         assert_eq!((v.page, v.picked.clone()), (Page::Processes, Some(Pick::Proc(key("browser"), id(3)))));
         v.click(Hit::Act(Act::Goto(1)));
         assert_eq!(v.picked, Some(pick("notes")));
-        assert_eq!(v.click(Hit::Act(Act::Goto(12345))), Want::Nothing, "it has ended");
+        // The first one is gone: the next one is as good.
+        v.click(Hit::Page(Page::InUse));
+        v.click(Hit::Act(Act::GotoAny(vec![12345, 1])));
+        assert_eq!((v.page, v.picked.clone()), (Page::Processes, Some(pick("notes"))));
+        // None of them is there any more: that is said, and the list read again.
+        v.click(Hit::Page(Page::InUse));
+        for act in [Act::Goto(12345), Act::GotoAny(vec![12345, 12346]), Act::End(id(12345)), Act::EndAll(vec![id(12345), id(12346)])] {
+            v.pages.trouble = None;
+            assert_eq!((v.click(Hit::Act(act)), v.page), (Want::Read(Page::InUse), Page::InUse));
+            assert_eq!(v.pages.trouble.as_deref(), Some("That process has ended already."));
+        }
+        assert_eq!(v.click(Hit::Act(Act::EndAll(vec![id(1), id(12345), id(3)]))), Want::Force(vec![id(1), id(3)]));
+        assert_eq!(v.pages.trouble, None);
     }
 
     #[test]
@@ -3230,6 +3504,205 @@ pub mod tests {
         assert!(matches!(v.click(Hit::File(FileHit::Fills(r"E:\".into()))), Want::File(files::Want::Read(..))));
     }
 
+    /// The explorer in `C:\Work` with these in it.
+    fn at_work(names: &[&str]) -> View {
+        let mut v = View::new(Machine::default());
+        (v.page, v.role) = (Page::Files, Role::Files);
+        v.files = Files::new(r"C:\Work".into());
+        let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &place, Ok(crate::files::view::tests::listing(names)));
+        v
+    }
+
+    fn tabs(v: &View) -> (Vec<files::Place>, usize) {
+        (v.files.tabs.iter().map(|t| t.place.clone()).collect(), v.files.at)
+    }
+
+    #[test]
+    fn the_middle_button_makes_tabs_and_closes_them_and_they_come_back() {
+        let folder = |p: &str| files::Place::Folder(p.into());
+        let mut v = at_work(&["in/", "a.txt", "b.zip"]);
+        let row = |v: &View, name: &str| (0..v.files.rows()).find(|r| v.files.entry(*r).is_some_and(|e| e.0 == name)).unwrap();
+        let (dir, text) = (row(&v, "in"), row(&v, "a.txt"));
+        // Beside this one, which stays in front.
+        assert_eq!(v.middle_click(Hit::File(FileHit::Row(dir))), Want::Nothing);
+        v.middle_click(Hit::Shortcut(r"E:\".into()));
+        v.middle_click(Hit::File(FileHit::Row(text)));
+        assert_eq!(tabs(&v), (vec![folder(r"C:\Work"), folder(r"E:\"), folder(r"C:\Work\in")], 0));
+        assert_eq!(v.middle_click(Hit::File(FileHit::Tab(1))), Want::Nothing, "one behind goes, and nothing else changes");
+        assert!(matches!(v.middle_click(Hit::File(FileHit::Tab(0))), Want::File(files::Want::Read(_, p)) if p == folder(r"C:\Work\in")));
+        assert_eq!(v.middle_click(Hit::File(FileHit::Tab(0))), Want::Nothing, "the last one stays");
+        // The last that went is the first that comes back, to where it was.
+        assert!(matches!(v.file_cmd(files::Cmd::Reopen), Want::File(files::Want::Read(..))));
+        assert_eq!(tabs(&v), (vec![folder(r"C:\Work"), folder(r"C:\Work\in")], 0));
+        v.right_click(Some(Hit::File(FileHit::Tab(0))), (5.0, 5.0));
+        v.click(Hit::Menu(MenuItem::TabReopen));
+        assert_eq!(tabs(&v), (vec![folder(r"C:\Work"), folder(r"E:\"), folder(r"C:\Work\in")], 1));
+        assert_eq!(v.file_cmd(files::Cmd::Reopen), Want::Nothing);
+        // Under a question nothing happens.
+        v.files.ask = Some(crate::files::view::Ask::of(Asked::NewFolder(r"C:\Work".into())));
+        v.middle_click(Hit::File(FileHit::Tab(0)));
+        assert_eq!(v.files.tabs.len(), 3);
+    }
+
+    #[test]
+    fn the_right_click_menu_opens_part_by_part_where_it_is() {
+        use crate::files::menu::Part;
+        let mut v = at_work(&["a.jpg", "b.txt"]);
+        v.right_click(Some(Hit::File(FileHit::Row(0))), (40.0, 50.0));
+        v.click(Hit::File(FileHit::Part(Some(Part::Pictures))));
+        assert_eq!((v.file_menu, v.files.part), (Some((40.0, 50.0)), Some(Part::Pictures)));
+        v.click(Hit::File(FileHit::Part(None)));
+        assert_eq!((v.file_menu, v.files.part), (Some((40.0, 50.0)), None));
+        v.click(Hit::File(FileHit::Part(Some(Part::Tools))));
+        assert_eq!(v.click(Hit::File(FileHit::Cmd(files::Cmd::CopyName))), Want::File(files::Want::CopyText("a.jpg".into())));
+        assert_eq!(v.file_menu, None);
+        v.right_click(Some(Hit::File(FileHit::Row(1))), (40.0, 50.0));
+        assert_eq!(v.files.part, None, "it begins with all of it");
+    }
+
+    #[test]
+    fn files_go_to_a_folder_that_is_shown_or_to_another_one() {
+        use crate::files::ops::Way;
+        let mut v = at_work(&["a.jpg", "b.txt"]);
+        v.files.pick(0, false, false);
+        let a = || vec![PathBuf::from(r"C:\Work\a.jpg")];
+        v.file_cmd(files::Cmd::MoveTo);
+        assert_eq!(v.click(Hit::File(FileHit::Into(r"D:\Films".into()))), Want::File(files::Want::Do(Op::Move { files: a(), to: r"D:\Films".into() })));
+        assert!(v.files.ask.is_none());
+        v.file_cmd(files::Cmd::MakeLink);
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::ChooseTo { files: a(), way: Way::Link }));
+        // One more beside it, and a new folder with it.
+        assert_eq!(v.file_cmd(files::Cmd::Duplicate), Want::File(files::Want::Do(Op::Copy { files: a(), to: r"C:\Work".into() })));
+        v.file_cmd(files::Cmd::Gather);
+        v.insert("Trip");
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::Do(Op::Gather { dir: r"C:\Work".into(), name: "Trip".into(), files: a() })));
+        v.file_cmd(files::Cmd::Invert);
+        assert_eq!(v.files.chosen(), [PathBuf::from(r"C:\Work\b.txt")]);
+    }
+
+    #[test]
+    fn a_checksum_is_waited_for_and_can_be_copied() {
+        let mut v = at_work(&["a.iso"]);
+        let file = PathBuf::from(r"C:\Work\a.iso");
+        v.files.pick(0, false, false);
+        assert_eq!(v.file_cmd(files::Cmd::Checksum), Want::File(files::Want::Sum(file.clone())));
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::Nothing, "it isn't there yet");
+        assert_eq!(v.click(Hit::File(FileHit::CancelAsk)), Want::File(files::Want::NoSum), "only that is stopped, whatever else goes on");
+        v.file_cmd(files::Cmd::Checksum);
+        v.files.set_sum(Path::new(r"C:\Work\other.iso"), Ok("0".into()));
+        v.files.set_sum(&file, Ok("ab12".into()));
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::CopyText("ab12".into())));
+        // That was all: a late answer opens nothing.
+        v.files.set_sum(&file, Ok("ab12".into()));
+        assert!(v.files.ask.is_none());
+    }
+
+    #[test]
+    fn a_search_is_kept_in_the_sidebar_and_found_again_there() {
+        let mut v = at_work(&["a.txt"]);
+        v.search.set("*.pdf");
+        v.files.search("*.pdf");
+        let keep = |on| Want::File(files::Want::KeepSearch("*.pdf".into(), on));
+        assert_eq!(v.file_cmd(files::Cmd::KeepSearch), keep(true));
+        v.searches = vec!["*.pdf".into()];
+        assert_eq!(v.file_cmd(files::Cmd::KeepSearch), keep(false), "once more takes it out");
+        let hit = || Hit::Shortcut(searches::path_of("*.pdf"));
+        v.search.clear();
+        v.files.search("");
+        assert_eq!(v.click(hit()), Want::File(files::Want::Find("*.pdf".into())));
+        assert_eq!((v.search.text.as_str(), v.files.everywhere), ("*.pdf", true));
+        // It is no folder: nothing can be put there, and it gets no tab.
+        assert_eq!(v.drop_folder(Some(&hit())), None);
+        assert!(!v.springs(&hit()));
+        v.middle_click(hit());
+        assert_eq!(v.files.tabs.len(), 1);
+        v.right_click(Some(hit()), (5.0, 5.0));
+        assert_eq!(v.click(Hit::Menu(MenuItem::PlacePin(false))), keep(false));
+    }
+
+    #[test]
+    fn a_drive_that_is_taken_out_is_left_first() {
+        use crate::files::draw::Drive;
+        let mut v = at_work(&["a.txt"]);
+        let drive = |goes| Some(Drive { goes, ..Drive::default() });
+        let place = |name: &str, goes| Shortcut { name: name.into(), path: format!(r"{name}\").into(), glyph: ' ', drive: drive(goes), pinned: false };
+        v.shortcuts = vec![place("C:", false), place("E:", true)];
+        v.middle_click(Hit::Shortcut(r"E:\".into()));
+        v.right_click(Some(Hit::Shortcut(r"C:\".into())), (5.0, 5.0));
+        assert!(!v.menu.as_ref().unwrap().items.iter().any(|i| i.0 == MenuItem::PlaceOut), "not the one Windows is on");
+        v.right_click(Some(Hit::Shortcut(r"E:\".into())), (5.0, 5.0));
+        assert_eq!(v.click(Hit::Menu(MenuItem::PlaceOut)), Want::File(files::Want::TakeOut(r"E:\".into())));
+        assert_eq!(tabs(&v), (vec![files::Place::Folder(r"C:\Work".into()), files::Place::Home], 0));
+        assert_eq!(v.click(Hit::File(FileHit::TakeOut(r"E:\".into()))), Want::File(files::Want::TakeOut(r"E:\".into())));
+    }
+
+    #[test]
+    fn the_bin_is_emptied_only_after_a_yes() {
+        let mut v = at_work(&[]);
+        v.bin = Some((5 << 20, 3));
+        assert_eq!(v.click(Hit::File(FileHit::Bin)), Want::Nothing);
+        assert_eq!(v.files.ask.as_ref().map(|a| a.what.clone()), Some(Asked::EmptyBin { bytes: 5 << 20, things: 3 }));
+        assert_eq!(v.key(Key::Escape), Want::Nothing);
+        v.click(Hit::File(FileHit::Bin));
+        assert_eq!(v.click(Hit::File(FileHit::Answer)), Want::File(files::Want::EmptyBin));
+    }
+
+    #[test]
+    fn pictures_fill_the_screen_until_they_are_sent_away() {
+        let mut v = at_work(&["a.jpg", "b.txt", "c.png", "d/"]);
+        v.files.pick((0..4).find(|r| v.files.entry(*r).is_some_and(|e| e.0 == "c.png")).unwrap(), false, false);
+        v.file_cmd(files::Cmd::Slides);
+        let now = |v: &View| v.slides.as_ref().map(|s| s.now().to_path_buf());
+        assert_eq!(now(&v), Some(r"C:\Work\c.png".into()), "it begins with the one that is chosen");
+        v.key(Key::Right);
+        assert_eq!(now(&v), Some(r"C:\Work\a.jpg".into()));
+        v.wheel(1.0);
+        assert_eq!(now(&v), Some(r"C:\Work\c.png".into()));
+        // What lies behind it hears nothing.
+        assert_eq!((v.file_cmd(files::Cmd::Recycle), v.key(Key::Delete)), (Want::Nothing, Want::Nothing));
+        v.key(Key::Escape);
+        assert_eq!(v.slides, None);
+        v = at_work(&["b.txt"]);
+        v.file_cmd(files::Cmd::Slides);
+        assert_eq!(v.slides, None);
+    }
+
+    #[test]
+    fn a_folder_opens_when_files_are_held_over_it() {
+        let mut v = at_work(&["in/", "a.txt"]);
+        let row = |v: &View, name: &str| (0..v.files.rows()).find(|r| v.files.entry(*r).is_some_and(|e| e.0 == name)).unwrap();
+        let (dir, text) = (Hit::File(FileHit::Row(row(&v, "in"))), Hit::File(FileHit::Row(row(&v, "a.txt"))));
+        assert!(v.springs(&dir) && !v.springs(&text) && !v.springs(&Hit::File(FileHit::Tab(0))) && v.springs(&Hit::Shortcut(r"E:\".into())));
+        assert!(matches!(v.spring_open(dir), Want::File(files::Want::Read(_, files::Place::Folder(p))) if p == Path::new(r"C:\Work\in")));
+        assert!(!v.springs(&Hit::Shortcut(r"C:\Work\in".into())), "it is open already");
+    }
+
+    #[test]
+    fn pictures_get_larger_and_smaller_with_the_list_before_the_smallest() {
+        let mut v = at_work(&["a.jpg"]);
+        let now = |v: &View| (v.files.is_grid(), v.files.style().size);
+        let mut seen = vec![now(&v)];
+        for _ in 0..5 {
+            v.zoom(true);
+            seen.push(now(&v));
+        }
+        assert_eq!((seen[0].0, seen[1], seen[4], seen[5]), (false, (true, -1), (true, 2), (true, 2)));
+        (0..4).for_each(|_| v.zoom(false));
+        assert!(!v.files.is_grid());
+        v.click(Hit::File(FileHit::Size(1)));
+        assert_eq!(v.files.style().size, 1);
+    }
+
+    #[test]
+    fn what_was_opened_lately_is_on_home() {
+        let mut v = at_work(&[]);
+        v.recent = Recent { files: vec![r"D:\Texts\letter.txt".into()], folders: vec![] };
+        assert_eq!(v.click(Hit::File(FileHit::Recent(r"D:\Texts\letter.txt".into()))), Want::File(files::Want::Open(r"D:\Texts\letter.txt".into())));
+        assert!(matches!(v.click(Hit::File(FileHit::RecentPlace(r"D:\Texts\letter.txt".into()))), Want::File(files::Want::Read(_, files::Place::Folder(p))) if p == Path::new(r"D:\Texts")));
+        assert_eq!((v.click(Hit::File(FileHit::Forget)), v.recent.clone()), (Want::File(files::Want::Forget), Recent::default()));
+    }
+
     #[test]
     fn windows_own_menu_is_about_what_is_under_the_pointer() {
         use crate::files::more::About;
@@ -3247,6 +3720,14 @@ pub mod tests {
         v.right_click(Some(Hit::Shortcut(r"E:\".into())), (5.0, 5.0));
         assert_eq!(v.click(Hit::Menu(MenuItem::PlaceMore)), more(About::These(vec![r"E:\".into()])));
         assert_eq!(v.right_click(Some(Hit::File(FileHit::Crumb(files::Place::Home))), (5.0, 5.0)), Want::Nothing);
+        v.right_click(Some(Hit::Shortcut(r"E:\".into())), (5.0, 5.0));
+        let properties = |about| Want::File(files::Want::Properties(about));
+        assert_eq!(v.click(Hit::Menu(MenuItem::PlaceProperties)), properties(About::These(vec![r"E:\".into()])));
+        // Of what is chosen; with nothing chosen, of the folder itself.
+        v.right_click(Some(Hit::File(FileHit::Row(0))), (5.0, 5.0));
+        assert_eq!(v.click(Hit::File(FileHit::Cmd(files::Cmd::Properties))), properties(About::These(vec![r"C:\Work\a.txt".into()])));
+        v.right_click(Some(Hit::File(FileHit::Blank)), (5.0, 5.0));
+        assert_eq!(v.click(Hit::File(FileHit::Cmd(files::Cmd::Properties))), properties(About::These(vec![r"C:\Work".into()])));
         // With Shift there is no detour.
         v.mods = (false, true);
         assert_eq!(v.right_click(Some(Hit::Shortcut(r"E:\".into())), (5.0, 5.0)), more(About::These(vec![r"E:\".into()])));
@@ -3513,7 +3994,7 @@ pub mod tests {
         v.shortcuts = (0..9).map(|i| Shortcut { name: i.to_string(), path: "x".into(), glyph: ' ', drive: None, pinned: false }).collect();
         v.click(Hit::Page(Page::Files));
         let area = files::home_rect(v.panes().0);
-        let bar = Bar { area, all: files::home_h(area.w, &v.shortcuts, &v.syncs) };
+        let bar = Bar { area, all: files::home_h(area.w, &v.shortcuts, 0, &v.syncs) };
         assert!(bar.all > area.h);
         v.hold(&Hit::File(FileHit::Scroll(bar)), area.y + 2.0);
         v.pull((0.0, area.bottom() + 50.0));

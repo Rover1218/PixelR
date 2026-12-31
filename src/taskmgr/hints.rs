@@ -57,6 +57,7 @@ fn of_command(c: Cmd, can_undo: bool) -> Option<Words> {
         Cmd::Grid => ("As pictures", "Ctrl+G", "Large pictures instead of a list"),
         Cmd::Preview => ("Preview", "Ctrl+P", "See what is in a file without opening it"),
         Cmd::TwoPanes => ("Two panes", "F7", "Two folders side by side"),
+        Cmd::KeepSearch => ("Keep this search", "", "It stands in the sidebar then"),
         _ => return None,
     })
 }
@@ -73,6 +74,8 @@ fn of(h: &Hit, can_undo: bool) -> Option<Words> {
             Act::Remove => ("Stop keeping these in sync", "", "Both folders keep their files"),
             Act::Open | Act::Gone(..) => return None,
         },
+        Hit::File(FileHit::TakeOut(_)) | Hit::Other(FileHit::TakeOut(_)) => ("Take it out safely", "", ""),
+        Hit::File(FileHit::RecentPlace(_)) | Hit::Other(FileHit::RecentPlace(_)) => ("Show in folder", "", ""),
         Hit::File(FileHit::TickAll) | Hit::Other(FileHit::TickAll) => ("Choose all", "Ctrl+A", ""),
         Hit::Peek(PeekHit::Close) => ("Close", "Ctrl+P", ""),
         Hit::Aim => ("Find by its window", "", "Pull this onto a window to see its process"),

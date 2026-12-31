@@ -20,7 +20,7 @@ use super::view::{BAR_H, Hit, LIST_TOP, MenuItem, Metric, Page, Role, View, line
 use super::words;
 use crate::config::Rgba;
 use crate::files::pick_draw;
-use crate::files::draw::{Around, draw_shortcuts};
+use crate::files::draw::{Around, Shortcut, draw_shortcuts};
 use crate::files::view::Place;
 use crate::lang::named;
 use crate::layout::RectF;
@@ -33,6 +33,9 @@ pub type Hits = Vec<(RectF, Hit)>;
 
 /// Before the path of a file whose picture is wanted, not its icon.
 pub const PICTURE: &str = "picture|";
+
+/// The same for one that is drawn large.
+pub const LARGE: &str = "picture|+";
 /// The key of the picture in the preview.
 pub const PEEK: &str = "peek|";
 
@@ -42,8 +45,9 @@ pub struct Icons {
     /// None: asked for, or it has none.
     known: RefCell<HashMap<String, Option<ID2D1Bitmap1>>>,
     wanted: RefCell<Vec<String>>,
-    /// The pictures of files, oldest first.
+    /// The pictures of files, oldest first; and the large ones.
     pictures: RefCell<VecDeque<String>>,
+    large: RefCell<VecDeque<String>>,
 }
 
 impl Icons {
@@ -64,11 +68,13 @@ impl Icons {
     pub fn insert(&self, path: String, icon: Option<ID2D1Bitmap1>) {
         /// Pictures are large: only so many are kept. What shows is asked for again.
         const PICTURES: usize = 300;
+        const LARGE_ONES: usize = 130;
         let mut known = self.known.borrow_mut();
         if path.starts_with(PICTURE) && icon.is_some() {
-            let mut order = self.pictures.borrow_mut();
+            let (order, most) = if path.starts_with(LARGE) { (&self.large, LARGE_ONES) } else { (&self.pictures, PICTURES) };
+            let mut order = order.borrow_mut();
             order.push_back(path.clone());
-            if order.len() > PICTURES
+            if order.len() > most
                 && let Some(old) = order.pop_front()
             {
                 known.remove(&old);
@@ -80,6 +86,19 @@ impl Icons {
     /// Those that were missed since the last call.
     pub fn take_wanted(&self) -> Vec<String> {
         self.wanted.take()
+    }
+
+    /// What these files look like may be something else now: it is asked for again.
+    pub fn forget_pictures(&self, files: &[std::path::PathBuf]) {
+        let mut known = self.known.borrow_mut();
+        for f in files {
+            [PICTURE, LARGE].iter().for_each(|k| drop(known.remove(&format!("{k}{}", f.display()))));
+        }
+    }
+
+    /// Only these of that kind stay.
+    pub fn keep_only(&self, kind: &str, keys: &[String]) {
+        self.known.borrow_mut().retain(|k, _| !k.starts_with(kind) || keys.contains(k));
     }
 
     /// They belong to a graphics device that is gone.
@@ -170,6 +189,9 @@ pub fn app_icon(p: &mut Painter, icons: &Icons, path: Option<&str>, r: RectF) {
 
 impl View {
     pub fn draw(&self, p: &mut Painter, icons: &Icons, hits: &mut Hits) {
+        if let Some(slides) = &self.slides {
+            return crate::files::slides::draw(slides, p, icons, self.size, &self.ptr, hits);
+        }
         if let Some(Stage::Install { update }) = self.welcome {
             return self.draw_install(p, update, hits);
         }
@@ -221,7 +243,11 @@ impl View {
             hairline(p, 16.0, top - 6.0, self.sidebar_w() - 32.0);
             let at = self.files.tab().place.path().filter(|_| self.page == Page::Files);
             let r = RectF { h: (end - top - 8.0).max(0.0), ..row(top, 0.0) };
-            return hits.extend(draw_shortcuts(&self.shortcuts, at, p, r, (&self.ptr, icons), wide).into_iter().map(|(r, path)| (r, Hit::Shortcut(path))));
+            // What is searched for again and again stands between the folders and the drives.
+            let searches = self.searches.iter().filter(|_| !picks).map(|t| Shortcut { name: t.clone(), path: crate::files::searches::path_of(t), glyph: GLYPH_FIND, drive: None, pinned: false });
+            let (drives, folders): (Vec<&Shortcut>, Vec<&Shortcut>) = self.shortcuts.iter().partition(|s| s.drive.is_some());
+            let all: Vec<Shortcut> = folders.into_iter().cloned().chain(searches).chain(drives.into_iter().cloned()).collect();
+            return hits.extend(draw_shortcuts(&all, at, p, r, (&self.ptr, icons), wide).into_iter().map(|(r, path)| (r, Hit::Shortcut(path))));
         }
         item(p, row(end, NAV_H), false, '\u{E8B7}', "Files", Hit::OtherWindow);
         // In a low window the lines move closer.
@@ -237,7 +263,7 @@ impl View {
         let nothing = Field::default();
         let still = Pointer::default();
         if let (Some(other), Some(r)) = (&self.other, there) {
-            let around = Around { icons, ptr: if self.files.ask.is_some() || self.file_menu.is_some() { &still } else { &self.ptr }, focused: false, typed: &nothing, address: None, job: None, trouble: None, menu: None, cut: &self.cut, drop: None, two: true, places: &self.shortcuts, syncs: &self.syncs };
+            let around = Around { icons, ptr: if self.files.ask.is_some() || self.file_menu.is_some() { &still } else { &self.ptr }, focused: false, typed: &nothing, address: None, job: None, trouble: None, menu: None, cut: &self.cut, drop: None, two: true, places: &self.shortcuts, syncs: &self.syncs, recent: &self.recent, bin: self.bin, is_kept: self.searches.iter().any(|s| *s == other.typed.trim()) };
             let mut own = Vec::new();
             crate::files::draw::draw(other, p, r, &around, &mut own);
             hits.extend(own.into_iter().map(|(r, h)| (r, Hit::Other(h))));
@@ -251,7 +277,7 @@ impl View {
         }
         // What goes on out of sight is seen below the list.
         let sending = self.sending.as_ref().filter(|s| s.hidden).map(crate::files::draw::Sending::job).or_else(|| self.shared.as_ref().filter(|s| s.hidden).map(crate::files::draw::Shared::job));
-        let around = Around { icons, ptr: &self.ptr, focused: self.searching, typed: &self.search, address: self.address.as_ref(), job: self.job.as_ref().or(sending.as_ref()), trouble: self.file_trouble.as_deref(), menu: self.file_menu, cut: &self.cut, drop: self.drop_on, two: self.other.is_some(), places: &self.shortcuts, syncs: &self.syncs };
+        let around = Around { icons, ptr: &self.ptr, focused: self.searching, typed: &self.search, address: self.address.as_ref(), job: self.job.as_ref().or(sending.as_ref()), trouble: self.file_trouble.as_deref(), menu: self.file_menu, cut: &self.cut, drop: self.drop_on, two: self.other.is_some(), places: &self.shortcuts, syncs: &self.syncs, recent: &self.recent, bin: self.bin, is_kept: self.searches.iter().any(|s| *s == self.files.typed.trim()) };
         let mut own = Vec::new();
         crate::files::draw::draw(&self.files, p, here, &around, &mut own);
         hits.extend(own.into_iter().map(|(r, h)| (r, Hit::File(h))));
@@ -1264,7 +1290,7 @@ pub mod tests {
         assert_eq!((v.click(Hit::File(FileHit::StopJob)), v.sending.is_none()), (Want::StopSending, true));
         // And the other side: from Home they go where downloads go.
         v.files.downloads = Some(r"C:\Users\Me\Downloads".into());
-        v.shortcuts = vec![crate::files::draw::Shortcut { name: "D:".into(), path: r"D:\".into(), glyph: '\u{EDA2}', drive: Some(crate::files::draw::Drive { label: "Films".into(), system: "NTFS".into(), free: 402 << 30, all: 500 << 30 }), pinned: false }];
+        v.shortcuts = vec![crate::files::draw::Shortcut { name: "D:".into(), path: r"D:\".into(), glyph: '\u{EDA2}', drive: Some(crate::files::draw::Drive { label: "Films".into(), system: "NTFS".into(), free: 402 << 30, all: 500 << 30, goes: false }), pinned: false }];
         let hits = picture("away-home", &v, false);
         let offers = |c: Cmd| hits.iter().filter(|h| h.1 == Hit::File(FileHit::Cmd(c.clone()))).count();
         assert_eq!((offers(Cmd::GetAway), offers(Cmd::SyncWith), offers(Cmd::Send), offers(Cmd::Get)), (0, 1, 1, 1), "getting something has a button of its own");
@@ -1354,6 +1380,86 @@ pub mod tests {
         assert!(lines(&s, 4).is_empty(), "one alone is shown as ever");
         s.see(std::time::Instant::now(), vec![seen(1, false, true), seen(2, true, false), seen(3, false, false), seen(4, true, false), seen(5, false, true), seen(6, true, false)]);
         assert_eq!((lines(&s, 4), lines(&s, 2), lines(&s, 5)), (vec![2, 3, 4, 6], vec![4, 6], vec![2, 3, 4, 5, 6]));
+    }
+
+    #[test]
+    fn picture_the_small_things() {
+        use crate::files::draw::{Drive, Shortcut};
+        use crate::files::menu::Part;
+        use crate::files::view::{Ask, Asked, Cmd, tests::listing};
+        let mut v = made_up((1100.0, 760.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        let place = |name: &str, glyph| Shortcut { name: name.into(), path: format!(r"C:\Users\Me\{name}").into(), glyph, drive: None, pinned: false };
+        let drive = |name: &str, label: &str, free: u64, all: u64, goes| Shortcut { name: name.into(), path: format!(r"{name}\").into(), glyph: '\u{EDA2}', drive: Some(Drive { label: label.into(), system: "NTFS".into(), free: free << 30, all: all << 30, goes }), pinned: false };
+        v.shortcuts = vec![place("Desktop", '\u{E8FC}'), place("Downloads", '\u{E896}'), place("Documents", '\u{E8A5}'), place("Pictures", '\u{E91B}'), drive("C:", "Windows", 120, 476, false), drive("E:", "Stick", 9, 29, true)];
+        v.searches = vec!["*.pdf date:week".into(), "type:videos".into()];
+        v.recent = crate::files::recent::Recent { files: ["letter.docx", "Trip.jpg", "budget.xlsx", "song.mp3"].iter().map(|n| format!(r"C:\Users\Me\Documents\{n}").into()).collect(), folders: vec![r"D:\Films".into(), r"E:\Backup".into()] };
+        v.bin = Some((1_288_490_188, 214));
+        let there = |hits: &Hits, h: &FileHit| hits.iter().any(|x| x.1 == Hit::File(h.clone()));
+        let home = picture("small-home", &v, false);
+        assert!(there(&home, &FileHit::Bin) && there(&home, &FileHit::Forget) && there(&home, &FileHit::TakeOut(r"E:\".into())) && !there(&home, &FileHit::TakeOut(r"C:\".into())));
+        assert_eq!(home.iter().filter(|h| matches!(h.1, Hit::File(FileHit::Recent(_)))).count(), 4);
+        assert!(home.iter().any(|h| h.1 == Hit::Shortcut(crate::files::searches::path_of("type:videos"))));
+        v.bin = Some((0, 0));
+        assert!(!there(&picture("small-home-light", &v, true), &FileHit::Bin), "there is nothing in it");
+        v.files.ask = Some(Ask::of(Asked::EmptyBin { bytes: 1_288_490_188, things: 214 }));
+        picture("small-bin", &v, false);
+        v.files = crate::files::view::Files::new(r"C:\Users\Me\Pictures".into());
+        let (id, at) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &at, Ok(listing(&["Best ones/", "a.jpg", "b.jpg", "c.png", "setup.iso", "main.rs", "new.rs"])));
+        let row = |v: &View, name: &str| (0..v.files.rows()).find(|r| v.files.entry(*r).is_some_and(|e| e.0 == name)).unwrap();
+        // The whole menu fits, however much can be done; each part stands behind one line.
+        v.right_click(Some(Hit::File(FileHit::Row(row(&v, "a.jpg")))), (420.0, 200.0));
+        let menu = picture("small-menu", &v, false);
+        for part in [Part::To, Part::Pack, Part::Pictures, Part::Send, Part::Tools] {
+            assert!(there(&menu, &FileHit::Part(Some(part))), "{part:?}");
+        }
+        assert!(menu.iter().filter(|h| h.0.x >= 420.0 && matches!(h.1, Hit::File(FileHit::Cmd(_) | FileHit::Part(_)))).all(|h| h.0.h > 24.0));
+        v.click(Hit::File(FileHit::Part(Some(Part::Pictures))));
+        let part = picture("small-menu-pictures", &v, true);
+        assert!(there(&part, &FileHit::Part(None)) && [Cmd::Turn(true), Cmd::Slides, Cmd::OnePdf, Cmd::Wallpaper, Cmd::TextOut, Cmd::Convert].iter().all(|c| there(&part, &FileHit::Cmd(*c))) && !there(&part, &FileHit::Cmd(Cmd::Properties)));
+        v.click(Hit::File(FileHit::Part(Some(Part::Tools))));
+        picture("small-menu-tools", &v, false);
+        v.click(Hit::File(FileHit::Part(Some(Part::To))));
+        picture("small-menu-to", &v, false);
+        v.click(Hit::File(FileHit::CloseMenu));
+        v.right_click(Some(Hit::File(FileHit::Blank)), (420.0, 200.0));
+        picture("small-menu-folder", &v, false);
+        v.click(Hit::File(FileHit::CloseMenu));
+        v.files.pick(row(&v, "a.jpg"), false, false);
+        v.file_cmd(Cmd::CopyTo);
+        let to = picture("small-to", &v, false);
+        assert_eq!(to.iter().filter(|h| matches!(h.1, Hit::File(FileHit::Into(_)))).count(), 5, "not the one that is open");
+        v.click(Hit::File(FileHit::CancelAsk));
+        v.files.pick(row(&v, "setup.iso"), false, false);
+        v.file_cmd(Cmd::Checksum);
+        picture("small-sum-reads", &v, true);
+        let sum = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        v.files.set_sum(std::path::Path::new(r"C:\Users\Me\Pictures\setup.iso"), Ok(sum.into()));
+        v.insert(sum);
+        picture("small-sum", &v, false);
+        v.click(Hit::File(FileHit::CancelAsk));
+        // What Git doesn't have yet.
+        v.files.pick_nothing();
+        v.files.set_git(std::path::Path::new(r"C:\Users\Me\Pictures"), Some([("main.rs".to_string(), crate::files::git::Mark::Changed), ("new.rs".to_string(), crate::files::git::Mark::New)].into()));
+        picture("small-git", &v, false);
+        // Four sizes, and where they are chosen.
+        v.click(Hit::File(FileHit::Size(1)));
+        v.click(Hit::File(FileHit::Grid(true)));
+        v.click(Hit::File(FileHit::Panel(crate::files::view::Panel::Style)));
+        let sizes = picture("small-sizes", &v, false);
+        assert_eq!(sizes.iter().filter(|h| matches!(h.1, Hit::File(FileHit::Size(_)))).count(), 4);
+        v.click(Hit::File(FileHit::ClosePanel));
+        v.search.set("type:videos");
+        v.files.search("type:videos");
+        assert!(there(&picture("small-search", &v, true), &FileHit::Cmd(Cmd::KeepSearch)));
+        v.search.clear();
+        v.files.search("");
+        v.file_cmd(Cmd::Slides);
+        v.ptr.at = Some((550.0, 740.0));
+        let slides = picture("small-slides", &v, false);
+        assert!(slides.iter().all(|h| matches!(h.1, Hit::Slide(_) | Hit::Blank)), "nothing behind them can be pressed");
     }
 
     #[test]
@@ -1451,7 +1557,7 @@ pub mod tests {
         let mut v = made_up((1040.0, 760.0));
         v.role = Role::Files;
         v.click(Hit::Page(Page::Files));
-        let place = |name: &str, glyph, drive: Option<(&str, u64, u64)>| Shortcut { name: name.into(), path: format!(r"C:\{name}").into(), glyph, drive: drive.map(|(label, free, all)| Drive { label: label.into(), system: "NTFS".into(), free: free << 30, all: all << 30 }), pinned: false };
+        let place = |name: &str, glyph, drive: Option<(&str, u64, u64)>| Shortcut { name: name.into(), path: format!(r"C:\{name}").into(), glyph, drive: drive.map(|(label, free, all)| Drive { label: label.into(), system: "NTFS".into(), free: free << 30, all: all << 30, goes: false }), pinned: false };
         v.shortcuts = vec![place("Home", '\u{E80F}', None), place("Desktop", '\u{E8FC}', None), place("Downloads", '\u{E896}', None), place("Pictures", '\u{E91B}', None), place("C:", '\u{EDA2}', Some(("Windows", 183, 476))), place("E:", '\u{EDA2}', Some(("Local Disk", 31, 465)))];
         let folders = [("Desktop", '\u{E8FC}'), ("Downloads", '\u{E896}'), ("Documents", '\u{E8A5}'), ("Pictures", '\u{E91B}'), ("Videos", '\u{E8B2}'), ("Music", '\u{E8D6}'), ("Someone", '\u{E77B}')];
         v.shortcuts = folders.map(|(name, glyph)| place(name, glyph, None)).into_iter().chain([place("OneDrive", '\u{E753}', None), place("Phone", '\u{E8EA}', None), place("Network", '\u{E968}', None), place("C:", '\u{EDA2}', Some(("Windows", 183, 476))), place("D:", '\u{EDA2}', Some(("Films", 402, 500))), place("E:", '\u{EDA2}', Some(("Local Disk", 31, 465)))]).collect();

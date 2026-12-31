@@ -871,3 +871,76 @@ power lost # times	# cortes de luz
 # errors	# errores
 On for #, that is # days	Encendida #, es decir, # días
 This drive doesn't say how long it was on or how worn it is.	Esta unidad no dice cuánto tiempo estuvo encendida ni su desgaste.
+Properties	Propiedades
+Copy or move	Copiar o mover
+Picture	Imagen
+Tools	Herramientas
+How it looks	Aspecto
+Keep this search	Guardar esta búsqueda
+Slideshow	Presentación
+Open with…	Abrir con…
+Run as administrator	Ejecutar como administrador
+Open as a drive	Abrir como unidad
+Copy to…	Copiar a…
+Move to…	Mover a…
+Make a copy	Hacer una copia
+New folder with these	Nueva carpeta con estos
+Turn right	Girar a la derecha
+Turn left	Girar a la izquierda
+Make one PDF of these	Hacer un PDF con estas
+Make a PDF of it	Hacer un PDF
+Copy the text in it	Copiar el texto que contiene
+Use as desktop background	Usar como fondo de escritorio
+Copy name	Copiar nombre
+Make a link to it…	Crear un enlace…
+Shortcut on the desktop	Acceso directo en el escritorio
+Checksum…	Suma de comprobación…
+Choose the others	Elegir los demás
+Medium	Mediano
+Large	Grande
+Very large	Muy grande
+Opened lately	Abiertos hace poco
+Forget these	Olvidar estos
+Empty the Recycle Bin	Vaciar la Papelera de reciclaje
+Copy to	Copiar a
+Move to	Mover a
+Where is the link to be?	¿Dónde debe estar el enlace?
+Another folder…	Otra carpeta…
+Checksum	Suma de comprobación
+Copy it	Copiarla
+Empty the Recycle Bin?	¿Vaciar la Papelera de reciclaje?
+Empty it	Vaciar
+Then they are gone from all drives. This can't be undone.	Desaparecerán de todas las unidades. Esto no se puede deshacer.
+Reading all of it…	Leyéndolo todo…
+This is its SHA-256. Paste the one from the download page:	Este es su SHA-256. Pegue el de la página de descarga:
+They are the same: the file is the right one.	Son iguales: es el archivo correcto.
+They are different: this is another file, or it is damaged.	Son distintos: es otro archivo o está dañado.
+That is no SHA-256. It has 64 letters and numbers.	Eso no es un SHA-256. Tiene 64 letras y números.
+Take it out safely	Extraer de forma segura
+Open the closed tab again	Volver a abrir la pestaña cerrada
+Search online	Buscar en línea
+End all of them	Finalizar todos
+That process has ended already.	Ese proceso ya ha terminado.
+# process couldn't be ended. Windows or an administrator runs it.	No se pudo finalizar # proceso. Lo ejecuta Windows o un administrador.
+# processes couldn't be ended. Windows or an administrator runs it.	No se pudieron finalizar # procesos. Los ejecuta Windows o un administrador.
+It stands in the sidebar then	Queda en la barra lateral
+Reading @	Leyendo @
+Turning # picture	Girando # imagen
+Turning # pictures	Girando # imágenes
+Making the PDF	Creando el PDF
+It is the background of your desktop now.	Ahora es el fondo de su escritorio.
+Reading the text in it…	Leyendo el texto que contiene…
+There is no text in it that Windows can read.	No contiene texto que Windows pueda leer.
+The text in it is copied. Paste it where you want it.	El texto está copiado. Péguelo donde quiera.
+Opening it as a drive…	Abriéndolo como unidad…
+Emptying the Recycle Bin…	Vaciando la Papelera de reciclaje…
+The Recycle Bin is empty.	La Papelera de reciclaje está vacía.
+Taking it out…	Extrayendo…
+@ can be taken out now.	Ya se puede retirar @.
+@ is still in use by @. Close it there first.	@ sigue en uso por @. Ciérrelo allí primero.
+Something still uses @. Close what is open from it, and try again.	Algo sigue usando @. Cierre lo que esté abierto desde ahí e inténtelo de nuevo.
+This drive can't be taken out.	Esta unidad no se puede extraer.
+Screenshot	Captura de pantalla
+A link to a file stays on the drive the file is on. For another drive take a shortcut.	El enlace a un archivo se queda en la unidad del archivo. Para otra unidad use un acceso directo.
+This drive can't have links.	Esta unidad no admite enlaces.
+Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows no puede leer texto en ninguno de sus idiomas. Añada uno con reconocimiento de texto en la configuración de Windows.
