@@ -384,4 +384,28 @@ mod tests {
         v.click(Hit::TableRow(r"\Backup".into()));
         picture("scheduled", &v, false);
     }
+
+    #[test]
+    fn picture_disks() {
+        use crate::taskmgr::disks::{Disk, Health};
+        let mut v = made_up((1000.0, 640.0));
+        v.click(Hit::Page(Page::Disks));
+        let drive = |number, name: &str, kind, letters: &str, health| Disk { number, name: name.into(), kind, size: 1 << 40, letters: letters.into(), health, failing: false };
+        let worn = Health { left: Some(89), celsius: Some(35), hours: Some(6999), written: Some(88 << 40), cut_off: Some(18), errors: 2, bad: 0 };
+        let old = Health { celsius: Some(38), hours: Some(12_345), bad: 16, ..Health::default() };
+        v.pages.set_disks(&[
+            drive(0, "Example SSD 980 1TB", "NVMe SSD", "C: D:", Some(worn)),
+            drive(1, "Example Disk 4TB", "Hard disk", "E:", Some(old)),
+            drive(2, "Example SSD 870", "SSD", "F:", Some(Health { bad: 0, ..old })),
+            drive(3, "Example Pendrive", "USB", "G:", None),
+            Disk { failing: true, ..drive(4, "Example Disk 500GB", "Hard disk", "H:", None) },
+        ]);
+        for (n, about) in ["On for 6999 h, that is 291 days · 88.0 TB written · power lost 18 times · 2 errors", "On for 12345 h, that is 514 days"].into_iter().enumerate() {
+            assert_eq!(v.pages.table(Page::Disks).unwrap().rows.iter().find(|r| r.key == n.to_string()).unwrap().about, about);
+        }
+        let hits = picture("disks", &v, false);
+        let row = hits.iter().find(|h| matches!(&h.1, Hit::TableRow(..))).map(|h| h.1.clone());
+        row.into_iter().for_each(|r| drop(v.click(r)));
+        picture("disks-chosen", &v, true);
+    }
 }

@@ -861,3 +861,13 @@ Data	Daten
 Still measuring. Press Stop to go on with what is found.	Es wird noch gemessen. Mit Anhalten geht es mit dem Gefundenen weiter.
 As it was the last time	Wie beim letzten Mal
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Sein Programm ist weg, darum tut es nichts. Schalten Sie es aus und bei Bedarf wieder ein.
+No warning	Keine Warnung
+Failing: copy your files	Fällt bald aus: Dateien sichern
+# bad sector	# defekter Sektor
+# bad sectors	# defekte Sektoren
+# written	# geschrieben
+power lost # times	# Mal ohne Strom
+# error	# Fehler
+# errors	# Fehler
+On for #, that is # days	# in Betrieb, das sind # Tage
+This drive doesn't say how long it was on or how worn it is.	Dieses Laufwerk sagt nicht, wie lange es lief oder wie abgenutzt es ist.

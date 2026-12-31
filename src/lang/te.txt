@@ -861,3 +861,13 @@ Data	డేటా
 Still measuring. Press Stop to go on with what is found.	ఇంకా కొలుస్తోంది. దొరికిన వాటితో కొనసాగడానికి ఆపండి.
 As it was the last time	గతసారి ఉన్నట్లు
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	దీని ప్రోగ్రామ్ ఇప్పుడు లేదు, కాబట్టి ఇది ఏమీ చేయదు. ఆఫ్ చేసి, కావాలంటే మళ్లీ ఆన్ చేయండి.
+No warning	హెచ్చరిక లేదు
+Failing: copy your files	పాడవుతోంది: మీ ఫైళ్లను కాపీ చేయండి
+# bad sector	# చెడ్డ సెక్టార్
+# bad sectors	# చెడ్డ సెక్టార్లు
+# written	# రాయబడింది
+power lost # times	# సార్లు కరెంటు పోయింది
+# error	# లోపం
+# errors	# లోపాలు
+On for #, that is # days	# ఆన్‌లో ఉంది, అంటే # రోజులు
+This drive doesn't say how long it was on or how worn it is.	ఈ డ్రైవ్ ఎంతసేపు నడిచిందో, ఎంత అరిగిందో చెప్పదు.

@@ -861,3 +861,13 @@ Data	ਡਾਟਾ
 Still measuring. Press Stop to go on with what is found.	ਹਾਲੇ ਮਾਪਿਆ ਜਾ ਰਿਹਾ ਹੈ। ਜੋ ਲੱਭਿਆ ਹੈ ਉਸ ਨਾਲ ਅੱਗੇ ਵਧਣ ਲਈ ਰੋਕੋ।
 As it was the last time	ਜਿਵੇਂ ਪਿਛਲੀ ਵਾਰ ਸੀ
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	ਇਸਦਾ ਪ੍ਰੋਗਰਾਮ ਹੁਣ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਕੁਝ ਨਹੀਂ ਕਰਦਾ। ਬੰਦ ਕਰੋ, ਤੇ ਚਾਹੋ ਤਾਂ ਮੁੜ ਚਾਲੂ ਕਰੋ।
+No warning	ਕੋਈ ਚੇਤਾਵਨੀ ਨਹੀਂ
+Failing: copy your files	ਖ਼ਰਾਬ ਹੋ ਰਹੀ ਹੈ: ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ ਕਾਪੀ ਕਰੋ
+# bad sector	# ਖ਼ਰਾਬ ਸੈਕਟਰ
+# bad sectors	# ਖ਼ਰਾਬ ਸੈਕਟਰ
+# written	# ਲਿਖਿਆ ਗਿਆ
+power lost # times	# ਵਾਰ ਬਿਜਲੀ ਗਈ
+# error	# ਗਲਤੀ
+# errors	# ਗਲਤੀਆਂ
+On for #, that is # days	# ਚਾਲੂ ਰਹੀ, ਯਾਨੀ # ਦਿਨ
+This drive doesn't say how long it was on or how worn it is.	ਇਹ ਡਰਾਈਵ ਨਹੀਂ ਦੱਸਦੀ ਕਿ ਕਿੰਨੀ ਦੇਰ ਚੱਲੀ ਜਾਂ ਕਿੰਨੀ ਘਸੀ ਹੈ।

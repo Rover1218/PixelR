@@ -903,6 +903,17 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("As it was the last time", "শেষবার যেমন ছিল", "जैसा पिछली बार था"),
     // A switch whose program was taken away.
     ("Its program is gone, so it does nothing. Switch it off, and on again if you want it.", "এর প্রোগ্রামটি আর নেই, তাই এটি কিছুই করে না। বন্ধ করুন, আর চাইলে আবার চালু করুন।", "इसका प्रोग्राम अब नहीं है, इसलिए यह कुछ नहीं करता। इसे बंद करें, और चाहें तो फिर चालू करें।"),
+    // How the drives are.
+    ("No warning", "কোনো সতর্কতা নেই", "कोई चेतावनी नहीं"),
+    ("Failing: copy your files", "নষ্ট হচ্ছে: আপনার ফাইল কপি করুন", "खराब हो रही है: अपनी फ़ाइलें कॉपी करें"),
+    ("# bad sector", "# টি খারাপ সেক্টর", "# खराब सेक्टर"),
+    ("# bad sectors", "# টি খারাপ সেক্টর", "# खराब सेक्टर"),
+    ("# written", "# লেখা হয়েছে", "# लिखा गया"),
+    ("power lost # times", "# বার বিদ্যুৎ গেছে", "# बार बिजली गई"),
+    ("# error", "# টি ত্রুটি", "# गड़बड़ी"),
+    ("# errors", "# টি ত্রুটি", "# गड़बड़ियाँ"),
+    ("On for #, that is # days", "# চালু ছিল, মানে # দিন", "# चालू रही, यानी # दिन"),
+    ("This drive doesn't say how long it was on or how worn it is.", "এই ড্রাইভ কতক্ষণ চালু ছিল বা কতটা ক্ষয় হয়েছে তা বলে না।", "यह ड्राइव नहीं बताती कि कितनी देर चली या कितनी घिसी है।"),
 ];
 
 /// The months as dates here write them.

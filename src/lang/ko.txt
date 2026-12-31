@@ -861,3 +861,13 @@ Data	데이터
 Still measuring. Press Stop to go on with what is found.	아직 측정 중입니다. 찾은 것으로 계속하려면 중지하세요.
 As it was the last time	지난번 상태
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	프로그램이 없어져 아무 일도 하지 않습니다. 끄고, 원하면 다시 켜세요.
+No warning	경고 없음
+Failing: copy your files	고장 임박: 파일을 복사하세요
+# bad sector	불량 섹터 #개
+# bad sectors	불량 섹터 #개
+# written	# 기록됨
+power lost # times	전원 끊김 #회
+# error	오류 #개
+# errors	오류 #개
+On for #, that is # days	# 사용, 약 #일
+This drive doesn't say how long it was on or how worn it is.	이 드라이브는 사용 시간이나 마모 정도를 알려 주지 않습니다.

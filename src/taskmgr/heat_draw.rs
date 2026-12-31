@@ -5,15 +5,16 @@
 //! Draws the thermals on the Performance page: a graph of one sensor, and the
 //! list of all of them.
 
-use super::draw::{Hits, colour};
+use super::draw::Hits;
 use super::heat::{self, Level, Sensor};
 use super::performance::{Graph, busiest_h, draw_busiest, draw_figures, figures_h};
 use super::parts::HEAT;
 use super::sampler::Totals;
 use super::view::{Hit, Metric, Range, View};
+use crate::config::Rgba;
 use crate::layout::RectF;
 use crate::ui::charts;
-use crate::ui::controls::{R_CONTROL, chosen_bar, faint, hairline, ink, line_fill};
+use crate::ui::controls::{R_CONTROL, chosen_bar, faint, hairline, ink, is_light, line_fill};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const HEAD_H: f32 = 24.0;
@@ -37,6 +38,17 @@ fn word(level: Level) -> &'static str {
         Level::Warm => "Quite warm",
         Level::Hot => "Too hot",
     }
+}
+
+/// Green, yellow and red, as people expect it. The word beside it says the same
+/// for who can't tell them apart.
+pub(super) fn level_colour(level: Level) -> Rgba {
+    let (dark, light) = match level {
+        Level::Fine => (Rgba(0x0A, 0xAC, 0x23, 0xFF), Rgba(0x00, 0x8A, 0x17, 0xFF)),
+        Level::Warm => (Rgba(0xFB, 0xB3, 0x15, 0xFF), Rgba(0xD4, 0x91, 0x00, 0xFF)),
+        Level::Hot => (Rgba(0xE0, 0x3E, 0x3E, 0xFF), Rgba(0xC6, 0x23, 0x2C, 0xFF)),
+    };
+    if is_light() { light } else { dark }
 }
 
 /// How high a row can be, and how many there is room for.
@@ -107,10 +119,13 @@ impl View {
             return p.text("This PC doesn't tell how warm it is.", r, &middle);
         };
         match self.heat.track(&s.key).filter(|_| s.celsius.is_some()) {
-            Some(track) => self.draw_graph(p, r, HEAT, Some(Graph { what: &s.name, lines: vec![(&track.line, "")], floor: 100.0, words: degrees })),
+            Some(track) => {
+                let c = level_colour(s.level().unwrap_or(Level::Fine));
+                self.draw_graph_in(p, r, c, &Graph { what: &s.name, lines: vec![(&track.line, "")], floor: 100.0, words: degrees });
+            }
             None => {
                 let words = charts::Words { what: &s.name, top: &degrees(100.0), from: "60 seconds", to: "now" };
-                let plot = charts::frame(p, r, &words, colour(Metric::Heat), 0.0);
+                let plot = charts::frame(p, r, &words, level_colour(Level::Fine), 0.0);
                 let why = if s.inside { "It is a part of the processor: as warm as that, with no sensor of its own to read." } else { "It rests. PixelR doesn't wake it only to ask how warm it is." };
                 p.text(why, plot, &middle);
             }
@@ -150,7 +165,7 @@ impl View {
             {
                 let bar = RectF { x: number_x(0) - bar_w, y: row.y + row.h / 2.0 - 2.5, w: BAR, h: 5.0 };
                 p.round_rect(bar, 2.5, faint(0x1C));
-                p.round_rect(RectF { w: (bar.w * s.share(c)).max(5.0), ..bar }, 2.5, colour(Metric::Heat));
+                p.round_rect(RectF { w: (bar.w * s.share(c)).max(5.0), ..bar }, 2.5, level_colour(level));
                 let loud = level != Level::Fine;
                 p.text(word(level), RectF { x: bar.right() + 8.0, w: bar_w - BAR - 10.0, ..row }, &TextStyle { size: 11.5, weight: if loud { 600 } else { 400 }, color: if loud { ink() } else { faint(0x90) }, ..TextStyle::default() });
             }

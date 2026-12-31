@@ -1022,6 +1022,10 @@ impl Win {
                     self.read_switches();
                     self.redraw();
                 }
+                // Something may have been deleted in another window, or the bin was emptied.
+                if wparam.0 & 0xFFFF != 0 && self.view.page == Page::Files && self.view.files.is_home() {
+                    self.read_places();
+                }
                 if wparam.0 & 0xFFFF == 0 && self.view.role == Role::Tasks && !cfg!(test) {
                     unsafe {
                         let _ = SetWindowPos(self.hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -1774,8 +1778,11 @@ impl Win {
                 shell::aside("defaults", move || post.send(News::Defaults(defaults::switch(what, on))));
             }
             Want::Read(Page::Files) => {
-                self.read_places();
                 let want = self.view.files.refresh();
+                // Home does so by itself.
+                if self.view.files.tab().place != Place::Home {
+                    self.read_places();
+                }
                 self.explore(want);
                 // The other pane, when the window opens with two.
                 if let Some(want) = self.view.other.as_mut().map(Files::refresh) {
@@ -1962,6 +1969,10 @@ impl Win {
             }),
             Want::Read(id, place) if place.takes_long() => self.look_through(id, place),
             Want::Read(id, place) => {
+                // How full the drives are changes with everything that is done.
+                if place == Place::Home {
+                    self.read_places();
+                }
                 // Only the pane in use is watched.
                 if let Place::Folder(dir) = &place && self.view.files.tab().id == id {
                     let changed = post.clone();
@@ -4816,6 +4827,24 @@ mod tests {
         win.explore(crate::files::view::Want::Read(id, Place::Same(dir.0.join("other"))));
         assert_eq!(state(w.0).unwrap().view.files.count(), 2);
         state(w.0).unwrap().view.job = None;
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    #[test]
+    fn home_says_how_full_the_drives_are_now() {
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Usual, shown: false, asker: None }).unwrap());
+        let win = || state(w.0).unwrap();
+        let free = |v: &View| v.shortcuts.iter().filter_map(|s| s.drive.as_ref()).map(|d| d.free).max();
+        w.until("Home has its drives", |w| w.view.files.is_home() && free(&w.view) > Some(0));
+        // As it was before something was deleted.
+        let old = || win().view.shortcuts.iter_mut().filter_map(|s| s.drive.as_mut()).for_each(|d| d.free = 0);
+        old();
+        w.click(Hit::File(FileHit::Cmd(crate::files::view::Cmd::Refresh)));
+        w.until("Refresh has read them", |w| free(&w.view) > Some(0));
+        old();
+        unsafe { SendMessageW(w.0, WM_ACTIVATE, Some(WPARAM(1)), None) };
+        w.until("who comes back sees it as well", |w| free(&w.view) > Some(0));
         unsafe { DestroyWindow(w.0) }.unwrap();
     }
 

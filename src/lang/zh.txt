@@ -861,3 +861,13 @@ Data	数据
 Still measuring. Press Stop to go on with what is found.	仍在测量。要处理已找到的，请先停止。
 As it was the last time	上次的状态
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	它的程序已不存在，所以不起作用。请先关闭，需要时再重新开启。
+No warning	无警告
+Failing: copy your files	即将损坏：请复制文件
+# bad sector	# 个坏扇区
+# bad sectors	# 个坏扇区
+# written	已写入 #
+power lost # times	断电 # 次
+# error	# 个错误
+# errors	# 个错误
+On for #, that is # days	已通电 #，即 # 天
+This drive doesn't say how long it was on or how worn it is.	此驱动器不报告通电时间或磨损程度。

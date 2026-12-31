@@ -861,3 +861,13 @@ Data	データ
 Still measuring. Press Stop to go on with what is found.	まだ測定中です。見つかった分で進めるには停止してください。
 As it was the last time	前回の状態
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	プログラムがなくなったため、何もしません。オフにし、必要ならもう一度オンにしてください。
+No warning	警告なし
+Failing: copy your files	故障が近い: ファイルをコピーしてください
+# bad sector	不良セクター #
+# bad sectors	不良セクター #
+# written	# 書き込み
+power lost # times	電源断 # 回
+# error	エラー #
+# errors	エラー #
+On for #, that is # days	使用 #（# 日分）
+This drive doesn't say how long it was on or how worn it is.	このドライブは使用時間も消耗度も知らせません。

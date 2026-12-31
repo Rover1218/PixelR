@@ -861,3 +861,13 @@ Data	Data
 Still measuring. Press Stop to go on with what is found.	Masih mengukur. Hentikan untuk lanjut dengan yang sudah ditemukan.
 As it was the last time	Seperti terakhir kali
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Programnya sudah tidak ada, jadi ini tidak berfungsi. Nonaktifkan, lalu aktifkan lagi jika mau.
+No warning	Tidak ada peringatan
+Failing: copy your files	Akan rusak: salin file Anda
+# bad sector	# sektor rusak
+# bad sectors	# sektor rusak
+# written	# ditulis
+power lost # times	# kali listrik putus
+# error	# kesalahan
+# errors	# kesalahan
+On for #, that is # days	Menyala #, yaitu # hari
+This drive doesn't say how long it was on or how worn it is.	Drive ini tidak memberi tahu berapa lama menyala atau seberapa aus.

@@ -7,7 +7,8 @@
 
 use super::about::Fact;
 use super::draw::{Hits, colour};
-use super::heat_draw::degrees;
+use super::heat::Level;
+use super::heat_draw::{degrees, level_colour};
 use super::history::{History, LENGTH};
 use super::parts::{self, CardNow, DiskNow, ENGINES, Line, NetNow, Part};
 use super::sampler::Totals;
@@ -179,7 +180,8 @@ impl View {
     }
 
     fn draw_part(&self, p: &mut Painter, r: RectF, part: Part, t: &Totals) {
-        let (on, c) = (self.part == part, colour(part.kind));
+        let on = self.part == part;
+        let c = if part.kind == Metric::Heat { level_colour(Level::of(t.warmth.unwrap_or(0.0), None)) } else { colour(part.kind) };
         p.round_rect(r, controls::R_CONTROL, line_fill(on, self.ptr.look(r)));
         if on {
             chosen_bar(p, r);
@@ -326,8 +328,12 @@ impl View {
     }
 
     pub(super) fn draw_graph(&self, p: &mut Painter, r: RectF, part: Part, graph: Option<Graph>) {
-        let Some(g) = graph else { return };
-        let c = colour(part.kind);
+        if let Some(g) = graph {
+            self.draw_graph_in(p, r, colour(part.kind), &g);
+        }
+    }
+
+    pub(super) fn draw_graph_in(&self, p: &mut Painter, r: RectF, c: Rgba, g: &Graph) {
         let top = g.lines.iter().map(|(h, _)| h.top(g.floor)).fold(g.floor, f32::max);
         let words = charts::Words { what: g.what, top: &(g.words)(top), from: "60 seconds", to: "now" };
         // A column is six seconds: the grid moves by a sixth with each.
@@ -416,13 +422,18 @@ impl View {
         let ledger = self.past.ledger.as_ref().filter(|_| m != Metric::Npu);
         let loads = ledger.map(|l| if day { l.last_day() } else { l.last_month() }).unwrap_or_default();
         let sums: Vec<Option<f32>> = loads.iter().map(|l| l.as_ref().filter(|l| m != Metric::Heat || l.heat.is_some()).map(|l| of(m, l).0 + of(m, l).1)).collect();
-        let top = sums.iter().flatten().copied().fold(if is_rate(m) { RATE_FLOOR } else { 100.0 }, f32::max);
+        let most = sums.iter().flatten().copied().fold(if is_rate(m) { RATE_FLOOR } else { 100.0 }, f32::max);
+        // The busiest one doesn't touch the top.
+        let top = if is_rate(m) { words::ceiling(most as u64) as f32 } else { most };
+        // Each hour or day is as warm as it was.
+        let hue = |v: f32| if m == Metric::Heat { level_colour(Level::of(v, None)) } else { colour(m) };
+        let warmest = sums.iter().flatten().copied().fold(0.0, f32::max);
         let when = |i: usize| {
             ledger.map_or(String::new(), |l| if day { format!("{:02}:00", (l.hour() - 23 + i as i64).rem_euclid(24)) } else { words::date(l.today() + 1 + i as i64 - loads.len() as i64) })
         };
         let (from, to) = (when(0), if day { "now" } else { "today" });
         let words = charts::Words { what: what(m), top: &value(m, top), from: &from, to };
-        let plot = charts::frame(p, r, &words, colour(m), 0.0);
+        let plot = charts::frame(p, r, &words, hue(warmest), 0.0);
         if sums.iter().all(Option::is_none) {
             let words = if m == Metric::Npu { "The NPU is only shown live." } else { "Nothing counted yet. PixelR counts once a minute while it is open; the History page can keep it counting." };
             p.text(words, plot, &TextStyle { size: 13.0, color: faint(0xA8), align: Align::Center, ..TextStyle::default() });
@@ -432,7 +443,13 @@ impl View {
         hits.extend((0..sums.len()).map(|i| (RectF { x: plot.x + slot * i as f32, w: slot, ..plot }, Hit::Moment(i))));
         let over = charts::bar_at(plot, self.ptr.at, sums.len());
         let at = over.or(self.moment);
-        charts::bars(p, plot, &sums.iter().map(|s| s.map(|v| v / top)).collect::<Vec<_>>(), colour(m), at);
+        if m == Metric::Heat {
+            for level in [Level::Fine, Level::Warm, Level::Hot] {
+                charts::bars(p, plot, &sums.iter().map(|s| s.filter(|v| Level::of(*v, None) == level).map(|v| v / top)).collect::<Vec<_>>(), level_colour(level), at);
+            }
+        } else {
+            charts::bars(p, plot, &sums.iter().map(|s| s.map(|v| v / top)).collect::<Vec<_>>(), colour(m), at);
+        }
         if over.is_none() && self.moment.is_none() {
             return;
         }
@@ -440,7 +457,7 @@ impl View {
         let (a, b) = of(m, load);
         let (first, second) = ways(m);
         let values = if let Some(most) = load.hottest.filter(|_| m == Metric::Heat) {
-            vec![(colour(m), value(m, a), "on average"), (colour(m), value(m, most), "at most")]
+            vec![(hue(a), value(m, a), "on average"), (hue(most), value(m, most), "at most")]
         } else if is_rate(m) { vec![(colour(m), value(m, a), first), (colour(m), value(m, b), second)] } else { vec![(colour(m), value(m, a), "on average")] };
         let x = plot.x + plot.w * (i as f32 + 0.5) / sums.len() as f32;
         charts::tip(p, plot, x, &values, &when(i));

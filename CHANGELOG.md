@@ -9,6 +9,12 @@
 - A switch changed in the settings of one window changes in the other one, too. When a virus scanner
   has taken away the part for administrators, the settings say so.
 - The program says its name and version in Windows.
+- Temperatures are green, yellow and red.
+- Home shows how full the drives are now: after something was deleted, with Refresh, and when one comes
+  back to the window.
+- A day in the History has 24 hours, so four busy hours no longer look like a whole day.
+- Hard disks and SATA drives say how long they were on, how warm and how worn they are, as far as they
+  tell. Before only NVMe drives did.
 - The picture map shows after half a second and fills up while a drive is measured. The next time it
   begins with the last one.
 - The picture map has more colours: code and data are kinds of their own, for the search as well, and

@@ -21,6 +21,17 @@ pub fn size(bytes: u64) -> String {
     }
 }
 
+/// A round size above this one, for the top of a graph: nothing touches it.
+pub fn ceiling(bytes: u64) -> u64 {
+    const STEPS: [u64; 10] = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1024];
+    let least = bytes.saturating_add(bytes / 10).max(1);
+    let mut unit = 1u64 << 10;
+    while unit * 1024 < least && unit < 1 << 50 {
+        unit *= 1024;
+    }
+    STEPS.iter().map(|s| s * unit).find(|t| *t >= least).unwrap_or(least)
+}
+
 /// "0 KB/s", "3.0 MB/s".
 pub fn rate(bytes_a_second: u64) -> String {
     let b = bytes_a_second as f64;
@@ -168,6 +179,15 @@ mod tests {
     #[test]
     fn a_large_count_is_easy_to_read() {
         assert_eq!((many(840), many(12_045), many(2_442_188)), ("840".into(), "12,045".into(), "2.4 million".into()));
+    }
+
+    #[test]
+    fn the_top_of_a_graph_is_a_round_size_above_what_is_in_it() {
+        let (mib, gib) = (1u64 << 20, 1u64 << 30);
+        assert_eq!([13 * gib, 19 * gib, 20 * gib, 1434 * gib, 300 * mib].map(ceiling), [20 * gib, 50 * gib, 50 * gib, 2048 * gib, 500 * mib]);
+        for n in [0, 1, 900, 1023, 1024, 5000, 1000 * gib, u64::MAX] {
+            assert!(ceiling(n) >= n.saturating_add(n / 10), "{n}");
+        }
     }
 
     #[test]

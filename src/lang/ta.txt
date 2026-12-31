@@ -861,3 +861,13 @@ Data	தரவு
 Still measuring. Press Stop to go on with what is found.	இன்னும் அளவிடுகிறது. கிடைத்தவற்றுடன் தொடர நிறுத்தவும்.
 As it was the last time	கடந்த முறை இருந்தபடி
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	இதன் நிரல் இப்போது இல்லை, எனவே இது எதுவும் செய்யாது. அணைத்து, தேவைப்பட்டால் மீண்டும் இயக்கவும்.
+No warning	எச்சரிக்கை இல்லை
+Failing: copy your files	பழுதாகிறது: உங்கள் கோப்புகளை நகலெடுக்கவும்
+# bad sector	# மோசமான செக்டர்
+# bad sectors	# மோசமான செக்டர்கள்
+# written	# எழுதப்பட்டது
+power lost # times	# முறை மின்சாரம் போனது
+# error	# பிழை
+# errors	# பிழைகள்
+On for #, that is # days	# இயங்கியது, அதாவது # நாட்கள்
+This drive doesn't say how long it was on or how worn it is.	இந்த இயக்ககம் எவ்வளவு நேரம் இயங்கியது, எவ்வளவு தேய்ந்தது என்று சொல்லவில்லை.

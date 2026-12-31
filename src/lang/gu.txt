@@ -861,3 +861,13 @@ Data	ડેટા
 Still measuring. Press Stop to go on with what is found.	હજી માપન ચાલે છે. જે મળ્યું છે તેની સાથે આગળ વધવા રોકો દબાવો.
 As it was the last time	છેલ્લી વખત જેવું હતું
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	તેનો પ્રોગ્રામ હવે નથી, તેથી તે કંઈ કરતું નથી. તેને બંધ કરો, અને જોઈએ તો ફરી ચાલુ કરો.
+No warning	કોઈ ચેતવણી નથી
+Failing: copy your files	બગડી રહી છે: તમારી ફાઇલો કૉપિ કરો
+# bad sector	# ખરાબ સેક્ટર
+# bad sectors	# ખરાબ સેક્ટર
+# written	# લખાયું
+power lost # times	# વાર વીજળી ગઈ
+# error	# ભૂલ
+# errors	# ભૂલો
+On for #, that is # days	# ચાલુ રહી, એટલે # દિવસ
+This drive doesn't say how long it was on or how worn it is.	આ ડ્રાઇવ કેટલો સમય ચાલી કે કેટલી ઘસાઈ તે કહેતી નથી.

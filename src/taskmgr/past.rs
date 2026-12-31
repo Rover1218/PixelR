@@ -183,6 +183,26 @@ impl PastView {
         self.clamp(typed, list_h);
     }
 
+    /// What the top of the graph stands for, in the numbers of `days`, and in words.
+    /// A day has 24 hours: four of them are a sixth of it, and look like that. One
+    /// app alone would hardly be seen so, and gets the next round number of hours.
+    pub fn top(&self) -> (f32, String) {
+        const HOUR_MS: u64 = 3_600_000;
+        let most = self.days().iter().map(|d| d.0).fold(0.0, f32::max);
+        if matches!(self.by, By::Io | By::Net) {
+            let top = words::ceiling(most as u64);
+            return (top as f32, words::size(top));
+        }
+        let hour = (HOUR_MS * self.processors.max(1)) as f32;
+        let hours = match most * 1.1 / hour {
+            // What ran before the counting began is counted on the first day.
+            h if most > 24.0 * hour => h.ceil() as u32,
+            _ if self.picked.is_none() => 24,
+            h => [1, 2, 4, 8, 12].into_iter().find(|n| *n as f32 >= h).unwrap_or(24),
+        };
+        (hours as f32 * hour, format!("{hours} h"))
+    }
+
     /// The bars of the chart, a number for each day and how it reads.
     pub fn days(&self) -> Vec<(f32, String)> {
         if self.by == By::Net {
@@ -301,6 +321,28 @@ pub mod tests {
         v.processors = 4;
         assert_eq!(v.days().last().unwrap().1, "1 h 0 min");
         assert_eq!((v.time(4 * 3_600_000), PastView::default().time(60_000)), ("1 h 0 min".into(), "1 min".into()));
+    }
+
+    /// Four hours looked like a whole day, and the busiest day touched the top.
+    #[test]
+    fn a_day_in_the_graph_has_24_hours_and_nothing_touches_the_top() {
+        const HOUR: u64 = 3_600_000;
+        let gib = 1u64 << 30;
+        let mut v = some(&[("Game", 4 * HOUR, 300 * gib), ("Notes", HOUR / 4, 0)], &[("Game", 13 * gib)], 13 * gib);
+        let share = |v: &PastView| v.days().iter().map(|d| d.0).fold(0.0, f32::max) / v.top().0;
+        let hours = v.days().iter().map(|d| d.0).fold(0.0, f32::max) / (HOUR * v.processors) as f32;
+        assert_eq!(v.top().1, "24 h");
+        assert!((share(&v) - hours / 24.0).abs() < 0.001 && hours > 0.0, "{hours}");
+        let more = some(&[("Game", 40 * HOUR * v.processors, 0)], &[], 0);
+        assert!(share(&more) < 0.95 && more.top().1 == "44 h", "{}", more.top().1);
+        for by in [By::Io, By::Net] {
+            v.sort(by);
+            assert!((0.3..0.95).contains(&share(&v)), "{by:?} {} {}", share(&v), v.top().1);
+        }
+        // One app alone gets a scale it can be seen on.
+        v.sort(By::Cpu);
+        v.picked = v.all().iter().find(|r| r.name == "Notes").map(|r| r.key.clone());
+        assert!(v.picked.is_some() && v.top().1 == "1 h" && share(&v) > 0.0 && share(&v) < 0.95);
     }
 
     #[test]

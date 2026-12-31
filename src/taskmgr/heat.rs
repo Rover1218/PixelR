@@ -55,18 +55,29 @@ const HOT: f32 = 0.95;
 /// A card with this much memory of its own is one that can sleep.
 const OWN_CARD: u64 = 512 << 20;
 
-impl Sensor {
-    /// How near it is to where it gets too hot, 0 to 1.
-    pub fn share(&self, celsius: f32) -> f32 {
-        (celsius / self.limit.unwrap_or(USUAL_LIMIT)).clamp(0.0, 1.0)
-    }
-
-    pub fn level(&self) -> Option<Level> {
-        self.celsius.map(|c| match self.share(c) {
+impl Level {
+    /// `limit`: where it gets too hot, if it tells.
+    pub fn of(celsius: f32, limit: Option<f32>) -> Level {
+        match share(celsius, limit) {
             s if s >= HOT => Level::Hot,
             s if s >= WARM => Level::Warm,
             _ => Level::Fine,
-        })
+        }
+    }
+}
+
+fn share(celsius: f32, limit: Option<f32>) -> f32 {
+    (celsius / limit.unwrap_or(USUAL_LIMIT)).clamp(0.0, 1.0)
+}
+
+impl Sensor {
+    /// How near it is to where it gets too hot, 0 to 1.
+    pub fn share(&self, celsius: f32) -> f32 {
+        share(celsius, self.limit)
+    }
+
+    pub fn level(&self) -> Option<Level> {
+        self.celsius.map(|c| Level::of(c, self.limit))
     }
 }
 
@@ -194,6 +205,7 @@ mod tests {
     #[test]
     fn how_warm_is_too_warm_depends_on_the_limit() {
         let s = |celsius, limit| Sensor { key: String::new(), part: None, name: String::new(), what: String::new(), celsius, inside: false, limit }.level();
+        assert_eq!([60.0, 81.0, 82.0, 94.0, 95.0, 120.0].map(|c| Level::of(c, None)), [Level::Fine, Level::Fine, Level::Warm, Level::Warm, Level::Hot, Level::Hot]);
         assert_eq!((s(Some(70.0), Some(81.0)), s(Some(78.0), Some(81.0)), s(Some(70.0), None), s(Some(96.0), None), s(None, None)), (Some(Level::Warm), Some(Level::Hot), Some(Level::Fine), Some(Level::Hot), None));
     }
 }

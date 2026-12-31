@@ -861,3 +861,13 @@ Data	Données
 Still measuring. Press Stop to go on with what is found.	La mesure continue. Arrêtez-la pour travailler avec ce qui est trouvé.
 As it was the last time	Comme la dernière fois
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Son programme a disparu, il ne fait donc rien. Désactivez-le, puis réactivez-le si vous le voulez.
+No warning	Aucune alerte
+Failing: copy your files	En panne bientôt : copiez vos fichiers
+# bad sector	# secteur défectueux
+# bad sectors	# secteurs défectueux
+# written	# écrits
+power lost # times	# coupures de courant
+# error	# erreur
+# errors	# erreurs
+On for #, that is # days	En marche #, soit # jours
+This drive doesn't say how long it was on or how worn it is.	Ce disque ne dit ni combien de temps il a tourné ni son usure.

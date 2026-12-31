@@ -861,3 +861,13 @@ Data	Данные
 Still measuring. Press Stop to go on with what is found.	Измерение ещё идёт. Остановите его, чтобы продолжить с найденным.
 As it was the last time	Как было в прошлый раз
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Его программы больше нет, поэтому он ничего не делает. Выключите его и, если нужно, включите снова.
+No warning	Предупреждений нет
+Failing: copy your files	Скоро откажет: скопируйте файлы
+# bad sector	# сбойный сектор
+# bad sectors	Сбойных секторов: #
+# written	Записано #
+power lost # times	Отключений питания: #
+# error	# ошибка
+# errors	Ошибок: #
+On for #, that is # days	Работал #, это # дн.
+This drive doesn't say how long it was on or how worn it is.	Этот диск не сообщает, сколько он работал и насколько изношен.

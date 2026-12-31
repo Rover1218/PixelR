@@ -38,6 +38,9 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   through PDH, the cards as below, the drives by property 52, asked every 5 s and only
   while the Performance page shows. A sleeping card says its last temperature for ever, so
   only one that is busy is asked. One figure an hour is kept in `Load::heat`.
+- **Drives** (`disks.rs`), all without an administrator: an NVMe one tells its health page (property 50), one behind Intel's driver for
+  several drives too. The others (SATA) say it through IOCTL_STORAGE_PREDICT_FAILURE, whose 512 bytes are the drive's own SMART values
+  (`smart`): only those are taken that mean the same with every maker. Tried on NVMe drives only so far.
 - **Preview** (`peek.rs`): code gets its colours from `code.rs` (a small reader of our own, pure), the pages of a PDF are drawn by
   Windows (`render/pdf.rs`), one at a time, in a process of its own (`pixelr --page`) that ends the hard way: Windows' part for it
   keeps a graphics device, and with Intel's driver a program that had loaded it never ended. Never load it into the window's process. The wheel over it scrolls lines or turns pages.

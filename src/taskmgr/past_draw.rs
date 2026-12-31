@@ -65,11 +65,11 @@ impl View {
         p.text(&who, RectF { x: inner.x + after, w: inner.w - after, h: 20.0, ..inner }, &TextStyle { weight: 400, color: faint(0xA8), ..st });
 
         let days = self.past.days();
-        let top = days.iter().map(|d| d.0).fold(1.0, f32::max);
-        let most = days.iter().max_by(|a, b| a.0.total_cmp(&b.0)).map_or("", |d| d.1.as_str());
+        let (top, at_top) = self.past.top();
+        let at_top = if days.is_empty() { "" } else { &at_top };
         let today = super::counter::today();
         let date = |i: usize| words::date(today - DAYS + 1 + i as i64);
-        let words = charts::Words { what: "", top: most, from: &date(0), to: "today" };
+        let words = charts::Words { what: "", top: at_top, from: &date(0), to: "today" };
         let plot = charts::frame(p, RectF { y: inner.y + 16.0, h: inner.h - 16.0, ..inner }, &words, colour(hue(self.past.by)), 0.0);
         if days.is_empty() {
             let words = if self.past.by == By::Net { "Asking Windows…" } else { "Counting…" };
@@ -183,7 +183,7 @@ mod tests {
         let mut v = made_up((1000.0, 700.0));
         v.click(Hit::Page(Page::History));
         v.past = some(
-            &[("Browser", 41_000_000, 60 * gib), ("Game", 96_000_000, 210 * gib), ("Music", 3_000_000, gib), ("Mail", 900_000, gib / 5), ("Notes", 40_000, 0)],
+            &[("Browser", 9_000_000, 60 * gib), ("Game", 14_000_000, 210 * gib), ("Music", 3_000_000, gib), ("Mail", 900_000, gib / 5), ("Notes", 40_000, 0)],
             &[("Browser", 88 * gib), ("Game", 130 * gib), ("Music", 9 * gib), ("Backup", 40 * gib)],
             290 * gib,
         );

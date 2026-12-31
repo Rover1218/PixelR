@@ -861,3 +861,13 @@ Data	Veriler
 Still measuring. Press Stop to go on with what is found.	Hâlâ ölçülüyor. Bulunanlarla sürdürmek için durdurun.
 As it was the last time	Son seferki gibi
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Programı artık yok, bu yüzden hiçbir şey yapmıyor. Kapatın, isterseniz yeniden açın.
+No warning	Uyarı yok
+Failing: copy your files	Bozuluyor: dosyalarınızı kopyalayın
+# bad sector	# bozuk sektör
+# bad sectors	# bozuk sektör
+# written	# yazıldı
+power lost # times	# kez elektrik kesildi
+# error	# hata
+# errors	# hata
+On for #, that is # days	# açık kaldı, yani # gün
+This drive doesn't say how long it was on or how worn it is.	Bu sürücü ne kadar çalıştığını veya ne kadar yıprandığını söylemiyor.

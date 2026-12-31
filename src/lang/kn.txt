@@ -861,3 +861,13 @@ Data	ಡೇಟಾ
 Still measuring. Press Stop to go on with what is found.	ಇನ್ನೂ ಅಳೆಯಲಾಗುತ್ತಿದೆ. ಸಿಕ್ಕಿದ್ದರೊಂದಿಗೆ ಮುಂದುವರಿಯಲು ನಿಲ್ಲಿಸಿ.
 As it was the last time	ಕಳೆದ ಬಾರಿ ಇದ್ದಂತೆ
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	ಇದರ ಪ್ರೋಗ್ರಾಂ ಈಗ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಏನೂ ಮಾಡುವುದಿಲ್ಲ. ಆಫ್ ಮಾಡಿ, ಬೇಕಿದ್ದರೆ ಮತ್ತೆ ಆನ್ ಮಾಡಿ.
+No warning	ಎಚ್ಚರಿಕೆ ಇಲ್ಲ
+Failing: copy your files	ಹಾಳಾಗುತ್ತಿದೆ: ನಿಮ್ಮ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸಿ
+# bad sector	# ಕೆಟ್ಟ ಸೆಕ್ಟರ್
+# bad sectors	# ಕೆಟ್ಟ ಸೆಕ್ಟರ್‌ಗಳು
+# written	# ಬರೆಯಲಾಗಿದೆ
+power lost # times	# ಬಾರಿ ವಿದ್ಯುತ್ ಹೋಗಿದೆ
+# error	# ದೋಷ
+# errors	# ದೋಷಗಳು
+On for #, that is # days	# ಆನ್ ಆಗಿತ್ತು, ಅಂದರೆ # ದಿನ
+This drive doesn't say how long it was on or how worn it is.	ಈ ಡ್ರೈವ್ ಎಷ್ಟು ಹೊತ್ತು ಚಾಲನೆಯಲ್ಲಿತ್ತು ಅಥವಾ ಎಷ್ಟು ಸವೆದಿದೆ ಎಂದು ಹೇಳುವುದಿಲ್ಲ.

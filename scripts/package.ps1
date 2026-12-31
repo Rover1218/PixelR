@@ -66,5 +66,6 @@ foreach ($k in $kinds) {
     } finally { $z.Dispose() }
     foreach ($f in $exe, $zip) { $sums += "{0}  {1}" -f (Get-FileHash $f).Hash.ToLower(), (Split-Path $f -Leaf); "{0,-34} {1,6:N1} MB" -f (Split-Path $f -Leaf), ((Get-Item $f).Length / 1MB) }
 }
-[IO.File]::WriteAllLines("$dist\SHA256SUMS.txt", $sums)
+# As `sha256sum -c` wants it: a line feed alone at each end.
+[IO.File]::WriteAllText("$dist\SHA256SUMS.txt", ($sums -join "`n") + "`n")
 "They are in $dist. Nothing was published."

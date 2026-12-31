@@ -861,3 +861,13 @@ Data	डेटा
 Still measuring. Press Stop to go on with what is found.	अजून मोजमाप चालू आहे. जे सापडले त्यासह पुढे जाण्यासाठी थांबवा.
 As it was the last time	मागच्या वेळी होते तसे
 Its program is gone, so it does nothing. Switch it off, and on again if you want it.	याचा प्रोग्राम आता नाही, त्यामुळे हे काहीच करत नाही. बंद करा, आणि हवे असल्यास पुन्हा चालू करा.
+No warning	इशारा नाही
+Failing: copy your files	बिघडत आहे: तुमच्या फाइल्स कॉपी करा
+# bad sector	# खराब सेक्टर
+# bad sectors	# खराब सेक्टर
+# written	# लिहिले
+power lost # times	# वेळा वीज गेली
+# error	# त्रुटी
+# errors	# त्रुटी
+On for #, that is # days	# चालू होती, म्हणजे # दिवस
+This drive doesn't say how long it was on or how worn it is.	ही ड्राइव्ह किती वेळ चालली किंवा किती झिजली ते सांगत नाही.
