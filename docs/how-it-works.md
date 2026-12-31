@@ -19,7 +19,9 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   takes time runs on a thread and answers with `News` through `Post`.
 - `BUSY` keeps one `&mut Win` at a time; what comes in meanwhile waits in `LATER`.
 - **Drawing** (`ui/painter.rs`, `ui/controls.rs`, `ui/charts.rs`) is Direct2D on one
-  composition surface over Mica, in DIPs. While drawing, pages push hit regions.
+  composition surface over Mica, in DIPs. While drawing, pages push hit regions. The device forbids the driver threads of its
+  own, and `RenderDevice::send_off` follows each drawing: without both, Intel's driver keeps twice the memory (139 MB, not 79).
+  On integrated graphics all of that is ordinary memory of ours.
 - **Sampling** (`taskmgr/sampler.rs`) once a second; `taskmgr/sys.rs` reads.
 - **30 days** (`taskmgr/usage.rs`, `counter.rs`): one look a minute. Windows counts
   from each process's start, so little is missed. Whoever holds the mutex counts:
@@ -106,7 +108,8 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   over to Windows' own. It starts `pixelr --pick <pipe>`, which shows the explorer with a bar below (`pick_draw.rs`); `pick.rs` decides
   (pure), `asker.rs` has the pipe and each program's last folder. The release build builds the library too (`build.rs`) and carries it;
   `pickers::switch` puts it beside the kept things and registers it, value by value, and only after `--pick-check` has said it loads.
-  Never register it in a test.
+  Never register it in a test. The program's window is switched off while it waits, in browsers until after we are gone: so
+  `Win::answer` brings it to the front first and answers then, or Windows goes to any other window. `on_an_unseen_desktop` tests such things.
 - **Connections** (`sockets.rs`): never use Windows' table of all TCP rows, its states
   are wrong on some builds of Windows 11. Ports that wait and connections are read apart.
 - **Lists of files from many folders** (`Listing::whole`: what was found, duplicates, the map): `far`
@@ -119,6 +122,10 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   it is over or stopped (`Tab::finding`), and what is chosen stays where it is (`as_before`). Opening is what takes long, as Windows Defender
   looks at each file. Folders with a CACHEDIR.TAG are left out. They are compared to the last byte, and once more by size and time right before
   they are deleted (`Want::DoIf`). **Map** (`map.rs`): the first entry is the folder itself and no row.
+  Half a million folders take Windows 10 s and more, however many threads ask, so what is known by then is told every half second (what isn't
+  read yet keeps its room, in grey), and the next time the last map (`data/maps.json`) shows until the new one is whole (`Listing::before`).
+  Stopped, what was found stays (`part`) and isn't measured again before Refresh. Opening a folder in it stops the rest. `Listing::kinds` has the
+  colours; a folder's is what most of that is which is too small to be shown (`Tile::rest`). Nothing can be deleted before it is over.
 - **In sync** (`sync.rs` pure and careful, `syncing.rs` the thread, `sync_draw.rs`): two folders kept the same both ways, while the explorer is open.
   `Base` is what both had when they were last the same; what differs from it on one side is news for the other. What couldn't be looked at
   is `closed`, never gone. A file comes as `.pixelr-sync-*.part`, is flushed, and gets its name only after the old one went aside (bin, or
@@ -156,8 +163,9 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   starts only the copy in Program Files; the user may start that task, never change it (`is_guarded` reads its rights back:
   Windows words them differently and adds a read right). An older listener is ended by name, so it must not stop a newer one. **Player** (`render/play.rs`): opened only on Play; `stop_playing` before files change.
 - **When the PC is stuck** (`ready.rs`): the task manager's window waits hidden (`--ready`), rests after four
-  readings (`Win::rest`: no sampler, no counter, no drawing) and is shown with `WM_SHOW`; SC_CLOSE rests, a posted
-  WM_CLOSE really closes. The counter sees to it that one waits. One started as administrator never waits, and a hidden
+  readings (`Win::rest`: no sampler, no counter, no drawing) and is shown with `WM_SHOW`; SC_CLOSE puts it away, a posted
+  WM_CLOSE really closes. `Win::put_away` takes a new graphics device first and gives all memory back (`ready::give_back`), as the
+  driver keeps for ever what a device once needed; three readings later what is in use then is what is held (one that was only started gives back after its first reading). `live_rest` measures it. The counter sees to it that one waits. One started as administrator never waits, and a hidden
   one of another version is sent away. `live_stuck` measures it: 12 busy programs on one core, 0.03 s instead of 15 s.
 - **In Task Manager's place** (`stand_in.rs`): Windows starts it for everybody, and may do so as administrator. So the
   registry names a copy in Program Files, where nobody else can write; it only leads on to the user's own PixelR

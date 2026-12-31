@@ -44,6 +44,12 @@ pub fn set(on: bool) -> windows::core::Result<()> {
 /// What is noted once the scheduler has the one below.
 const AT_SIGN_IN: &str = "At sign-in";
 
+/// Whether there is nothing to do. What is noted isn't enough: the task itself
+/// may be gone since.
+fn is_seen_to(noted: Option<&str>, wanted: Option<&str>, stands_in_run: bool, has_task: impl FnOnce() -> bool) -> bool {
+    noted == wanted && !stands_in_run && (wanted.is_none() || has_task())
+}
+
 /// Has the taskbar's icon seen to at each sign-in, or no longer: by a task that
 /// begins with the sign-in, as the entries here are started one after the other
 /// and that takes half a minute. Takes a moment, and COM on this thread.
@@ -51,7 +57,7 @@ pub fn set_settle(on: bool) -> windows::core::Result<()> {
     let exe = std::env::current_exe().unwrap_or_default();
     let wanted = on.then(|| format!("\"{}\" {}", exe.display(), crate::defaults::SETTLE));
     let noted = crate::defaults::noted(AT_SIGN_IN);
-    if noted == wanted && read(SETTLE_NAME).is_none() {
+    if is_seen_to(noted.as_deref(), wanted.as_deref(), read(SETTLE_NAME).is_some(), own_tasks::sees_to_folders) {
         return Ok(());
     }
     if !on {
@@ -153,6 +159,15 @@ mod tests {
         let here = std::env::current_exe().unwrap();
         assert!(is_for(&command(&here), &here) && is_for(&command(Path::new(r"C:\nothing here.exe")), &here));
         assert!(!is_for(&command(Path::new(r"C:\Windows\explorer.exe")), &here), "another copy is still used");
+    }
+
+    #[test]
+    fn a_task_that_was_taken_away_is_made_again() {
+        let (here, other) = (Some("here"), Some("elsewhere"));
+        assert!(is_seen_to(here, here, false, || true));
+        assert!(!is_seen_to(here, here, false, || false), "it was noted, but it is gone");
+        assert!(!is_seen_to(other, here, false, || true) && !is_seen_to(here, here, true, || true) && !is_seen_to(None, here, false, || true));
+        assert!(is_seen_to(None, None, false, || unreachable!()) && !is_seen_to(here, None, false, || true));
     }
 
     #[test]

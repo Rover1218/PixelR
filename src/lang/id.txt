@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	Yang sudah sampai telah berubah sementara itu, jadi ini tidak bisa dilanjutkan.
 @ can't be read now, so it can't be sent.	@ sedang tidak bisa dibaca, jadi tidak bisa dikirim.
 The code can't be read any more.	Kodenya tidak bisa dibaca lagi.
+Code	Kode
+Data	Data
+Still measuring. Press Stop to go on with what is found.	Masih mengukur. Hentikan untuk lanjut dengan yang sudah ditemukan.
+As it was the last time	Seperti terakhir kali
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Programnya sudah tidak ada, jadi ini tidak berfungsi. Nonaktifkan, lalu aktifkan lagi jika mau.

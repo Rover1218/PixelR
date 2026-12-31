@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	వచ్చినది ఈలోగా మారింది, కాబట్టి ఇది కొనసాగలేదు.
 @ can't be read now, so it can't be sent.	@ ను ఇప్పుడు చదవలేము, కాబట్టి పంపలేము.
 The code can't be read any more.	కోడ్‌ను ఇక చదవలేము.
+Code	కోడ్
+Data	డేటా
+Still measuring. Press Stop to go on with what is found.	ఇంకా కొలుస్తోంది. దొరికిన వాటితో కొనసాగడానికి ఆపండి.
+As it was the last time	గతసారి ఉన్నట్లు
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	దీని ప్రోగ్రామ్ ఇప్పుడు లేదు, కాబట్టి ఇది ఏమీ చేయదు. ఆఫ్ చేసి, కావాలంటే మళ్లీ ఆన్ చేయండి.

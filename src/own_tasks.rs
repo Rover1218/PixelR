@@ -110,6 +110,11 @@ pub fn see_to_folders(exe: &Path) -> Result<()> {
     tasks::register(&name, &own.text(&sid), Some(&format!("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;{sid})")))
 }
 
+/// Whether that is really there: a virus scanner may have taken it along.
+pub fn sees_to_folders() -> bool {
+    mine(FOLDERS).and_then(|(name, _)| tasks::rights_of(&name)).is_ok()
+}
+
 pub fn leave_folders() -> Result<()> {
     tasks::delete(&mine(FOLDERS)?.0)
 }

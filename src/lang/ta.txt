@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	வந்திருந்தது இதற்கிடையில் மாற்றப்பட்டதால், இது தொடர முடியாது.
 @ can't be read now, so it can't be sent.	@ ஐ இப்போது படிக்க முடியவில்லை, எனவே அனுப்ப முடியாது.
 The code can't be read any more.	குறியீட்டை இனி படிக்க முடியாது.
+Code	குறியீடு
+Data	தரவு
+Still measuring. Press Stop to go on with what is found.	இன்னும் அளவிடுகிறது. கிடைத்தவற்றுடன் தொடர நிறுத்தவும்.
+As it was the last time	கடந்த முறை இருந்தபடி
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	இதன் நிரல் இப்போது இல்லை, எனவே இது எதுவும் செய்யாது. அணைத்து, தேவைப்பட்டால் மீண்டும் இயக்கவும்.

@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	届いていた分がその間に変更されたため、再開できません。
 @ can't be read now, so it can't be sent.	@ は今読み取れないため、送信できません。
 The code can't be read any more.	コードを読み取れなくなりました。
+Code	コード
+Data	データ
+Still measuring. Press Stop to go on with what is found.	まだ測定中です。見つかった分で進めるには停止してください。
+As it was the last time	前回の状態
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	プログラムがなくなったため、何もしません。オフにし、必要ならもう一度オンにしてください。

@@ -31,14 +31,16 @@ struct Line {
     hit: Hit,
 }
 
+const GONE: &str = "Its program is gone, so it does nothing. Switch it off, and on again if you want it.";
+
 impl View {
     fn settings(&self) -> Vec<Line> {
         let d = self.defaults;
         let tabs = Line { glyph: '\u{E7C4}', name: "Open with the tabs from last time", what: "Folders and both panes come back as you left them.", on: self.remembers, admin: false, hit: Hit::Remember(!self.remembers) };
         let all = [
             Line { glyph: '\u{E8B7}', name: "Open folders in PixelR", what: "Folders, drives, This PC, Win+E and File Explorer's taskbar icon.", on: d.folders, admin: false, hit: Hit::Default(What::Folders, !d.folders) },
-            Line { glyph: '\u{E9D9}', name: "Replace Task Manager", what: if d.tasks_astray { "It leads to another PixelR now. Switch it on to have this one." } else { "Ctrl+Shift+Esc too, for all users of this PC." }, on: d.tasks, admin: true, hit: Hit::Default(What::Tasks, !d.tasks) },
-            Line { glyph: '\u{E968}', name: "Network speed of each app", what: "Shows without asking each time. Comes on with Replace Task Manager.", on: d.network, admin: true, hit: Hit::Default(What::Network, !d.network) },
+            Line { glyph: '\u{E9D9}', name: "Replace Task Manager", what: if d.gone && d.tasks { GONE } else if d.tasks_astray { "It leads to another PixelR now. Switch it on to have this one." } else { "Ctrl+Shift+Esc too, for all users of this PC." }, on: d.tasks, admin: true, hit: Hit::Default(What::Tasks, !d.tasks) },
+            Line { glyph: '\u{E968}', name: "Network speed of each app", what: if d.gone && d.network { GONE } else { "Shows without asking each time. Comes on with Replace Task Manager." }, on: d.network, admin: true, hit: Hit::Default(What::Network, !d.network) },
             Line { glyph: '\u{E945}', name: "Task Manager is always ready", what: "It waits out of sight, so it opens at once even when the PC is stuck.", on: self.waits, admin: false, hit: Hit::Ready(!self.waits) },
             Line { glyph: '\u{E81C}', name: "Keep counting in the background", what: "The 30 days have no gaps, and an icon sits by the clock.", on: self.background, admin: false, hit: Hit::Background(!self.background) },
         ];
@@ -326,6 +328,20 @@ mod tests {
         nav.sort_by(|a, b| a.y.total_cmp(&b.y));
         assert_eq!(nav.len(), 11);
         assert!(nav.windows(2).all(|w| w[0].bottom() <= w[1].y) && nav[10].bottom() <= 440.0);
+    }
+
+    #[test]
+    fn a_switch_says_when_its_program_is_gone() {
+        let mut v = made_up((1000.0, 700.0));
+        v.click(Hit::Page(Page::Settings));
+        let says = |v: &View| v.settings().iter().filter(|l| l.what == GONE).map(|l| (l.name, l.on)).collect::<Vec<_>>();
+        v.defaults = Defaults { tasks: true, network: true, gone: true, ..Defaults::default() };
+        assert_eq!(says(&v), [("Replace Task Manager", true), ("Network speed of each app", true)]);
+        picture("settings-gone", &v, false);
+        v.defaults = Defaults { network: true, gone: true, ..Defaults::default() };
+        assert_eq!(says(&v), [("Network speed of each app", true)]);
+        v.defaults = Defaults { tasks: true, network: true, ..Defaults::default() };
+        assert!(says(&v).is_empty());
     }
 
     #[test]

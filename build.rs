@@ -2,7 +2,7 @@
 // Copyright 2026 Rover1218 and the PixelR contributors. Licensed under Apache-2.0.
 // Building something with this? Please say that it comes from PixelR, and keep the NOTICE file.
 
-// Embeds res/app.rc: the manifest (sharp on every screen, long paths) and the icons. And has
+// Embeds res/app.rc: the manifest (sharp on every screen, long paths), the icons, and the name and version. And has
 // the library made that other programs load to choose a file in PixelR (see src/pickers.rs).
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -13,7 +13,8 @@ fn main() {
     }
     // Its DLLs come from System32 only, never from the folder it lies in.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
-    embed_resource::compile("res/app.rc", embed_resource::NONE)
+    let version = ["MAJOR", "MINOR", "PATCH"].map(|n| format!("PIXELR_{n}={}", std::env::var(format!("CARGO_PKG_VERSION_{n}")).expect("cargo says the version")));
+    embed_resource::compile("res/app.rc", &version)
         .manifest_required()
         .expect("failed to compile res/app.rc");
     library();

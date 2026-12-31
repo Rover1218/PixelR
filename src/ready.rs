@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LUID, WPARAM};
 use windows::Win32::Security::{AdjustTokenPrivileges, GetTokenInformation, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW, SE_INC_WORKING_SET_NAME, SE_PRIVILEGE_ENABLED, TOKEN_ADJUST_PRIVILEGES, TOKEN_ELEVATION_TYPE, TOKEN_PRIVILEGES, TOKEN_QUERY, TokenElevationType, TokenElevationTypeFull};
 use windows::Win32::System::Memory::{SETPROCESSWORKINGSETSIZEEX_FLAGS, SetProcessWorkingSetSizeEx};
-use windows::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+use windows::Win32::System::ProcessStatus::{K32EmptyWorkingSet, K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
 use windows::Win32::System::Threading::{
     CREATE_NO_WINDOW, GetCurrentProcess, HIGH_PRIORITY_CLASS, OpenProcessToken, PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_EXECUTION_SPEED, PROCESS_POWER_THROTTLING_STATE, ProcessPowerThrottling, SetPriorityClass,
     SetProcessInformation,
@@ -68,6 +68,27 @@ fn held(in_use: usize) -> (usize, usize) {
     (least, least + 64 * MB)
 }
 
+/// What this program has in memory now.
+pub fn in_use() -> windows::core::Result<usize> {
+    let mut now = PROCESS_MEMORY_COUNTERS { cb: size_of::<PROCESS_MEMORY_COUNTERS>() as u32, ..Default::default() };
+    // SAFETY: about this very process, with its size.
+    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut now, now.cb) }.ok()?;
+    Ok(now.WorkingSetSize)
+}
+
+/// What isn't needed right now goes back to Windows, and nothing is held any
+/// more. What is used again comes back by itself, from memory as a rule.
+pub fn give_back() -> windows::core::Result<()> {
+    const LEAST_IS_NO_LIMIT: u32 = 2;
+    const MOST_IS_NO_LIMIT: u32 = 8;
+    // SAFETY: plain calls about this very process.
+    unsafe {
+        let me = GetCurrentProcess();
+        SetProcessWorkingSetSizeEx(me, MB, 64 * MB, SETPROCESSWORKINGSETSIZEEX_FLAGS(LEAST_IS_NO_LIMIT | MOST_IS_NO_LIMIT))?;
+        K32EmptyWorkingSet(me).ok()
+    }
+}
+
 /// What this program has in memory now stays there, however full it gets.
 pub fn hold_memory() -> windows::core::Result<()> {
     const LEAST_FOR_SURE: u32 = 1;
@@ -76,9 +97,7 @@ pub fn hold_memory() -> windows::core::Result<()> {
     unsafe {
         let me = GetCurrentProcess();
         may_hold(me)?;
-        let mut now = PROCESS_MEMORY_COUNTERS { cb: size_of::<PROCESS_MEMORY_COUNTERS>() as u32, ..Default::default() };
-        K32GetProcessMemoryInfo(me, &mut now, now.cb).ok()?;
-        let (least, most) = held(now.WorkingSetSize);
+        let (least, most) = held(in_use()?);
         SetProcessWorkingSetSizeEx(me, least, most, SETPROCESSWORKINGSETSIZEEX_FLAGS(LEAST_FOR_SURE | MOST_IS_NO_LIMIT))
     }
 }
@@ -203,11 +222,26 @@ mod tests {
         assert!(is_raised().is_ok());
     }
 
-    #[test]
-    fn memory_can_be_held_by_every_user() {
-        hold_memory().unwrap();
+    fn limits() -> (usize, u32) {
         let (mut least, mut most, mut flags) = (0, 0, 0);
         unsafe { windows::Win32::System::Memory::GetProcessWorkingSetSizeEx(GetCurrentProcess(), &mut least, &mut most, &mut flags) }.unwrap();
+        (least, flags)
+    }
+
+    /// One test, as both are about this whole process.
+    #[test]
+    fn memory_can_be_held_by_every_user_and_given_back() {
+        hold_memory().unwrap();
+        let (least, flags) = limits();
         assert!(least >= 4 * MB && flags & 1 == 1, "{least} {flags}");
+        let unused = vec![1u8; 64 * MB];
+        let before = in_use().unwrap();
+        give_back().unwrap();
+        let (least, flags) = limits();
+        assert!(least < 4 * MB && flags & 1 == 0, "{least} {flags}");
+        // Other tests go on meanwhile, so not to the last byte.
+        let after = in_use().unwrap();
+        assert!(after + 32 * MB < before, "{before} {after}");
+        assert_eq!(unused[63 * MB], 1, "it is still there, only elsewhere");
     }
 }

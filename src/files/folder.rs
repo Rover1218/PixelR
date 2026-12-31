@@ -18,6 +18,7 @@ use windows::Win32::Storage::FileSystem::{
 };
 use windows::core::{HSTRING, Result};
 
+use super::kinds::Genre;
 use super::order::{natural, sort_large};
 
 /// One file or folder in a listing.
@@ -45,6 +46,14 @@ impl Entry {
     /// When it came or was changed last.
     pub fn recent(&self) -> i64 {
         self.modified.max(self.created)
+    }
+
+    pub fn attributes(&self) -> u32 {
+        self.attributes
+    }
+
+    pub fn created(&self) -> i64 {
+        self.created
     }
 
     /// It leads somewhere else.
@@ -95,8 +104,13 @@ pub struct Listing {
     pub heads: Vec<(u32, String)>,
     /// For a map: the place of the folder each entry is in; none for the first.
     pub above: Vec<u32>,
+    /// And what kind each is: of a folder, what most of that is which isn't in
+    /// the list itself.
+    pub kinds: Vec<Genre>,
     /// It was stopped before everything was looked at.
     pub part: bool,
+    /// It is how all was the last time, not how it is now.
+    pub before: bool,
 }
 
 impl Listing {

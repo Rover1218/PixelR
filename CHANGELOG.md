@@ -1,5 +1,19 @@
 # Changelog
 
+## Not released yet
+
+- The task manager that waits out of sight gives back the memory it needed while it was used: about
+  47 MB instead of up to 160 MB on a PC with Intel's graphics. The open windows need less, too.
+- After opening or saving a file in PixelR's window, the program that asked is in front again, and not
+  some other window.
+- A switch changed in the settings of one window changes in the other one, too. When a virus scanner
+  has taken away the part for administrators, the settings say so.
+- The program says its name and version in Windows.
+- The picture map shows after half a second and fills up while a drive is measured. The next time it
+  begins with the last one.
+- The picture map has more colours: code and data are kinds of their own, for the search as well, and
+  room that is too small to show single files has the colour of what most of it is.
+
 ## 0.1.0 (31 December 2026)
 
 The first version that can be downloaded.

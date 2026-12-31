@@ -895,6 +895,14 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("What had come of it was changed meanwhile, so it can't go on.", "যা এসে গিয়েছিল তা এর মধ্যে বদলে গেছে, তাই এটি আর চলতে পারবে না।", "जो आ चुका था वह इस बीच बदल गया, इसलिए यह आगे नहीं बढ़ सकता।"),
     ("@ can't be read now, so it can't be sent.", "@ এখন পড়া যাচ্ছে না, তাই পাঠানো যাচ্ছে না।", "@ को अभी पढ़ा नहीं जा सकता, इसलिए भेजा नहीं जा सकता।"),
     ("The code can't be read any more.", "কোডটি আর পড়া যাচ্ছে না।", "कोड अब पढ़ा नहीं जा सकता।"),
+    // Two more kinds in the map, and that it is still measured.
+    ("Code", "কোড", "कोड"),
+    ("Data", "ডেটা", "डेटा"),
+    ("Still measuring. Press Stop to go on with what is found.", "এখনও মাপা হচ্ছে। যা পাওয়া গেছে তা নিয়ে এগোতে থামান চাপুন।", "अभी नापा जा रहा है। जो मिला है उसी के साथ आगे बढ़ने के लिए रोकें दबाएँ।"),
+    // A map from the last time.
+    ("As it was the last time", "শেষবার যেমন ছিল", "जैसा पिछली बार था"),
+    // A switch whose program was taken away.
+    ("Its program is gone, so it does nothing. Switch it off, and on again if you want it.", "এর প্রোগ্রামটি আর নেই, তাই এটি কিছুই করে না। বন্ধ করুন, আর চাইলে আবার চালু করুন।", "इसका प्रोग्राम अब नहीं है, इसलिए यह कुछ नहीं करता। इसे बंद करें, और चाहें तो फिर चालू करें।"),
 ];
 
 /// The months as dates here write them.

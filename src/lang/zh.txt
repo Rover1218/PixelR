@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	已收到的部分在此期间被更改，无法继续。
 @ can't be read now, so it can't be sent.	@ 现在无法读取，因此无法发送。
 The code can't be read any more.	代码已无法读取。
+Code	代码
+Data	数据
+Still measuring. Press Stop to go on with what is found.	仍在测量。要处理已找到的，请先停止。
+As it was the last time	上次的状态
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	它的程序已不存在，所以不起作用。请先关闭，需要时再重新开启。

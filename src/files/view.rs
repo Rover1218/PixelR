@@ -500,6 +500,8 @@ pub struct Files {
     pub pick: Option<Pick>,
 }
 
+const STILL_MEASURED: &str = "Still measuring. Press Stop to go on with what is found.";
+
 impl Files {
     #[cfg(test)]
     pub fn new(start: PathBuf) -> Files {
@@ -1349,10 +1351,18 @@ impl Files {
         }
     }
 
+    /// A map that isn't all there yet: a folder may hold more than it says.
+    fn is_measured(&self) -> bool {
+        matches!(self.tab().place, Place::Map(_)) && self.tab().finding && !self.shows_found()
+    }
+
     /// Among duplicates it is looked once more before one is deleted: a file
     /// may have been written since they were compared.
     fn checked(&self, op: Op) -> Want {
         let (Op::Recycle(files) | Op::Delete(files)) = &op else { return Want::Do(op) };
+        if self.is_measured() {
+            return Want::Say(STILL_MEASURED.into());
+        }
         if !matches!(self.tab().place, Place::Same(_)) || self.shows_found() {
             return Want::Do(op);
         }
@@ -1572,6 +1582,8 @@ impl Files {
             }
             Cmd::NewFolder => self.ask = dir.and_then(|d| ask(Asked::NewFolder(d), "New folder")),
             Cmd::More if chosen.is_empty() => return dir.map_or(Want::Nothing, |d| Want::More(About::Space(d))),
+            // Windows' own menu deletes, too.
+            Cmd::More if self.is_measured() => return Want::Say(STILL_MEASURED.into()),
             Cmd::More => return Want::More(About::These(chosen)),
             _ if chosen.is_empty() => {}
             Cmd::Cut => return Want::Clip { files: chosen, cut: true },
@@ -2305,6 +2317,30 @@ pub mod tests {
         l.heads = vec![(0, "two".into())];
         f.read_so_far(id, &place, l);
         assert_eq!(f.chosen(), [PathBuf::from(r"D:\x1")]);
+    }
+
+    #[test]
+    fn nothing_goes_from_a_map_while_it_is_still_measured() {
+        let mut f = at(&["a.txt"]);
+        f.run(Cmd::Map);
+        let map = |size: u64| {
+            let mut l = Listing::scattered(true);
+            for (path, above) in [(r"C:\Work", u32::MAX), (r"C:\Work\in", 0)] {
+                l.push_whole(Path::new(path), size, 0, 0, DIR);
+                l.above.push(above);
+            }
+            l
+        };
+        let (id, place) = (f.tab().id, f.tab().place.clone());
+        f.read_so_far(id, &place, map(5));
+        f.pick(0, false, false);
+        let no = Want::Say("Still measuring. Press Stop to go on with what is found.".into());
+        assert_eq!(f.run(Cmd::Recycle), no, "more may be in it than it says");
+        assert_eq!(f.run(Cmd::More), no, "nor from Windows' menu");
+        assert_eq!((f.run(Cmd::Delete), f.answer()), (Want::Nothing, no), "for good neither, after the question");
+        f.read(id, &place, Ok(map(900)));
+        assert_eq!(f.chosen(), [PathBuf::from(r"C:\Work\in")], "what is chosen stays so");
+        assert!(!matches!(f.run(Cmd::Recycle), Want::Say(_)));
     }
 
     #[test]

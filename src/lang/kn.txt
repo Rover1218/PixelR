@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	ಬಂದಿದ್ದುದು ಈ ನಡುವೆ ಬದಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಇದು ಮುಂದುವರಿಯಲು ಸಾಧ್ಯವಿಲ್ಲ.
 @ can't be read now, so it can't be sent.	@ ಅನ್ನು ಈಗ ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.
 The code can't be read any more.	ಕೋಡ್ ಅನ್ನು ಇನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ.
+Code	ಕೋಡ್
+Data	ಡೇಟಾ
+Still measuring. Press Stop to go on with what is found.	ಇನ್ನೂ ಅಳೆಯಲಾಗುತ್ತಿದೆ. ಸಿಕ್ಕಿದ್ದರೊಂದಿಗೆ ಮುಂದುವರಿಯಲು ನಿಲ್ಲಿಸಿ.
+As it was the last time	ಕಳೆದ ಬಾರಿ ಇದ್ದಂತೆ
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	ಇದರ ಪ್ರೋಗ್ರಾಂ ಈಗ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಏನೂ ಮಾಡುವುದಿಲ್ಲ. ಆಫ್ ಮಾಡಿ, ಬೇಕಿದ್ದರೆ ಮತ್ತೆ ಆನ್ ಮಾಡಿ.

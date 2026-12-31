@@ -6,3 +6,34 @@
 1 RT_MANIFEST "app.manifest"
 1 ICON "pixelr.ico"
 2 ICON "files.ico"
+
+// The name and version Windows shows for the program. The numbers come from Cargo.toml, through build.rs.
+#define WORDS(x) #x
+#define TEXT_OF(x) WORDS(x)
+#define VERSION TEXT_OF(PIXELR_MAJOR) "." TEXT_OF(PIXELR_MINOR) "." TEXT_OF(PIXELR_PATCH)
+
+1 VERSIONINFO
+FILEVERSION PIXELR_MAJOR,PIXELR_MINOR,PIXELR_PATCH,0
+PRODUCTVERSION PIXELR_MAJOR,PIXELR_MINOR,PIXELR_PATCH,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Rover1218"
+            VALUE "FileDescription", "PixelR"
+            VALUE "FileVersion", VERSION
+            VALUE "InternalName", "pixelr"
+            VALUE "LegalCopyright", "Copyright 2026 Rover1218 and the PixelR contributors. Apache-2.0"
+            VALUE "OriginalFilename", "pixelr.exe"
+            VALUE "ProductName", "PixelR"
+            VALUE "ProductVersion", VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 0x04B0
+    END
+END

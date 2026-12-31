@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	То, что уже пришло, за это время изменили, поэтому продолжить нельзя.
 @ can't be read now, so it can't be sent.	@ сейчас нельзя прочитать, поэтому нельзя отправить.
 The code can't be read any more.	Код больше не читается.
+Code	Код
+Data	Данные
+Still measuring. Press Stop to go on with what is found.	Измерение ещё идёт. Остановите его, чтобы продолжить с найденным.
+As it was the last time	Как было в прошлый раз
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Его программы больше нет, поэтому он ничего не делает. Выключите его и, если нужно, включите снова.

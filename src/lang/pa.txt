@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	ਜੋ ਆ ਚੁੱਕਾ ਸੀ ਉਹ ਇਸ ਦੌਰਾਨ ਬਦਲ ਗਿਆ, ਇਸ ਲਈ ਇਹ ਅੱਗੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ।
 @ can't be read now, so it can't be sent.	@ ਨੂੰ ਹੁਣ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ, ਇਸ ਲਈ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।
 The code can't be read any more.	ਕੋਡ ਹੁਣ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।
+Code	ਕੋਡ
+Data	ਡਾਟਾ
+Still measuring. Press Stop to go on with what is found.	ਹਾਲੇ ਮਾਪਿਆ ਜਾ ਰਿਹਾ ਹੈ। ਜੋ ਲੱਭਿਆ ਹੈ ਉਸ ਨਾਲ ਅੱਗੇ ਵਧਣ ਲਈ ਰੋਕੋ।
+As it was the last time	ਜਿਵੇਂ ਪਿਛਲੀ ਵਾਰ ਸੀ
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	ਇਸਦਾ ਪ੍ਰੋਗਰਾਮ ਹੁਣ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਕੁਝ ਨਹੀਂ ਕਰਦਾ। ਬੰਦ ਕਰੋ, ਤੇ ਚਾਹੋ ਤਾਂ ਮੁੜ ਚਾਲੂ ਕਰੋ।

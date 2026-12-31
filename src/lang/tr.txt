@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	Gelmiş olan bu arada değiştirilmiş, bu yüzden devam edemiyor.
 @ can't be read now, so it can't be sent.	@ şu anda okunamıyor, bu yüzden gönderilemiyor.
 The code can't be read any more.	Kod artık okunamıyor.
+Code	Kod
+Data	Veriler
+Still measuring. Press Stop to go on with what is found.	Hâlâ ölçülüyor. Bulunanlarla sürdürmek için durdurun.
+As it was the last time	Son seferki gibi
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Programı artık yok, bu yüzden hiçbir şey yapmıyor. Kapatın, isterseniz yeniden açın.

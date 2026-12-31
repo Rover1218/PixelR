@@ -10,7 +10,9 @@ use windows::UI::Composition::{CompositionDrawingSurface, CompositionGraphicsDev
 use windows::Win32::Foundation::D2DERR_RECREATE_TARGET;
 use windows::Win32::Graphics::Direct2D::{D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1CreateFactory, ID2D1Device, ID2D1Factory1};
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_UNKNOWN, D3D_DRIVER_TYPE_WARP, D3D_FEATURE_LEVEL_10_0, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1};
-use windows::Win32::Graphics::Direct3D11::{D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device};
+use windows::Win32::Graphics::Direct3D11::{
+    D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS, D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext,
+};
 use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory, IDWriteFactory};
 use windows::Win32::Graphics::Dxgi::{
     CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLAGS, DXGI_ERROR_DEVICE_HUNG, DXGI_ERROR_DEVICE_REMOVED, DXGI_ERROR_DEVICE_RESET,
@@ -22,6 +24,8 @@ use windows::core::{HRESULT, Interface, Result};
 pub struct RenderDevice {
     d2d_factory: ID2D1Factory1,
     pub d2d: ID2D1Device,
+    /// What Direct2D draws goes through this one.
+    d3d: ID3D11DeviceContext,
     pub dwrite: IDWriteFactory,
     pub compositor: Compositor,
     graphics: CompositionGraphicsDevice,
@@ -53,7 +57,9 @@ fn by_card() -> Result<ID3D11Device> {
             &adapter,
             D3D_DRIVER_TYPE_UNKNOWN,
             Default::default(),
-            D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+            // Intel's driver otherwise keeps pictures and lists for threads of its
+            // own: twice the memory, and a window like ours isn't drawn any faster.
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS,
             Some(&levels),
             D3D11_SDK_VERSION,
             Some(&mut d3d),
@@ -64,9 +70,9 @@ fn by_card() -> Result<ID3D11Device> {
     }
 }
 
-fn create_d2d(factory: &ID2D1Factory1) -> Result<ID2D1Device> {
-    let dxgi: IDXGIDevice = create_d3d()?.cast()?;
-    unsafe { factory.CreateDevice(&dxgi) }
+fn create_d2d(factory: &ID2D1Factory1) -> Result<(ID2D1Device, ID3D11DeviceContext)> {
+    let d3d = create_d3d()?;
+    unsafe { Ok((factory.CreateDevice(&d3d.cast::<IDXGIDevice>()?)?, d3d.GetImmediateContext()?)) }
 }
 
 impl RenderDevice {
@@ -74,22 +80,28 @@ impl RenderDevice {
     pub fn new() -> Result<Self> {
         unsafe {
             let d2d_factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
-            let d2d = create_d2d(&d2d_factory)?;
+            let (d2d, d3d) = create_d2d(&d2d_factory)?;
             let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
             let compositor = Compositor::new()?;
             let interop: ICompositorInterop = compositor.cast()?;
             let graphics = interop.CreateGraphicsDevice(&d2d)?;
-            Ok(Self { d2d_factory, d2d, dwrite, compositor, graphics })
+            Ok(Self { d2d_factory, d2d, d3d, dwrite, compositor, graphics })
         }
     }
 
     /// Goes on with a new device after the old one was lost. Bitmaps and
     /// surfaces made before are dead.
     pub fn renew(&mut self) -> Result<()> {
-        let d2d = create_d2d(&self.d2d_factory)?;
+        let (d2d, d3d) = create_d2d(&self.d2d_factory)?;
         unsafe { self.graphics.cast::<ICompositionGraphicsDeviceInterop>()?.SetRenderingDevice(&d2d)? };
-        self.d2d = d2d;
+        (self.d2d, self.d3d) = (d2d, d3d);
         Ok(())
+    }
+
+    /// Has the card draw now what was drawn: until then the driver keeps all of
+    /// it, and a window that is drawn once a second would never fill what it waits for.
+    pub fn send_off(&self) {
+        unsafe { self.d3d.Flush() }
     }
 
     /// A premultiplied BGRA surface for D2D drawing, in physical pixels.
@@ -118,6 +130,16 @@ mod tests {
         let factory: ID2D1Factory1 = unsafe { D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None) }.unwrap();
         let dxgi: IDXGIDevice = by_processor().unwrap().cast().unwrap();
         assert!(unsafe { factory.CreateDevice(&dxgi) }.is_ok());
+    }
+
+    #[test]
+    fn the_driver_gets_no_threads_of_its_own() {
+        use windows::Win32::Graphics::Direct3D11::{D3D11_CREATE_DEVICE_FLAG, D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS};
+        // Without a graphics card there is no driver either.
+        if let Ok(d3d) = by_card() {
+            let how = D3D11_CREATE_DEVICE_FLAG(unsafe { d3d.GetCreationFlags() } as _);
+            assert!(how.contains(D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS));
+        }
     }
 
     #[test]

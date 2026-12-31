@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	വന്നിരുന്നത് ഇതിനിടെ മാറി, അതിനാൽ ഇത് തുടരാനാവില്ല.
 @ can't be read now, so it can't be sent.	@ ഇപ്പോൾ വായിക്കാനാവില്ല, അതിനാൽ അയയ്ക്കാനാവില്ല.
 The code can't be read any more.	കോഡ് ഇനി വായിക്കാനാവില്ല.
+Code	കോഡ്
+Data	ഡാറ്റ
+Still measuring. Press Stop to go on with what is found.	ഇപ്പോഴും അളക്കുന്നു. കണ്ടെത്തിയവയുമായി തുടരാൻ നിർത്തുക.
+As it was the last time	കഴിഞ്ഞ തവണത്തെപ്പോലെ
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	ഇതിന്റെ പ്രോഗ്രാം ഇപ്പോൾ ഇല്ല, അതിനാൽ ഇത് ഒന്നും ചെയ്യുന്നില്ല. ഓഫാക്കുക, വേണമെങ്കിൽ വീണ്ടും ഓണാക്കുക.

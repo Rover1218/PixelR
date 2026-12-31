@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	जे आले होते ते दरम्यान बदलले, त्यामुळे हे पुढे चालू शकत नाही.
 @ can't be read now, so it can't be sent.	@ आत्ता वाचता येत नाही, त्यामुळे पाठवता येत नाही.
 The code can't be read any more.	कोड आता वाचता येत नाही.
+Code	कोड
+Data	डेटा
+Still measuring. Press Stop to go on with what is found.	अजून मोजमाप चालू आहे. जे सापडले त्यासह पुढे जाण्यासाठी थांबवा.
+As it was the last time	मागच्या वेळी होते तसे
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	याचा प्रोग्राम आता नाही, त्यामुळे हे काहीच करत नाही. बंद करा, आणि हवे असल्यास पुन्हा चालू करा.

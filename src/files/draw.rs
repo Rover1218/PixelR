@@ -792,8 +792,8 @@ fn draw_full(p: &mut Painter, bar: RectF, full: f32) {
 }
 
 /// The colour of a kind of file in the map: hues that also those tell apart who
-/// see red and green alike, as far as that goes with seven; names and the tip
-/// say the rest.
+/// see red and green alike, as far as that goes with nine; names, the tip and
+/// pointing at a kind say the rest.
 fn genre_colour(g: Genre) -> crate::config::Rgba {
     use crate::config::Rgba;
     let (dark, light) = match g {
@@ -803,6 +803,8 @@ fn genre_colour(g: Genre) -> crate::config::Rgba {
         Genre::Document => (Rgba(0xD2, 0x8E, 0x05, 0xFF), Rgba(0xF2, 0xA6, 0x00, 0xFF)),
         Genre::Archive => (Rgba(0xE2, 0x4D, 0x8B, 0xFF), Rgba(0xEE, 0x7F, 0xAC, 0xFF)),
         Genre::Program => (Rgba(0x98, 0x87, 0xEF, 0xFF), Rgba(0x6A, 0x4C, 0xE2, 0xFF)),
+        Genre::Code => (Rgba(0xEB, 0x62, 0x63, 0xFF), Rgba(0xEC, 0x46, 0x47, 0xFF)),
+        Genre::Data => (Rgba(0x0A, 0xAC, 0x23, 0xFF), Rgba(0x00, 0x8A, 0x17, 0xFF)),
         Genre::Folder | Genre::Other => (Rgba(0x8C, 0x8C, 0x8C, 0xFF), Rgba(0x8C, 0x8C, 0x8C, 0xFF)),
     };
     if is_light() { light } else { dark }
@@ -830,19 +832,26 @@ fn draw_map(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits
     }
     let rows: std::collections::HashMap<u32, usize> = f.tab().shown.iter().enumerate().map(|(row, i)| (*i, row)).collect();
     let mut over = None;
+    // Then what isn't among the rows wasn't searched for; else Windows hides it.
+    let is_searched = !f.typed.trim().is_empty();
     for t in map::tiles(list, RectF { w: area.w + 2.0, h: area.h + 2.0, ..area }) {
         let e = &list.entries[t.entry as usize];
-        let (name, genre) = (list.name(e), Genre::of(list.name(e), e.is_dir()));
+        let (name, genre) = (list.name(e), list.kinds.get(t.entry as usize).copied().unwrap_or_else(|| Genre::of(list.name(e), e.is_dir())));
         let row = rows.get(&t.entry).copied();
         let on = row.is_some_and(|r| f.is_picked(r));
         let look = a.ptr.look(t.r);
         // What isn't searched for, or isn't of the kind pointed at, steps back.
-        let dim = row.is_none() || lit.is_some_and(|l| l != genre && !e.is_dir());
+        let other = lit.is_some_and(|l| l != genre);
         let round = 3.0f32.min(t.r.w / 4.0).min(t.r.h / 4.0);
+        if t.rest {
+            p.round_rect(t.r, round, genre_colour(genre).at(if other { 0x1C } else { 0x74 }));
+            continue;
+        }
+        let dim = row.is_none() || (other && !e.is_dir());
         if e.is_dir() {
             p.round_rect(t.r, round, faint(if on { 0x30 } else { 0x12 }));
         } else {
-            p.round_rect(t.r, round, genre_colour(genre).at(if dim { 0x28 } else { 0xA8 }));
+            p.round_rect(t.r, round, genre_colour(genre).at(if other || (row.is_none() && is_searched) { 0x28 } else if dim { 0x74 } else if is_light() { 0xA8 } else { 0xC4 }));
         }
         if t.titled || (!e.is_dir() && t.r.w > 44.0 && t.r.h > 20.0) {
             let st = TextStyle { size: 11.5, weight: if e.is_dir() { 600 } else { 400 }, color: if dim { faint(0x70) } else { ink() }, ..TextStyle::default() };
@@ -857,15 +866,15 @@ fn draw_map(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hits
         if let Some(row) = row {
             hits.push((t.r, FileHit::Row(row)));
             if look != Look::Idle {
-                over = Some((t.r, name.to_string(), e.size));
+                over = Some((t.r, name.to_string(), e.size, Some(genre).filter(|_| !e.is_dir())));
             }
         }
     }
     // The innermost one under the pointer says what it is.
-    let (Some((r, name, size)), Some(at)) = (over, a.ptr.at) else { return };
+    let (Some((r, name, size, genre)), Some(at)) = (over, a.ptr.at) else { return };
     p.round_rect_stroke(r, 3.0, 1.5, ink());
     let all = list.entries.first().map_or(1, |e| e.size.max(1));
-    let share = format!("{} · {}", words::size(size), words::percent((size as f64 * 100.0 / all as f64) as f32));
+    let share = [words::size(size), words::percent((size as f64 * 100.0 / all as f64) as f32)].into_iter().chain(genre.map(|g| g.words().to_string())).collect::<Vec<_>>().join(" · ");
     let (big, small) = (TextStyle { size: 13.0, weight: 600, color: ink(), ..TextStyle::default() }, TextStyle { size: 12.0, color: faint(0xC0), ..TextStyle::default() });
     let w = (p.name_width(&name, &big).max(p.text_width(&share, &small)).ceil() + 24.0).min(360.0);
     let tip = RectF { x: (at.0 + 14.0).min(area.right() - w), y: if at.1 + 66.0 > area.bottom() { at.1 - 58.0 } else { at.1 + 18.0 }, w, h: 46.0 };
@@ -1643,6 +1652,13 @@ fn draw_foot(f: &Files, p: &mut Painter, r: RectF, a: &Around, hits: &mut Hits) 
         words = format!("{words} · {} can be won back", words::size(super::same::waste(&f.tab().list)));
         if f.tab().finding {
             words.push_str(" · Comparing…");
+        } else if f.tab().list.part {
+            words.push_str(" · It was stopped.");
+        }
+    }
+    if matches!(f.tab().place, Place::Map(_)) && !f.shows_found() && chosen == 0 {
+        if f.tab().list.before {
+            words.push_str(" · As it was the last time");
         } else if f.tab().list.part {
             words.push_str(" · It was stopped.");
         }

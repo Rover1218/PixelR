@@ -982,6 +982,7 @@ pub mod tests {
 
     #[test]
     fn picture_what_takes_the_room_and_what_is_there_twice() {
+        use crate::files::kinds::Genre;
         use crate::files::view::{Cmd, Place};
         let mut v = made_up((1040.0, 660.0));
         v.role = Role::Files;
@@ -1010,6 +1011,16 @@ pub mod tests {
         }
         add(r"D:\backup.7z", 6_000, false, root);
         add(r"D:\old disk.iso", 2_500, false, root);
+        let work = add(r"D:\Work", 14_000, true, root);
+        let kinds = [Genre::Data, Genre::Document, Genre::Code, Genre::Program, Genre::Picture, Genre::Data, Genre::Other, Genre::Code];
+        let inside: Vec<u32> = (0..kinds.len()).map(|i| add(&format!(r"D:\Work\Project {i}"), 2_600 - i as u64 * 260, true, work)).collect();
+        l.entries[root as usize].size += 14_000 << 20;
+        // Of the folders: what most of that is which is too small to be shown.
+        l.kinds = l.entries.iter().map(|e| Genre::of(l.name(e), e.is_dir())).collect();
+        inside.iter().zip(kinds).for_each(|(i, k)| l.kinds[*i as usize] = k);
+        for (i, k) in [(root, Genre::Other), (films, Genre::Video), (photos, Genre::Picture), (trip, Genre::Picture), (games, Genre::Data), (work, Genre::Document)] {
+            l.kinds[i as usize] = k;
+        }
         let id = v.files.tab().id;
         v.looked(id, &Place::Map(r"D:\".into()), Ok(l.clone()));
         let row = (0..v.files.rows()).find(|r| v.files.entry(*r).unwrap().0 == "Film 1.mkv").unwrap();

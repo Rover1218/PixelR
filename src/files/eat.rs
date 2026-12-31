@@ -542,7 +542,8 @@ mod tests {
             }
             let out = unpack(&zip, &dir.0, password, &Progress::default()).unwrap();
             assert_eq!(out, dir.0.join("Game"));
-            assert!(is_all_there(&out, &all) && !zip.exists());
+            assert!(is_all_there(&out, &all), "every file, to the last byte");
+            assert!(!zip.exists(), "and the archive is gone");
             assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
         }
     }

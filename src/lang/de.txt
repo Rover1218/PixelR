@@ -856,3 +856,8 @@ A file there changes again and again. When what uses it is closed, it can go on.
 What had come of it was changed meanwhile, so it can't go on.	Was schon hier war, wurde inzwischen geändert, daher geht es nicht weiter.
 @ can't be read now, so it can't be sent.	@ kann gerade nicht gelesen und daher nicht gesendet werden.
 The code can't be read any more.	Der Code kann nicht mehr gelesen werden.
+Code	Code
+Data	Daten
+Still measuring. Press Stop to go on with what is found.	Es wird noch gemessen. Mit Anhalten geht es mit dem Gefundenen weiter.
+As it was the last time	Wie beim letzten Mal
+Its program is gone, so it does nothing. Switch it off, and on again if you want it.	Sein Programm ist weg, darum tut es nichts. Schalten Sie es aus und bei Bedarf wieder ein.

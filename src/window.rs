@@ -28,8 +28,8 @@ use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::{MARGINS, WM_MOUSELEAVE};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetKeyState, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_APPS, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_F10, VK_F2, VK_F5, VK_F6, VK_F7, VK_HOME, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RETURN,
-    GetCapture, ReleaseCapture, SetCapture, VK_RIGHT, VK_SHIFT, VK_TAB, VK_UP,
+    GetActiveWindow, GetKeyState, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_APPS, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_F10, VK_F2, VK_F5, VK_F6, VK_F7, VK_HOME, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RETURN,
+    GetCapture, ReleaseCapture, SetActiveWindow, SetCapture, VK_RIGHT, VK_SHIFT, VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, BOOL, Interface, PCWSTR, Result, w};
@@ -133,8 +133,12 @@ const WM_HEARD: u32 = WM_APP + 5;
 const WM_LANG: u32 = WM_APP + 6;
 /// What goes on without the window is to stop.
 const WM_ENOUGH: u32 = WM_APP + 8;
-/// How many readings the task manager takes before it waits.
+/// A switch in the settings was changed in the other window.
+const WM_SWITCHED: u32 = WM_APP + 9;
+/// How many readings the task manager takes before it waits; and after it was
+/// used, so that what it needs is in memory again, and nothing else.
 const WARM_AFTER: u8 = 4;
+const WARM_AGAIN: u8 = 3;
 /// The mouse has to go this far (DIPs) before it drags.
 const DRAG_FROM: f32 = 6.0;
 const WM_RETRY: usize = 1;
@@ -426,6 +430,8 @@ struct Win {
     /// So many readings until one that was started to wait does so: by then
     /// everything it needs has been used once.
     warms: u8,
+    /// Whether it says how much memory it needs: a test shares its process.
+    holds: bool,
     /// What was asked to close or ended, until it is gone.
     ending: Vec<ProcId>,
     /// Dropped with the window: it saves what it has then.
@@ -518,7 +524,7 @@ pub fn open(dev: RenderDevice, start: Start) -> Result<HWND> {
         drag::accept(hwnd);
         // A copy that isn't administrator may ask one that is to come forward,
         // and to close when PixelR is updated or taken off.
-        for msg in [WM_SHOW, WM_COPYDATA, WM_CLOSE] {
+        for msg in [WM_SHOW, WM_COPYDATA, WM_CLOSE, WM_LANG, WM_SWITCHED] {
             let _ = ChangeWindowMessageFilterEx(hwnd, msg, MSGFLT_ALLOW, None);
         }
         // On the screen the mouse is on. Moving there first gives it that one's scale.
@@ -748,7 +754,7 @@ fn sent(lparam: LPARAM) -> Option<Begin> {
 /// in the middle of another; None leaves it to Windows.
 fn run(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     if BUSY.get() {
-        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | WM_ENOUGH | reader::WM_SPOKEN) {
+        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | WM_SWITCHED | WM_ENOUGH | reader::WM_SPOKEN) {
             // A text that comes with it is gone by then, so it isn't kept.
             LATER.with_borrow_mut(|q| q.push_back((msg, wparam, if msg == reader::WM_SPOKEN { lparam } else { LPARAM(0) })));
         }
@@ -908,6 +914,7 @@ impl Win {
             waits,
             rests: false,
             warms: 0,
+            holds: !cfg!(test),
             ending: Vec::new(),
             counter,
         })
@@ -951,9 +958,7 @@ impl Win {
                 self.keep_tabs();
                 self.hide_icon();
                 // Whoever closes it has chosen nothing.
-                if let Some(asker) = self.asker.take() {
-                    asker.answer(&Answer::default());
-                }
+                self.answer(&Answer::default());
                 // Out of sight nothing is offered, played or listened to.
                 (self.view.shared, self.wire) = (None, None);
                 if let Some(share) = self.share.take() {
@@ -1008,10 +1013,15 @@ impl Win {
             WM_NEWS => self.hear(),
             // What the button at the corner says, and the taskbar. To close it
             // for good others send WM_CLOSE.
-            WM_SYSCOMMAND if wparam.0 & 0xFFF0 == SC_CLOSE as usize && self.waits && ready::is_wanted() => self.rest(),
+            WM_SYSCOMMAND if wparam.0 & 0xFFF0 == SC_CLOSE as usize && self.waits && ready::is_wanted() => self.put_away(),
             WM_SYSCOMMAND => return None,
             // Above whatever has the whole screen, as long as it is used.
             WM_ACTIVATE => {
+                // Windows or another program may have changed them meanwhile.
+                if wparam.0 & 0xFFFF != 0 && self.view.page == Page::Settings {
+                    self.read_switches();
+                    self.redraw();
+                }
                 if wparam.0 & 0xFFFF == 0 && self.view.role == Role::Tasks && !cfg!(test) {
                     unsafe {
                         let _ = SetWindowPos(self.hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -1036,6 +1046,10 @@ impl Win {
             }
             WM_LANG => {
                 lang::begin();
+                self.redraw();
+            }
+            WM_SWITCHED => {
+                self.read_switches();
                 self.redraw();
             }
             // Asked for often. What was told a while ago may be old by now.
@@ -1624,6 +1638,7 @@ impl Win {
                 match ready::want(on) {
                     Ok(()) => {
                         self.view.waits = on;
+                        self.tell_the_other(WM_SWITCHED);
                         self.waits = self.view.role == Role::Tasks && ready::may_wait();
                         // Said in the explorer's window it is meant for the other one.
                         if self.view.role == Role::Files {
@@ -1670,7 +1685,10 @@ impl Win {
                 shell::aside_waiting("update", move || post.send(News::Update(update::look())));
             }
             Want::Updates(on) => match update::want(on) {
-                Ok(()) => self.view.updates = on,
+                Ok(()) => {
+                    self.view.updates = on;
+                    self.tell_the_other(WM_SWITCHED);
+                }
                 Err(e) => self.view.pages.trouble = Some(format!("That wasn't kept: {e}")),
             },
             Want::InstallUpdate => {
@@ -1730,18 +1748,14 @@ impl Win {
                     Err(e) => crate::log::debug(&format!("the sign-in entry wasn't changed: {e}")),
                 }
                 self.view.background = autostart::is_on();
+                self.tell_the_other(WM_SWITCHED);
             }
             Want::Lang(l) => {
                 if let Err(e) = lang::choose(l) {
                     self.view.pages.trouble = Some(e.to_string());
                 }
                 // The other window speaks the same.
-                let other = class(if self.view.role == Role::Files { Role::Tasks } else { Role::Files });
-                unsafe {
-                    if let Ok(w) = FindWindowW(other, None) {
-                        let _ = PostMessageW(Some(w), WM_LANG, WPARAM(0), LPARAM(0));
-                    }
-                }
+                self.tell_the_other(WM_LANG);
             }
             Want::Remember(on) => {
                 self.view.remembers = on;
@@ -1930,9 +1944,7 @@ impl Win {
                 {
                     crate::log::debug(&format!("the program isn't written down: {e}"));
                 }
-                if let Some(asker) = self.asker.take() {
-                    asker.answer(&Answer { windows: true, ..Answer::default() });
-                }
+                self.answer(&Answer { windows: true, ..Answer::default() });
                 self.close();
             }
             Want::Again(id, place) => {
@@ -2472,6 +2484,12 @@ impl Win {
             return;
         }
         let (Place::Same(root) | Place::Map(root)) = place.clone() else { return };
+        // Who opens a folder in a map doesn't wait for the rest of it any more.
+        let is_left = is_map && self.under_way.as_ref().is_some_and(|l| l.0 == id && matches!(l.1, Place::Map(_)));
+        if let Some(job) = self.view.job.take_if(|_| is_left) {
+            job.progress.stop.store(true, Ordering::Relaxed);
+            self.under_way = None;
+        }
         if self.view.job.is_some() {
             return self.view.looked(id, &place, Err("Something else is still being done. Look again when it is.".into()));
         }
@@ -2483,9 +2501,10 @@ impl Win {
         self.under_way = Some((id, place.clone(), None));
         self.show_job(Job { title: if is_map { "Measuring".into() } else { "Comparing".into() }, progress: progress.clone(), copies: false, since: Instant::now() });
         shell::aside("look", move || {
-            let list = if is_map { map::read(&root, &progress) } else { same::find(&root, &progress, |l| post.send(News::SoFar(id, place.clone(), l))) };
-            // Of duplicates what was found until it was stopped is as good as all.
-            let is_good = !progress.stop.load(Ordering::Relaxed) || (!is_map && !list.entries.is_empty());
+            let so_far = |l| post.send(News::SoFar(id, place.clone(), l));
+            let list = if is_map { map::look(&map::file(), &root, &progress, so_far) } else { same::find(&root, &progress, so_far) };
+            // What was found until it was stopped, or the last time, is good for something, too.
+            let is_good = !progress.stop.load(Ordering::Relaxed) || !list.entries.is_empty();
             post.send(News::Looked(id, place, is_good.then_some(list), Some(progress)));
         });
     }
@@ -3063,6 +3082,10 @@ impl Win {
                     self.view.read(r, now);
                     if self.warms > 0 {
                         self.warms -= 1;
+                        if self.warms == WARM_AGAIN {
+                            // What only its start has needed.
+                            self.give_memory_back();
+                        }
                         if self.warms == 0 {
                             // It may have been switched off meanwhile.
                             if self.waits && ready::is_wanted() {
@@ -3330,11 +3353,13 @@ impl Win {
                     }
                 }
                 News::Looked(id, place, list, progress) => {
-                    if self.view.job.as_ref().zip(progress).is_some_and(|(job, p)| Arc::ptr_eq(&job.progress, &p)) {
+                    let is_ours = self.view.job.as_ref().zip(progress.as_ref()).is_some_and(|(job, p)| Arc::ptr_eq(&job.progress, p));
+                    if is_ours {
                         self.hide_job();
                         self.under_way = None;
                     }
-                    if let Some(list) = &list {
+                    // Of one that was left for another only a part came, and nobody asked for that.
+                    if let Some(list) = list.as_ref().filter(|_| is_ours || progress.is_none()) {
                         // A few of them: they can be large.
                         const KEPT: usize = 4;
                         // It gets older, also when only what is gone was left out.
@@ -3390,6 +3415,7 @@ impl Win {
                 News::Defaults(done) => {
                     self.view.pages.trouble = done.err();
                     self.view.defaults = defaults::now();
+                    self.tell_the_other(WM_SWITCHED);
                     self.listen_or_not();
                 }
                 News::Trouble(words) if self.view.page == Page::Files => self.view.file_trouble = Some(words),
@@ -3488,6 +3514,7 @@ impl Win {
             }
             view.draw(p, icons, &mut hits);
         });
+        self.dev.send_off();
         match drawn {
             Ok(()) => {
                 self.hits = hits;
@@ -3504,15 +3531,42 @@ impl Win {
         }
     }
 
-    /// Goes on with a new graphics device when that is why something failed.
-    /// Out of sight, and doing nothing until it is wanted again. What it needs
-    /// for that stays in memory.
-    fn rest(&mut self) {
+    /// Out of sight after it was used. The graphics driver keeps what it once
+    /// needed for as long as there is the device it was for, so that is a new one
+    /// from now on. After a few more readings it rests.
+    fn put_away(&mut self) {
         if !cfg!(test) {
             unsafe {
                 let _ = ShowWindow(self.hwnd, SW_HIDE);
             }
         }
+        self.wire = None;
+        self.tidy();
+        self.renew();
+        self.give_memory_back();
+        self.warms = WARM_AGAIN;
+    }
+
+    /// What the next readings need comes back by itself, and nothing else.
+    fn give_memory_back(&self) {
+        if self.holds
+            && let Err(e) = ready::give_back()
+        {
+            crate::log::debug(&format!("the memory isn't given back: {e}"));
+        }
+    }
+
+    /// The next time begins where one looks first, with nothing chosen.
+    fn tidy(&mut self) {
+        let want = self.view.click(Hit::Page(Page::Processes));
+        self.carry_out(want);
+        self.view.forget();
+        self.asked_signers.clear();
+    }
+
+    /// Doing nothing until it is wanted again. What it needs for that stays in
+    /// memory.
+    fn rest(&mut self) {
         self.rests = true;
         (self.sampler, self.wire) = (None, None);
         // It writes down what it has first, and nobody waits for that.
@@ -3520,13 +3574,9 @@ impl Win {
             shell::aside("counted", move || drop(counter));
         }
         self.view.hear(None);
-        // The next time begins where one looks first.
-        let want = self.view.click(Hit::Page(Page::Processes));
-        self.carry_out(want);
-        self.view.forget();
-        self.asked_signers.clear();
+        self.tidy();
         self.redraw();
-        if !cfg!(test)
+        if self.holds
             && let Err(e) = ready::hold_memory()
         {
             crate::log::debug(&format!("the memory isn't held: {e}"));
@@ -3558,27 +3608,71 @@ impl Win {
         }
     }
 
+    /// Both windows have the same settings: what one of them changed the other shows.
+    fn tell_the_other(&self, what: u32) {
+        let other = class(if self.view.role == Role::Files { Role::Tasks } else { Role::Files });
+        // SAFETY: plain calls; there may be no other window.
+        unsafe {
+            if let Ok(w) = FindWindowW(other, None) {
+                let _ = PostMessageW(Some(w), what, WPARAM(0), LPARAM(0));
+            }
+        }
+    }
+
+    /// How the switches in the settings are now, whoever has changed them.
+    fn read_switches(&mut self) {
+        self.view.background = autostart::is_on();
+        self.view.waits = ready::is_wanted();
+        self.view.updates = update::is_wanted();
+        self.view.defaults = defaults::now();
+        if !cfg!(test) {
+            self.waits = self.view.role == Role::Tasks && ready::may_wait();
+        }
+        self.listen_or_not();
+    }
+
     /// It is wanted again.
     fn wake(&mut self) {
         if std::mem::take(&mut self.rests) {
             (self.sampler, self.counter) = (measure(&self.post), count(&self.post));
             // The other window may have changed something meanwhile.
-            self.view.defaults = defaults::now();
+            self.read_switches();
             self.redraw();
         }
     }
 
     /// The other program gets these; none: it was cancelled.
     fn give(&mut self, files: &[PathBuf]) {
+        let Some(answer) = self.view.files.pick.as_ref().map(|p| p.answer(files)) else { return };
+        self.answer(&answer);
         let Some(pick) = &self.view.files.pick else { return };
-        if let Some(asker) = self.asker.take() {
-            asker.answer(&pick.answer(files));
-        }
         let folder = files.first().and_then(|f| if pick.ask.mode == Mode::Folder { Some(f.as_path()) } else { f.parent() });
         if let Some(folder) = folder.filter(|_| !cfg!(test)) {
             asker::keep_folder(&pick.ask.app, folder);
         }
         self.close();
+    }
+
+    /// Tells the program that has asked, once. Its window comes to the front before
+    /// that: it is switched off while it waits, browsers switch it on again only
+    /// after we are gone, and Windows would go to any other window then.
+    fn answer(&mut self, answer: &Answer) {
+        let Some(asker) = self.asker.take() else { return };
+        // SAFETY: plain calls about our window and the one it belongs to.
+        unsafe {
+            // Whoever has gone somewhere else meanwhile stays there.
+            if GetActiveWindow() == self.hwnd
+                && let Ok(program) = GetWindow(self.hwnd, GW_OWNER)
+            {
+                // The program may do so itself once it has the answer.
+                let _ = AllowSetForegroundWindow(ASFW_ANY);
+                let _ = SetForegroundWindow(program);
+                // Windows may refuse that. As ours belongs to it, the two share what
+                // is active, and there nobody has to be asked.
+                let _ = SetActiveWindow(program);
+            }
+        }
+        asker.answer(answer);
     }
 
     /// The explorer sees to the folders that are kept the same.
@@ -3636,6 +3730,7 @@ impl Win {
         }
     }
 
+    /// Goes on with a new graphics device when that is why something failed.
     fn failed(&mut self, what: &str, e: &windows::core::Error) {
         crate::log::debug(&format!("{what} failed: {e}"));
         if is_loss(e.code()) {
@@ -3990,10 +4085,14 @@ mod tests {
         // The button at the corner, and Alt+F4.
         let close = || unsafe { SendMessageW(w.0, WM_SYSCOMMAND, Some(WPARAM(SC_CLOSE as usize)), None) };
         close();
-        assert!(win().rests && win().sampler.is_none() && win().view.page == Page::Processes);
-        assert!(win().view.picked.is_none(), "nothing is chosen in a list that will be old");
+        assert!(win().view.page == Page::Processes && win().view.picked.is_none(), "nothing is chosen in a list that will be old");
         show();
-        assert!(!win().rests);
+        assert!(!win().rests && win().warms == 0, "wanted again right away: it goes on as if nothing was");
+        close();
+        w.until("it rests again", |w| w.rests);
+        assert!(win().sampler.is_none() && win().counter.is_none());
+        show();
+        assert!(!win().rests && !win().view.apps().is_empty());
         // Who doesn't want that has it closed.
         win().waits = false;
         close();
@@ -4306,6 +4405,22 @@ mod tests {
         }
     }
 
+    /// The driver keeps what it once needed, up to 140 MB, for as long as there is
+    /// the device it was for.
+    #[test]
+    fn one_that_waits_has_a_graphics_device_that_drew_nothing_yet() {
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false, asker: None }).unwrap());
+        let win = || state(w.0).unwrap();
+        win().waits = true;
+        w.until("the processes are there", |w| !w.view.apps().is_empty());
+        let before = win().dev.d2d.clone();
+        unsafe { SendMessageW(w.0, WM_SYSCOMMAND, Some(WPARAM(SC_CLOSE as usize)), None) };
+        assert!(win().dev.d2d != before);
+        w.until("it rests", |w| w.rests);
+        assert!(!win().hits.is_empty(), "and the list is drawn with it already");
+    }
+
     #[test]
     fn an_update_can_close_one_that_waits() {
         let _queue = crate::ui_thread().unwrap();
@@ -4325,6 +4440,55 @@ mod tests {
         while Instant::now() < end {
             std::hint::spin_loop();
         }
+    }
+
+    /// What one needs that is used, and one that waits after that, several times
+    /// over. Prints only numbers.
+    #[test]
+    #[ignore = "measures on the real PC"]
+    fn live_rest() {
+        use windows::Win32::Graphics::Direct2D::ID2D1Device2;
+        use windows::Win32::Graphics::Dxgi::{DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3, IDXGIDevice};
+        const MB: f64 = 1048576.0;
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Tasks, begin: Begin::Usual, shown: false, asker: None }).unwrap());
+        let win = || state(w.0).unwrap();
+        (win().waits, win().holds) = (true, true);
+        // The device itself isn't kept: it would hold all of its memory.
+        let adapter: IDXGIAdapter3 = {
+            let dxgi: IDXGIDevice = unsafe { win().dev.d2d.cast::<ID2D1Device2>().unwrap().GetDxgiDevice() }.unwrap();
+            unsafe { dxgi.GetAdapter() }.unwrap().cast().unwrap()
+        };
+        let says = |what: &str| {
+            let mut v = DXGI_QUERY_VIDEO_MEMORY_INFO::default();
+            unsafe { adapter.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut v) }.unwrap();
+            let own = sys::ProcReader::default().read().into_iter().find(|p| p.id.pid == std::process::id()).unwrap();
+            println!("{what}: graphics {:.0} MB, its own {:.0} MB, in memory {:.0} MB", v.CurrentUsage as f64 / MB, own.mem as f64 / MB, ready::in_use().unwrap() as f64 / MB);
+        };
+        let quiet = |ms: u64| {
+            let end = Instant::now() + Duration::from_millis(ms);
+            w.until("time passes", |_| Instant::now() > end);
+        };
+        w.until("the processes are there", |w| !w.view.apps().is_empty());
+        for turn in 1..=4 {
+            for i in 0..40 {
+                unsafe { SetWindowPos(w.0, None, 0, 0, 1500 + i * 10, 900 + i * 4, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) }.unwrap();
+                quiet(16);
+            }
+            for page in [Page::Performance, Page::History, Page::Startup, Page::Processes] {
+                w.click(Hit::Page(page));
+                quiet(700);
+            }
+            says(&format!("{turn}, used"));
+            unsafe { SendMessageW(w.0, WM_SYSCOMMAND, Some(WPARAM(SC_CLOSE as usize)), None) };
+            w.until("it rests", |w| w.rests);
+            quiet(500);
+            says(&format!("{turn}, waits"));
+            let t = Instant::now();
+            unsafe { SendMessageW(w.0, WM_SHOW, None, None) };
+            println!("{turn}, there again after {} ms", t.elapsed().as_millis());
+        }
+        unsafe { DestroyWindow(w.0) }.unwrap();
     }
 
     /// How long it takes until the processes are on the window while others
@@ -4440,49 +4604,169 @@ mod tests {
     }
 
     /// A program of our own stands in for the one that asks: it waits at the other
-    /// end of a pipe, as the library in it would.
+    /// end of a pipe, as the library in it would. `owner`: its window.
+    fn asked_by(dir: &std::path::Path, name: &str, mode: &str, owner: HWND) -> (Hidden, std::thread::JoinHandle<serde_json::Value>) {
+        use std::io::{Read, Write};
+        use windows::Win32::Foundation::HANDLE;
+        use windows::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
+        use windows::Win32::System::Pipes::{ConnectNamedPipe, CreateNamedPipeW, PIPE_REJECT_REMOTE_CLIENTS};
+        let pipe = format!("{}test-{}-{name}", crate::files::pick::PIPE, std::process::id());
+        let h = unsafe { CreateNamedPipeW(&HSTRING::from(pipe.as_str()), PIPE_ACCESS_DUPLEX, PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, None) };
+        assert!(!h.is_invalid());
+        let folder = dir.display().to_string();
+        let body = serde_json::json!({"mode": mode, "folder": folder, "folder_from_app": true, "filters": [{"name": "Text", "spec": "*.txt"}], "filter_index": 1, "default_ext": "txt", "overwrite_prompt": true, "file_name": "new", "app": "test.exe", "owner": owner.0 as isize}).to_string();
+        let h = h.0 as usize;
+        let program = std::thread::spawn(move || {
+            // SAFETY: the pipe is this thread's from now on.
+            let mut end = unsafe { <std::fs::File as std::os::windows::io::FromRawHandle>::from_raw_handle(h as *mut _) };
+            let _ = unsafe { ConnectNamedPipe(HANDLE(h as *mut c_void), None) };
+            end.write_all(&(body.len() as u32).to_le_bytes()).unwrap();
+            end.write_all(body.as_bytes()).unwrap();
+            let mut len = [0; 4];
+            end.read_exact(&mut len).unwrap();
+            let mut said = vec![0; u32::from_le_bytes(len) as usize];
+            end.read_exact(&mut said).unwrap();
+            serde_json::from_slice::<serde_json::Value>(&said).unwrap()
+        });
+        let (ask, asker) = asker::hear(&pipe).unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Pick(Box::new(ask)), shown: false, asker: Some(asker) }).unwrap());
+        w.until("its folder is shown, and only what is asked for", |w| w.view.files.rows() == if mode == "Folder" { 0 } else { 2 } && !w.view.files.tab().reading);
+        (w, program)
+    }
+
+    /// Until the window has closed itself.
+    fn gone(w: &Hidden) {
+        let mut msg = MSG::default();
+        while unsafe { IsWindow(Some(w.0)) }.as_bool() {
+            unsafe {
+                let _ = GetMessageW(&mut msg, None, 0, 0);
+                DispatchMessageW(&msg);
+            }
+        }
+    }
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn CreateDesktopW(name: PCWSTR, device: *const c_void, mode: *const c_void, flags: u32, access: u32, security: *const c_void) -> *mut c_void;
+        fn SetThreadDesktop(desktop: *mut c_void) -> i32;
+        fn CloseDesktop(desktop: *mut c_void) -> i32;
+    }
+
+    /// Runs `test` where windows can be shown and become active, and nobody sees them.
+    fn on_an_unseen_desktop(test: impl FnOnce() + Send + 'static) {
+        const ALL_OF_IT: u32 = 0x1000_0000;
+        let done = std::thread::spawn(move || {
+            // One for each test: windows find each other on it.
+            static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+            let name = HSTRING::from(format!("PixelR test {} {}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+            // SAFETY: a desktop of our own, for a thread that has no window yet.
+            let desktop = unsafe { CreateDesktopW(PCWSTR(name.as_ptr()), std::ptr::null(), std::ptr::null(), 0, ALL_OF_IT, std::ptr::null()) };
+            assert!(!desktop.is_null() && unsafe { SetThreadDesktop(desktop) } != 0);
+            test();
+            unsafe { CloseDesktop(desktop) };
+        });
+        if let Err(why) = done.join() {
+            std::panic::resume_unwind(why);
+        }
+    }
+
+    /// The program's window is switched off while it waits, in browsers until long
+    /// after the answer. When ours just went, Windows took any other window then.
+    #[test]
+    fn the_program_that_asked_is_in_front_again_when_the_window_goes() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
+        on_an_unseen_desktop(|| {
+            let dir = TestDir::new("window pick front");
+            ["a.txt", "b.png", "c.txt"].iter().for_each(|n| std::fs::write(dir.0.join(n), "x").unwrap());
+            let _queue = crate::ui_thread().unwrap();
+            let plain = || unsafe { CreateWindowExW(Default::default(), w!("STATIC"), w!(""), WS_OVERLAPPEDWINDOW, 0, 0, 300, 200, None, None, None, None) }.unwrap();
+            let (other, program) = (plain(), plain());
+            let active = || unsafe { GetActiveWindow() };
+            for (n, how) in ["open", "close", "windows", "elsewhere"].into_iter().enumerate() {
+                for h in [other, program] {
+                    unsafe {
+                        let _ = ShowWindow(h, SW_SHOWNORMAL);
+                        let _ = SetActiveWindow(h);
+                    }
+                }
+                assert_eq!(active(), program);
+                let _ = unsafe { EnableWindow(program, false) };
+                let (w, answer) = asked_by(&dir.0, &format!("front {n}"), "Open", program);
+                unsafe {
+                    let _ = ShowWindow(w.0, SW_SHOWNORMAL);
+                    let _ = SetActiveWindow(w.0);
+                }
+                assert_eq!(active(), w.0);
+                match how {
+                    "open" => {
+                        w.click(Hit::File(FileHit::Row(1)));
+                        w.click(Hit::Pick(PickHit::Ok));
+                    }
+                    "windows" => {
+                        // Else it would be written down for this program.
+                        state(w.0).unwrap().view.files.pick.as_mut().unwrap().ask.app.clear();
+                        w.click(Hit::Pick(PickHit::Windows));
+                    }
+                    _ => {
+                        if how == "elsewhere" {
+                            let _ = unsafe { SetActiveWindow(other) };
+                        }
+                        unsafe { PostMessageW(Some(w.0), WM_CLOSE, WPARAM(0), LPARAM(0)) }.unwrap();
+                    }
+                }
+                gone(&w);
+                answer.join().unwrap();
+                assert_eq!(active(), if how == "elsewhere" { other } else { program }, "{how}");
+                let _ = unsafe { EnableWindow(program, true) };
+            }
+            for h in [other, program] {
+                unsafe { DestroyWindow(h) }.unwrap();
+            }
+        });
+    }
+
+    #[test]
+    fn a_switch_is_the_same_in_both_windows() {
+        on_an_unseen_desktop(|| {
+            let _queue = crate::ui_thread().unwrap();
+            let window = |role| Hidden(open(RenderDevice::new().unwrap(), Start { role, begin: Begin::Usual, shown: false, asker: None }).unwrap());
+            let (files, tasks) = (window(Role::Files), window(Role::Tasks));
+            let view = |w: &Hidden| &mut state(w.0).unwrap().view;
+            tasks.click(Hit::Page(Page::Settings));
+            let was = update::is_wanted();
+            for on in [!was, was] {
+                state(files.0).unwrap().carry_out(Want::Updates(on));
+                assert_eq!(view(&files).updates, on);
+                tasks.until("the other window has heard it", |w| w.view.updates == on);
+            }
+            // All of them are read, not only the one that was changed.
+            let real = (autostart::is_on(), ready::is_wanted(), defaults::now());
+            let wrong = |w: &Hidden| {
+                let v = view(w);
+                (v.background, v.waits) = (!real.0, !real.1);
+                v.defaults.folders = !real.2.folders;
+                v.defaults.pickers = !real.2.pickers;
+            };
+            let is_right = |v: &View| (v.background, v.waits, v.defaults) == real;
+            wrong(&tasks);
+            unsafe { SendMessageW(tasks.0, WM_SWITCHED, None, None) };
+            assert!(is_right(view(&tasks)));
+            // Windows or another program may have changed it: who comes back sees how it is.
+            wrong(&tasks);
+            unsafe { SendMessageW(tasks.0, WM_ACTIVATE, Some(WPARAM(1)), None) };
+            assert!(is_right(view(&tasks)));
+            for w in [files.0, tasks.0] {
+                unsafe { DestroyWindow(w) }.unwrap();
+            }
+        });
+    }
+
     #[test]
     fn another_program_asks_for_a_file_and_gets_it() {
-        use std::io::{Read, Write};
-        use windows::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
-        use windows::Win32::Foundation::HANDLE;
-        use windows::Win32::System::Pipes::{ConnectNamedPipe, CreateNamedPipeW, PIPE_REJECT_REMOTE_CLIENTS};
         let dir = TestDir::new("window pick");
         ["a.txt", "b.png", "c.txt"].iter().for_each(|n| std::fs::write(dir.0.join(n), "x").unwrap());
         let _queue = crate::ui_thread().unwrap();
-        let ask = |name: &str, mode: &str| {
-            let pipe = format!("{}test-{}-{name}", crate::files::pick::PIPE, std::process::id());
-            let h = unsafe { CreateNamedPipeW(&HSTRING::from(pipe.as_str()), PIPE_ACCESS_DUPLEX, PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, None) };
-            assert!(!h.is_invalid());
-            let folder = dir.0.display().to_string();
-            let body = serde_json::json!({"mode": mode, "folder": folder, "folder_from_app": true, "filters": [{"name": "Text", "spec": "*.txt"}], "filter_index": 1, "default_ext": "txt", "overwrite_prompt": true, "file_name": "new", "app": "test.exe"}).to_string();
-            let h = h.0 as usize;
-            let program = std::thread::spawn(move || {
-                // SAFETY: the pipe is this thread's from now on.
-                let mut end = unsafe { <std::fs::File as std::os::windows::io::FromRawHandle>::from_raw_handle(h as *mut _) };
-                let _ = unsafe { ConnectNamedPipe(HANDLE(h as *mut c_void), None) };
-                end.write_all(&(body.len() as u32).to_le_bytes()).unwrap();
-                end.write_all(body.as_bytes()).unwrap();
-                let mut len = [0; 4];
-                end.read_exact(&mut len).unwrap();
-                let mut said = vec![0; u32::from_le_bytes(len) as usize];
-                end.read_exact(&mut said).unwrap();
-                serde_json::from_slice::<serde_json::Value>(&said).unwrap()
-            });
-            let (ask, asker) = asker::hear(&pipe).unwrap();
-            let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Pick(Box::new(ask)), shown: false, asker: Some(asker) }).unwrap());
-            w.until("its folder is shown, and only what is asked for", |w| w.view.files.rows() == if mode == "Folder" { 0 } else { 2 } && !w.view.files.tab().reading);
-            (w, program)
-        };
-        let gone = |w: &Hidden| {
-            let mut msg = MSG::default();
-            while unsafe { IsWindow(Some(w.0)) }.as_bool() {
-                unsafe {
-                    let _ = GetMessageW(&mut msg, None, 0, 0);
-                    DispatchMessageW(&msg);
-                }
-            }
-        };
+        let ask = |name: &str, mode: &str| asked_by(&dir.0, name, mode, HWND::default());
         let (w, program) = ask("open", "Open");
         w.click(Hit::File(FileHit::Row(1)));
         assert_eq!(state(w.0).unwrap().view.files.pick.as_ref().unwrap().name.text, "c.txt");
@@ -4532,6 +4816,69 @@ mod tests {
         win.explore(crate::files::view::Want::Read(id, Place::Same(dir.0.join("other"))));
         assert_eq!(state(w.0).unwrap().view.files.count(), 2);
         state(w.0).unwrap().view.job = None;
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    #[test]
+    fn a_folder_in_a_map_opens_while_the_rest_is_still_measured() {
+        let dir = TestDir::new("window map");
+        let _queue = crate::ui_thread().unwrap();
+        std::fs::create_dir(dir.0.join("in")).unwrap();
+        std::fs::write(dir.0.join("in").join("a.pak"), vec![1; 400_000]).unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
+        w.until("the folder is shown", |w| w.view.files.rows() == 1);
+        let win = || state(w.0).unwrap();
+        // It is still at it, and has told this much by now.
+        let place = Place::Map(dir.0.clone());
+        win().view.files.go(place.clone());
+        let (id, progress) = (win().view.files.tab().id, Arc::new(Progress::default()));
+        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, since: Instant::now() });
+        win().under_way = Some((id, place.clone(), None));
+        win().post.send(News::SoFar(id, place.clone(), map::read(&dir.0, &Progress::default(), |_| ())));
+        w.until("what is known shows", |w| w.view.files.count() == 2);
+        // Another tab waits for its turn.
+        win().look_through(id + 1000, Place::Map(dir.0.join("in")));
+        assert!(!progress.stop.load(Ordering::Relaxed));
+        let want = win().view.files.go(Place::Map(dir.0.join("in")));
+        win().explore(want);
+        assert!(progress.stop.load(Ordering::Relaxed), "nobody waits for the other one any more");
+        w.until("the folder's own map is there", |w| w.view.job.is_none() && w.view.files.count() == 1 && !w.view.files.tab().reading);
+        assert_eq!(win().view.files.tab().trouble, None);
+        // The first one ends late: that is no news, and nothing to be kept.
+        win().post.send(News::Looked(id, place.clone(), Some(Listing::scattered(true).only_a_part(true)), Some(progress)));
+        win().hear();
+        assert!(!win().looked.iter().any(|l| l.0 == place));
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    #[test]
+    fn a_map_that_was_stopped_isnt_measured_again_after_each_thing_that_is_done() {
+        let dir = TestDir::new("window map part");
+        let _queue = crate::ui_thread().unwrap();
+        ["a.pak", "b.pak"].iter().for_each(|n| std::fs::write(dir.0.join(n), vec![1; 400_000]).unwrap());
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
+        w.until("the folder is shown", |w| w.view.files.rows() == 2);
+        let win = || state(w.0).unwrap();
+        let place = Place::Map(dir.0.clone());
+        win().view.files.go(place.clone());
+        let (id, progress) = (win().view.files.tab().id, Arc::new(Progress::default()));
+        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, since: Instant::now() });
+        win().under_way = Some((id, place.clone(), None));
+        let part = map::read(&dir.0, &Progress::default(), |_| ()).only_a_part(true);
+        win().post.send(News::Looked(id, place.clone(), Some(part), Some(progress)));
+        w.until("what was found shows", |w| w.view.job.is_none() && w.view.files.count() == 2);
+        std::fs::remove_file(dir.0.join("a.pak")).unwrap();
+        for _ in 0..2 {
+            let want = win().view.files.refresh();
+            win().explore(want);
+            assert!(win().view.job.is_none(), "it isn't measured");
+            w.until("what is gone is left out", |w| w.view.files.count() == 1 && !w.view.files.tab().reading);
+            assert!(win().view.files.tab().list.part, "and it still says that it was stopped");
+        }
+        // Asked for by hand, it is.
+        let want = win().view.files.run(crate::files::view::Cmd::Refresh);
+        win().explore(want);
+        w.until("it is all of it", |w| !w.view.files.tab().reading && !w.view.files.tab().list.part);
         unsafe { DestroyWindow(w.0) }.unwrap();
     }
 

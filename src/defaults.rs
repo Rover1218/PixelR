@@ -50,6 +50,8 @@ pub struct Defaults {
     pub tasks_astray: bool,
     /// The copy that does this with more rights is from another version.
     pub old_copy: bool,
+    /// That copy isn't there any more: a virus scanner may have taken it.
+    pub gone: bool,
     /// Other programs choose their files in this window.
     pub pickers: bool,
 }
@@ -539,7 +541,7 @@ pub fn now() -> Defaults {
     // on once more, and is safe then.
     let here = tasks.as_ref().is_some_and(|p| stand_in::is_it(p)) && own_program().is_some_and(|p| same(&p, &exe));
     let network = listens_freely();
-    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network, tasks_astray: tasks.is_some() && !here, old_copy: (here || network) && stand_in::is_outdated(&exe), pickers: crate::pickers::is_on(&exe) }
+    Defaults { folders: folders_on(&classes(), &exe), tasks: here, network, tasks_astray: tasks.is_some() && !here, old_copy: (here || network) && stand_in::is_outdated(&exe), gone: (here || network) && stand_in::guarded().is_some_and(|copy| !copy.exists()), pickers: crate::pickers::is_on(&exe) }
 }
 
 /// When the program was moved.
