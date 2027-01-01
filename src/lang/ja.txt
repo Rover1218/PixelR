@@ -944,3 +944,5 @@ Screenshot	スクリーンショット
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	ファイルへのリンクは同じドライブにしか置けません。別のドライブにはショートカットを使ってください。
 This drive can't have links.	このドライブにはリンクを作れません。
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	お使いの言語の文字を Windows が読み取れません。Windows の設定で文字認識のある言語を追加してください。
+Smooth movement	なめらかな動き
+Menus open softly, and tabs and lists glide into place.	メニューはふわりと開き、タブと一覧はすべるように動きます。

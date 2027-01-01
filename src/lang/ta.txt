@@ -944,3 +944,5 @@ Screenshot	திரைப்பிடிப்பு
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	கோப்பின் இணைப்பு அதே டிரைவில்தான் இருக்கும். வேறு டிரைவுக்குக் குறுக்குவழி எடுக்கவும்.
 This drive can't have links.	இந்த டிரைவில் இணைப்புகள் இருக்க முடியாது.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	உங்கள் எந்த மொழியிலும் Windows எழுத்தைப் படிக்க முடியாது. Windows அமைப்புகளில் எழுத்தை அறியும் மொழி ஒன்றைச் சேர்க்கவும்.
+Smooth movement	மென்மையான அசைவு
+Menus open softly, and tabs and lists glide into place.	மெனுக்கள் மென்மையாகத் திறக்கும், தாவல்களும் பட்டியல்களும் சறுக்கி இடத்திற்கு வரும்.

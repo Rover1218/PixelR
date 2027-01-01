@@ -944,3 +944,5 @@ Screenshot	Tangkapan layar
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	Tautan ke file tetap di drive file itu. Untuk drive lain, pakai pintasan.
 This drive can't have links.	Drive ini tidak bisa berisi tautan.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows tidak bisa membaca teks dalam bahasa Anda. Tambahkan bahasa dengan pengenalan teks di setelan Windows.
+Smooth movement	Gerakan halus
+Menus open softly, and tabs and lists glide into place.	Menu terbuka dengan halus, tab dan daftar meluncur ke tempatnya.

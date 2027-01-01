@@ -944,3 +944,5 @@ Screenshot	Bildschirmfoto
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	Ein Link auf eine Datei bleibt auf ihrem Laufwerk. Für ein anderes Laufwerk nehmen Sie eine Verknüpfung.
 This drive can't have links.	Auf diesem Laufwerk gibt es keine Links.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows kann in keiner Ihrer Sprachen Text lesen. Fügen Sie in den Windows-Einstellungen eine mit Texterkennung hinzu.
+Smooth movement	Sanfte Bewegung
+Menus open softly, and tabs and lists glide into place.	Menüs öffnen sich sanft, Tabs und Listen gleiten an ihren Platz.

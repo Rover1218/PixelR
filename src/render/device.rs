@@ -104,6 +104,14 @@ impl RenderDevice {
         unsafe { self.d3d.Flush() }
     }
 
+    /// What was needed to draw something seen through goes: as large as the window,
+    /// and on integrated graphics that is ordinary memory. It comes back by itself.
+    pub fn let_go(&self) {
+        const NOT_USED_FOR_MS: u32 = 1000;
+        unsafe { self.d2d.ClearResources(NOT_USED_FOR_MS) }
+        self.send_off();
+    }
+
     /// A premultiplied BGRA surface for D2D drawing, in physical pixels.
     pub fn create_surface(&self, w: f32, h: f32) -> Result<CompositionDrawingSurface> {
         self.graphics.CreateDrawingSurface(

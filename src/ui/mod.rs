@@ -5,5 +5,6 @@
 pub mod charts;
 pub mod controls;
 pub mod field;
+pub mod motion;
 pub mod painter;
 pub mod spring;

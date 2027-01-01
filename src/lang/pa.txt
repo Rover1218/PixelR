@@ -944,3 +944,5 @@ Screenshot	ਸਕ੍ਰੀਨਸ਼ਾਟ
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	ਫਾਈਲ ਦਾ ਲਿੰਕ ਉਸੇ ਡਰਾਈਵ 'ਤੇ ਰਹਿੰਦਾ ਹੈ। ਹੋਰ ਡਰਾਈਵ ਲਈ ਸ਼ਾਰਟਕੱਟ ਲਓ।
 This drive can't have links.	ਇਸ ਡਰਾਈਵ 'ਤੇ ਲਿੰਕ ਨਹੀਂ ਬਣ ਸਕਦੇ।
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows ਤੁਹਾਡੀ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। Windows ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਲਿਖਤ ਪਛਾਣਨ ਵਾਲੀ ਭਾਸ਼ਾ ਜੋੜੋ।
+Smooth movement	ਨਰਮ ਹਿਲਜੁਲ
+Menus open softly, and tabs and lists glide into place.	ਮੀਨੂ ਹੌਲੀ ਜਿਹੇ ਖੁੱਲ੍ਹਦੇ ਹਨ, ਟੈਬ ਅਤੇ ਸੂਚੀਆਂ ਸਰਕ ਕੇ ਥਾਂ ਤੇ ਆਉਂਦੀਆਂ ਹਨ।

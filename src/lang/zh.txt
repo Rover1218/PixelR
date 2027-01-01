@@ -944,3 +944,5 @@ Screenshot	屏幕截图
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	文件链接只能放在该文件所在的驱动器上。其他驱动器请使用快捷方式。
 This drive can't have links.	此驱动器不支持链接。
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows 无法读取您所用语言的文字。请在 Windows 设置中添加支持文字识别的语言。
+Smooth movement	平滑动画
+Menus open softly, and tabs and lists glide into place.	菜单柔和地打开，标签页和列表滑动到位。

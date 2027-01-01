@@ -944,3 +944,5 @@ Screenshot	Снимок экрана
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	Ссылка на файл остаётся на его диске. Для другого диска возьмите ярлык.
 This drive can't have links.	На этом диске ссылки невозможны.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows не может читать текст ни на одном из ваших языков. Добавьте язык с распознаванием текста в параметрах Windows.
+Smooth movement	Плавное движение
+Menus open softly, and tabs and lists glide into place.	Меню открываются мягко, вкладки и списки плавно встают на место.

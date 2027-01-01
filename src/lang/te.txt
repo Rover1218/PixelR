@@ -944,3 +944,5 @@ Screenshot	స్క్రీన్‌షాట్
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	ఫైల్ లింక్ అదే డ్రైవ్‌లో ఉంటుంది. మరో డ్రైవ్‌కు షార్ట్‌కట్ వాడండి.
 This drive can't have links.	ఈ డ్రైవ్‌లో లింక్‌లు ఉండవు.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	మీ ఏ భాషలోనూ Windows పాఠాన్ని చదవలేదు. Windows సెట్టింగ్‌లలో పాఠాన్ని గుర్తించే భాషను చేర్చండి.
+Smooth movement	మృదువైన కదలిక
+Menus open softly, and tabs and lists glide into place.	మెనూలు మృదువుగా తెరుచుకుంటాయి, ట్యాబ్‌లు, జాబితాలు జారుతూ చోటికి వస్తాయి.

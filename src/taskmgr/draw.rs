@@ -27,6 +27,7 @@ use crate::layout::RectF;
 use crate::ui::charts::sheet;
 use crate::ui::field::Field;
 use crate::ui::controls::{self, Look, Pointer, R_CONTROL, WHITE, button, card, chosen_bar, faint, hairline, ink, is_light, line_fill, nav_item, scrollbar, segments, segments_w};
+use crate::ui::motion::{self, Moved};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 pub type Hits = Vec<(RectF, Hit)>;
@@ -199,7 +200,9 @@ impl View {
             return self.draw_leave(p, leaving, hits);
         }
         self.draw_sidebar(p, icons, hits);
-        match self.page {
+        // Another page rises a little. In the explorer the folders do so themselves.
+        let part = if self.page == Page::Files { 1.0 } else { p.motion().appears(motion::key(("page", self.page as u8)), motion::USUAL) };
+        p.moved(Moved::coming(part, (0.0, 12.0)), |p| match self.page {
             Page::Processes => self.draw_processes(p, icons, hits),
             Page::Performance => self.draw_performance(p, hits),
             Page::History => self.draw_past(p, icons, hits),
@@ -207,7 +210,7 @@ impl View {
             Page::Settings => self.draw_settings(p, hits),
             Page::About => self.draw_about(p, hits),
             _ => self.draw_table_page(p, icons, hits),
-        }
+        });
         self.draw_menu(p, hits);
         self.draw_hint(p);
     }
@@ -306,13 +309,15 @@ impl View {
         }
         if let Some(s) = self.shared.as_ref().filter(|s| !s.hidden) {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
-            let (came, hide, stop) = crate::files::draw::draw_shared(s, p, here, &self.ptr);
+            let middle = (here.x + here.w / 2.0, here.h * 0.4);
+            let (came, hide, stop) = controls::pops(p, motion::key("shared"), middle, |p| crate::files::draw::draw_shared(s, p, here, &self.ptr));
             hits.extend(came.map(|r| (r, Hit::ShowCame)));
             hits.extend([(hide, Hit::HideShare), (stop, Hit::StopShare)]);
         }
         if let Some(s) = self.sending.as_ref().filter(|s| !s.hidden) {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
-            let buttons = crate::files::draw::draw_sending(s, p, here, &self.ptr);
+            let middle = (here.x + here.w / 2.0, here.h * 0.4);
+            let buttons = controls::pops(p, motion::key("sending"), middle, |p| crate::files::draw::draw_sending(s, p, here, &self.ptr));
             hits.extend(buttons.into_iter().zip([Hit::CopyCode, Hit::HideSending, Hit::StopSending]));
         }
     }
@@ -630,29 +635,32 @@ impl View {
         let at = |v: f32, size: f32, room: f32| v.min(room - size - 8.0).max(8.0);
         let r = RectF { x: at(menu.at.0, w, self.size.0), y: at(menu.at.1, h, self.size.1), w, h };
         p.over();
-        sheet(p, r, 8.0);
-        for (i, (item, label, works)) in menu.items.iter().enumerate() {
-            let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + i as f32 * ITEM_H, w: r.w - 8.0, h: ITEM_H };
-            if *works {
-                p.round_rect(row, R_CONTROL, line_fill(false, self.ptr.look(row)));
-                hits.push((row, Hit::Menu(*item)));
-            } else {
-                hits.push((row, Hit::CloseMenu));
-            }
-            // What can be there or not has its mark before it.
-            let lead = if let MenuItem::Column(c) = item {
-                if self.columns.contains(c) {
-                    p.icon('\u{E73E}', RectF { x: row.x + 8.0, w: 16.0, ..row }, 12.0, p.theme.accent);
+        let about = (menu.at.0.clamp(r.x, r.right()), menu.at.1.clamp(r.y, r.bottom()));
+        controls::pops(p, motion::key(("menu", menu.at.0.to_bits(), menu.at.1.to_bits())), about, |p| {
+            sheet(p, r, 8.0);
+            for (i, (item, label, works)) in menu.items.iter().enumerate() {
+                let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + i as f32 * ITEM_H, w: r.w - 8.0, h: ITEM_H };
+                if *works {
+                    p.round_rect(row, R_CONTROL, line_fill(false, self.ptr.look(row)));
+                    hits.push((row, Hit::Menu(*item)));
+                } else {
+                    hits.push((row, Hit::CloseMenu));
                 }
-                32.0
-            } else {
-                12.0
-            };
-            // Not all that are chosen may offer it: then it says how many do.
-            let few = if let MenuItem::Act(i) = item { self.menu_acts.get(*i).map(Vec::len).filter(|n| self.menu_rows > 1 && *n < self.menu_rows) } else { None };
-            let label = few.map_or_else(|| label.to_string(), |n| format!("{} · {n}", crate::lang::tr(label)));
-            p.text(&label, RectF { x: row.x + lead, w: row.w - lead - 8.0, ..row }, &TextStyle { size: 13.0, color: faint(if *works { 0xF0 } else { 0x60 }), ..TextStyle::default() });
-        }
+                // What can be there or not has its mark before it.
+                let lead = if let MenuItem::Column(c) = item {
+                    if self.columns.contains(c) {
+                        p.icon('\u{E73E}', RectF { x: row.x + 8.0, w: 16.0, ..row }, 12.0, p.theme.accent);
+                    }
+                    32.0
+                } else {
+                    12.0
+                };
+                // Not all that are chosen may offer it: then it says how many do.
+                let few = if let MenuItem::Act(i) = item { self.menu_acts.get(*i).map(Vec::len).filter(|n| self.menu_rows > 1 && *n < self.menu_rows) } else { None };
+                let label = few.map_or_else(|| label.to_string(), |n| format!("{} · {n}", crate::lang::tr(label)));
+                p.text(&label, RectF { x: row.x + lead, w: row.w - lead - 8.0, ..row }, &TextStyle { size: 13.0, color: faint(if *works { 0xF0 } else { 0x60 }), ..TextStyle::default() });
+            }
+        });
     }
 }
 
@@ -817,6 +825,78 @@ pub mod tests {
         note_missed();
         controls::set_light(false);
         hits
+    }
+
+    /// The window a moment after something was done, and where it ends.
+    fn moments(name: &str, v: &mut View, change: impl FnOnce(&mut View)) {
+        controls::set_light(false);
+        let theme = Theme { text: ink(), subtext: faint(0x9E), accent: controls::window_accent(crate::config::ACCENT) };
+        let (icons, mut change, mut all) = (Icons::default(), Some(change), Vec::<Hits>::new());
+        shot::take_moments(name, v.size, &theme, Rgba(0x20, 0x20, 0x20, 0xFF), &[35.0, 75.0, 600.0], |p, i| {
+            if i == 1 {
+                change.take().expect("once")(v);
+            }
+            let mut hits = Vec::new();
+            v.draw(p, &icons, &mut hits);
+            all.push(hits);
+        });
+        assert!(all[1..].iter().all(|h| *h == all[1]), "{name}: what can be clicked is where it will be");
+    }
+
+    #[test]
+    fn picture_a_long_list_has_its_scroll_bar() {
+        use crate::files::view::tests::listing;
+        let mut v = made_up((1040.0, 560.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        v.files = crate::files::view::Files::new(r"C:\Work".into());
+        let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+        let names: Vec<String> = (0..300).map(|i| format!("{i:03}.txt")).collect();
+        v.files.read(id, &place, Ok(listing(&names.iter().map(String::as_str).collect::<Vec<_>>())));
+        controls::set_light(false);
+        let theme = Theme { text: ink(), subtext: faint(0x9E), accent: controls::window_accent(crate::config::ACCENT) };
+        let (icons, mut hits) = (Icons::default(), Hits::new());
+        let green = shot::look("files-long", v.size.0, v.size.1, &theme, Rgba(0x20, 0x20, 0x20, 0xFF), |p| v.draw(p, &icons, &mut hits));
+        let track = hits.iter().find(|h| matches!(h.1, Hit::File(FileHit::Scroll(_)))).expect("it can be pulled").0;
+        let brightest = |y: f32| (0..28).map(|i| green(track.x + i as f32 * 0.5, y)).max().unwrap();
+        assert!(brightest(track.y + 8.0) > 0x38, "the thumb is seen at the top: {:x}", brightest(track.y + 8.0));
+        assert!(brightest(track.bottom() - 8.0) <= 0x24, "and nothing at the bottom");
+    }
+
+    #[test]
+    fn picture_what_is_on_its_way() {
+        use crate::files::view::{Cmd, tests::listing};
+        let row = |n| Hit::File(FileHit::Row(n));
+        let mut v = made_up((1040.0, 560.0));
+        v.role = Role::Files;
+        v.click(Hit::Page(Page::Files));
+        v.files = crate::files::view::Files::new(r"C:\Work".into());
+        let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &place, Ok(listing(&["Holiday/", "Invoices/", "budget.xlsx", "cat.jpg", "letter.docx", "notes.txt", "plan.pdf", "song.mp3"])));
+        moments("moving-menu", &mut v, |v| {
+            v.right_click(Some(row(3)), (430.0, 260.0));
+        });
+        v.key(Key::Escape);
+        moments("moving-gone", &mut v, |v| {
+            v.files.read(id, &place, Ok(listing(&["Holiday/", "Invoices/", "budget.xlsx", "letter.docx", "notes.txt", "plan.pdf", "song.mp3"])));
+        });
+        moments("moving-tiles", &mut v, |v| {
+            v.click(Hit::File(FileHit::Cmd(Cmd::Grid)));
+        });
+        moments("moving-larger", &mut v, |v| v.zoom(true));
+        v.click(Hit::File(FileHit::Cmd(Cmd::Grid)));
+        moments("moving-deeper", &mut v, |v| {
+            v.open_file_row(0);
+            let place = v.files.tab().place.clone();
+            v.files.read(id, &place, Ok(listing(&["Beach/", "boat.jpg", "sunset.jpg"])));
+        });
+        moments("moving-tab", &mut v, |v| {
+            v.click(Hit::File(FileHit::Cmd(Cmd::NewTab)));
+        });
+        moments("moving-page", &mut v, |v| {
+            v.click(Hit::Page(Page::Settings));
+        });
+        moments("moving-switch", &mut v, |v| v.smooth = true);
     }
 
     #[test]

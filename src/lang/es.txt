@@ -944,3 +944,5 @@ Screenshot	Captura de pantalla
 A link to a file stays on the drive the file is on. For another drive take a shortcut.	El enlace a un archivo se queda en la unidad del archivo. Para otra unidad use un acceso directo.
 This drive can't have links.	Esta unidad no admite enlaces.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows no puede leer texto en ninguno de sus idiomas. Añada uno con reconocimiento de texto en la configuración de Windows.
+Smooth movement	Movimiento suave
+Menus open softly, and tabs and lists glide into place.	Los menús se abren con suavidad, y las pestañas y listas se deslizan a su sitio.

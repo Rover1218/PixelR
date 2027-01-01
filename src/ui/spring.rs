@@ -31,8 +31,29 @@ pub fn closing(ms: f32) -> Option<f32> {
     (ms < CLOSES_MS).then(|| (ms / CLOSES_MS).powi(2))
 }
 
-/// Not where the user has told Windows to show no movement.
+/// What the user has said here. None: as in Windows.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct Kept {
+    moves: Option<bool>,
+}
+
+fn file() -> std::path::PathBuf {
+    crate::kept::data_dir().join("motion.json")
+}
+
+/// From now on things move, or they don't, whatever Windows' own windows do.
+pub fn want(on: bool) -> std::io::Result<()> {
+    crate::kept::save(&file(), &Kept { moves: Some(on) })
+}
+
+/// Whether things move: as the user has said here, or else as Windows is set.
 pub fn is_wanted() -> bool {
+    crate::kept::load::<Kept>(&file()).unwrap_or_default().moves.unwrap_or_else(windows_do)
+}
+
+/// Not where the user has told Windows to show no movement.
+fn windows_do() -> bool {
     let mut on = BOOL(1);
     // SAFETY: Windows writes one BOOL.
     let asked = unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some((&raw mut on).cast()), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) };

@@ -13,6 +13,7 @@ use crate::layout::RectF;
 use crate::setup::{Leaving, Stage};
 use crate::ui::charts::sheet;
 use crate::ui::controls::{self, Look, card, faint, ink};
+use crate::ui::motion;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const TOP: f32 = 96.0;
@@ -46,8 +47,9 @@ impl View {
         ];
         let picks = Line { glyph: '\u{E8E5}', name: "Open and save files in PixelR", what: "Where other programs open or save a file, this window comes up.", on: d.pickers, admin: false, hit: Hit::Default(What::Pickers, !d.pickers) };
         let pin = self.pinned.map(|on| Line { glyph: '\u{E718}', name: "Pin to the taskbar", what: if on { "It is there." } else { "Windows asks you once." }, on, admin: false, hit: Hit::PinBar });
+        let smooth = Line { glyph: '\u{E8AB}', name: "Smooth movement", what: "Menus open softly, and tabs and lists glide into place.", on: self.smooth, admin: false, hit: Hit::Smooth(!self.smooth) };
         // Only the explorer has tabs.
-        all.into_iter().chain((crate::pickers::is_here() || cfg!(test)).then_some(picks)).chain(pin).chain((self.role == Role::Files).then_some(tabs)).collect()
+        all.into_iter().chain((crate::pickers::is_here() || cfg!(test)).then_some(picks)).chain(pin).chain((self.role == Role::Files).then_some(tabs)).chain([smooth]).collect()
     }
 
     pub fn draw_settings(&self, p: &mut Painter, hits: &mut Hits) {
@@ -55,7 +57,9 @@ impl View {
         // In a low window they move closer: all of them are to be seen.
         let lines = self.settings();
         let card_h = ((self.size.1 - TOP) / (lines.len() + 1) as f32 - GAP).min(CARD_H);
-        let first = (card_h - 43.0) / 2.0;
+        // Where two lines have no room in one of them there is only its name.
+        let is_low = card_h < 42.0;
+        let first = if is_low { (card_h - 22.0) / 2.0 } else { (card_h - 43.0) / 2.0 };
         let r = RectF { y: TOP + lines.len() as f32 * (card_h + GAP), h: card_h, ..c };
         card(p, r);
         p.icon('\u{E774}', RectF { x: r.x + 18.0, w: ICON, ..r }, ICON, faint(0xC8));
@@ -67,7 +71,7 @@ impl View {
         p.name(name, RectF { x: r.right() - 40.0 - w, w, ..r }, &st);
         let words = RectF { x: r.x + 56.0, w: (r.w - 40.0 - w - 72.0).max(0.0), ..r };
         p.text("Language", RectF { y: r.y + first, h: 22.0, ..words }, &TextStyle { size: 14.5, weight: 600, color: ink(), ..TextStyle::default() });
-        p.text_fit("Names of files and programs stay as they are.", RectF { y: r.y + first + 23.0, h: 20.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+        p.text_fit(if is_low { "" } else { "Names of files and programs stay as they are." }, RectF { y: r.y + first + 23.0, h: 20.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
         hits.push((r, Hit::Langs));
         let langs_at = r;
         let (title, below) = if self.welcome == Some(Stage::Choose) {
@@ -97,7 +101,7 @@ impl View {
             if line.admin {
                 shield(p, RectF { x: words.x + p.text_width(line.name, &st) + 8.0, y: r.y + first + 2.0, w: 18.0, h: 18.0 });
             }
-            p.text_fit(line.what, RectF { y: r.y + first + 23.0, h: 20.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
+            p.text_fit(if is_low { "" } else { line.what }, RectF { y: r.y + first + 23.0, h: 20.0, ..words }, &TextStyle { size: 12.5, color: faint(0xB0), ..TextStyle::default() });
             // The whole card is the switch.
             hits.push((r, line.hit));
         }
@@ -128,18 +132,21 @@ impl View {
         let y = if below + h <= self.size.1 - EDGE { below } else { (card.y - 6.0 - h).max(EDGE) };
         let r = RectF { x: card.right() - w, y, w, h };
         p.over();
-        sheet(p, r, 8.0);
-        for (i, t) in LANGS.iter().enumerate() {
-            let one = RectF { x: r.x + PAD + (i % across) as f32 * ONE_W, y: r.y + PAD + (i / across) as f32 * ONE_H, w: ONE_W, h: ONE_H };
-            let at = RectF { x: one.x + 2.0, y: one.y + 2.0, w: one.w - 4.0, h: one.h - 4.0 };
-            let on = t.lang == lang::now();
-            p.round_rect(at, controls::R_CONTROL, controls::line_fill(on, self.ptr.look(at)));
-            if on {
-                p.round_rect(RectF { x: at.x, y: at.y + 8.0, w: 3.0, h: at.h - 16.0 }, 1.5, p.theme.accent);
+        let about = (r.right() - 40.0, if y > card.y { r.y } else { r.bottom() });
+        controls::pops(p, motion::key("languages"), about, |p| {
+            sheet(p, r, 8.0);
+            for (i, t) in LANGS.iter().enumerate() {
+                let one = RectF { x: r.x + PAD + (i % across) as f32 * ONE_W, y: r.y + PAD + (i / across) as f32 * ONE_H, w: ONE_W, h: ONE_H };
+                let at = RectF { x: one.x + 2.0, y: one.y + 2.0, w: one.w - 4.0, h: one.h - 4.0 };
+                let on = t.lang == lang::now();
+                p.round_rect(at, controls::R_CONTROL, controls::line_fill(on, self.ptr.look(at)));
+                if on {
+                    p.round_rect(RectF { x: at.x, y: at.y + 8.0, w: 3.0, h: at.h - 16.0 }, 1.5, p.theme.accent);
+                }
+                p.name(t.name, RectF { x: at.x + 12.0, w: at.w - 16.0, ..at }, &TextStyle { size: 13.5, weight: if on { 600 } else { 400 }, color: ink(), ..TextStyle::default() });
+                hits.push((at, Hit::Lang(t.lang)));
             }
-            p.name(t.name, RectF { x: at.x + 12.0, w: at.w - 16.0, ..at }, &TextStyle { size: 13.5, weight: if on { 600 } else { 400 }, color: ink(), ..TextStyle::default() });
-            hits.push((at, Hit::Lang(t.lang)));
-        }
+        });
     }
 }
 
@@ -320,7 +327,8 @@ mod tests {
         // The explorer has one more.
         v.role = Role::Files;
         let hits = picture("settings-files-narrow", &v, false);
-        assert!(hits.iter().filter(|(_, h)| matches!(h, Hit::Langs | Hit::Remember(_))).map(|(r, _)| r.bottom()).fold(0.0, f32::max) <= 440.0);
+        assert!(hits.iter().filter(|(_, h)| matches!(h, Hit::Langs | Hit::Remember(_) | Hit::Smooth(_))).map(|(r, _)| r.bottom()).fold(0.0, f32::max) <= 440.0);
+        assert!(hits.iter().any(|(_, h)| *h == Hit::Smooth(true)));
         v.role = Role::Tasks;
         let hits = picture("settings-narrow", &v, true);
         // Nothing in the sidebar lies over another, however low the window is.

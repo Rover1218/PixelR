@@ -22,6 +22,13 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   composition surface over Mica, in DIPs. While drawing, pages push hit regions. The device forbids the driver threads of its
   own, and `RenderDevice::send_off` follows each drawing: without both, Intel's driver keeps twice the memory (139 MB, not 79).
   On integrated graphics all of that is ordinary memory of ours.
+- **Movement** (`ui/motion.rs`, pure): whoever draws a thing asks there where it is by now, by a key it goes by from one picture to the
+  next (`appears`, `glides`, `rows` for what is gone), and draws it with `Painter::moved`. Nobody has to say that something begins.
+  **What can be clicked is always where it will be**, never where it is on its way. While `is_busy`, `Beat` in `window.rs` asks for the next
+  picture each time the screen shows one (`DwmFlush` on a thread); then nothing is drawn any more, and after three seconds `RenderDevice::let_go` gives back what things seen through needed.
+  Two that go by the same key in one picture: only the first moves. A key that has the width in it makes things
+  follow a new size at once. Off in pictures and tests (`View::smooth`), out of sight, and for whoever uses a screen reader. The choice is in
+  `data/motion.json`; without one it is as Windows is set. The list of processes stands still on purpose: it changes each second.
 - **Sampling** (`taskmgr/sampler.rs`) once a second; `taskmgr/sys.rs` reads.
 - **30 days** (`taskmgr/usage.rs`, `counter.rs`): one look a minute. Windows counts
   from each process's start, so little is missed. Whoever holds the mutex counts:

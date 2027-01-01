@@ -19,7 +19,7 @@ use windows::Win32::Graphics::Direct2D::Common::{
     D2D_RECT_F, D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT, D2D1_COLOR_F, D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_CLOSED, D2D1_FIGURE_END_OPEN,
 };
 use windows::Win32::Graphics::Direct2D::{
-    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_CAP_STYLE_ROUND, D2D1_DRAW_TEXT_OPTIONS_CLIP, D2D1_ELLIPSE, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, D2D1_LINE_JOIN_ROUND, D2D1_ROUNDED_RECT, D2D1_STROKE_STYLE_PROPERTIES,
+    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_LAYER_PARAMETERS1, D2D1_CAP_STYLE_ROUND, D2D1_DRAW_TEXT_OPTIONS_CLIP, D2D1_ELLIPSE, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC, D2D1_LINE_JOIN_ROUND, D2D1_ROUNDED_RECT, D2D1_STROKE_STYLE_PROPERTIES,
     D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_TARGET, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_MAP_OPTIONS_READ, ID2D1Bitmap1, ID2D1Device, ID2D1DeviceContext, ID2D1PathGeometry, ID2D1SolidColorBrush,
 };
 use windows::Win32::Graphics::DirectWrite::{
@@ -35,6 +35,7 @@ use crate::config::{Rgba, Theme};
 use crate::lang::{self, tr};
 use crate::layout::RectF;
 use crate::render::image::Pixels;
+use crate::ui::motion::{Motion, Moved};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, Default)]
 pub enum Align {
@@ -72,6 +73,8 @@ pub struct TextCache {
     formats: RefCell<HashMap<(u32, u16, Family, Align, &'static str), IDWriteTextFormat>>,
     /// What was written and where, while a screen reader wants to know.
     pub heard: RefCell<Option<Vec<(RectF, String)>>>,
+    /// Where things were a frame ago: for a picture that is drawn once all stand still.
+    pub motion: Motion,
 }
 
 fn d2d_color(c: Rgba) -> D2D1_COLOR_F {
@@ -229,6 +232,38 @@ impl Painter<'_> {
         let half = width / 2.0;
         let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r.inset(half)), radiusX: (radius - half).max(0.0), radiusY: (radius - half).max(0.0) };
         unsafe { self.ctx.DrawRoundedRectangle(&rr, &self.brush, width, None) }
+    }
+
+    /// Where things are that are on their way.
+    pub fn motion(&self) -> &Motion {
+        &self.cache.motion
+    }
+
+    /// Draws something that is on its way. What can be clicked in it is where it
+    /// belongs already.
+    pub fn moved<T>(&mut self, m: Moved, draw: impl FnOnce(&mut Painter) -> T) -> T {
+        if m.is_still() {
+            return draw(self);
+        }
+        const ALL: D2D_RECT_F = D2D_RECT_F { left: f32::MIN, top: f32::MIN, right: f32::MAX, bottom: f32::MAX };
+        let (s, (x, y)) = (m.scale, m.about);
+        let on_its_way = Matrix3x2 { m11: s, m12: 0.0, m21: 0.0, m22: s, m31: x - s * x + m.by.0, m32: y - s * y + m.by.1 };
+        let mut before = Matrix3x2::default();
+        // SAFETY: plain calls; the layer goes before the transform is what it was.
+        unsafe {
+            self.ctx.GetTransform(&mut before);
+            self.ctx.SetTransform(&(on_its_way * before));
+            let layer = D2D1_LAYER_PARAMETERS1 { contentBounds: ALL, maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, maskTransform: Matrix3x2::identity(), opacity: m.seen, ..Default::default() };
+            if m.seen < 1.0 {
+                self.ctx.PushLayer(&layer, None);
+            }
+            let drawn = draw(self);
+            if m.seen < 1.0 {
+                self.ctx.PopLayer();
+            }
+            self.ctx.SetTransform(&before);
+            drawn
+        }
     }
 
     /// Clips drawing to `r` until `pop_clip`.
@@ -467,8 +502,33 @@ pub mod shot {
         std::fs::write(dir.join(format!("{name}-{}x{}.raw", px.w, px.h)), px.bgra).unwrap();
     }
 
+    /// What is drawn before something changes, and then so many milliseconds after it:
+    /// `f` is told which of them it is, 0 for the one before.
+    pub fn take_moments(name: &str, (w, h): (f32, f32), theme: &Theme, back: Rgba, after: &[f64], mut f: impl FnMut(&mut Painter, usize)) {
+        let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
+        let (device, text) = (device(), TextCache::default());
+        // The first picture after the change is where it all begins.
+        for (i, now) in [0.0, 1000.0].into_iter().chain(after.iter().map(|ms| 1000.0 + ms)).enumerate() {
+            text.motion.begin(now, true);
+            let px = to_pixels(&device, &dwrite, &text, theme, (w, h), SCALE, |p| {
+                p.round_rect(RectF { x: 0.0, y: 0.0, w: w + 1.0, h: h + 1.0 }, 0.0, back);
+                f(p, i);
+            })
+            .unwrap();
+            if let Some(dir) = std::env::var_os("PIXELR_SHOTS").filter(|_| i > 1) {
+                std::fs::write(std::path::Path::new(&dir).join(format!("{name}-{:03}-{}x{}.raw", after[i - 2], px.w, px.h)), px.bgra).unwrap();
+            }
+        }
+        assert!(!text.motion.is_busy(), "{name}: the last moment is when all stands still");
+    }
+
     /// Draws `w` by `h` DIP on `back`.
     pub fn take(name: &str, w: f32, h: f32, theme: &Theme, back: Rgba, f: impl FnOnce(&mut Painter)) {
+        look(name, w, h, theme, back, f);
+    }
+
+    /// The same, and how bright each place is: asked for in DIPs.
+    pub fn look(name: &str, w: f32, h: f32, theme: &Theme, back: Rgba, f: impl FnOnce(&mut Painter)) -> Box<dyn Fn(f32, f32) -> u8> {
         let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
         let px = to_pixels(&device(), &dwrite, &TextCache::default(), theme, (w, h), SCALE, |p| {
             p.round_rect(RectF { x: 0.0, y: 0.0, w: w + 1.0, h: h + 1.0 }, 0.0, back);
@@ -477,7 +537,8 @@ pub mod shot {
         .unwrap();
         let (pw, ph, px) = (px.w, px.h, px.bgra);
         if let Some(dir) = std::env::var_os("PIXELR_SHOTS") {
-            std::fs::write(std::path::Path::new(&dir).join(format!("{name}-{pw}x{ph}.raw")), px).unwrap();
+            std::fs::write(std::path::Path::new(&dir).join(format!("{name}-{pw}x{ph}.raw")), &px).unwrap();
         }
+        Box::new(move |x, y| px[((y * SCALE) as usize * pw as usize + (x * SCALE) as usize) * 4 + 1])
     }
 }

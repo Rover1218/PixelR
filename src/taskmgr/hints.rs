@@ -13,6 +13,7 @@ use crate::files::view::{Cmd, Panel};
 use crate::layout::RectF;
 use crate::ui::charts::sheet;
 use crate::ui::controls::{faint, ink};
+use crate::ui::motion::{self, Moved};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 /// How long the pointer has to rest.
@@ -116,11 +117,14 @@ impl View {
             let told = if h.about.is_empty() { 0.0 } else { p.text_width(h.about, &small).ceil() + 1.0 };
             let size = ((named + keyed).max(told) + 2.0 * PAD, if h.about.is_empty() { 32.0 } else { 50.0 });
             let r = place(h.at, size, self.size);
-            sheet(p, r, 6.0);
-            let line = RectF { x: r.x + PAD, y: r.y + 6.0, w: r.w - 2.0 * PAD, h: 20.0 };
-            if h.is_name { p.name(&h.name, line, &name) } else { p.text(&h.name, line, &name) }
-            p.name(h.keys, line, &TextStyle { align: Align::Right, ..small });
-            p.text(h.about, RectF { y: line.y + 19.0, h: 18.0, ..line }, &small);
+            let part = p.motion().appears(motion::key(("hint", h.at.x.to_bits(), h.at.y.to_bits())), motion::SOON);
+            p.moved(Moved::coming(part, (0.0, if r.y > h.at.y { -4.0 } else { 4.0 })), |p| {
+                sheet(p, r, 6.0);
+                let line = RectF { x: r.x + PAD, y: r.y + 6.0, w: r.w - 2.0 * PAD, h: 20.0 };
+                if h.is_name { p.name(&h.name, line, &name) } else { p.text(&h.name, line, &name) }
+                p.name(h.keys, line, &TextStyle { align: Align::Right, ..small });
+                p.text(h.about, RectF { y: line.y + 19.0, h: 18.0, ..line }, &small);
+            });
         });
     }
 }

@@ -112,7 +112,7 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         }),
         Hit::Rule(to) => (Kind::Button, if *to { "is off" } else { "is on" }),
         Hit::Sort(_) | Hit::TableSort(_) | Hit::PastSort(_) => (Kind::Button, "sort"),
-        Hit::Background(to) | Hit::Updates(to) | Hit::LeaveAll(to) | Hit::Ready(to) | Hit::Remember(to) | Hit::Default(_, to) => (Kind::Button, if *to { "is off" } else { "is on" }),
+        Hit::Background(to) | Hit::Updates(to) | Hit::LeaveAll(to) | Hit::Ready(to) | Hit::Remember(to) | Hit::Smooth(to) | Hit::Default(_, to) => (Kind::Button, if *to { "is off" } else { "is on" }),
         Hit::Core(_) => (Kind::Button, "processor"),
         Hit::Blank | Hit::Moment(_) | Hit::PastDay(_) | Hit::Scroll(_) | Hit::CloseMenu => return None,
         _ => (Kind::Button, ""),
@@ -142,6 +142,7 @@ impl View {
             // Its value changes with every press, but it is the same switch.
             Hit::Background(_) => "background".into(),
             Hit::Remember(_) => "remember".into(),
+            Hit::Smooth(_) => "smooth".into(),
             Hit::Default(what, _) => format!("default {what:?}"),
             // These are about what is chosen.
             Hit::End | Hit::Force | Hit::Menu(_) => format!("{h:?} {:?}", self.picks()),

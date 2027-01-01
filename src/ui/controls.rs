@@ -9,6 +9,7 @@ use std::cell::Cell;
 
 use crate::config::Rgba;
 use crate::layout::RectF;
+use crate::ui::motion::{self, Moved};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 pub const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
@@ -99,6 +100,20 @@ pub fn chosen_bar(p: &mut Painter, r: RectF) {
     p.round_rect(RectF { x: r.x, y: r.y + (r.h - h) / 2.0, w, h }, w / 2.0, p.theme.accent);
 }
 
+/// A menu, a panel or a window that opens: from `about`, where what opens it is.
+/// `key`: another one opens anew.
+pub fn pops<T>(p: &mut Painter, key: u64, about: (f32, f32), draw: impl FnOnce(&mut Painter) -> T) -> T {
+    let part = p.motion().appears(key, motion::SOON);
+    p.moved(Moved::opening(part, about), draw)
+}
+
+/// The mark of the line that is open in the sidebar: it glides from one to the next.
+pub fn open_line(p: &mut Painter, r: RectF, look: Look) {
+    let at = p.motion().glides_rect(motion::key("the open line"), r, motion::USUAL);
+    p.round_rect(at, R_CONTROL, line_fill(true, look));
+    chosen_bar(p, at);
+}
+
 /// The fill of a line that can be chosen.
 pub fn line_fill(on: bool, look: Look) -> Rgba {
     faint(match (on, look) {
@@ -112,9 +127,10 @@ pub fn line_fill(on: bool, look: Look) -> Rgba {
 /// A sidebar line, as Windows' navigation draws it; without `name` where
 /// there is only room for its icon.
 pub fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: Option<&str>) {
-    p.round_rect(r, R_CONTROL, line_fill(on, look));
     if on {
-        chosen_bar(p, r);
+        open_line(p, r, look);
+    } else {
+        p.round_rect(r, R_CONTROL, line_fill(false, look));
     }
     let colour = if on { p.theme.accent } else { faint(0xC8) };
     p.icon(glyph, RectF { x: r.x + 12.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
@@ -169,15 +185,19 @@ pub fn switch(p: &mut Painter, right: f32, cy: f32, on: bool) -> f32 {
     const SIZE: (f32, f32) = (40.0, 20.0);
     const KNOB: f32 = 12.0;
     let r = RectF { x: right - SIZE.0, y: cy - SIZE.1 / 2.0, w: SIZE.0, h: SIZE.1 };
-    let knob = |x: f32| RectF { x, y: cy - KNOB / 2.0, w: KNOB, h: KNOB };
-    if on {
-        p.round_rect(r, SIZE.1 / 2.0, p.theme.accent);
-        p.round_rect(knob(r.right() - KNOB - 4.0), KNOB / 2.0, if is_light() { WHITE } else { BLACK });
-    } else {
+    let (off_x, on_x) = (r.x + 4.0, r.right() - KNOB - 4.0);
+    // The knob slides over, and the colour comes with it.
+    let x = p.motion().glides(motion::key(("switch", right.to_bits(), cy.to_bits())), if on { on_x } else { off_x }, motion::USUAL);
+    let part = ((x - off_x) / (on_x - off_x)).clamp(0.0, 1.0);
+    let knob = RectF { x, y: cy - KNOB / 2.0, w: KNOB, h: KNOB };
+    if part < 1.0 {
         p.round_rect(r, SIZE.1 / 2.0, faint(0x0B));
         p.round_rect_stroke(r, SIZE.1 / 2.0, 1.0, faint(0x90));
-        p.round_rect(knob(r.x + 4.0), KNOB / 2.0, faint(0xC0));
     }
+    if part > 0.0 {
+        p.round_rect(r, SIZE.1 / 2.0, p.theme.accent.at((part * 255.0).round() as u8));
+    }
+    p.round_rect(knob, KNOB / 2.0, if part < 0.5 { faint(0xC0) } else if is_light() { WHITE } else { BLACK });
     let (said, st) = (if on { "On" } else { "Off" }, TextStyle { size: 13.0, color: ink(), align: Align::Right, ..TextStyle::default() });
     let w = (p.text_width(said, &st).ceil() + 2.0).max(34.0);
     let word = RectF { x: r.x - 10.0 - w, w, ..r };
@@ -206,13 +226,18 @@ pub fn segments(p: &mut Painter, ptr: &Pointer, right: f32, cy: f32, labels: &[&
     p.round_rect_stroke(all, R_CONTROL, 1.0, faint(0x12));
     let mut x = all.x + PAD;
     let mut out = Vec::with_capacity(labels.len());
+    // Under the words, which stand still.
+    let from = all.x + PAD + widths.iter().take(chosen).sum::<f32>();
+    let key = motion::key(("segments", all.right().to_bits(), all.y.to_bits(), labels.len()));
+    let on = RectF { x: p.motion().glides(key, from, motion::USUAL), y: all.y + PAD, w: p.motion().glides(key ^ 1, widths.get(chosen).copied().unwrap_or(0.0), motion::USUAL), h: all.h - 2.0 * PAD };
+    if chosen < labels.len() {
+        p.round_rect(on, R_CONTROL - 1.0, line_fill(true, Look::Idle));
+        p.round_rect(RectF { x: on.x + (on.w - 16.0) / 2.0, y: on.bottom() - 3.0, w: 16.0, h: 2.5 }, 1.25, p.theme.accent);
+    }
     for (i, (label, w)) in labels.iter().zip(widths).enumerate() {
         let r = RectF { x, y: all.y + PAD, w, h: all.h - 2.0 * PAD };
         let on = i == chosen;
-        p.round_rect(r, R_CONTROL - 1.0, line_fill(on, ptr.look(r)));
-        if on {
-            p.round_rect(RectF { x: r.x + (r.w - 16.0) / 2.0, y: r.bottom() - 3.0, w: 16.0, h: 2.5 }, 1.25, p.theme.accent);
-        }
+        p.round_rect(r, R_CONTROL - 1.0, if on { faint(0) } else { line_fill(false, ptr.look(r)) });
         p.text(label, RectF { y: r.y - 1.0, ..r }, &style(on));
         out.push(r);
         x += w;

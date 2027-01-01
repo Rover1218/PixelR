@@ -989,6 +989,9 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     ("A link to a file stays on the drive the file is on. For another drive take a shortcut.", "ফাইলের লিংক একই ড্রাইভেই থাকে। অন্য ড্রাইভের জন্য শর্টকাট নিন।", "फ़ाइल का लिंक उसी ड्राइव पर रहता है जिस पर फ़ाइल है। दूसरी ड्राइव के लिए शॉर्टकट लें।"),
     ("This drive can't have links.", "এই ড্রাইভে লিংক রাখা যায় না।", "इस ड्राइव पर लिंक नहीं बन सकते।"),
     ("Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.", "আপনার কোনো ভাষাতেই Windows লেখা পড়তে পারে না। Windows-এর সেটিংসে লেখা চেনার সুবিধাসহ একটি ভাষা যোগ করুন।", "Windows आपकी किसी भी भाषा में टेक्स्ट नहीं पढ़ सकता। Windows की सेटिंग में टेक्स्ट पहचान वाली भाषा जोड़ें।"),
+    // Movement.
+    ("Smooth movement", "মসৃণ নড়াচড়া", "मुलायम गति"),
+    ("Menus open softly, and tabs and lists glide into place.", "মেনু আস্তে খোলে, আর ট্যাব ও তালিকা পিছলে জায়গায় আসে।", "मेन्यू धीरे से खुलते हैं, टैब और सूचियाँ सरककर जगह पर आती हैं।"),
 ];
 
 /// The months as dates here write them.

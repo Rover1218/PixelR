@@ -35,6 +35,7 @@ use super::tags::{Tag, Tags};
 use crate::layout::RectF;
 use crate::taskmgr::counter;
 use crate::ui::field::Field;
+use crate::ui::motion;
 
 pub const ROW_H: f32 = 30.0;
 /// A file as a picture with its name.
@@ -556,6 +557,8 @@ pub struct Files {
     pub preview: bool,
     /// Folders have sizes too.
     pub sized: bool,
+    /// Where the open place lies from the one before it.
+    side: f32,
     /// How what is here stands to the other pane, while they are compared.
     pub marks: Option<Marks>,
     /// What has changed in this folder since Git wrote it down.
@@ -616,6 +619,7 @@ impl Files {
             in_line: 1,
             preview: false,
             sized: false,
+            side: 0.0,
             marks: None,
             git: None,
             undo: Vec::new(),
@@ -718,6 +722,7 @@ impl Files {
 
     /// Brings another tab forward.
     pub fn show_tab(&mut self, i: usize) -> Want {
+        self.side = 0.0;
         self.at = i.min(self.tabs.len() - 1);
         self.panel = None;
         self.typed.clear();
@@ -776,6 +781,7 @@ impl Files {
         if let Some(p) = &mut self.pick {
             p.went();
         }
+        self.side = side_of(&self.tab().place, &place);
         let t = self.tab_mut();
         // The old rows stay until the new ones are there: nothing flickers.
         *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, finding: false, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
@@ -1997,6 +2003,20 @@ impl Files {
         self.git = None;
     }
 
+    /// What is shown now, for telling when it is another place; and the side it lies
+    /// on from where one was: 1 is deeper, -1 is back out.
+    pub fn shown(&self) -> (u64, f32) {
+        let t = self.tab();
+        let key = if self.is_home() { motion::key("home") } else if self.shows_found() { motion::key("found") } else { motion::key(format!("{:?}", t.listed)) };
+        (key, self.side)
+    }
+
+    /// Whether the folder has something of this name, shown or not.
+    pub fn has_name(&self, name: &str) -> bool {
+        let list = &self.tab().list;
+        list.entries.iter().any(|e| list.name(e) == name)
+    }
+
     /// Whether a folder is among what is chosen.
     pub fn has_folder(&self) -> bool {
         (0..self.rows()).any(|r| self.is_picked(r) && self.entry(r).is_some_and(|(_, e)| e.is_dir()))
@@ -2130,6 +2150,18 @@ fn place_key(place: &Place) -> Option<String> {
         Place::Same(_) | Place::Map(_) => None,
         Place::Server(s) => Some(styles::key(Path::new(s.address()))),
     }
+}
+
+/// Whether one goes deeper from `from` to `to` (1), or back out (-1).
+fn side_of(from: &Place, to: &Place) -> f32 {
+    if *from == Place::Home {
+        return 1.0;
+    }
+    if *to == Place::Home {
+        return -1.0;
+    }
+    let within = |inner: &Place, outer: &Place| std::iter::successors(inner.up(), Place::up).take(64).any(|p| p == *outer);
+    if within(to, from) { 1.0 } else if within(from, to) { -1.0 } else { 0.0 }
 }
 
 /// Unpacks beside the archive.

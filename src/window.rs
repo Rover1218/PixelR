@@ -88,7 +88,7 @@ use crate::taskmgr::parts::Card;
 use crate::taskmgr::network::{self, AppNet, Past};
 use crate::taskmgr::sampler::{Reading, Sampler};
 use crate::taskmgr::usage::Ledger;
-use crate::taskmgr::view::{Hit, Key, Page, Role, View, Want};
+use crate::taskmgr::view::{Hit, Key, Page, Role, Turned, View, Want};
 use crate::taskmgr::details::{self, Details};
 use crate::taskmgr::columns;
 use crate::taskmgr::pages::Inside;
@@ -163,11 +163,13 @@ const RETRY_MS: u32 = 1000;
 const TIMER_BAND: usize = 5;
 /// The pointer rests: is there something to say about what is under it?
 const TIMER_HINT: usize = 7;
+/// Nothing has moved for a while: what that needed can go.
+const TIMER_STILL: usize = 9;
+const STILL_MS: u32 = 3000;
 /// Says how far it is what goes on without the window.
 const TIMER_UNSEEN: usize = 8;
-/// Moves the preview into its place.
-const TIMER_SLIDE: usize = 9;
-const SLIDE_MS: u32 = 10;
+/// The screen shows another picture: what moves is drawn a little further on.
+const WM_BEAT: u32 = WM_APP + 21;
 /// The next picture, when they go on by themselves.
 const TIMER_NEXT: usize = 10;
 const UNSEEN_MS: u32 = if cfg!(test) { 50 } else { 1000 };
@@ -350,6 +352,58 @@ struct Unpacked {
     frees: bool,
 }
 
+/// So many turns of the wheel are still to come, and since when.
+#[derive(Clone, Copy)]
+struct Roll {
+    left: f32,
+    since: Instant,
+    of: Turned,
+}
+
+/// Says each time the screen shows another picture, until it is dropped. On a
+/// thread of its own, as that is waited for; and never again before the last one
+/// was heard, so a window that is slow isn't flooded.
+struct Beat {
+    is_over: Arc<AtomicBool>,
+    is_heard: Arc<AtomicBool>,
+}
+
+impl Beat {
+    fn start(hwnd: HWND) -> Option<Beat> {
+        /// Should Windows not wait: about as long as a picture is shown.
+        const A_PICTURE: Duration = Duration::from_millis(7);
+        let beat = Beat { is_over: Arc::default(), is_heard: Arc::new(AtomicBool::new(true)) };
+        let (is_over, is_heard, hwnd) = (beat.is_over.clone(), beat.is_heard.clone(), hwnd.0 as isize);
+        std::thread::Builder::new()
+            .name("beat".into())
+            .spawn(move || {
+                while !is_over.load(Ordering::Relaxed) {
+                    let since = Instant::now();
+                    if unsafe { windows::Win32::Graphics::Dwm::DwmFlush() }.is_err() || since.elapsed() < Duration::from_millis(1) {
+                        std::thread::sleep(A_PICTURE);
+                    }
+                    if is_heard.swap(false, Ordering::Relaxed) && !is_over.load(Ordering::Relaxed) && unsafe { PostMessageW(Some(HWND(hwnd as *mut c_void)), WM_BEAT, WPARAM(0), LPARAM(0)) }.is_err() {
+                        // Its queue was full: again with the next picture.
+                        is_heard.store(true, Ordering::Relaxed);
+                    }
+                }
+            })
+            .inspect_err(|e| crate::log::debug(&format!("nothing moves: {e}")))
+            .ok()?;
+        Some(beat)
+    }
+
+    fn heard(&self) {
+        self.is_heard.store(true, Ordering::Relaxed);
+    }
+}
+
+impl Drop for Beat {
+    fn drop(&mut self) {
+        self.is_over.store(true, Ordering::Relaxed);
+    }
+}
+
 /// A tab that is held with the mouse.
 #[derive(Clone, Copy)]
 struct Pulled {
@@ -460,6 +514,9 @@ struct Win {
     watched: Instant,
     /// Since when the preview moves, and whether it opens.
     slides: Option<(Instant, bool)>,
+    /// Tells when the screen shows another picture, as long as something moves.
+    beat: Option<Beat>,
+    rolls: Option<Roll>,
     /// What the middle button went down on.
     middle: Option<Hit>,
     /// What files are held over, and since when.
@@ -798,7 +855,7 @@ fn sent(lparam: LPARAM) -> Option<Begin> {
 /// in the middle of another; None leaves it to Windows.
 fn run(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     if BUSY.get() {
-        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | WM_SWITCHED | WM_ENOUGH | reader::WM_SPOKEN) {
+        if matches!(msg, WM_SIZE | WM_NEWS | WM_SETTINGCHANGE | WM_TIMER | WM_SHOW | WM_OPEN | WM_HEARD | WM_LANG | WM_SWITCHED | WM_ENOUGH | WM_BEAT | reader::WM_SPOKEN) {
             // A text that comes with it is gone by then, so it isn't kept.
             LATER.with_borrow_mut(|q| q.push_back((msg, wparam, if msg == reader::WM_SPOKEN { lparam } else { LPARAM(0) })));
         }
@@ -902,6 +959,8 @@ impl Win {
         view.waits = ready::is_wanted();
         view.defaults = defaults::now();
         view.updates = update::is_wanted();
+        // Tests say so themselves.
+        view.smooth = !cfg!(test) && crate::ui::spring::is_wanted();
         view.pages.windows_dir = sys::windows_dir();
         Ok(Win {
             hwnd,
@@ -961,6 +1020,8 @@ impl Win {
             holds: !cfg!(test),
             watched: Instant::now(),
             slides: None,
+            beat: None,
+            rolls: None,
             middle: None,
             hovers: None,
             awake: (false, false),
@@ -995,6 +1056,10 @@ impl Win {
         // Whoever does something has read it.
         if matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MOUSEWHEEL | WM_MOUSELEAVE | WM_KEYDOWN | WM_SYSKEYDOWN) {
             self.forget_hint();
+        }
+        // What is meant is where it is seen now.
+        if matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_KEYDOWN | WM_SYSKEYDOWN) {
+            self.rolls = None;
         }
         match msg {
             // Whoever uses it closes the window, and nothing else.
@@ -1152,10 +1217,7 @@ impl Win {
             }
             WM_TIMER if wparam.0 == WM_RETRY => self.renew(),
             WM_TIMER if wparam.0 == TIMER_GONE => self.look_if_gone(),
-            WM_TIMER if wparam.0 == TIMER_SLIDE => {
-                self.slide_on();
-                self.redraw();
-            }
+            WM_BEAT => self.move_on(),
             WM_TIMER if wparam.0 == TIMER_NEXT => {
                 if self.view.slides.as_ref().is_some_and(|s| s.plays) {
                     self.click(Hit::Slide(Slide::Next));
@@ -1270,6 +1332,14 @@ impl Win {
             WM_CAPTURECHANGED => {
                 self.pulled = None;
                 self.let_go();
+            }
+            WM_TIMER if wparam.0 == TIMER_STILL => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd), TIMER_STILL);
+                }
+                if self.beat.is_none() {
+                    self.dev.let_go();
+                }
             }
             WM_TIMER if wparam.0 == TIMER_HINT => {
                 unsafe {
@@ -1386,14 +1456,19 @@ impl Win {
             WM_MOUSEWHEEL => {
                 let turns = f32::from(((wparam.0 >> 16) & 0xFFFF) as i16) / WHEEL_DELTA as f32;
                 if is_held(VK_CONTROL) && self.view.page == Page::Files {
+                    self.rolls = None;
                     self.view.zoom(turns > 0.0);
                     self.redraw();
                     return Some(LRESULT(0));
                 }
-                let in_preview = if self.view.slides.is_some() { None } else { self.view.wheel_in_preview(turns) };
-                match in_preview {
-                    Some(want) => self.carry_out(want),
-                    None => self.view.wheel(turns),
+                // A touchpad sends little bits by itself: those are smooth already.
+                if turns.abs() >= 1.0 && self.view.rolls() {
+                    // A turn the other way is meant at once.
+                    let of = self.view.turned();
+                    let before = self.rolls.filter(|r| r.of == of && r.left * turns > 0.0);
+                    self.rolls = Some(Roll { left: before.map_or(0.0, |r| r.left) + turns, since: before.map_or_else(Instant::now, |r| r.since), of });
+                } else {
+                    self.turn_wheel(turns);
                 }
                 self.redraw();
             }
@@ -1874,6 +1949,13 @@ impl Win {
                 if let Err(e) = crate::kept::save(&tabs_file(), &now) {
                     self.view.pages.trouble = Some(e.to_string());
                 }
+            }
+            Want::Smooth(on) => {
+                if let Err(e) = crate::ui::spring::want(on) {
+                    self.view.pages.trouble = Some(format!("That wasn't kept: {e}"));
+                }
+                self.view.smooth = on;
+                self.tell_the_other(WM_SWITCHED);
             }
             Want::NetOfDay(day) => {
                 let post = self.post.clone();
@@ -3481,15 +3563,12 @@ impl Win {
     fn begin_to_slide(&mut self) {
         let Some(opens) = self.view.moves.take() else { return };
         self.view.slides_out = !opens;
-        // One that has no room doesn't move; nor does anything in a test.
-        if cfg!(test) || self.view.panes().2.is_none() || !crate::ui::spring::is_wanted() {
+        // One that has no room doesn't move.
+        if !self.view.smooth || self.view.panes().2.is_none() {
             (self.view.slides_out, self.view.slide, self.slides) = (false, 0.0, None);
             return;
         }
         self.slides = Some((Instant::now(), opens));
-        unsafe {
-            SetTimer(Some(self.hwnd), TIMER_SLIDE, SLIDE_MS, None);
-        }
         self.slide_on();
     }
 
@@ -3499,12 +3578,47 @@ impl Win {
         let ms = since.elapsed().as_secs_f32() * 1000.0;
         match if opens { crate::ui::spring::opening(ms) } else { crate::ui::spring::closing(ms) } {
             Some(left) => self.view.slide = left,
-            None => {
-                (self.view.slides_out, self.view.slide, self.slides) = (false, 0.0, None);
-                unsafe {
-                    let _ = KillTimer(Some(self.hwnd), TIMER_SLIDE);
-                }
-            }
+            None => (self.view.slides_out, self.view.slide, self.slides) = (false, 0.0, None),
+        }
+    }
+
+    /// The next picture of what moves: the preview, a list that still rolls, and all
+    /// that finds its own way while it is drawn.
+    fn move_on(&mut self) {
+        // One that was still on its way when nothing moved any more.
+        if self.beat.is_none() {
+            return;
+        }
+        self.slide_on();
+        self.roll_on();
+        self.redraw();
+        // Only now: what is posted comes before the mouse and the keys, which a slow
+        // drawing would keep waiting otherwise.
+        if let Some(beat) = &self.beat {
+            beat.heard();
+        }
+    }
+
+    /// The wheel turns a list a little with each picture, and ever slower.
+    fn roll_on(&mut self) {
+        const TAKES_MS: f32 = 60.0;
+        const LITTLE: f32 = 0.004;
+        let Some(Roll { left, since, of }) = self.rolls.take() else { return };
+        if of != self.view.turned() {
+            return;
+        }
+        let ms = since.elapsed().as_secs_f32() * 1000.0;
+        let now = left * (1.0 - (-ms / TAKES_MS).exp());
+        let (now, rest) = if (left - now).abs() < LITTLE { (left, 0.0) } else { (now, left - now) };
+        self.rolls = (rest != 0.0).then(|| Roll { left: rest, since: Instant::now(), of });
+        self.turn_wheel(now);
+    }
+
+    fn turn_wheel(&mut self, turns: f32) {
+        let in_preview = if self.view.slides.is_some() { None } else { self.view.wheel_in_preview(turns) };
+        match in_preview {
+            Some(want) => self.carry_out(want),
+            None => self.view.wheel(turns),
         }
     }
 
@@ -4034,6 +4148,11 @@ impl Win {
         self.text.heard.replace((self.is_heard && reader::is_heard()).then(Vec::new));
         let (view, icons) = (&self.view, &self.icons);
         let own_back = (!crate::render::mica()).then_some(if self.light { SOLID_LIGHT } else { SOLID });
+        // Whoever listens hears where things are, not how they get there.
+        // And out of sight nothing has to move.
+        let is_seen = !self.rests && self.warms == 0;
+        let moves = view.smooth && is_seen && self.text.heard.borrow().is_none();
+        self.text.motion.begin(self.started.elapsed().as_secs_f64() * 1000.0, moves);
         let drawn = draw_on(&self.surface, &self.dev.dwrite, &self.text, &theme, self.scale, |p| {
             if let Some(back) = own_back {
                 p.round_rect(RectF { x: 0.0, y: 0.0, w: view.size.0, h: view.size.1 }, 0.0, back);
@@ -4055,6 +4174,17 @@ impl Win {
             }
             Err(e) => self.failed("drawing", &e),
         }
+        // While something moves the next picture follows; then nothing is drawn any more.
+        let moves = self.text.motion.is_busy() || self.slides.is_some() || self.rolls.is_some();
+        if !moves {
+            if self.beat.take().is_some() {
+                unsafe {
+                    SetTimer(Some(self.hwnd), TIMER_STILL, STILL_MS, None);
+                }
+            }
+        } else if self.beat.is_none() {
+            self.beat = Beat::start(self.hwnd);
+        }
     }
 
     /// Out of sight after it was used. The graphics driver keeps what it once
@@ -4067,10 +4197,10 @@ impl Win {
             }
         }
         self.wire = None;
+        self.warms = WARM_AGAIN;
         self.tidy();
         self.renew();
         self.give_memory_back();
-        self.warms = WARM_AGAIN;
     }
 
     /// What the next readings need comes back by itself, and nothing else.
@@ -4152,6 +4282,7 @@ impl Win {
         self.view.updates = update::is_wanted();
         self.view.defaults = defaults::now();
         if !cfg!(test) {
+            self.view.smooth = crate::ui::spring::is_wanted();
             self.waits = self.view.role == Role::Tasks && ready::may_wait();
         }
         self.listen_or_not();
@@ -4440,6 +4571,102 @@ mod tests {
     }
 
     #[test]
+    fn what_moves_comes_to_rest_and_then_nothing_is_drawn_any_more() {
+        let dir = TestDir::new("window smooth");
+        (0..300).for_each(|i| std::fs::write(dir.0.join(format!("{i:03}.txt")), "x").unwrap());
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
+        w.until("the folder is read", |w| w.view.files.rows() == 300);
+        let win = || state(w.0).unwrap();
+        let is_at_rest = |w: &Win| w.beat.is_none() && w.rolls.is_none() && w.slides.is_none() && !w.text.motion.is_busy();
+        assert!(!win().view.smooth && is_at_rest(win()), "nothing moves in a test that doesn't ask for it");
+        win().view.smooth = true;
+        win().redraw();
+        assert!(is_at_rest(win()), "what is there at first doesn't come flying in");
+
+        // A menu opens: it can be clicked at once, where it will be.
+        let (x, y) = w.at(&Hit::File(FileHit::Row(2)));
+        let want = win().view.right_click(Some(Hit::File(FileHit::Row(2))), (x, y));
+        win().carry_out(want);
+        // The first picture of it may take its time on a PC that is busy.
+        let begins = Instant::now();
+        win().redraw();
+        let in_menu = |w: &Win| w.hits.iter().skip_while(|h| h.1 != Hit::File(FileHit::CloseMenu)).map(|h| (h.0.x, h.0.y)).collect::<Vec<_>>();
+        let first = in_menu(win());
+        assert!(first.len() > 5 && win().beat.is_some() && win().text.motion.is_busy());
+        w.until("the menu is there", is_at_rest);
+        assert!(begins.elapsed() >= Duration::from_millis(125), "not at once: {:?}", begins.elapsed());
+        assert_eq!(in_menu(win()), first);
+        unsafe { SendMessageW(w.0, WM_KEYDOWN, Some(WPARAM(0x1B)), None) };
+
+        // The wheel ends where it would have been at once.
+        let turn = |turns: i32| unsafe { SendMessageW(w.0, WM_MOUSEWHEEL, Some(WPARAM(((turns * 120) as u32 as usize) << 16)), Some(LPARAM(0))) };
+        let scroll = |w: &Win| w.view.files.tab().scroll;
+        w.until("it is still again", is_at_rest);
+        turn(-1);
+        turn(-1);
+        assert!(win().rolls.is_some() && scroll(win()) < 2.0 * crate::taskmgr::view::WHEEL_STEP);
+        w.until("the list stands still", is_at_rest);
+        assert!((scroll(win()) - 2.0 * crate::taskmgr::view::WHEEL_STEP).abs() < 0.1, "{}", scroll(win()));
+        // What comes in the middle of something else isn't lost: it would stand still half-way.
+        turn(-1);
+        BUSY.set(true);
+        let end = Instant::now() + Duration::from_millis(60);
+        w.until("the screen showed some pictures", |_| Instant::now() > end);
+        BUSY.set(false);
+        unsafe { SendMessageW(w.0, WM_NULL, None, None) };
+        let end = Instant::now() + Duration::from_secs(4);
+        w.until("it goes on", |w| is_at_rest(w) || Instant::now() > end);
+        assert!(is_at_rest(win()), "it stopped half-way");
+        // Another folder doesn't go on with it.
+        turn(-3);
+        let want = win().view.click(Hit::File(FileHit::Cmd(Cmd::NewTab)));
+        win().carry_out(want);
+        win().redraw();
+        w.until("the other folder is read", |w| w.view.files.rows() == 300 && is_at_rest(w));
+        assert_eq!(scroll(win()), 0.0);
+        // A click is meant for what is seen now.
+        turn(-1);
+        unsafe { SendMessageW(w.0, WM_KEYDOWN, Some(WPARAM(0x10)), None) };
+        assert!(win().rolls.is_none());
+
+        // Switched off, all is there at once again.
+        win().view.smooth = false;
+        turn(-1);
+        assert!(win().rolls.is_none());
+        w.until("all is still", is_at_rest);
+    }
+
+    #[test]
+    #[ignore = "measures how long one picture of the window takes while something moves"]
+    fn live_frames() {
+        let dir = TestDir::new("window frames");
+        (0..300).for_each(|i| std::fs::write(dir.0.join(format!("{i:03}.txt")), "x").unwrap());
+        let _queue = crate::ui_thread().unwrap();
+        for role in [Role::Files, Role::Tasks] {
+            let begin = if role == Role::Files { Begin::Folder(dir.0.clone()) } else { Begin::Usual };
+            let w = Hidden(open(RenderDevice::new().unwrap(), Start { role, begin, shown: false, asker: None }).unwrap());
+            w.until("it is there", |w| role == Role::Tasks || w.view.files.rows() == 300);
+            std::thread::sleep(Duration::from_millis(500));
+            for smooth in [false, true] {
+                let win = state(w.0).unwrap();
+                win.view.smooth = smooth;
+                win.view.size = (1400.0, 900.0);
+                let mut ms: Vec<f32> = (0..120).map(|i| {
+                    if role == Role::Files {
+                        win.view.files.wheel(if i % 2 == 0 { -40.0 } else { -41.0 });
+                    }
+                    let since = Instant::now();
+                    win.redraw();
+                    since.elapsed().as_secs_f32() * 1000.0
+                }).collect();
+                ms.sort_by(f32::total_cmp);
+                println!("{} smooth {smooth}: half of them under {:.2} ms, nine of ten under {:.2} ms, the slowest {:.2} ms", if role == Role::Files { "explorer" } else { "task manager" }, ms[60], ms[108], ms[119]);
+            }
+        }
+    }
+
+    #[test]
     fn a_pdf_is_read_page_by_page_and_symbols_say_what_they_are() {
         let dir = TestDir::new("window pdf");
         std::fs::write(dir.0.join("Bill.pdf"), crate::render::pdf::made_up(&["One", "Two"])).unwrap();
@@ -4615,8 +4842,11 @@ mod tests {
         w.click(Hit::Page(Page::Performance));
         // The button at the corner, and Alt+F4.
         let close = || unsafe { SendMessageW(w.0, WM_SYSCOMMAND, Some(WPARAM(SC_CLOSE as usize)), None) };
+        win().view.smooth = true;
+        win().redraw();
         close();
         assert!(win().view.page == Page::Processes && win().view.picked.is_none(), "nothing is chosen in a list that will be old");
+        assert!(win().beat.is_none() && !win().text.motion.is_busy(), "nothing moves where nobody sees it");
         show();
         assert!(!win().rests && win().warms == 0, "wanted again right away: it goes on as if nothing was");
         close();
@@ -5644,7 +5874,7 @@ mod tests {
     }
 
     /// What one window takes while nobody touches it; prints only numbers. Each in a process of its own:
-    /// COSTS=files|search|tasks cargo test --release live_costs -- --ignored --nocapture
+    /// COSTS=files|pages|moving|search|tasks cargo test --release live_costs -- --ignored --nocapture
     #[test]
     #[ignore]
     fn live_costs() {
@@ -5671,13 +5901,29 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(10));
             }
         };
+        if what == "moving" || what == "pages" {
+            // Whole pages and menus come in again and again: does the driver keep what that needs?
+            state(w.0).unwrap().view.smooth = what == "moving";
+            let rests = |w: &Win| w.beat.is_none() && !w.text.motion.is_busy();
+            // TIMES=200: what stays must not grow with it.
+            for i in 0..std::env::var("TIMES").ok().and_then(|s| s.parse().ok()).unwrap_or(40) {
+                let win = state(w.0).unwrap();
+                let want = win.view.click(Hit::Page(if i % 2 == 0 { Page::Settings } else { Page::Files }));
+                win.carry_out(want);
+                win.redraw();
+                w.until("it is in its place", rests);
+            }
+        }
         let own = || sys::ProcReader::default().read().into_iter().find(|p| p.id.pid == std::process::id()).unwrap();
-        quiet(8);
-        let (before, t) = (own(), Instant::now());
+        // AFTER=18: what begins by itself a while after the start isn't taken for something else.
+        quiet(std::env::var("AFTER").ok().and_then(|s| s.parse().ok()).unwrap_or(8));
+        let drawn = || state(w.0).unwrap().text.motion.frames();
+        let (before, t, pictures) = (own(), Instant::now(), drawn());
         quiet(25);
+        let pictures = drawn() - pictures;
         let (after, seconds) = (own(), t.elapsed().as_secs_f64());
         let busy = (after.counted.cpu_100ns - before.counted.cpu_100ns) as f64 / 1e7 / seconds / std::thread::available_parallelism().map_or(1, |n| n.get()) as f64 * 100.0;
-        println!("{what}: {:.1} MB of memory, {busy:.2} % of the processor, {} threads", after.mem as f64 / f64::from(1 << 20), after.threads);
+        println!("{what}: {:.1} MB of memory, {busy:.2} % of the processor, {} threads, {pictures} pictures drawn", after.mem as f64 / f64::from(1 << 20), after.threads);
         unsafe { DestroyWindow(w.0) }.unwrap();
     }
 }

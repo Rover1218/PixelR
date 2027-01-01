@@ -153,6 +153,8 @@ pub enum Hit {
     Background(bool),
     /// Begin with the tabs from last time.
     Remember(bool),
+    /// Menus, tabs and lists glide into their place, or are there at once.
+    Smooth(bool),
     /// Shows the languages, or no longer.
     Langs,
     /// What is sent to somebody far away: its code, out of sight, and no more.
@@ -349,6 +351,7 @@ pub enum Want {
     Background(bool),
     /// Begin with the tabs from last time.
     Remember(bool),
+    Smooth(bool),
     Lang(Lang),
     /// The network of one of the last 30 days, app by app.
     NetOfDay(usize),
@@ -384,7 +387,16 @@ pub mod files {
 pub const SECTION_H: f32 = 38.0;
 pub const APP_H: f32 = 36.0;
 pub const PROC_H: f32 = 28.0;
-const WHEEL_STEP: f32 = 3.0 * APP_H;
+pub(crate) const WHEEL_STEP: f32 = 3.0 * APP_H;
+/// What the wheel turns.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Turned {
+    page: Page,
+    tab: u64,
+    place: u64,
+    in_preview: bool,
+}
+
 /// So far a list scrolls at once while a box or a file is held beyond its edge.
 const MOST_A_STEP: f32 = 36.0;
 /// Below this width the sidebar shows only icons.
@@ -476,6 +488,8 @@ pub struct View {
     pub comparing: bool,
     /// The next window opens with the tabs of this one.
     pub remembers: bool,
+    /// Things glide into their place.
+    pub smooth: bool,
     /// The preview was just opened (true) or closed: it moves.
     pub moves: Option<bool>,
     /// How far it still is from its place, 1 to 0, and a little beyond.
@@ -592,6 +606,7 @@ impl View {
             right: false,
             comparing: false,
             remembers: true,
+            smooth: false,
             moves: None,
             slide: 0.0,
             slides_out: false,
@@ -977,6 +992,7 @@ impl View {
             Hit::PastDay(day) => return self.past.pick_day(day).map_or(Want::Nothing, Want::NetOfDay),
             Hit::Background(on) => return Want::Background(on),
             Hit::Remember(on) => return Want::Remember(on),
+            Hit::Smooth(on) => return Want::Smooth(on),
             Hit::Langs => self.langs = !langs,
             Hit::Lang(l) => return Want::Lang(l),
             Hit::Default(what, on) => return Want::Default(what, on),
@@ -2353,6 +2369,23 @@ impl View {
         }
     }
 
+    /// Whether a turn of the wheel can come bit by bit: a list does so, but a page
+    /// of a PDF is turned or not.
+    pub fn rolls(&self) -> bool {
+        let over_pages = self.is_over_preview() && self.peek.as_ref().is_some_and(|p| p.pages.is_some());
+        self.smooth && self.slides.is_none() && !over_pages
+    }
+
+    fn is_over_preview(&self) -> bool {
+        self.page == Page::Files && self.ptr.at.zip(self.panes().2).is_some_and(|((x, y), r)| r.contains(x, y))
+    }
+
+    /// What the wheel turns now. Once that is something else, the rest of a turn isn't
+    /// meant for it.
+    pub fn turned(&self) -> Turned {
+        Turned { page: self.page, tab: self.files.tab().id, place: self.files.shown().0, in_preview: self.is_over_preview() }
+    }
+
     pub fn wheel(&mut self, turns: f32) {
         if self.slides.is_some() {
             self.click(Hit::Slide(if turns < 0.0 { Slide::Next } else { Slide::Back }));
@@ -2974,6 +3007,17 @@ pub mod tests {
 
     fn id(pid: u32) -> ProcId {
         ProcId { pid, create_time: 1 }
+    }
+
+    #[test]
+    fn movement_is_switched_and_a_page_is_not_turned_bit_by_bit() {
+        let mut v = View::new(Machine::default());
+        assert!(!v.smooth && !v.rolls());
+        assert_eq!((v.click(Hit::Smooth(true)), v.click(Hit::Smooth(false))), (Want::Smooth(true), Want::Smooth(false)));
+        v.smooth = true;
+        assert!(v.rolls());
+        v.slides = Slides::new(vec!["a.jpg".into()], 0);
+        assert!(!v.rolls(), "the wheel shows the next picture");
     }
 
     #[test]

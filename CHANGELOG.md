@@ -1,5 +1,12 @@
 # Changelog
 
+## Not released yet
+
+- **Smooth movement:** menus and windows open softly, tabs slide, another folder comes from the side it lies
+  on, files glide into their new place, one that was deleted fades, and the wheel scrolls smoothly. It has a
+  switch of its own in Settings. Until somebody uses that, it is as Windows' own animations are set.
+- The preview springs open also where Windows' animations are off, once that switch is on.
+
 ## 0.2.0 (1 January 2027)
 
 - The task manager that waits out of sight gives back the memory it needed while it was used: about
