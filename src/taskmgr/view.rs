@@ -56,7 +56,8 @@ use crate::files::view::Files;
 use crate::lang::Lang;
 use crate::layout::RectF;
 use crate::ui::controls::{Bar, Pointer};
-use crate::ui::field::Field;
+use crate::files::room::Room;
+use crate::ui::field::{Field, Go};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Page {
@@ -159,6 +160,10 @@ pub enum Hit {
     Langs,
     /// What is sent to somebody far away: its code, out of sight, and no more.
     CopyCode,
+    /// What goes to this PC, or to all of them, rests or goes on.
+    PauseSending(Option<usize>, bool),
+    /// This PC gets nothing more.
+    TurnAway(usize),
     HideSending,
     StopSending,
     /// What was cut off, by its number: it goes on, or nobody wants it any more.
@@ -278,6 +283,29 @@ pub enum MenuItem {
     PlaceOut,
     /// What the chosen rows of a list offer, by its place in the menu.
     Act(usize),
+    /// About the box that is typed into.
+    Text(Text),
+}
+
+/// What can be done with the text in a box.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Text {
+    Cut,
+    Copy,
+    Paste,
+    All,
+}
+
+/// What the mouse does in a box.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Point {
+    /// The caret goes there.
+    Here,
+    /// With Shift, or pulled: all up to there is chosen.
+    UpTo,
+    Word,
+    /// A right click: what is chosen stays so where it was on that.
+    Menu,
 }
 
 /// How something is ended.
@@ -294,6 +322,8 @@ enum How {
 #[derive(Clone, PartialEq, Debug)]
 pub enum Want {
     Nothing,
+    /// Something with the text in a box: the clipboard is the window's.
+    Text(Text),
     /// Ask their windows to close, then say how many with `asked`.
     Close(Vec<ProcId>),
     /// End them, then say how many with `forced`.
@@ -319,6 +349,9 @@ pub enum Want {
     /// Plays what the preview shows, or has it stand still.
     Play,
     StopShare,
+    PauseSending(Option<usize>, bool),
+    TurnAway(usize),
+    PauseJob,
     StopSending,
     GoOn(u64),
     GiveUp(u64),
@@ -1080,6 +1113,8 @@ impl View {
                 }
             }
             Hit::CopyCode => return self.sending.as_ref().map_or(Want::Nothing, |s| Want::Copy(s.code.clone())),
+            Hit::PauseSending(number, on) => return Want::PauseSending(number, on),
+            Hit::TurnAway(number) => return Want::TurnAway(number),
             Hit::HideSending => {
                 if let Some(s) = &mut self.sending {
                     s.hidden = true;
@@ -1152,6 +1187,13 @@ impl View {
         }
         if self.menu.take().is_some() || std::mem::take(&mut self.langs) {
             return Want::Nothing;
+        }
+        if let Some(want) = self.box_key(key) {
+            return want;
+        }
+        // Going through a list one is no longer typing: the arrows are about its rows.
+        if matches!(key, Key::Up | Key::Down | Key::PageUp | Key::PageDown) && self.page != Page::Files {
+            self.searching = false;
         }
         if key == Key::Escape && self.page == Page::About {
             return self.go(Page::Settings);
@@ -1580,16 +1622,8 @@ impl View {
             return match key {
                 Key::Enter => Some(self.click_pick(PickHit::Ok)),
                 Key::Escape => Some(self.click_pick(PickHit::Cancel)),
-                Key::Left | Key::Right | Key::Home | Key::End => {
-                    pick.name.chosen = false;
-                    Some(Want::Nothing)
-                }
-                Key::Delete | Key::ForceDelete => {
-                    if pick.name.chosen {
-                        pick.clear();
-                    }
-                    Some(Want::Nothing)
-                }
+                // These are about the name (`box_key`).
+                Key::Left | Key::Right | Key::Home | Key::End | Key::Delete | Key::ForceDelete => Some(Want::Nothing),
                 // Into the list.
                 Key::Up | Key::Down | Key::PageUp | Key::PageDown => {
                     pick.typing = false;
@@ -1623,10 +1657,10 @@ impl View {
                 files::Want::Nothing
             }
             FileHit::Tick(row) => {
-                self.files.pick(row, !self.mods.1, self.mods.1);
+                self.files.tick(row, self.mods.1);
                 files::Want::Nothing
             }
-            FileHit::TickAll if self.files.all_picked() => {
+            FileHit::TickAll if self.files.all_ticked() => {
                 self.files.pick_nothing();
                 files::Want::Nothing
             }
@@ -1740,6 +1774,12 @@ impl View {
             FileHit::StopJob if self.job.is_none() && self.sending.is_some() => return self.click(Hit::StopSending),
             FileHit::StopJob if self.job.is_none() && self.shared.is_some() => return self.click(Hit::StopShare),
             FileHit::StopJob => return Want::StopJob,
+            FileHit::PauseJob => {
+                return match &self.sending {
+                    Some(s) if self.job.is_none() => Want::PauseSending(None, !s.is_paused()),
+                    _ => Want::PauseJob,
+                };
+            }
             FileHit::Job => {
                 match (&mut self.sending, &mut self.shared) {
                     _ if self.job.is_some() => {}
@@ -2197,19 +2237,8 @@ impl View {
                 _ => Want::Nothing,
             };
         }
-        if let Some(mut typed) = self.address.take() {
-            match key {
-                Key::Enter => return Want::File(files::Want::Address(typed.text)),
-                Key::Escape => return Want::Nothing,
-                Key::Delete if typed.chosen => self.address = Some(Field::with_room(2048)),
-                // Only what is typed is about the address.
-                Key::Left | Key::Right | Key::Home | Key::End | Key::Delete => {
-                    typed.chosen = false;
-                    self.address = Some(typed);
-                }
-                _ => {}
-            }
-            return Want::Nothing;
+        if let Some(typed) = self.address.take() {
+            return if key == Key::Enter { Want::File(files::Want::Address(typed.text)) } else { Want::Nothing };
         }
         if let Some(want) = self.pick_key(key) {
             return want;
@@ -2262,14 +2291,142 @@ impl View {
         self.file_want(want)
     }
 
-    /// The box that is typed into: a question's, or the search.
-    pub fn choose_all(&mut self) {
-        match (&mut self.files.ask, self.page) {
-            (Some(ask), Page::Files) => ask.typed().choose_all(),
-            (None, Page::Files) if let Some(a) = &mut self.address => a.choose_all(),
-            (None, Page::Files) if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) => p.name.choose_all(),
-            _ => self.search.choose_all(),
+    /// The box that is typed into: a question's, the address, or the search. The
+    /// second: nobody may copy what is in it.
+    fn box_now(&mut self) -> Option<(&mut Field, bool)> {
+        if self.slides.is_some() || self.asks_to_install() {
+            return None;
         }
+        let is_covered = self.shows_sending() || self.shows_shared();
+        if self.page == Page::Files {
+            if let Some(ask) = &mut self.files.ask {
+                let secret = ask.is_secret();
+                return Some((ask.typed_box(), secret));
+            }
+            if is_covered {
+                return None;
+            }
+            if let Some(a) = &mut self.address {
+                return Some((a, false));
+            }
+            if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) {
+                return Some((&mut p.name, false));
+            }
+        }
+        self.searching.then_some((&mut self.search, false))
+    }
+
+    /// Whether there is a box that what is pasted goes into.
+    pub fn takes_text(&mut self) -> bool {
+        self.box_now().is_some()
+    }
+
+    /// It is the search that is typed into: its keys are about the list too.
+    fn is_in_search(&self) -> bool {
+        self.searching && !(self.page == Page::Files && (self.files.ask.is_some() || self.address.is_some() || self.files.pick.as_ref().is_some_and(|p| p.typing)))
+    }
+
+    pub fn choose_all(&mut self) {
+        match self.box_now() {
+            Some((field, _)) => field.choose_all(),
+            None => self.search.choose_all(),
+        }
+    }
+
+    /// How full the drives are now, in the sidebar and on Home.
+    pub fn set_room(&mut self, now: &[Room]) {
+        for s in &mut self.shortcuts {
+            if let (Some(drive), Some(r)) = (&mut s.drive, now.iter().find(|r| r.root == s.path)) {
+                (drive.free, drive.all) = (r.free, r.all);
+            }
+        }
+    }
+
+    /// The text that is chosen in the box that is typed into, when it may be copied.
+    pub fn chosen_text(&mut self) -> Option<String> {
+        self.box_now().filter(|(f, secret)| !secret && !f.chosen().is_empty()).map(|(f, _)| f.chosen().to_string())
+    }
+
+    /// Whether Ctrl+C is about the text in a box, and not about files.
+    pub fn copies_text(&mut self) -> bool {
+        let in_search = self.is_in_search();
+        self.box_now().is_some_and(|(f, _)| !in_search || !f.chosen().is_empty())
+    }
+
+    /// A key that is about the text in a box: it moves the caret, or deletes after
+    /// it. None: it is about something else.
+    pub fn box_key(&mut self, key: Key) -> Option<Want> {
+        if self.menu.is_some() || self.file_menu.is_some() || self.langs {
+            return None;
+        }
+        let ((ctrl, shift), in_search) = (self.mods, self.is_in_search());
+        let (field, _) = self.box_now()?;
+        // With nothing typed, or only typed, these are about what was found.
+        if in_search && (field.text.is_empty() || matches!(key, Key::Delete | Key::ForceDelete) && field.is_only_typed()) {
+            return None;
+        }
+        let to = match key {
+            Key::Left if ctrl => Go::WordLeft,
+            Key::Left => Go::Left,
+            Key::Right if ctrl => Go::WordRight,
+            Key::Right => Go::Right,
+            Key::Home => Go::Start,
+            Key::End => Go::End,
+            Key::Delete => return Some(self.erase(ctrl)),
+            // Shift+Delete, as in every box of Windows.
+            Key::ForceDelete => return Some(Want::Text(Text::Cut)),
+            _ => return None,
+        };
+        field.go(to, shift);
+        Some(Want::Nothing)
+    }
+
+    /// What is after the caret goes.
+    fn erase(&mut self, word: bool) -> Want {
+        if self.is_in_search() {
+            self.search.erase(word);
+            self.settle();
+            return self.typed();
+        }
+        if let (Some(ask), Page::Files) = (&mut self.files.ask, self.page) {
+            ask.typed().erase(word);
+        } else if let Some(a) = &mut self.address {
+            a.erase(word);
+        } else if let Some(p) = self.files.pick.as_mut().filter(|p| p.typing) {
+            p.erase(word);
+        }
+        Want::Nothing
+    }
+
+    /// Whether this is a box to type into.
+    pub fn is_box(hit: &Hit) -> bool {
+        matches!(hit, Hit::Search | Hit::File(FileHit::Search | FileHit::Address | FileHit::Box(_)) | Hit::Pick(PickHit::Name))
+    }
+
+    /// The mouse is before the letter with this number, in the box that is typed into.
+    pub fn point(&mut self, letter: usize, how: Point) {
+        let Some((field, _)) = self.box_now() else { return };
+        match how {
+            Point::Here => field.point(letter, false),
+            Point::UpTo => field.point(letter, true),
+            Point::Word => field.choose_word(letter),
+            Point::Menu if field.is_chosen_at(letter) => {}
+            Point::Menu => field.point(letter, false),
+        }
+    }
+
+    /// A right click on a box: what can be done with its text. `letter`: what the
+    /// pointer is on, where that is known.
+    pub fn right_click_box(&mut self, hit: Hit, at: (f32, f32), letter: Option<usize>) -> Want {
+        let want = self.click(hit);
+        if let Some(letter) = letter {
+            self.point(letter, Point::Menu);
+        }
+        let any = self.chosen_text().is_some();
+        let full = self.box_now().is_some_and(|(f, _)| !f.text.is_empty());
+        let item = |t, label, works| (MenuItem::Text(t), label, works);
+        self.menu = Some(Menu { at, items: vec![item(Text::Cut, "Cut", any), item(Text::Copy, "Copy", any), item(Text::Paste, "Paste", true), item(Text::All, "Select all", full)] });
+        want
     }
 
     /// Letters go to the search, wherever one is on the page.
@@ -2430,6 +2587,9 @@ impl View {
         }
         self.menu = None;
         self.file_menu = None;
+        if let Some(hit) = hit.as_ref().filter(|h| View::is_box(h)) {
+            return self.right_click_box(hit.clone(), at, None);
+        }
         if self.page == Page::Files && self.files.ask.is_none() {
             if let Some(Hit::Shortcut(path)) = &hit && searches::text_of(path).is_some() {
                 self.menu_place = Some(path.clone());
@@ -2563,6 +2723,7 @@ impl View {
             (MenuItem::Tree, _) => self.end(How::WithTree),
             (MenuItem::Details, _) => self.open_details(),
             (MenuItem::Restart, _) => Want::RestartExplorer,
+            (MenuItem::Text(what), _) => Want::Text(what),
             (MenuItem::Pause(on), _) => {
                 let mut procs: Vec<ProcId> = self.can_end().iter().filter(|p| self.app_of(p).is_some_and(|a| !helps_windows(a))).flat_map(|p| self.procs_of(p)).collect();
                 let mut seen = HashSet::new();
@@ -3437,13 +3598,192 @@ pub mod tests {
         assert_eq!((v.drop_folder(None), on(FileHit::Search)), (None, None));
     }
 
+    fn in_work(names: &[&str]) -> View {
+        let mut v = View::new(Machine::default());
+        v.page = Page::Files;
+        v.files = Files::new(r"C:\Work".into());
+        let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+        v.files.read(id, &place, Ok(crate::files::view::tests::listing(names)));
+        v
+    }
+
+    fn with_keys(v: &mut View, mods: (bool, bool), keys: &[Key]) {
+        v.mods = mods;
+        for k in keys {
+            assert_eq!(v.key(*k), Want::Nothing);
+        }
+        v.mods = (false, false);
+    }
+
+    #[test]
+    fn a_file_is_renamed_in_the_middle_of_its_name() {
+        let mut v = in_work(&["Old/", "Hoday 2026.txt"]);
+        v.click(Hit::File(FileHit::Row(1)));
+        v.file_cmd(files::Cmd::Rename);
+        assert_eq!(v.chosen_text().as_deref(), Some("Hoday 2026"), "its ending stays as it is");
+        with_keys(&mut v, (false, false), &[Key::Home, Key::Right, Key::Right]);
+        v.insert("li");
+        with_keys(&mut v, (true, false), &[Key::Right]);
+        with_keys(&mut v, (true, true), &[Key::Right]);
+        assert_eq!(v.chosen_text().as_deref(), Some("2026"));
+        v.key(Key::Delete);
+        v.insert("2027");
+        assert_eq!(v.key(Key::Enter), Want::File(files::Want::Do(Op::Rename(vec![(r"C:\Work\Hoday 2026.txt".into(), "Holiday 2027.txt".into())]))));
+        // A folder has no ending.
+        v.click(Hit::File(FileHit::Row(0)));
+        v.file_cmd(files::Cmd::Rename);
+        assert_eq!(v.chosen_text().as_deref(), Some("Old"));
+        // What was wrong is still said while the caret moves, and not once it is changed.
+        v.files.ask.as_mut().unwrap().trouble = Some("There is one already.".into());
+        v.key(Key::Left);
+        assert!(v.files.ask.as_ref().unwrap().trouble.is_some());
+        v.insert("x");
+        assert!(v.files.ask.as_ref().unwrap().trouble.is_none());
+    }
+
+    #[test]
+    fn an_address_can_be_copied_changed_and_pasted_over() {
+        let mut v = in_work(&["a.txt"]);
+        v.click(Hit::File(FileHit::Address));
+        assert!(v.copies_text() && v.takes_text());
+        assert_eq!(v.chosen_text().as_deref(), Some(r"C:\Work"));
+        // Once more on it puts the caret there, and all of it is still there.
+        v.click(Hit::File(FileHit::Address));
+        v.point(3, Point::Here);
+        v.point(7, Point::UpTo);
+        assert_eq!(v.chosen_text().as_deref(), Some("Work"));
+        // A right click leaves what is chosen, and offers what can be done with it.
+        let menu = |v: &View| v.menu.as_ref().unwrap().items.iter().map(|i| (i.1, i.2)).collect::<Vec<_>>();
+        v.right_click_box(Hit::File(FileHit::Address), (300.0, 60.0), Some(4));
+        assert_eq!(menu(&v), [("Cut", true), ("Copy", true), ("Paste", true), ("Select all", true)]);
+        assert_eq!(v.click(Hit::Menu(MenuItem::Text(Text::Copy))), Want::Text(Text::Copy));
+        assert_eq!((v.chosen_text().as_deref(), v.menu.is_some()), (Some("Work"), false), "the box is still open");
+        v.right_click_box(Hit::File(FileHit::Address), (300.0, 60.0), Some(1));
+        assert_eq!(menu(&v)[..2], [("Cut", false), ("Copy", false)], "nothing is chosen there");
+        v.click(Hit::CloseMenu);
+        v.choose_all();
+        v.insert(r"D:\Films");
+        assert_eq!(v.key(Key::Enter), Want::File(files::Want::Address(r"D:\Films".into())));
+        // Beside the names of the way a right click opens it, with all of it chosen.
+        v.right_click(Some(Hit::File(FileHit::Address)), (300.0, 60.0));
+        assert_eq!((v.chosen_text().as_deref(), menu(&v)[1]), (Some(r"C:\Work"), ("Copy", true)));
+    }
+
+    #[test]
+    fn a_password_cant_be_copied() {
+        let mut v = in_work(&[]);
+        v.files.ask = Some(crate::files::view::Ask::of(Asked::Password { archive: r"C:\a.zip".into(), dir: r"C:\a".into(), only: None, frees: false }));
+        v.insert("secret");
+        v.choose_all();
+        assert_eq!((v.chosen_text(), v.copies_text()), (None, true), "and no files instead of it");
+        v.right_click_box(Hit::File(FileHit::Box(false)), (0.0, 0.0), None);
+        assert!(!v.menu.as_ref().unwrap().items[1].2);
+    }
+
+    #[test]
+    fn in_the_search_the_keys_are_about_its_text_only_where_one_has_gone_into_it() {
+        let mut v = in_work(&["ab.txt", "abc.txt"]);
+        v.click(Hit::File(FileHit::Row(0)));
+        v.insert("abx");
+        // Typed only: Delete is about the file that is chosen, as it always was.
+        v.delete(false);
+        assert!(v.box_key(Key::Delete).is_none());
+        with_keys(&mut v, (false, false), &[Key::Left]);
+        v.key(Key::Delete);
+        assert_eq!((v.search.text.as_str(), v.files.typed.as_str()), ("a", "a"), "it looks for what is left");
+        for _ in 0..3 {
+            assert_eq!(v.box_key(Key::Delete), Some(v.typed()), "at its end it deletes no file");
+        }
+        // Into the rows, and it is about them again.
+        v.key(Key::Down);
+        assert!(!v.searching && v.box_key(Key::Delete).is_none());
+    }
+
+    #[test]
+    fn going_through_the_processes_one_is_no_longer_typing() {
+        let mut v = view();
+        v.insert("o");
+        assert!(v.box_key(Key::Left).is_some());
+        v.key(Key::Down);
+        assert!(!v.searching && v.box_key(Key::Right).is_none(), "the arrows open and close an app");
+        v.insert("t");
+        assert!(v.searching);
+    }
+
+    #[test]
+    fn whoever_opens_a_folder_ticks_nothing() {
+        let mut v = in_work(&["Game/", "Old/", "a.txt", "b.txt"]);
+        let ticks = |v: &View| (0..v.files.rows()).filter(|r| v.files.is_ticked(*r)).collect::<Vec<_>>();
+        let row = |n| Hit::File(FileHit::Row(n));
+        let tick = |n| Hit::File(FileHit::Tick(n));
+        // The first of two clicks chooses it, and nothing more.
+        v.click(row(0));
+        assert!(v.files.is_picked(0) && ticks(&v).is_empty() && !v.files.all_ticked());
+        // Into it and back out: it is where one was, and still without a tick. Also
+        // when something was ticked before.
+        for ticked in [false, true] {
+            if ticked {
+                v.click(tick(2));
+                v.click(tick(3));
+            }
+            for (names, goes) in [(&["x.txt"][..], true), (&["Game/", "Old/", "a.txt", "b.txt"], false)] {
+                if goes { v.open_file_row(0) } else { v.file_cmd(files::Cmd::Up) };
+                let (id, place) = (v.files.tab().id, v.files.tab().place.clone());
+                v.files.read(id, &place, Ok(crate::files::view::tests::listing(names)));
+            }
+            assert!(v.files.is_picked(0) && ticks(&v).is_empty());
+        }
+        // What is ticked then is that alone: the folder one came from isn't among it.
+        v.click(tick(2));
+        assert_eq!((ticks(&v), v.files.chosen()), (vec![2], vec![PathBuf::from(r"C:\Work\a.txt")]));
+        v.click(tick(3));
+        assert_eq!(ticks(&v), [2, 3]);
+        v.click(tick(2));
+        assert_eq!(ticks(&v), [3], "the last one keeps its tick");
+        // A click on the box of what was only clicked ticks it, and once more takes it away.
+        v.click(row(1));
+        v.click(tick(1));
+        assert_eq!(ticks(&v), [1]);
+        v.click(tick(1));
+        assert!(v.files.tab().picked.is_empty());
+        // With Ctrl it is as everywhere: one more.
+        v.click(row(2));
+        v.mods = (true, false);
+        v.click(row(3));
+        v.mods = (false, false);
+        assert_eq!(ticks(&v), [2, 3]);
+        v.click(Hit::File(FileHit::TickAll));
+        assert!(v.files.all_ticked());
+        v.click(row(2));
+        assert!(ticks(&v).is_empty());
+    }
+
+    #[test]
+    fn how_full_a_drive_is_follows_what_happens_on_it() {
+        use crate::files::draw::Drive;
+        let mut v = in_work(&["a.txt"]);
+        let drive = |name: &str, free: u64| Shortcut { name: name.into(), path: format!("{name}\\").into(), glyph: ' ', drive: Some(Drive { label: "Data".into(), free, all: 100, ..Drive::default() }), pinned: false };
+        let folder = Shortcut { name: "Work".into(), path: r"C:\Work".into(), glyph: ' ', drive: None, pinned: true };
+        v.shortcuts = vec![folder.clone(), drive("C:", 10), drive("D:", 20)];
+        v.set_room(&[Room { root: r"D:\".into(), free: 70, all: 100 }, Room { root: r"X:\".into(), free: 1, all: 2 }]);
+        assert_eq!(v.shortcuts, [folder, drive("C:", 10), drive("D:", 70)], "only that one, and it keeps its name");
+    }
+
+    #[test]
+    fn hidden_files_have_their_button() {
+        let mut v = in_work(&["a.txt"]);
+        assert!(!v.files.hidden);
+        v.click(Hit::File(FileHit::Cmd(files::Cmd::Hidden)));
+        assert!(v.files.hidden);
+    }
+
     #[test]
     fn an_address_is_typed_and_leads_there() {
         let mut v = View::new(Machine::default());
         v.page = Page::Files;
         v.files = Files::new(r"C:\Work".into());
         v.click(Hit::File(FileHit::Address));
-        assert_eq!(v.address.as_ref().map(|a| (a.text.as_str(), a.chosen)), Some((r"C:\Work", true)));
+        assert_eq!(v.address.as_ref().map(|a| (a.text.as_str(), a.chosen())), Some((r"C:\Work", r"C:\Work")));
         v.insert(r"D:\Fil");
         v.delete(false);
         assert_eq!(v.key(Key::Enter), Want::File(files::Want::Address(r"D:\Fi".into())));

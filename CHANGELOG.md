@@ -1,11 +1,24 @@
 # Changelog
 
-## Not released yet
+## 0.3.0 (3 January 2027)
 
 - **Smooth movement:** menus and windows open softly, tabs slide, another folder comes from the side it lies
   on, files glide into their new place, one that was deleted fades, and the wheel scrolls smoothly. It has a
   switch of its own in Settings. Until somebody uses that, it is as Windows' own animations are set.
 - The preview springs open also where Windows' animations are off, once that switch is on.
+- **Typing:** in every box (renaming, the address, the search, passwords) the arrow keys, Home, End and the
+  mouse put the caret where you want it, Shift and the mouse choose a part, a double click a word. Ctrl+C,
+  Ctrl+X and Ctrl+V work in all of them, and so does a right click.
+- In the search, Delete is about the text once you have gone into it, and no longer about a file.
+- Renaming a file chooses its name without the ending.
+- **How full the drives are**, and what the Recycle Bin holds, is seen as it changes, on Home and in the
+  sidebar: also when another program deletes or copies something.
+- A click on a file or folder no longer ticks it: it is only marked. The tick is for what you tick, or for several.
+- **Hidden files** have a button of their own, an eye beside the one for pictures (Ctrl+H).
+- A folder that was copied can be pasted into the address: that is its path.
+- **Sending to someone far away can be paused**, on both sides, and goes on from where it was. Each sees when the
+  other one has paused it. With several PCs at once each has its own pause and stop; the others aren't held up.
+  It also works with somebody who still has 0.2.0, only that they don't see why nothing comes.
 
 ## 0.2.0 (1 January 2027)
 

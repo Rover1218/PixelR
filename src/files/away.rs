@@ -94,6 +94,9 @@ const HAVE_ALL: u8 = 3;
 const MARKS: u8 = 4;
 /// Says how much is here already.
 const HAVE: u8 = 5;
+/// "I rest now", or not; the answer says the same of the one who sends. An older
+/// PixelR doesn't know it and says nothing: then it is only not seen why it rests.
+const STANDS: u8 = 6;
 
 /// What an answer is, as its first byte.
 const PLAIN: u8 = 0;
@@ -206,6 +209,8 @@ pub enum News {
     Gone,
     /// What came the last time is compared with what they have; or that is done.
     Looks(bool),
+    /// Whoever sends has paused it, or it goes on.
+    Paused(bool),
     /// They have everything.
     Taken,
     Trouble(String),
@@ -214,7 +219,7 @@ pub enum News {
 }
 
 /// One of those who get the files.
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Debug, Default)]
 pub struct Seen {
     /// In the order they came.
     pub number: usize,
@@ -222,6 +227,10 @@ pub struct Seen {
     /// It has a line to here now.
     pub is_there: bool,
     pub has_all: bool,
+    /// Nothing goes to it now: that was wanted here.
+    pub paused: bool,
+    /// The same, and it was wanted there.
+    pub rests: bool,
 }
 
 /// How the other PC is found.
@@ -284,9 +293,29 @@ impl Offer {
     /// how far each of them is.
     pub fn seen(&self) -> Vec<Seen> {
         let all = self.guests.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut out: Vec<Seen> = all.values().filter(|g| g.knows).map(|g| Seen { number: g.number, done: g.done, is_there: g.lines > 0, has_all: g.has_all }).collect();
+        let seen = |g: &Guest| Seen { number: g.number, done: g.done, is_there: g.lines > 0, has_all: g.has_all, paused: g.paused, rests: g.rests && g.lines > 0 };
+        let mut out: Vec<Seen> = all.values().filter(|g| g.knows && !g.is_out).map(seen).collect();
         out.sort_by_key(|s| s.number);
         out
+    }
+
+    /// Nothing goes to the one with this number for now, or it goes on. None: to
+    /// nobody, also not to whoever comes later.
+    pub fn pause(&self, number: Option<usize>, on: bool) {
+        // Under the lock: whoever comes in this moment is one or the other.
+        let mut all = self.guests.lock().unwrap_or_else(PoisonError::into_inner);
+        // Once one may go on it isn't all of them any more: the others still wait.
+        if number.is_none() || !on {
+            self.progress.paused.store(on, Ordering::Relaxed);
+        }
+        all.values_mut().filter(|g| number.is_none_or(|n| g.number == n)).for_each(|g| g.paused = on);
+    }
+
+    /// The one with this number gets nothing more, also not when it comes again, as
+    /// long as this is offered. To the others it goes on.
+    pub fn turn_away(&self, number: usize) {
+        let mut all = self.guests.lock().unwrap_or_else(PoisonError::into_inner);
+        all.values_mut().filter(|g| g.number == number && !g.has_all).for_each(|g| g.is_out = true);
     }
 
     /// Ends without a word, as if the line broke: they wait, and it can go on with
@@ -397,6 +426,24 @@ struct Guest {
     knows: bool,
     /// It has a part of it, or has asked for some: it is missed when it goes.
     needs: bool,
+    /// It waits for what it has asked for, until it may go on.
+    paused: bool,
+    /// It asks for nothing now, as somebody there wants a pause.
+    rests: bool,
+    /// Whoever sends wants it to get nothing more; and that was seen to.
+    is_out: bool,
+    was_told: bool,
+}
+
+impl Guest {
+    fn new(number: usize, paused: bool) -> Guest {
+        Guest { number, done: 0, lines: 0, straight: None, has_all: false, knows: false, needs: false, paused, rests: false, is_out: false, was_told: false }
+    }
+
+    /// Somebody who is at it.
+    fn is_at_it(&self) -> bool {
+        self.lines > 0 && !self.has_all && !self.is_out
+    }
 }
 
 struct Shop {
@@ -422,7 +469,7 @@ impl Shop {
 
     /// How far it is: of several who are at it, what each has on average.
     fn sums_up(&self, all: &HashMap<EndpointId, Guest>) {
-        let at_it: Vec<u64> = all.values().filter(|g| g.lines > 0 && g.knows && !g.has_all).map(|g| g.done).collect();
+        let at_it: Vec<u64> = all.values().filter(|g| g.is_at_it() && g.knows).map(|g| g.done).collect();
         if !at_it.is_empty() {
             self.progress.done.store(at_it.iter().sum::<u64>() / at_it.len() as u64, Ordering::Relaxed);
         }
@@ -432,7 +479,10 @@ impl Shop {
     /// the code isn't needed after this. Whoever has only a part may come back.
     fn rests(&self, all_have_it: bool) {
         if !all_have_it {
-            return (self.tell)(News::Gone);
+            // Once the only one was turned away it waits for somebody else.
+            let is_missed = guests(self).values().any(|g| !g.is_out);
+            let stock = self.stock();
+            return (self.tell)(if is_missed { News::Gone } else { News::Ready(stock.count(), stock.size()) });
         }
         self.progress.done.store(self.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
         self.noted.over();
@@ -500,7 +550,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, sent: Sent, tell: Te
         Ok(Err(why)) => return Err((why, tell)),
         Err(e) => return Err((e.to_string(), tell)),
     };
-    let (count, size) = (stock.items.iter().filter(|i| !i.is_dir).count(), stock.size());
+    let (count, size) = (stock.count(), stock.size());
     let Sent { progress, leaves, noted, guests } = sent;
     progress.total.store(size, Ordering::Relaxed);
     let door = match bind(net, code.key(), true).await {
@@ -526,6 +576,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, sent: Sent, tell: Te
     let mut all = JoinSet::new();
     let strangers = Arc::new(Semaphore::new(STRANGERS));
     let mut writes = interval(WRITES_IT_DOWN);
+    let mut looks = interval(Duration::from_millis(300));
     loop {
         tokio::select! {
             () = stopped(&shop.progress) => break,
@@ -538,6 +589,7 @@ async fn serve(net: &Net, code: &Code, files: Vec<PathBuf>, sent: Sent, tell: Te
                 let own = shop.clone();
                 spawn_blocking(move || own.noted.see(&own.progress));
             }
+            _ = looks.tick() => see_to_those_who_go(&shop),
             Some(_) = all.join_next() => {}
         }
     }
@@ -564,6 +616,10 @@ struct Stock {
 }
 
 impl Stock {
+    fn count(&self) -> usize {
+        self.items.iter().filter(|i| !i.is_dir).count()
+    }
+
     fn size(&self) -> u64 {
         self.items.iter().map(|i| i.size).sum()
     }
@@ -609,6 +665,30 @@ fn close(line: &Connection, why: u32) {
     line.close(VarInt::from_u32(why), b"");
 }
 
+/// Somebody was turned away: when all the others have everything, it is over.
+fn see_to_those_who_go(shop: &Shop) {
+    let (goes_on, all_have_it) = {
+        let mut all = guests(shop);
+        // Its lines are closed first.
+        let mut is_news = false;
+        for g in all.values_mut().filter(|g| g.is_out && g.lines == 0 && !g.was_told) {
+            (g.was_told, is_news) = (true, true);
+        }
+        if !is_news {
+            return;
+        }
+        shop.sums_up(&all);
+        (goes_on(&all), all_have_it(&all))
+    };
+    if !goes_on {
+        shop.rests(all_have_it);
+    }
+}
+
+fn is_out(shop: &Shop, who: EndpointId) -> bool {
+    guests(shop).get(&who).is_some_and(|g| g.is_out)
+}
+
 /// One line of somebody who may have the code.
 async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
     let Ok(Ok(line)) = timeout(SHOWS_IT_IN, async { guest.await }).await else { return };
@@ -620,13 +700,16 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
     drop(place);
     line.set_max_concurrent_bi_streams(VarInt::from_u32(ASKS));
     let who = line.remote_id();
+    if is_out(&shop, who) {
+        return close(&line, STOPPED);
+    }
     let welcome = {
         let mut all = guests(&shop);
         let others = all.values().filter(|g| g.lines > 0).count();
         let is_there = all.get(&who).is_some_and(|g| g.lines > 0);
         let fits = is_there || others < GUESTS;
         if fits {
-            all.entry(who).or_insert_with(|| Guest { number: shop.came.fetch_add(1, Ordering::Relaxed) + 1, done: 0, lines: 0, straight: None, has_all: false, knows: false, needs: false }).lines += 1;
+            all.entry(who).or_insert_with(|| Guest::new(shop.came.fetch_add(1, Ordering::Relaxed) + 1, shop.progress.paused.load(Ordering::Relaxed))).lines += 1;
         }
         fits
     };
@@ -646,7 +729,13 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
                 Ok((to, from)) => drop(answers.spawn(answer(shop.clone(), who, to, from))),
                 Err(_) => break,
             },
-            _ = now_and_then.tick() => tell_the_way(&shop, who, &line),
+            _ = now_and_then.tick() => {
+                if is_out(&shop, who) {
+                    close(&line, STOPPED);
+                    break;
+                }
+                tell_the_way(&shop, who, &line);
+            }
             Some(_) = answers.join_next() => {}
         }
     }
@@ -656,7 +745,10 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
         let gone = all.get_mut(&who).is_some_and(|g| {
             g.lines = g.lines.saturating_sub(1);
             g.straight = g.straight.filter(|_| g.lines > 0);
-            g.lines == 0 && !g.has_all
+            // It says so anew when it comes back.
+            g.rests &= g.lines > 0;
+            // One that was turned away isn't missed: `see_to_those_who_go`.
+            g.lines == 0 && !g.has_all && !g.is_out
         });
         shop.sums_up(&all);
         (gone && !goes_on(&all), all_have_it(&all))
@@ -668,12 +760,12 @@ async fn host(shop: Arc<Shop>, guest: Incoming, place: OwnedSemaphorePermit) {
 
 /// Whether somebody is at it now.
 fn goes_on(all: &HashMap<EndpointId, Guest>) -> bool {
-    all.values().any(|g| g.lines > 0 && !g.has_all)
+    all.values().any(Guest::is_at_it)
 }
 
 /// Whoever only looked what there is isn't missed.
 fn all_have_it(all: &HashMap<EndpointId, Guest>) -> bool {
-    all.values().any(|g| g.has_all) && all.values().all(|g| g.has_all || !g.needs)
+    all.values().any(|g| g.has_all) && all.values().all(|g| g.has_all || !g.needs || g.is_out)
 }
 
 /// The first thing on every line. All of it is compared, so the time it takes
@@ -713,7 +805,16 @@ async fn answer(shop: Arc<Shop>, who: EndpointId, mut to: SendStream, mut from: 
             reply(&mut to, stock.sent.0, &stock.sent.1).await;
             return;
         }
-        Some((what @ (&PIECES | &MARKS), rest)) => match give(&shop, who, *what, rest).await {
+        Some((&STANDS, rest)) => {
+            let Some(paused) = guests(&shop).get_mut(&who).map(|g| {
+                g.rests = rest.first() == Some(&1);
+                g.paused
+            }) else {
+                return;
+            };
+            (PLAIN, vec![u8::from(paused)])
+        }
+        Some((what @ (&PIECES | &MARKS), rest)) => match give_in_time(&shop, who, *what, rest).await {
             Some(Given::Data(len, kind, data)) => {
                 if reply(&mut to, kind, &data).await && to.stopped().await.is_ok_and(|why| why.is_none()) {
                     let mut all = guests(&shop);
@@ -776,6 +877,16 @@ enum Given {
     OtherList,
     /// Why not; nothing when it isn't what one of ours asks for.
     Trouble(String),
+}
+
+/// The same once it may go on: whoever asks for a part of a file waits as long as it
+/// is paused. An older PixelR does, too: for that one it is only a slow line.
+async fn give_in_time(shop: &Arc<Shop>, who: EndpointId, what: u8, asked: &[u8]) -> Option<Given> {
+    const LOOKS: Duration = Duration::from_millis(100);
+    while what == PIECES && guests(shop).get(&who).is_some_and(|g| g.paused && !g.is_out) {
+        sleep(LOOKS).await;
+    }
+    if is_out(shop, who) { None } else { give(shop, who, what, asked).await }
 }
 
 /// None: PixelR ends.
@@ -1393,6 +1504,13 @@ impl Taker {
                         }
                         sleep(Duration::from_millis(20)).await;
                     }
+                    while progress.paused.load(Ordering::Relaxed) && !gate.over.load(Ordering::Relaxed) {
+                        // All was asked for before: then it is as good as here.
+                        if left.lock().unwrap_or_else(PoisonError::into_inner).is_empty() {
+                            return Ok(());
+                        }
+                        sleep(Duration::from_millis(50)).await;
+                    }
                     if gate.over.load(Ordering::Relaxed) {
                         return Ok(());
                     }
@@ -1448,8 +1566,14 @@ impl Taker {
         let mut way = None;
         let mut wanted = LINES - 1;
         let mut now_and_then = interval(Duration::from_millis(300));
+        let mut rest = Rest::new();
         loop {
             tokio::select! {
+                Some(Ok(theirs)) = rest.asks.join_next() => if let Some(on) = rest.hears(theirs) {
+                    (self.tell)(News::Paused(on));
+                },
+                // Who asks for nothing doesn't notice that the line is gone, or why.
+                _ = first.closed(), if self.progress.paused.load(Ordering::Relaxed) => return Err(why(first)),
                 one = work.join_next() => match one {
                     None => return Ok(first.clone()),
                     Some(Ok(Ok(()))) => {}
@@ -1460,6 +1584,7 @@ impl Taker {
                     lines.write().unwrap_or_else(PoisonError::into_inner).push(line);
                 },
                 _ = now_and_then.tick() => {
+                    rest.see(first, &self.progress);
                     let now = is_straight(first);
                     if now.is_some() && now != way {
                         way = now;
@@ -1474,6 +1599,50 @@ impl Taker {
                 }
             }
         }
+    }
+}
+
+/// Whether one of both rests, while something is got: they tell each other.
+struct Rest {
+    /// What was said of this side last, and when: on a new line it is said once.
+    said: Option<bool>,
+    asked: Option<Instant>,
+    /// What the other side said last. None: nothing yet.
+    theirs: Option<bool>,
+    /// So much had come, and since when it is no more.
+    done: (u64, Instant),
+    asks: JoinSet<Option<bool>>,
+}
+
+impl Rest {
+    /// Nothing comes for so long: somebody may have paused it there.
+    const QUIET: Duration = Duration::from_millis(1200);
+    const AGAIN: Duration = Duration::from_millis(1500);
+
+    fn new() -> Rest {
+        Rest { said: None, asked: None, theirs: None, done: (0, Instant::now()), asks: JoinSet::new() }
+    }
+
+    fn see(&mut self, line: &Connection, progress: &Progress) {
+        let (mine, done) = (progress.paused.load(Ordering::Relaxed), progress.done.load(Ordering::Relaxed));
+        if done != self.done.0 {
+            self.done = (done, Instant::now());
+        }
+        let is_quiet = self.theirs == Some(true) || self.done.1.elapsed() > Rest::QUIET;
+        let is_time = self.asked.is_none_or(|a| a.elapsed() > Rest::AGAIN);
+        if self.asks.is_empty() && (self.said != Some(mine) || (is_quiet && is_time)) {
+            (self.said, self.asked) = (Some(mine), Some(Instant::now()));
+            let line = line.clone();
+            // Who doesn't know this question breaks it off: then nothing is known.
+            self.asks.spawn(async move { timeout(PATIENCE, asked_for(&line, &[STANDS, u8::from(mine)], 16)).await.ok()?.ok()?.first().map(|b| *b == 1) });
+        }
+    }
+
+    /// Only what is another thing than before is told; the first answer always, as the
+    /// line before may have said something else.
+    fn hears(&mut self, theirs: Option<bool>) -> Option<bool> {
+        let theirs = theirs?;
+        (self.theirs.replace(theirs) != Some(theirs)).then_some(theirs)
     }
 }
 
@@ -1861,7 +2030,7 @@ mod tests {
         assert_eq!(offer.progress.done.load(Ordering::Relaxed), piece(10), "what each has on average");
         // A third one is quicker than both.
         assert!(b.get(&offer.code).is_ok());
-        until("the third has it all", &|s| s.len() == 3 && s[2] == Seen { number: 3, done: piece(20), is_there: false, has_all: true });
+        until("the third has it all", &|s| s.len() == 3 && s[2] == Seen { number: 3, done: piece(20), has_all: true, ..Seen::default() });
         assert!(!b.news.lock().unwrap().contains(&News::Taken) && b.book("here").all().len() == 1, "two still need it");
         // The first goes in the middle of it, and comes back as somebody new.
         let (own, gets, progress) = waits.remove(0);
@@ -1878,6 +2047,160 @@ mod tests {
         b.until("all have it", |n| n.contains(&News::Taken));
         assert!(["one", "two", "in"].iter().all(|d| std::fs::read(b.dir.0.join(d).join("a.bin")).unwrap() == data));
         assert!(b.book("here").all().is_empty());
+    }
+
+    /// Somebody who gets it, on a thread: how far, what was told, and the end.
+    struct Gets {
+        progress: Arc<Progress>,
+        told: Arc<Mutex<Vec<News>>>,
+        end: std::thread::JoinHandle<Result<Vec<PathBuf>, Fail>>,
+    }
+
+    impl Both {
+        fn gets(&self, who: &str, code: &Code, progress: Progress) -> Gets {
+            let into = self.dir.0.join(who);
+            std::fs::create_dir_all(&into).unwrap();
+            let (progress, told) = (Arc::new(progress), Arc::new(Mutex::new(Vec::new())));
+            let (net, book, code, its, hears) = (self.net.clone(), self.book(who), code.clone(), progress.clone(), told.clone());
+            Gets { progress, told, end: std::thread::spawn(move || fetch_in(net, book, &code, &into, None, &its, move |n| hears.lock().unwrap().push(n))) }
+        }
+
+        fn has_got(&self, who: &str, file: &str) -> Vec<u8> {
+            std::fs::read(self.dir.0.join(who).join(file)).unwrap()
+        }
+    }
+
+    fn soon(what: &str, is: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(30);
+        while !is() {
+            assert!(Instant::now() < end, "never: {what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn whoever_gets_it_can_pause_and_the_other_one_sees_that() {
+        let b = Both::new("away rests");
+        let (file, data) = (b.dir.0.join("a.bin"), noise(30 * PIECE, 5));
+        std::fs::write(&file, &data).unwrap();
+        let offer = b.offer(vec![file]);
+        let one = b.gets("one", &offer.code, Progress { paused: true.into(), ..Progress::default() });
+        soon("it is told", || offer.seen().iter().any(|s| s.rests && !s.paused));
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!((one.progress.done.load(Ordering::Relaxed), one.end.is_finished()), (0, false), "nothing is asked for");
+        one.progress.paused.store(false, Ordering::Relaxed);
+        assert!(one.end.join().unwrap().is_ok());
+        assert!(b.has_got("one", "a.bin") == data);
+        // Stop works in the middle of a pause, too.
+        let b = Both::new("away rests and stops");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, &data).unwrap();
+        let offer = b.offer(vec![file]);
+        let one = b.gets("one", &offer.code, Progress { paused: true.into(), ..Progress::default() });
+        soon("it is there", || !offer.seen().is_empty());
+        soon("that it rests is known", || offer.seen()[0].rests);
+        one.progress.stop.store(true, Ordering::Relaxed);
+        assert!(matches!(one.end.join().unwrap(), Err(Fail::Cancelled)));
+        // That was said on a line that is gone: the next one begins without it.
+        soon("its line is gone", || !offer.seen()[0].is_there);
+        assert!(offer.guests.lock().unwrap().values().all(|g| !g.rests));
+    }
+
+    #[test]
+    fn whoever_rests_hears_that_it_is_over() {
+        let b = Both::new("away rests and is stopped");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(30 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![file]);
+        let one = b.gets("one", &offer.code, Progress { paused: true.into(), ..Progress::default() });
+        soon("it is there", || offer.seen().iter().any(|s| s.rests));
+        drop(offer);
+        soon("it ends", || one.end.is_finished());
+        assert!(one.end.join().unwrap().unwrap_err().words().contains("stopped sending"));
+    }
+
+    #[test]
+    fn whoever_sends_can_pause_all_or_only_one() {
+        let b = Both::new("away holds");
+        let (file, data) = (b.dir.0.join("a.bin"), noise(30 * PIECE, 5));
+        std::fs::write(&file, &data).unwrap();
+        let offer = b.offer(vec![file]);
+        // Before anybody is there: also who comes later waits.
+        offer.pause(None, true);
+        let (one, two) = (b.gets("one", &offer.code, Progress::default()), b.gets("two", &offer.code, Progress::default()));
+        let has = |g: &Gets, n: News| g.told.lock().unwrap().contains(&n);
+        soon("both hear why nothing comes", || has(&one, News::Paused(true)) && has(&two, News::Paused(true)));
+        assert!(offer.seen().iter().all(|s| s.paused && s.is_there && s.done == 0));
+        // Only one of them may go on. Which is the first one only chance knows.
+        offer.pause(Some(1), false);
+        assert!(!offer.progress.paused.load(Ordering::Relaxed), "it isn't all of them any more: this PC stays awake");
+        soon("one has it", || offer.seen().iter().any(|s| s.number == 1 && s.has_all));
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(offer.seen().iter().map(|s| (s.number, s.done == 0, s.has_all)).collect::<Vec<_>>(), [(1, false, true), (2, true, false)]);
+        assert!(!b.news.lock().unwrap().contains(&News::Taken));
+        offer.pause(None, false);
+        assert!(one.end.join().unwrap().is_ok() && two.end.join().unwrap().is_ok());
+        assert!(b.has_got("one", "a.bin") == data && b.has_got("two", "a.bin") == data);
+        b.until("it is over", |n| n.contains(&News::Taken));
+    }
+
+    #[test]
+    fn one_is_turned_away_and_to_the_others_it_goes_on() {
+        let b = Both::new("away out");
+        let (file, data) = (b.dir.0.join("a.bin"), noise(30 * PIECE, 5));
+        std::fs::write(&file, &data).unwrap();
+        let offer = b.offer(vec![file]);
+        offer.pause(None, true);
+        let one = b.gets("one", &offer.code, Progress::default());
+        soon("the first is there", || offer.seen().len() == 1);
+        let two = b.gets("two", &offer.code, Progress::default());
+        soon("the second, too", || offer.seen().len() == 2);
+        offer.turn_away(1);
+        assert_eq!(offer.seen().iter().map(|s| s.number).collect::<Vec<_>>(), [2], "it is gone at once from what is shown");
+        let why = one.end.join().unwrap().unwrap_err();
+        assert!(why.words().contains("stopped sending"), "{}", why.words());
+        assert!(std::fs::read_dir(b.dir.0.join("one")).unwrap().next().is_none(), "nothing half is left there");
+        // With the same code it isn't let in again.
+        assert!(b.gets("one", &offer.code, Progress::default()).end.join().unwrap().is_err());
+        assert!(!two.end.is_finished());
+        offer.pause(None, false);
+        assert!(two.end.join().unwrap().is_ok() && b.has_got("two", "a.bin") == data);
+        b.until("nobody is missed", |n| n.contains(&News::Taken));
+        assert!(b.book("here").all().is_empty());
+    }
+
+    #[test]
+    fn once_the_only_one_was_turned_away_it_waits_for_somebody_else() {
+        let b = Both::new("away out alone");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(30 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![file]);
+        offer.pause(None, true);
+        let one = b.gets("one", &offer.code, Progress::default());
+        soon("it is there", || offer.seen().len() == 1);
+        b.news.lock().unwrap().clear();
+        offer.turn_away(1);
+        assert!(one.end.join().unwrap().is_err());
+        b.until("it waits again", |n| n.iter().any(|n| matches!(n, News::Ready(1, _))));
+        assert!(!b.news.lock().unwrap().iter().any(|n| matches!(n, News::Gone | News::Taken)));
+        offer.pause(None, false);
+        assert!(b.gets("two", &offer.code, Progress::default()).end.join().unwrap().is_ok());
+    }
+
+    /// Longer than a line lives on which nothing is said.
+    #[test]
+    #[ignore = "takes 50 seconds"]
+    fn live_long_pause() {
+        let b = Both::new("away long");
+        let file = b.dir.0.join("a.bin");
+        std::fs::write(&file, noise(30 * PIECE, 5)).unwrap();
+        let offer = b.offer(vec![file]);
+        offer.pause(None, true);
+        let one = b.gets("one", &offer.code, Progress::default());
+        std::thread::sleep(Duration::from_secs(45));
+        println!("gone in between: {}", one.told.lock().unwrap().contains(&News::Gone));
+        offer.pause(None, false);
+        assert!(one.end.join().unwrap().is_ok());
     }
 
     /// One has it all, another one only a part, and then this PC crashes: that one

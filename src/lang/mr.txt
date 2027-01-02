@@ -946,3 +946,5 @@ This drive can't have links.	या ड्राइव्हवर लिंक 
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	तुमच्या कोणत्याही भाषेतील मजकूर Windows वाचू शकत नाही. Windows सेटिंग्जमध्ये मजकूर ओळखणारी भाषा जोडा.
 Smooth movement	मऊ हालचाल
 Menus open softly, and tabs and lists glide into place.	मेनू हळुवार उघडतात, टॅब आणि याद्या सरकत जागेवर येतात.
+Paused by them	त्यांनी थांबवले आहे
+Only this PC gets nothing more	फक्त या पीसीला आता काही मिळणार नाही

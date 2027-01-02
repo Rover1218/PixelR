@@ -55,7 +55,7 @@ body:
     attributes:
       label: PixelR version
       description: The release you downloaded, or the commit you built.
-      placeholder: "0.2.0"
+      placeholder: "0.3.0"
     validations:
       required: true
   - type: input

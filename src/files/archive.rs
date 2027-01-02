@@ -83,6 +83,9 @@ pub struct Progress {
     pub done: AtomicU64,
     pub total: AtomicU64,
     pub stop: AtomicBool,
+    /// It rests until somebody wants it to go on: only what comes from or goes to
+    /// far away looks at that.
+    pub paused: AtomicBool,
 }
 
 impl Progress {

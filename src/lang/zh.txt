@@ -946,3 +946,5 @@ This drive can't have links.	此驱动器不支持链接。
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows 无法读取您所用语言的文字。请在 Windows 设置中添加支持文字识别的语言。
 Smooth movement	平滑动画
 Menus open softly, and tabs and lists glide into place.	菜单柔和地打开，标签页和列表滑动到位。
+Paused by them	对方已暂停
+Only this PC gets nothing more	只有这台电脑不再接收

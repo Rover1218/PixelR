@@ -58,4 +58,5 @@ pub mod tags;
 pub mod turn;
 pub mod unfinished;
 pub mod view;
+pub mod room;
 pub mod watch;

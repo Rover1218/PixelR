@@ -29,6 +29,10 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   Two that go by the same key in one picture: only the first moves. A key that has the width in it makes things
   follow a new size at once. Off in pictures and tests (`View::smooth`), out of sight, and for whoever uses a screen reader. The choice is in
   `data/motion.json`; without one it is as Windows is set. The list of processes stands still on purpose: it changes each second.
+- **Boxes to type into** (`ui/field.rs`): `Field` has the text, the caret and what is chosen (pure); where the letters stand is known only
+  once it was drawn (`Boxes` in `TextCache`), so the mouse asks that. `View::box_now` says which box is typed into, `box_key` which keys
+  are about its text. In the search Delete is about the list below until somebody has gone into the text (`is_only_typed`). A new box
+  needs a hit that `View::is_box` knows; what is in a password's box is never copied.
 - **Sampling** (`taskmgr/sampler.rs`) once a second; `taskmgr/sys.rs` reads.
 - **30 days** (`taskmgr/usage.rs`, `counter.rs`): one look a minute. Windows counts
   from each process's start, so little is missed. Whoever holds the mutex counts:
@@ -68,6 +72,10 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   computer (it would hear who is asking): `is_on_a_drive` looks at the kind of the path, not at how it is written. All it reads is limited.
 - **Drives that come and go** (`disc.rs`): an ISO through virtdisk, which takes no administrator; taking out through the device manager for what
   is plugged in, and by locking the volume for discs and cards. Whatever we have open there goes first (`Want::TakeOut`). No test does it.
+- **How full the drives are** (`room.rs`): a thread asks Windows once a second while the window is seen (`is_seen`), and at once after something
+  was done here (`look_at_room`). Told is only what would look different, so nothing is drawn for a few bytes. The bin is added up (`bin::held`, which
+  can take long) only after something came into its folder or went out of it, which the folder's own time says. Drives in the network aren't asked:
+  one that is away takes half a minute. It ends before a drive is taken out.
 - **Kept lists**: `recent.rs` (what was opened, where something was put) and `searches.rs` (the sidebar has them as `search:<text>`, which is no
   path: ask `searches::text_of` before a `Hit::Shortcut` is taken for a folder).
 - **Awake** (`Win::keep_awake`): looked at with each drawing, so it follows whatever goes on. `Win::call_back` lights up the taskbar's button.
@@ -175,6 +183,9 @@ files and the rules in short are in [AGENTS.md](../AGENTS.md).
   allows (`Gate`), over up to four connections. **Every question names the list it is about** by its mark (blake3): a sender that has
   started again, or whose files have changed, has another list, where the same number is another file. It answers `OTHER_LIST`, and
   only what is different comes (`Plan::again`). What comes lies in a new `PixelR.part` and gets out of it only when it is whole.
+  **A pause** is kept by the one who wants it: who gets something asks for no more pieces (`Progress::paused`), who sends lets a question
+  for pieces wait (`give_in_time`), so an older PixelR there only sees a slow line. Both tell each other with `STANDS`, which an older one
+  doesn't answer. `Offer::turn_away` closes one PC's lines with `STOPPED` and lets it in no more; it is never missed (`is_out`).
 - **Going on after a crash**: `Book` (`data/unfinished.json`) knows what was on its way, with the code sealed by Windows for this
   user, and beside it the list of what comes. What lies in `PixelR.part` is compared with the sender's marks before it counts
   (`Taker::compare`): after a power cut a file may have the right size and nothing in it. `Offer::leave` ends without a word and keeps

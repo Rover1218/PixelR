@@ -56,6 +56,7 @@ fn of_command(c: Cmd, can_undo: bool) -> Option<Words> {
         Cmd::Undo => ("Undo", "Ctrl+Z", "There is nothing to undo"),
         Cmd::Sizes => ("Folder sizes", "", "How much room each folder takes"),
         Cmd::Grid => ("As pictures", "Ctrl+G", "Large pictures instead of a list"),
+        Cmd::Hidden => ("Show hidden files", "Ctrl+H", ""),
         Cmd::Preview => ("Preview", "Ctrl+P", "See what is in a file without opening it"),
         Cmd::TwoPanes => ("Two panes", "F7", "Two folders side by side"),
         Cmd::KeepSearch => ("Keep this search", "", "It stands in the sidebar then"),
@@ -82,6 +83,9 @@ fn of(h: &Hit, can_undo: bool) -> Option<Words> {
         Hit::Aim => ("Find by its window", "", "Pull this onto a window to see its process"),
         Hit::Columns => ("Columns", "", "Choose what the list shows"),
         Hit::ClearSearch => ("Clear the search", "", ""),
+        Hit::PauseSending(Some(_), true) => ("Pause", "", ""),
+        Hit::PauseSending(Some(_), false) => ("Go on", "", ""),
+        Hit::TurnAway(_) => ("Stop", "", "Only this PC gets nothing more"),
         _ => return None,
     })
 }
@@ -158,7 +162,7 @@ mod tests {
         v.click(Hit::Shortcut(r"C:\Work".into()));
         let hits = picture("hints-none", &v, false);
         // All that stand in the row of symbols, and above it.
-        for c in [Cmd::Back, Cmd::Forward, Cmd::Up, Cmd::Refresh, Cmd::NewFile, Cmd::Paste, Cmd::Undo, Cmd::Sizes, Cmd::Grid, Cmd::Preview, Cmd::TwoPanes] {
+        for c in [Cmd::Back, Cmd::Forward, Cmd::Up, Cmd::Refresh, Cmd::NewFile, Cmd::Paste, Cmd::Undo, Cmd::Sizes, Cmd::Grid, Cmd::Hidden, Cmd::Preview, Cmd::TwoPanes] {
             let Some((r, _)) = hits.iter().find(|h| h.1 == Hit::File(FileHit::Cmd(c))) else { continue };
             let hint = v.hint_at(&hits, (r.x + 3.0, r.y + 3.0)).unwrap_or_else(|| panic!("{c:?} says nothing"));
             assert!(!hint.name.is_empty() && hint.at == *r, "{c:?}");

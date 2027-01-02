@@ -148,7 +148,7 @@ mod tests {
     fn picture_about() {
         for (name, size, light, role, update) in [
             ("about", (1000.0, 700.0), false, Role::Tasks, Status::Latest),
-            ("about-ready", (1000.0, 700.0), true, Role::Files, Status::Ready("0.2.0".into())),
+            ("about-ready", (1000.0, 700.0), true, Role::Files, Status::Ready("0.4.0".into())),
             ("about-narrow", (640.0, 440.0), false, Role::Files, Status::Looking),
         ] {
             let mut v = made_up(size);
@@ -183,7 +183,7 @@ mod tests {
         assert_eq!((v.click(Hit::LookForUpdate), v.update.clone()), (Want::LookForUpdate, Status::Looking));
         assert_eq!(v.click(Hit::LookForUpdate), Want::Nothing, "once is enough");
         assert_eq!(v.click(Hit::InstallUpdate), Want::Nothing, "there is none");
-        v.update = Status::Ready("0.2.0".into());
+        v.update = Status::Ready("0.4.0".into());
         assert_eq!((v.click(Hit::InstallUpdate), v.click(Hit::InstallUpdate)), (Want::InstallUpdate, Want::Nothing));
         assert_eq!((v.click(Hit::Updates(false)), v.click(Hit::Updates(true))), (Want::Updates(false), Want::Updates(true)));
     }
@@ -214,7 +214,7 @@ mod tests {
             assert_eq!(v.click(go), Want::Default(what, true));
         }
         // First the newer version, then that.
-        v.update = Status::Ready("0.2.0".into());
+        v.update = Status::Ready("0.4.0".into());
         assert!(picture("about-ready-old-copy", &v, false).iter().any(|h| h.1 == Hit::InstallUpdate));
     }
 

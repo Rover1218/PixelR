@@ -152,6 +152,7 @@ there is no limit on size. A whole game folder is fine.
 | ... and you just send the same files again | it knows them: the same code, and it goes on |
 | **Their PC crashes while getting** | they open PixelR and press **Go on**, or type the same code again. What is there is compared with yours first, so a file that the crash left broken comes again |
 | **A file changed meanwhile**, for example by a game update | only that file is sent again |
+| **You or they press Pause** | it rests as long as you like, and goes on from where it was with **Go on**. Each side sees who has paused it |
 | **You press Stop** | it is over for good, and the code no longer works |
 | **They press Stop** | what has come stays until they press **Go on** or **Delete it** |
 
@@ -164,6 +165,8 @@ called `PixelR.part`; nothing of yours is ever written over.
 
 Up to four people can use the same code at the same time. The window then shows a bar for
 each PC, with how much it has and how long it still takes. They share your upload speed.
+Each has its own pause and stop, so one can wait while the others go on. A PC that you stop
+gets nothing more, and what it had so far is deleted there.
 
 ![Four PCs get the same files, each with a bar of its own](docs/pictures/away-several.png)
 
@@ -219,7 +222,7 @@ second, and more of what can be packed. Hardly any line at home is that fast.
 | **Comparing** | two folders side by side: what is only here, newer, older or different |
 | **Colours** | mark a file red, green or another colour; it stays when the file is renamed or moved |
 | **Converting** | pictures (JPG, PNG, TIFF, BMP), films (MP4, a smaller MP4, only the sound), sound (MP3, M4A, FLAC, WAV); the old file stays |
-| **Sending** | to a phone, a PC nearby or someone far away: [see above](#sending-and-getting-files) |
+| **Sending** | to a phone, a PC nearby or someone far away: [see above](#sending-and-getting-files). To someone far away it can be paused on both sides, and with several PCs for each of them |
 | **Servers and clouds** | SFTP, FTPS and FTP; Google Drive, OneDrive, Dropbox, Box and pCloud through [rclone](https://rclone.org) |
 | **Other places** | phones on a cable, computers in the network, drag and drop in and out |
 | **For other programs** | PixelR's own window where they open or save a file, if you switch it on |
@@ -366,7 +369,7 @@ A film doesn't get smaller in a ZIP, so PixelR doesn't try for long; that is why
 | **Ctrl+G** | pictures or a list |
 | **Ctrl+mouse wheel**, **Ctrl++**, **Ctrl+-** | larger or smaller pictures |
 | **←**, **→**, **Space**, **Esc** | in a slideshow: back, on, stand still, end |
-| **Ctrl+H** | show or hide hidden files |
+| **Ctrl+H**, or the eye at the top right | show or hide hidden files |
 | **F2**, **F5** | rename (several at once too), refresh |
 | **Delete**, **Shift+Delete** | to the Recycle Bin, or for good |
 | **Enter**, **Backspace** | open, up |

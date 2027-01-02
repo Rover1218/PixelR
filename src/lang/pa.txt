@@ -946,3 +946,5 @@ This drive can't have links.	ਇਸ ਡਰਾਈਵ 'ਤੇ ਲਿੰਕ ਨਹ�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows ਤੁਹਾਡੀ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। Windows ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਲਿਖਤ ਪਛਾਣਨ ਵਾਲੀ ਭਾਸ਼ਾ ਜੋੜੋ।
 Smooth movement	ਨਰਮ ਹਿਲਜੁਲ
 Menus open softly, and tabs and lists glide into place.	ਮੀਨੂ ਹੌਲੀ ਜਿਹੇ ਖੁੱਲ੍ਹਦੇ ਹਨ, ਟੈਬ ਅਤੇ ਸੂਚੀਆਂ ਸਰਕ ਕੇ ਥਾਂ ਤੇ ਆਉਂਦੀਆਂ ਹਨ।
+Paused by them	ਉਹਨਾਂ ਨੇ ਰੋਕਿਆ ਹੈ
+Only this PC gets nothing more	ਸਿਰਫ਼ ਇਸ ਪੀਸੀ ਨੂੰ ਹੋਰ ਕੁਝ ਨਹੀਂ ਮਿਲੇਗਾ

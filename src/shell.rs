@@ -25,6 +25,7 @@ use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetLogicalDrives,
 use windows::Win32::System::Registry::{HKEY, HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE, KEY_READ, REG_SAM_FLAGS, RegCloseKey, RegOpenKeyExW};
 use windows::core::{GUID, HSTRING, PCSTR, PCWSTR, PWSTR, Result, w};
 
+use crate::files::room::Room;
 use crate::files::draw::{Drive, Shortcut};
 
 /// Runs `job` on a thread that may talk to the shell.
@@ -609,9 +610,8 @@ pub fn shortcuts() -> Vec<Shortcut> {
     let mask = unsafe { GetLogicalDrives() };
     let drives = (0..26u8).filter(|i| mask >> i & 1 == 1).filter_map(|i| {
         let root = format!("{}:\\", (b'A' + i) as char);
-        let (mut free, mut all) = (0u64, 0u64);
         // A drive without a disk in it has no room to tell of.
-        unsafe { GetDiskFreeSpaceExW(&HSTRING::from(root.as_str()), Some(&mut free), Some(&mut all), None) }.ok()?;
+        let Room { free, all, .. } = Room::on(Path::new(&root))?;
         let (mut label, mut system) = ([0u16; 64], [0u16; 32]);
         // What it is called is no reason to leave it out.
         let _ = unsafe { GetVolumeInformationW(&HSTRING::from(root.as_str()), Some(&mut label), None, None, None, Some(&mut system)) };

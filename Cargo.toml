@@ -4,7 +4,7 @@
 
 [package]
 name = "pixelr"
-version = "0.2.0"
+version = "0.3.0"
 authors = ["Rover1218"]
 description = "A fast file explorer and task manager for Windows 11 and 10, in one small program"
 license = "Apache-2.0"
@@ -46,6 +46,8 @@ lzma-rust2 = "0.27"
 ruzstd = "0.9"
 # Looks through all file names at once.
 memchr = "2"
+# What is one letter for whoever types, in any language.
+unicode-segmentation = "1.12"
 # FTP and FTPS, with Windows' own encryption.
 suppaftp = { version = "13.1", features = ["native-tls"] }
 # SFTP, with the encryption iroh uses too.

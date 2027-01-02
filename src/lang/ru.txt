@@ -946,3 +946,5 @@ This drive can't have links.	На этом диске ссылки невозм�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows не может читать текст ни на одном из ваших языков. Добавьте язык с распознаванием текста в параметрах Windows.
 Smooth movement	Плавное движение
 Menus open softly, and tabs and lists glide into place.	Меню открываются мягко, вкладки и списки плавно встают на место.
+Paused by them	Приостановлено ими
+Only this PC gets nothing more	Только этот ПК больше ничего не получит

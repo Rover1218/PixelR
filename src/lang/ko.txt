@@ -946,3 +946,5 @@ This drive can't have links.	이 드라이브에는 링크를 만들 수 없습�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	사용 중인 언어의 글자를 Windows가 읽을 수 없습니다. Windows 설정에서 텍스트 인식이 되는 언어를 추가하세요.
 Smooth movement	부드러운 움직임
 Menus open softly, and tabs and lists glide into place.	메뉴가 부드럽게 열리고 탭과 목록이 미끄러지듯 움직입니다.
+Paused by them	상대방이 일시 중지함
+Only this PC gets nothing more	이 PC에만 더 보내지 않습니다

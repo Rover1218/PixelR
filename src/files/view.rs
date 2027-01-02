@@ -367,6 +367,9 @@ pub enum Want {
     Sync(String, Act),
 }
 
+/// As many letters as an answer may have.
+const LONGEST: usize = 1024;
+
 impl Ask {
     #[cfg(test)]
     pub fn of(what: Asked) -> Ask {
@@ -374,13 +377,32 @@ impl Ask {
     }
 
     pub fn new(what: Asked, text: &str) -> Ask {
-        Ask { what, field: Field::holding(text, 1024), plan: None, into: None, secret: Field::with_room(1024), in_secret: false, trouble: None }
+        Ask { what, field: Field::holding(text, LONGEST), plan: None, into: None, secret: Field::with_room(LONGEST), in_secret: false, trouble: None }
     }
 
     /// The box that is typed into.
     pub fn typed(&mut self) -> &mut Field {
         self.trouble = None;
-        if self.in_secret { &mut self.secret } else { &mut self.field }
+        self.typed_box()
+    }
+
+    /// The same where only the caret moves: what was wrong still is.
+    pub fn typed_box(&mut self) -> &mut Field {
+        let secret = self.is_secret();
+        let field = if self.in_secret { &mut self.secret } else { &mut self.field };
+        field.keep_secret(secret);
+        field
+    }
+
+    /// What is typed now is a password.
+    pub fn is_secret(&self) -> bool {
+        self.in_secret || matches!(self.what, Asked::Password { .. })
+    }
+
+    /// The name of a file or a folder is to be another one.
+    fn for_name(what: Asked, name: &str, is_file: bool) -> Ask {
+        let ask = Ask::new(what, name);
+        if is_file { Ask { field: Field::holding_name(name, LONGEST), ..ask } } else { ask }
     }
 }
 
@@ -460,6 +482,8 @@ pub struct Tab {
     pub trouble: Option<String>,
     /// By name, so it stays when the folder is read again.
     pub picked: BTreeSet<String>,
+    /// It was ticked, and not only clicked: whoever opens a folder ticks nothing.
+    ticked: bool,
     /// Where the keyboard is, and where a longer selection began.
     pub cursor: Option<usize>,
     anchor: Option<usize>,
@@ -663,6 +687,7 @@ impl Files {
             finding: false,
             trouble: None,
             picked: BTreeSet::new(),
+            ticked: false,
             cursor: None,
             anchor: None,
             scroll: 0.0,
@@ -784,7 +809,7 @@ impl Files {
         self.side = side_of(&self.tab().place, &place);
         let t = self.tab_mut();
         // The old rows stay until the new ones are there: nothing flickers.
-        *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, finding: false, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
+        *t = Tab { place, seek, back: std::mem::take(&mut t.back), forward: std::mem::take(&mut t.forward), picked: BTreeSet::new(), ticked: false, cursor: None, anchor: None, scroll: 0.0, trouble: None, reading: true, finding: false, list: t.list.clone(), listed: t.listed.take(), shown: std::mem::take(&mut t.shown), heads: std::mem::take(&mut t.heads), id: t.id };
         self.refresh()
     }
 
@@ -835,7 +860,7 @@ impl Files {
         if let Some(name) = t.seek.take() {
             // By the name people see; on a phone it is known by another one.
             let at = t.list.entries.iter().position(|e| t.list.name(e) == name);
-            t.picked = [at.and_then(|i| t.list.key(i)).map_or(name, str::to_string)].into();
+            (t.picked, t.ticked) = ([at.and_then(|i| t.list.key(i)).map_or(name, str::to_string)].into(), false);
         }
         // A heading has no name.
         let names: Vec<Option<&str>> = t.shown.iter().map(|i| t.list.key(*i as usize)).collect();
@@ -1165,6 +1190,29 @@ impl Files {
             t.anchor = Some(row);
         }
         t.cursor = Some(row);
+        t.ticked = ctrl || shift;
+    }
+
+    /// The box before a name. What was only clicked before isn't among those that are
+    /// ticked: one has just come out of that folder, perhaps.
+    pub fn tick(&mut self, row: usize, shift: bool) {
+        if !shift && !self.shows_ticks() {
+            self.tab_mut().picked.clear();
+        }
+        self.pick(row, !shift, shift);
+    }
+
+    /// Whether what is chosen has its tick: it was ticked, or there are several.
+    fn shows_ticks(&self) -> bool {
+        self.tab().ticked || self.tab().picked.len() > 1
+    }
+
+    pub fn is_ticked(&self, row: usize) -> bool {
+        self.shows_ticks() && self.is_picked(row)
+    }
+
+    pub fn all_ticked(&self) -> bool {
+        self.shows_ticks() && self.all_picked()
     }
 
     /// A box is begun at a point of the list; with `keep` what is chosen stays.
@@ -1210,7 +1258,7 @@ impl Files {
             }
         }
         let t = self.tab_mut();
-        t.picked = picked;
+        (t.picked, t.ticked) = (picked, true);
         if let Some((first, last)) = ends {
             (t.anchor, t.cursor) = (Some(first), Some(last));
         }
@@ -1247,7 +1295,7 @@ impl Files {
     /// A click beside the rows.
     pub fn pick_nothing(&mut self) {
         let t = self.tab_mut();
-        t.picked.clear();
+        (t.picked, t.ticked) = (BTreeSet::new(), false);
         (t.cursor, t.anchor) = (None, None);
     }
 
@@ -1571,8 +1619,8 @@ impl Files {
                 Cmd::Recycle | Cmd::Delete => self.ask = ask(Asked::ServerDelete(s, names), ""),
                 Cmd::NewFolder => self.ask = ask(Asked::ServerFolder(s), "New folder"),
                 Cmd::Rename => {
-                    if let [(one, _)] = &names[..] {
-                        self.ask = ask(Asked::ServerRename(s, one.clone()), one);
+                    if let [(one, is_dir)] = &names[..] {
+                        self.ask = Some(Ask::for_name(Asked::ServerRename(s, one.clone()), one, !is_dir));
                     }
                 }
                 Cmd::CopyPath => return Want::CopyText(if names.is_empty() { s.address().to_string() } else { names.iter().map(|(n, _)| s.inside(n).address().to_string()).collect::<Vec<_>>().join("\r\n") }),
@@ -1620,7 +1668,7 @@ impl Files {
             Cmd::Invert => {
                 let others: BTreeSet<String> = (0..self.rows()).filter(|r| !self.is_picked(*r)).filter_map(|r| self.key(r)).collect();
                 self.pick_nothing();
-                self.tab_mut().picked = others;
+                (self.tab_mut().picked, self.tab_mut().ticked) = (others, true);
             }
             Cmd::KeepSearch => {
                 let typed = self.typed.trim().to_string();
@@ -1638,7 +1686,7 @@ impl Files {
             Cmd::SelectAll if matches!(self.tab().place, Place::Map(_)) && !self.shows_found() => {}
             Cmd::SelectAll => {
                 let all: BTreeSet<String> = (0..self.rows()).filter_map(|r| self.key(r)).collect();
-                self.tab_mut().picked = all;
+                (self.tab_mut().picked, self.tab_mut().ticked) = (all, true);
             }
             Cmd::Hidden => {
                 self.hidden = !self.hidden;
@@ -1707,7 +1755,7 @@ impl Files {
                 let more = |r: &usize| self.heading(*r).is_none() && *r > 0 && self.heading(*r - 1).is_none();
                 let all: BTreeSet<String> = (0..self.rows()).filter(more).filter_map(|r| self.key(r)).collect();
                 self.pick_nothing();
-                self.tab_mut().picked = all;
+                (self.tab_mut().picked, self.tab_mut().ticked) = (all, true);
             }
             Cmd::Terminal => return self.meant_folder().map_or(Want::Nothing, Want::Terminal),
             Cmd::Pin => return self.meant_folder().map_or(Want::Nothing, |f| { let on = !self.pins.has(&f); Want::Pin(f, on) }),
@@ -1739,7 +1787,7 @@ impl Files {
                 let news = |r: &usize| self.entry(*r).is_some_and(|(n, _)| self.mark(n).is_some_and(Mark::is_news));
                 let all: BTreeSet<String> = (0..self.rows()).filter(news).filter_map(|r| self.key(r)).collect();
                 self.pick_nothing();
-                self.tab_mut().picked = all;
+                (self.tab_mut().picked, self.tab_mut().ticked) = (all, true);
             }
             Cmd::Convert => {
                 if let Some(subject) = Subject::of(&chosen) {
@@ -1809,7 +1857,7 @@ impl Files {
             Cmd::Delete => self.ask = ask(Asked::Delete(chosen), ""),
             Cmd::Rename => {
                 self.ask = match &chosen[..] {
-                    [one] => ask(Asked::Rename(one.clone()), &one.file_name().unwrap_or_default().to_string_lossy()),
+                    [one] => Some(Ask::for_name(Asked::Rename(one.clone()), &one.file_name().unwrap_or_default().to_string_lossy(), !self.has_folder())),
                     // In the order they are seen in, so they are counted that way.
                     _ => {
                         let seen = self.in_order(chosen);

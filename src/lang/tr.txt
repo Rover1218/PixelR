@@ -946,3 +946,5 @@ This drive can't have links.	Bu sürücüde bağlantı olamaz.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows hiçbir dilinizde metin okuyamıyor. Windows ayarlarından metin tanıma içeren bir dil ekleyin.
 Smooth movement	Yumuşak hareket
 Menus open softly, and tabs and lists glide into place.	Menüler yumuşakça açılır, sekmeler ve listeler yerine kayar.
+Paused by them	Onlar duraklattı
+Only this PC gets nothing more	Yalnızca bu bilgisayar artık almaz

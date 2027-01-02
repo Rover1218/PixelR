@@ -946,3 +946,5 @@ This drive can't have links.	இந்த டிரைவில் இணைப�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	உங்கள் எந்த மொழியிலும் Windows எழுத்தைப் படிக்க முடியாது. Windows அமைப்புகளில் எழுத்தை அறியும் மொழி ஒன்றைச் சேர்க்கவும்.
 Smooth movement	மென்மையான அசைவு
 Menus open softly, and tabs and lists glide into place.	மெனுக்கள் மென்மையாகத் திறக்கும், தாவல்களும் பட்டியல்களும் சறுக்கி இடத்திற்கு வரும்.
+Paused by them	அவர்கள் இடைநிறுத்தியுள்ளனர்
+Only this PC gets nothing more	இந்த பிசிக்கு மட்டும் இனி எதுவும் கிடைக்காது

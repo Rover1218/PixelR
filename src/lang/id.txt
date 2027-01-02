@@ -946,3 +946,5 @@ This drive can't have links.	Drive ini tidak bisa berisi tautan.
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows tidak bisa membaca teks dalam bahasa Anda. Tambahkan bahasa dengan pengenalan teks di setelan Windows.
 Smooth movement	Gerakan halus
 Menus open softly, and tabs and lists glide into place.	Menu terbuka dengan halus, tab dan daftar meluncur ke tempatnya.
+Paused by them	Dijeda oleh mereka
+Only this PC gets nothing more	Hanya PC ini yang tidak menerima lagi

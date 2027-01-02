@@ -23,7 +23,7 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_TARGET, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_MAP_OPTIONS_READ, ID2D1Bitmap1, ID2D1Device, ID2D1DeviceContext, ID2D1PathGeometry, ID2D1SolidColorBrush,
 };
 use windows::Win32::Graphics::DirectWrite::{
-    DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_MEASURING_MODE_NATURAL, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
+    DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_HIT_TEST_METRICS, DWRITE_MEASURING_MODE_NATURAL, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
     DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS, DWRITE_TEXT_RANGE, DWRITE_TRIMMING,
     DWRITE_TRIMMING_GRANULARITY_CHARACTER, DWRITE_WORD_WRAPPING_NO_WRAP, IDWriteFactory, IDWriteTextFormat,
 };
@@ -35,6 +35,7 @@ use crate::config::{Rgba, Theme};
 use crate::lang::{self, tr};
 use crate::layout::RectF;
 use crate::render::image::Pixels;
+use crate::ui::field::Boxes;
 use crate::ui::motion::{Motion, Moved};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, Default)]
@@ -75,6 +76,8 @@ pub struct TextCache {
     pub heard: RefCell<Option<Vec<(RectF, String)>>>,
     /// Where things were a frame ago: for a picture that is drawn once all stand still.
     pub motion: Motion,
+    /// The boxes one can type into, as they were drawn: for the mouse.
+    pub boxes: Boxes,
 }
 
 fn d2d_color(c: Rgba) -> D2D1_COLOR_F {
@@ -380,6 +383,29 @@ impl Painter<'_> {
             let mut m = DWRITE_TEXT_METRICS::default();
             layout.GetMetrics(&mut m).map_or(0.0, |()| m.widthIncludingTrailingWhitespace)
         }
+    }
+
+    /// How far right each of these places in a name is, given as bytes of it.
+    pub fn name_stops(&self, s: &str, bytes: &[usize], st: &TextStyle) -> Vec<f32> {
+        let none = || vec![0.0; bytes.len()];
+        let Some(f) = self.format(st.size, st.weight, Family::Text, Align::Left) else { return none() };
+        let wide: Vec<u16> = s.encode_utf16().collect();
+        let Ok(layout) = (unsafe { self.dwrite.CreateTextLayout(&wide, &f, f32::MAX, st.size * 2.0) }) else { return none() };
+        let (mut units, mut last) = (0, 0);
+        bytes
+            .iter()
+            .map(|b| {
+                units += s[last..*b].encode_utf16().count() as u32;
+                last = *b;
+                let (mut x, mut y, mut m) = (0.0, 0.0, DWRITE_HIT_TEST_METRICS::default());
+                // SAFETY: Windows writes two numbers and one struct.
+                unsafe { layout.HitTestTextPosition(units, false, &mut x, &mut y, &mut m) }.map_or(0.0, |()| x)
+            })
+            .collect()
+    }
+
+    pub fn boxes(&self) -> &Boxes {
+        &self.cache.boxes
     }
 
     /// Draws a bitmap scaled to exactly `r`.

@@ -236,6 +236,12 @@ impl Pick {
         self.name.delete(word);
     }
 
+    /// The same for the letters after the caret.
+    pub fn erase(&mut self, word: bool) {
+        self.follows = false;
+        self.name.erase(word);
+    }
+
     pub fn clear(&mut self) {
         self.follows = false;
         self.name.clear();
@@ -403,7 +409,7 @@ mod tests {
         let ask: Request = serde_json::from_str(json).unwrap();
         assert_eq!((ask.mode, ask.owner, ask.filters.len(), ask.folder_from_app), (Mode::Save, 66, 1, Some(true)));
         let p = Pick::new(ask);
-        assert_eq!((p.verb(), p.name.text.as_str(), p.name.chosen, p.typing), (("Save".into(), true), "a.txt", true, true));
+        assert_eq!((p.verb(), p.name.text.as_str(), p.name.chosen(), p.typing), (("Save".into(), true), "a.txt", "a.txt", true));
         let said = serde_json::to_string(&p.answer(&[r"C:\Work\ছবি.txt".into()])).unwrap();
         assert_eq!(said, r#"{"ok":true,"paths":["C:\\Work\\ছবি.txt"],"filter_index":1,"windows":false}"#);
         assert!(!p.answer(&[]).ok);
@@ -419,8 +425,7 @@ mod tests {
         p.follow(Some(Path::new(r"C:\Work")), &clicked);
         assert_eq!(decide(&p), answer(&[r"C:\Work\a.txt"]));
         // "a.txt" becomes "a.t", and then nothing.
-        p.name.choose_all();
-        p.name.chosen = false;
+        p.name.go(crate::ui::field::Go::End, false);
         p.delete(false);
         p.delete(false);
         assert_ne!(decide(&p), answer(&[r"C:\Work\a.txt"]));

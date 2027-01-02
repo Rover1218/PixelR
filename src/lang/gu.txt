@@ -946,3 +946,5 @@ This drive can't have links.	આ ડ્રાઇવ પર લિંક બન�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	Windows તમારી કોઈ ભાષામાં લખાણ વાંચી શકતું નથી. Windows સેટિંગ્સમાં લખાણ ઓળખતી ભાષા ઉમેરો.
 Smooth movement	સરળ હલનચલન
 Menus open softly, and tabs and lists glide into place.	મેનૂ હળવેથી ખૂલે છે, ટૅબ અને યાદીઓ સરકીને જગ્યાએ આવે છે.
+Paused by them	તેમણે થોભાવ્યું છે
+Only this PC gets nothing more	ફક્ત આ પીસીને હવે કંઈ નહીં મળે

@@ -40,6 +40,7 @@ fn cmd(c: Cmd) -> &'static str {
         Cmd::Undo => "Undo",
         Cmd::Redo => "Redo",
         Cmd::Grid => "As pictures",
+        Cmd::Hidden => "Show hidden files",
         Cmd::Preview => "Preview",
         Cmd::TwoPanes => "Two panes",
         Cmd::Sizes => "Folder sizes",
@@ -101,6 +102,8 @@ fn of(h: &Hit) -> Option<(Kind, &'static str)> {
         Hit::Columns => (Kind::Button, "Columns"),
         Hit::Langs => (Kind::Button, "Language"),
         Hit::CopyCode => (Kind::Button, "Copy the code"),
+        Hit::PauseSending(_, on) => (Kind::Button, if *on { "Pause" } else { "Go on" }),
+        Hit::TurnAway(_) => (Kind::Button, "Stop"),
         // It is pulled with the mouse.
         Hit::Aim => return None,
         Hit::Slide(step) => (Kind::Button, match step {

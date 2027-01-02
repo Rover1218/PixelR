@@ -17,7 +17,7 @@ use std::hash::{BuildHasher, Hasher, RandomState};
 use std::io::{Read, Write};
 use std::os::windows::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf, Prefix};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use windows::Win32::Foundation::{HLOCAL, LocalFree};
@@ -32,7 +32,7 @@ use windows::Win32::UI::Shell::{SHELLSTATEA, SHEmptyRecycleBinW, SHERB_NOCONFIRM
 use windows::core::{HSTRING, PCWSTR};
 
 use super::archive::Progress;
-use super::{folder, sizes};
+use super::{folder, room, sizes};
 
 const THREADS: usize = 8;
 /// More folders than this in the bin take too long to add up.
@@ -93,6 +93,14 @@ pub fn held() -> Option<(u64, u64)> {
     // SAFETY: Windows writes into `info`, which says how large it is.
     unsafe { SHQueryRecycleBinW(PCWSTR::null(), &mut info) }.ok()?;
     Some((u64::try_from(info.i64Size).ok()?, u64::try_from(info.i64NumItems).ok()?))
+}
+
+/// When something last came into the bin of each drive, or went out of it: for
+/// that nothing in it is looked at.
+pub fn last_changes() -> HashMap<PathBuf, u64> {
+    static USER: OnceLock<Option<String>> = OnceLock::new();
+    let Some(user) = USER.get_or_init(crate::shell::user_sid) else { return HashMap::new() };
+    room::roots().into_iter().filter_map(|r| Some((r.clone(), room::last_change(&r.join("$Recycle.Bin").join(user))?))).collect()
 }
 
 /// All that is in it goes for good. Our own question comes before that.

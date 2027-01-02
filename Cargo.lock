@@ -2738,7 +2738,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pixelr"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "blake3",
  "bzip2",
@@ -2760,6 +2760,7 @@ dependencies = [
  "tar",
  "tokio",
  "tracing",
+ "unicode-segmentation",
  "windows 0.101.0",
  "windows-core 0.101.0",
  "windows-future 0.101.0",

@@ -20,7 +20,7 @@ use super::view::{BAR_H, Hit, LIST_TOP, MenuItem, Metric, Page, Role, View, line
 use super::words;
 use crate::config::Rgba;
 use crate::files::pick_draw;
-use crate::files::draw::{Around, Shortcut, draw_shortcuts};
+use crate::files::draw::{Around, SendHit, Shortcut, draw_shortcuts};
 use crate::files::view::Place;
 use crate::lang::named;
 use crate::layout::RectF;
@@ -318,7 +318,16 @@ impl View {
             hits.push((RectF { x: 0.0, y: 0.0, w: self.size.0, h: self.size.1 }, Hit::CloseMenu));
             let middle = (here.x + here.w / 2.0, here.h * 0.4);
             let buttons = controls::pops(p, motion::key("sending"), middle, |p| crate::files::draw::draw_sending(s, p, here, &self.ptr));
-            hits.extend(buttons.into_iter().zip([Hit::CopyCode, Hit::HideSending, Hit::StopSending]));
+            hits.extend(buttons.into_iter().map(|(r, hit)| {
+                let hit = match hit {
+                    SendHit::Copy => Hit::CopyCode,
+                    SendHit::Hide => Hit::HideSending,
+                    SendHit::Stop => Hit::StopSending,
+                    SendHit::Pause(number, on) => Hit::PauseSending(number, on),
+                    SendHit::TurnAway(number) => Hit::TurnAway(number),
+                };
+                (r, hit)
+            }));
         }
     }
 
@@ -1414,13 +1423,14 @@ pub mod tests {
     fn picture_sending_to_several() {
         use crate::files::archive::Progress;
         use crate::files::away::Seen;
+        use crate::taskmgr::view::Want;
         use crate::files::draw::{Sending, Step};
         use std::time::{Duration, Instant};
         const GB: u64 = 1 << 30;
         let mut v = in_a_folder();
         let progress = std::sync::Arc::new(Progress { done: (3 * GB).into(), total: (5 * GB).into(), ..Progress::default() });
         let mut s = Sending { step: Step::Goes { straight: true }, ..Sending::begins("7K2M-9QXD-4TRB-HW3E".into(), 3, progress) };
-        let seen = |number: usize, tenths: u64, is_there: bool| Seen { number, done: 5 * GB * tenths / 1000, is_there, has_all: tenths == 1000 };
+        let seen = |number: usize, tenths: u64, is_there: bool| Seen { number, done: 5 * GB * tenths / 1000, is_there, has_all: tenths == 1000, ..Seen::default() };
         let now = Instant::now();
         let looks = |s: &mut Sending, all: [Seen; 4], n: usize| {
             for (i, back) in [(0u64, 11 << 20), (2, 0u64)] {
@@ -1431,7 +1441,40 @@ pub mod tests {
         looks(&mut s, [seen(1, 720, true), seen(2, 360, true), seen(3, 1000, false), seen(4, 110, false)], 4);
         v.sending = Some(s.clone());
         let hits = picture("away-four", &v, false);
-        assert!([Hit::CopyCode, Hit::HideSending, Hit::StopSending].iter().all(|h| hits.iter().any(|x| x.1 == *h)));
+        let has = |hits: &Hits, h: Hit| hits.iter().any(|x| x.1 == h);
+        assert!([Hit::CopyCode, Hit::HideSending, Hit::StopSending, Hit::PauseSending(None, true)].into_iter().all(|h| has(&hits, h)));
+        // Each has its own two; whoever has everything needs none.
+        assert!([1, 2, 4].into_iter().all(|n| has(&hits, Hit::PauseSending(Some(n), true)) && has(&hits, Hit::TurnAway(n))) && !has(&hits, Hit::TurnAway(3)));
+        assert_eq!((v.click(Hit::PauseSending(Some(2), true)), v.click(Hit::TurnAway(2))), (Want::PauseSending(Some(2), true), Want::TurnAway(2)));
+        // One rests as it was wanted here, another one as it was wanted there.
+        let mut rests = s.clone();
+        (rests.each[0].seen.paused, rests.each[1].seen.rests) = (true, true);
+        v.sending = Some(rests.clone());
+        assert_eq!(v.sending.as_ref().unwrap().in_short().1, "Paused", "nobody is left who gets anything");
+        let hits = picture("away-four-rests", &v, false);
+        assert!(has(&hits, Hit::PauseSending(Some(1), false)));
+        rests.progress.paused.store(true, std::sync::atomic::Ordering::Relaxed);
+        rests.each.truncate(1);
+        v.sending = Some(rests.clone());
+        let hits = picture("away-paused", &v, true);
+        assert!(has(&hits, Hit::PauseSending(None, false)));
+        // Out of sight it can be paused below the list, as what comes can.
+        v.click(Hit::HideSending);
+        v.sending.as_mut().unwrap().since -= Duration::from_secs(9);
+        let hits = picture("away-paused-below", &v, false);
+        assert!(has(&hits, Hit::File(FileHit::PauseJob)));
+        assert_eq!(v.click(Hit::File(FileHit::PauseJob)), Want::PauseSending(None, false));
+        s.progress.paused.store(false, std::sync::atomic::Ordering::Relaxed);
+        // Whoever gets something has both buttons below the list.
+        v.sending = None;
+        for (name, title, paused) in [("away-gets", "3 files · 8.2 MB/s · 4 min left", false), ("away-gets-paused", "3 files · Paused", true), ("away-gets-held", "3 files · Paused by them", false)] {
+            let progress = Progress { done: (3 * GB).into(), total: (5 * GB).into(), paused: paused.into(), ..Progress::default() };
+            v.job = Some(crate::files::draw::Job { title: title.into(), progress: std::sync::Arc::new(progress), copies: false, pauses: true, since: Instant::now() - Duration::from_secs(9) });
+            let hits = picture(name, &v, false);
+            assert!(has(&hits, Hit::File(FileHit::PauseJob)) && has(&hits, Hit::File(FileHit::StopJob)));
+            assert_eq!(v.click(Hit::File(FileHit::PauseJob)), Want::PauseJob);
+        }
+        v.job = None;
         s.each.clear();
         looks(&mut s, [seen(1, 720, true), seen(2, 360, true), seen(3, 1000, false), seen(4, 110, false)], 3);
         v.sending = Some(s.clone());
@@ -1453,11 +1496,21 @@ pub mod tests {
     fn with_several_the_lines_go_to_those_who_are_at_it() {
         use crate::files::away::Seen;
         use crate::files::draw::{Sending, Step};
-        let seen = |number: usize, is_there: bool, has_all: bool| Seen { number, done: 1, is_there, has_all };
+        let seen = |number: usize, is_there: bool, has_all: bool| Seen { number, done: 1, is_there, has_all, ..Seen::default() };
         let mut s = Sending { step: Step::Goes { straight: true }, ..Sending::begins(String::new(), 1, std::sync::Arc::default()) };
         let lines = |s: &Sending, room: usize| s.lines_of_each(room).iter().map(|e| e.seen.number).collect::<Vec<_>>();
         s.see(std::time::Instant::now(), vec![seen(1, true, false)]);
         assert!(lines(&s, 4).is_empty(), "one alone is shown as ever");
+        // It was paused by itself, and then the others went: its button stays.
+        let paused = Seen { paused: true, ..seen(1, true, false) };
+        s.see(std::time::Instant::now(), vec![paused.clone()]);
+        assert_eq!((lines(&s, 4), s.in_short().1.as_str()), (vec![1], "Paused"));
+        // When all of them are, the large button is for that.
+        s.progress.paused.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(lines(&s, 4).is_empty());
+        s.progress.paused.store(false, std::sync::atomic::Ordering::Relaxed);
+        s.see(std::time::Instant::now(), vec![Seen { rests: true, ..seen(1, true, false) }]);
+        assert_eq!((lines(&s, 4).len(), s.in_short().1.as_str()), (0, "Paused by them"));
         s.see(std::time::Instant::now(), vec![seen(1, false, true), seen(2, true, false), seen(3, false, false), seen(4, true, false), seen(5, false, true), seen(6, true, false)]);
         assert_eq!((lines(&s, 4), lines(&s, 2), lines(&s, 5)), (vec![2, 3, 4, 6], vec![4, 6], vec![2, 3, 4, 5, 6]));
     }
@@ -1675,7 +1728,7 @@ pub mod tests {
         v.type_address();
         picture("files-address", &v, false);
         v.click(Hit::File(FileHit::Row(7)));
-        v.job = Some(Job { since: std::time::Instant::now() - std::time::Duration::from_secs(9), copies: false, title: "Packing Trip.zip".into(), progress: std::sync::Arc::new(Progress { done: 60.into(), total: 100.into(), ..Progress::default() }) });
+        v.job = Some(Job { since: std::time::Instant::now() - std::time::Duration::from_secs(9), copies: false, pauses: false, title: "Packing Trip.zip".into(), progress: std::sync::Arc::new(Progress { done: 60.into(), total: 100.into(), ..Progress::default() }) });
         picture("files", &v, false);
         v.right_click(Some(Hit::File(FileHit::Row(7))), (420.0, 330.0));
         picture("files-menu-light", &v, true);

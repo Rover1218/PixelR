@@ -28,7 +28,7 @@ use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTE
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::{MARGINS, WM_MOUSELEAVE};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
-use windows::Win32::UI::Input::KeyboardAndMouse::{
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetDoubleClickTime, VK_INSERT, 
     GetActiveWindow, GetKeyState, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_APPS, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_F10, VK_F2, VK_F5, VK_F6, VK_F7, VK_HOME, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RETURN,
     GetCapture, ReleaseCapture, SetActiveWindow, SetCapture, VK_ADD, VK_OEM_MINUS, VK_OEM_PLUS, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_SUBTRACT, VK_TAB, VK_UP,
 };
@@ -67,7 +67,7 @@ use crate::files::slides::{EACH_MS, SLIDE, Step as Slide};
 use crate::files::sync::{Pair as SyncPair, Sum};
 use crate::files::syncing::{self, Shown, Syncs};
 use crate::files::unfinished::{self, Book, Note};
-use crate::files::{bin, disc, eat, git, map, menu, onepdf, same, searches, share, shot, styles, sums, tags, turn};
+use crate::files::{bin, disc, eat, git, map, menu, onepdf, room, same, searches, share, shot, styles, sums, tags, turn};
 use crate::files::view::{self as explorer, Cmd, Files, Place, Reach};
 use crate::files::watch::Watch;
 use crate::lang;
@@ -88,7 +88,7 @@ use crate::taskmgr::parts::Card;
 use crate::taskmgr::network::{self, AppNet, Past};
 use crate::taskmgr::sampler::{Reading, Sampler};
 use crate::taskmgr::usage::Ledger;
-use crate::taskmgr::view::{Hit, Key, Page, Role, Turned, View, Want};
+use crate::taskmgr::view::{Hit, Key, Page, Point, Role, Text, Turned, View, Want};
 use crate::taskmgr::details::{self, Details};
 use crate::taskmgr::columns;
 use crate::taskmgr::pages::Inside;
@@ -195,6 +195,8 @@ const SOLID_LIGHT: Rgba = Rgba(0xF3, 0xF3, 0xF3, 0xFF);
 
 /// What threads have to say.
 enum News {
+    /// A drive has more or less room now, or the Recycle Bin holds something else.
+    Room(room::Told),
     Reading(Reading),
     Usage(Ledger),
     Network(Past),
@@ -470,6 +472,8 @@ struct Win {
     /// The folders in which Windows, or we, are changing something.
     touched: Vec<PathBuf>,
     finder: Option<Finder>,
+    /// Sees how full the drives are.
+    room: Option<room::Watcher>,
     /// What was looked through for a map or for duplicates, the latest last.
     looked: Vec<(Place, Arc<Listing>, Instant)>,
     /// Sees to the folders that are kept the same, while the explorer is open.
@@ -517,6 +521,10 @@ struct Win {
     /// Tells when the screen shows another picture, as long as something moves.
     beat: Option<Beat>,
     rolls: Option<Roll>,
+    /// The box in which the mouse chooses text now.
+    marks: Option<RectF>,
+    /// When and where a word was chosen with two clicks: a third one is about all of it.
+    doubled: Option<(Instant, (f32, f32))>,
     /// What the middle button went down on.
     middle: Option<Hit>,
     /// What files are held over, and since when.
@@ -993,6 +1001,7 @@ impl Win {
             comparing: Arc::default(),
             keeps_tabs: false,
             finder: None,
+            room: None,
             looked: Vec::new(),
             syncs: None,
             asker: None,
@@ -1022,6 +1031,8 @@ impl Win {
             slides: None,
             beat: None,
             rolls: None,
+            marks: None,
+            doubled: None,
             middle: None,
             hovers: None,
             awake: (false, false),
@@ -1358,6 +1369,11 @@ impl Win {
                 }
             }
             WM_MOUSEMOVE => self.on_move(self.dip(lparam), wparam.0 & MK_LBUTTON != 0),
+            // Over a box it is the sign for text, as everywhere in Windows.
+            WM_SETCURSOR if (lparam.0 & 0xFFFF) as u32 == HTCLIENT && self.is_over_box() => {
+                unsafe { SetCursor(LoadCursorW(None, IDC_IBEAM).ok()) };
+                return Some(LRESULT(1));
+            }
             WM_MOUSELEAVE => {
                 self.tracking = false;
                 self.view.ptr = Pointer::default();
@@ -1366,6 +1382,9 @@ impl Win {
             WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
                 let at = self.dip(lparam);
                 self.view.ptr = Pointer { at: Some(at), down: true };
+                if self.press_box(at, msg == WM_LBUTTONDBLCLK) {
+                    return Some(LRESULT(0));
+                }
                 let hit = self.hit_at(at);
                 self.pressed = self.begins_band(at).then_some(Pressed { at, row: None, band: true });
                 if hit.as_ref().is_some_and(|h| self.view.hold(h, at.1)) {
@@ -1448,6 +1467,12 @@ impl Win {
             }
             WM_RBUTTONUP => {
                 let at = self.dip(lparam);
+                if let Some((hit, on)) = self.box_at(at) {
+                    self.view.mods = (false, false);
+                    let want = self.view.right_click_box(hit, at, on.map(|o| o.1));
+                    self.carry_out(want);
+                    return Some(LRESULT(0));
+                }
                 let hit = self.thing_at(at).map(|h| h.1);
                 self.view.mods = mods();
                 let want = self.view.right_click(hit, at);
@@ -1482,6 +1507,12 @@ impl Win {
     fn dip(&self, lparam: LPARAM) -> (f32, f32) {
         let part = |shift: u32| f32::from(((lparam.0 >> shift) & 0xFFFF) as i16) / self.scale;
         (part(0), part(16))
+    }
+
+    /// Whether the mouse is over something one can type into.
+    fn is_over_box(&self) -> bool {
+        let mut at = POINT::default();
+        unsafe { GetCursorPos(&mut at).is_ok() && ScreenToClient(self.hwnd, &mut at).as_bool() && self.box_at((at.x as f32 / self.scale, at.y as f32 / self.scale)).is_some() }
     }
 
     /// What is under a point: the topmost. The room beside a name is its row.
@@ -1530,6 +1561,7 @@ impl Win {
 
     /// The scroll bar or the box is let go of.
     fn let_go(&mut self) {
+        self.marks = None;
         self.view.aim = None;
         self.view.let_go();
         unsafe {
@@ -1546,6 +1578,13 @@ impl Win {
         }
         if let Some(pulled) = self.pulled.filter(|_| down) {
             return self.pull_tab(pulled, at);
+        }
+        if let Some(room) = self.marks.filter(|_| down) {
+            if let Some(drawn) = self.text.boxes.in_part(room) {
+                self.view.point(drawn.letter_at(at.0), Point::UpTo);
+                self.redraw();
+            }
+            return;
         }
         let under = |at: Option<(f32, f32)>| at.and_then(|(x, y)| self.hits.iter().rposition(|(r, _)| r.contains(x, y)));
         let was = (under(self.view.ptr.at), self.view.ptr.down);
@@ -1601,6 +1640,18 @@ impl Win {
             return Some(LRESULT(0));
         }
         let ctrl = is_held(VK_CONTROL);
+        // As in every box of Windows: with Ctrl by words, and Insert for the clipboard.
+        if vk == VK_INSERT && (ctrl || mods().1) {
+            let want = if ctrl && self.view.copies_text() { Want::Text(Text::Copy) } else if !ctrl && self.view.takes_text() { Want::Text(Text::Paste) } else { Want::Nothing };
+            self.carry_out(want);
+            return Some(LRESULT(0));
+        }
+        if ctrl && matches!(vk, VK_LEFT | VK_RIGHT | VK_HOME | VK_END | VK_DELETE) {
+            self.view.mods = mods();
+            let want = self.view.box_key(key_of(vk)?)?;
+            self.carry_out(want);
+            return Some(LRESULT(0));
+        }
         if ctrl {
             let pages = [Page::Processes, Page::Performance, Page::History, Page::Connections, Page::InUse, Page::Startup, Page::Services, Page::Tasks, Page::Disks, Page::Settings];
             let at = pages.iter().position(|p| *p == self.view.page).unwrap_or(0);
@@ -1620,7 +1671,7 @@ impl Win {
                     }
                     // While an address is typed, the letters are about that.
                     _ if self.view.address.is_some() => None,
-                    b'C' if self.view.search.chosen || (self.view.types_text() && !self.view.searching) => None,
+                    b'C' if self.view.copies_text() => None,
                     b'C' => Some(Cmd::Copy),
                     b'X' | b'V' if self.view.types_text() => None,
                     b'A' | b'Z' | b'Y' if self.view.types_text() && !self.view.searching => None,
@@ -1703,6 +1754,8 @@ impl Win {
 
     fn on_char(&mut self, unit: u16) {
         const CTRL_A: u16 = 0x01;
+        const CTRL_C: u16 = 0x03;
+        const CTRL_X: u16 = 0x18;
         const CTRL_V: u16 = 0x16;
         const BACKSPACE: u16 = 0x08;
         const CTRL_BACKSPACE: u16 = 0x7F;
@@ -1717,6 +1770,8 @@ impl Win {
                 self.view.choose_all();
                 Want::Nothing
             }
+            CTRL_C => Want::Text(Text::Copy),
+            CTRL_X => Want::Text(Text::Cut),
             CTRL_V if files && !self.view.types_text() => return,
             // A file copied in Explorer, or its path, on the page that asks for one.
             CTRL_V if self.view.page == Page::InUse => {
@@ -1725,10 +1780,7 @@ impl Win {
                 }
                 return;
             }
-            CTRL_V => match shell::text_on_clipboard(self.hwnd) {
-                Some(text) => self.view.insert(&text),
-                None => return,
-            },
+            CTRL_V => Want::Text(Text::Paste),
             BACKSPACE => self.view.delete(false),
             CTRL_BACKSPACE => self.view.delete(true),
             0x20 if self.view.types_text() && !self.view.searching => self.view.insert(" "),
@@ -1747,6 +1799,67 @@ impl Win {
 
     fn click(&mut self, hit: Hit) {
         self.press(hit, mods());
+    }
+
+    /// What can be done with the text in the box that is typed into.
+    fn on_text(&mut self, what: Text) {
+        let want = match what {
+            Text::All => {
+                self.view.choose_all();
+                Want::Nothing
+            }
+            Text::Cut | Text::Copy => {
+                let Some(text) = self.view.chosen_text() else { return };
+                if let Err(e) = shell::copy_text(self.hwnd, &text) {
+                    // What isn't on the clipboard isn't taken away.
+                    crate::log::debug(&format!("copying failed: {e}"));
+                    return;
+                }
+                if what == Text::Copy { Want::Nothing } else { self.view.delete(false) }
+            }
+            // A file or folder that was copied has no text: its path goes in the address.
+            Text::Paste => match shell::text_on_clipboard(self.hwnd).or_else(|| self.copied_path()) {
+                Some(text) => self.view.insert(&text),
+                None => return,
+            },
+        };
+        self.carry_out(want);
+    }
+
+    fn copied_path(&self) -> Option<String> {
+        self.view.address.as_ref()?;
+        let (files, _) = shell::files_on_clipboard(self.hwnd)?;
+        files.first().map(|f| f.display().to_string())
+    }
+
+    /// The box under the pointer: what was clicked, where its text is, and which
+    /// letter of it. The last two are missing where nothing is in it yet.
+    fn box_at(&self, (x, y): (f32, f32)) -> Option<(Hit, Option<(RectF, usize)>)> {
+        let (r, hit) = self.hits.iter().rev().find(|(r, _)| r.contains(x, y)).filter(|(_, h)| View::is_box(h))?;
+        Some((hit.clone(), self.text.boxes.in_part(*r).map(|d| (d.room, d.letter_at(x)))))
+    }
+
+    /// The button goes down on a box. Once puts the caret there, twice chooses the
+    /// word, three times all of it.
+    fn press_box(&mut self, at: (f32, f32), twice: bool) -> bool {
+        let Some((hit, on)) = self.box_at(at) else { return false };
+        let soon = Duration::from_millis(unsafe { GetDoubleClickTime() }.into());
+        // Somewhere else it is the first click of its own.
+        let is_same = |(x, y): (f32, f32)| (x - at.0).abs() < 4.0 && (y - at.1).abs() < 4.0;
+        let thrice = !twice && self.doubled.take().is_some_and(|(since, there)| since.elapsed() < soon && is_same(there));
+        self.press(hit, mods());
+        let Some((room, letter)) = on else { return true };
+        if thrice {
+            self.view.choose_all();
+        } else {
+            self.view.point(letter, if twice { Point::Word } else if mods().1 { Point::UpTo } else { Point::Here });
+            self.doubled = twice.then(|| (Instant::now(), at));
+            // Pulled on from here it chooses, also outside of the box.
+            self.marks = (!twice).then_some(room);
+            unsafe { SetCapture(self.hwnd) };
+        }
+        self.redraw();
+        true
     }
 
     /// A click with Ctrl and Shift as they are said to be.
@@ -1811,6 +1924,24 @@ impl Win {
             }
             Want::Play => self.play(),
             Want::StopShare => self.share = None,
+            Want::PauseSending(number, on) => {
+                if let Some(offer) = &self.away {
+                    offer.pause(number, on);
+                }
+                self.see_the_pace();
+            }
+            Want::TurnAway(number) => {
+                if let Some(offer) = &self.away {
+                    offer.turn_away(number);
+                }
+                self.see_the_pace();
+            }
+            Want::PauseJob => {
+                if let Some(job) = self.view.job.as_ref().filter(|j| j.pauses) {
+                    job.progress.paused.fetch_xor(true, Ordering::Relaxed);
+                }
+                self.see_the_pace();
+            }
             Want::StopSending => {
                 self.away = None;
                 self.rest_timer();
@@ -1913,6 +2044,7 @@ impl Win {
             Want::OtherWindow => start::another(if self.view.role == Role::Files { Role::Tasks } else { Role::Files }, &Begin::Usual),
             Want::Show(path) => shell::show_in_folder(path),
             Want::Online(name) => shell::search_online(&name),
+            Want::Text(what) => self.on_text(what),
             Want::Copy(text) => {
                 if let Err(e) = shell::copy_text(self.hwnd, &text) {
                     crate::log::debug(&format!("copying failed: {e}"));
@@ -1966,6 +2098,7 @@ impl Win {
                 shell::aside("defaults", move || post.send(News::Defaults(defaults::switch(what, on))));
             }
             Want::Read(Page::Files) => {
+                self.watch_room();
                 let want = self.view.files.refresh();
                 // Home does so by itself.
                 if self.view.files.tab().place != Place::Home {
@@ -2124,6 +2257,24 @@ impl Win {
         });
     }
 
+    /// From now on it is seen how full the drives are, whoever changes that.
+    fn watch_room(&mut self) {
+        // What is on the PC of whoever runs a test is nobody's business.
+        if self.room.is_some() || self.view.role != Role::Files || cfg!(test) {
+            return;
+        }
+        let (post, hwnd) = (self.post.clone(), self.hwnd.0 as isize);
+        let is_seen = move || unsafe { IsWindowVisible(HWND(hwnd as *mut c_void)).as_bool() && !IsIconic(HWND(hwnd as *mut c_void)).as_bool() };
+        self.room = room::Watcher::start(is_seen, move |t| post.send(News::Room(t))).inspect_err(|e| crate::log::debug(&format!("how full the drives are is only read now and then: {e}"))).ok();
+    }
+
+    /// Something was done here that may have changed it.
+    fn look_at_room(&self) {
+        if let Some(room) = &self.room {
+            room.look();
+        }
+    }
+
     /// Has the file names ready to be searched.
     fn start_finder(&mut self) {
         if self.finder.is_none() {
@@ -2225,7 +2376,7 @@ impl Win {
                 let progress = Arc::new(Progress::default());
                 self.summing = Some(progress.clone());
                 let name = file.file_name().unwrap_or_default().to_string_lossy();
-                self.show_job(Job { title: format!("Reading {}", lang::named(&name)), progress: progress.clone(), copies: false, since: Instant::now() });
+                self.show_job(Job { title: format!("Reading {}", lang::named(&name)), progress: progress.clone(), copies: false, pauses: false, since: Instant::now() });
                 shell::aside("sum", move || {
                     let sum = sums::of(&file, &progress);
                     post.send(News::Summed(file, sum, progress));
@@ -2305,7 +2456,7 @@ impl Win {
             }
             Want::TakeOut(root) => {
                 // Whatever we have open on it is let go of first.
-                (self.watch, self.finder) = (None, None);
+                (self.watch, self.finder, self.room) = (None, None, None);
                 self.asks_git.store(true, Ordering::Relaxed);
                 self.stop_playing();
                 for want in std::iter::once(&mut self.view.files).chain(&mut self.view.other).map(Files::refresh).collect::<Vec<_>>() {
@@ -2868,7 +3019,7 @@ impl Win {
             progress.total.store(shell::used_on(&root).unwrap_or(0), Ordering::Relaxed);
         }
         self.under_way = Some((id, place.clone(), None));
-        self.show_job(Job { title: if is_map { "Measuring".into() } else { "Comparing".into() }, progress: progress.clone(), copies: false, since: Instant::now() });
+        self.show_job(Job { title: if is_map { "Measuring".into() } else { "Comparing".into() }, progress: progress.clone(), copies: false, pauses: false, since: Instant::now() });
         shell::aside("look", move || {
             let so_far = |l| post.send(News::SoFar(id, place.clone(), l));
             let list = if is_map { map::look(&map::file(), &root, &progress, so_far) } else { same::find(&root, &progress, so_far) };
@@ -3072,7 +3223,7 @@ impl Win {
     /// while pictures go by.
     fn keep_awake(&mut self) {
         let shows = self.view.slides.as_ref().is_some_and(|s| s.plays);
-        let works = shows || self.changing > 0 || self.on_its_way().is_some() || self.view.syncs.iter().any(Shown::is_at_work);
+        let works = shows || self.changing > 0 || (self.on_its_way().is_some() && !self.only_rests()) || self.view.syncs.iter().any(Shown::is_at_work);
         if self.awake == (works, shows) {
             return;
         }
@@ -3086,6 +3237,14 @@ impl Win {
         }
         // It holds as long as this thread is there, or until it is said otherwise.
         unsafe { SetThreadExecutionState(how) };
+    }
+
+    /// All that is on its way was paused here: the PC may sleep meanwhile.
+    fn only_rests(&self) -> bool {
+        let sending = self.view.sending.as_ref().filter(|_| self.sends()).map(Sending::is_paused);
+        let job = self.view.job.as_ref().map(|j| j.pauses && j.progress.paused.load(Ordering::Relaxed));
+        let all = [sending, job, self.view.shared.as_ref().filter(|_| self.shares()).map(|_| false)];
+        all.iter().flatten().count() > 0 && all.iter().flatten().all(|rests| *rests)
     }
 
     /// The button on the taskbar lights up when something is over that took a
@@ -3113,7 +3272,7 @@ impl Win {
         // What was taken back before isn't done again on top of this.
         std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(Files::begins);
         let progress = Arc::new(Progress::default());
-        self.show_job(Job { title, progress: progress.clone(), copies: false, since: Instant::now() });
+        self.show_job(Job { title, progress: progress.clone(), copies: false, pauses: false, since: Instant::now() });
         Some(progress)
     }
 
@@ -3129,6 +3288,7 @@ impl Win {
     }
 
     fn hide_job(&mut self) {
+        self.look_at_room();
         if let Some(job) = self.view.job.take().filter(|j| !j.progress.stop.load(Ordering::Relaxed)) {
             self.call_back(job.since);
         }
@@ -3213,6 +3373,9 @@ impl Win {
     fn get_away(&mut self, how: impl FnOnce(&Book, &Arc<Progress>, Hears) -> std::result::Result<Vec<PathBuf>, archive::Fail> + Send + 'static) {
         let Some(progress) = self.job("Looking for the other PC".into()) else { return };
         self.coming = Some(Coming::default());
+        if let Some(job) = &mut self.view.job {
+            job.pauses = true;
+        }
         self.view.cut_off.retain(|n| n.sends);
         let (book, post, told) = (self.book.clone(), self.post.clone(), self.post.clone());
         shell::aside("get", move || post.send(News::Came(how(&book, &progress, Box::new(move |n| told.send(News::Coming(n)))))));
@@ -3256,7 +3419,7 @@ impl Win {
             }
             away::News::Here { straight } => Step::Goes { straight },
             // That is for the one who gets something.
-            away::News::Looks(_) => return,
+            away::News::Looks(_) | away::News::Paused(_) => return,
             away::News::Gone => Step::Gone,
             away::News::Taken => {
                 // Whoever has gone on to something else wants to know.
@@ -3421,7 +3584,7 @@ impl Win {
         }
         if let (Some(c), Some(job)) = (&mut self.coming, &mut self.view.job) {
             c.pace.see(now, job.progress.done.load(Ordering::Relaxed));
-            job.title = c.title(job.progress.total.load(Ordering::Relaxed));
+            job.title = if job.progress.paused.load(Ordering::Relaxed) { c.paused() } else { c.title(job.progress.total.load(Ordering::Relaxed)) };
         }
     }
 
@@ -3762,6 +3925,7 @@ impl Win {
                 News::Compared(pair, found) => self.view.compared(&pair, &found),
                 News::Found(a) => self.view.files.set_found(a.typed, a.found, a.reading),
                 News::Changed(dir) => {
+                    self.look_at_room();
                     self.view.sizes_are_old(&dir);
                     if self.view.page == Page::Files && self.view.files.tab().place == Place::Folder(dir) {
                         let want = self.view.files.refresh();
@@ -3770,7 +3934,7 @@ impl Win {
                 }
                 News::Copying(title, progress) => {
                     if self.view.job.is_none() {
-                        self.show_job(Job { title, progress, copies: true, since: Instant::now() });
+                        self.show_job(Job { title, progress, copies: true, pauses: false, since: Instant::now() });
                     }
                 }
                 News::Tags(tags) => self.view.set_tags(tags),
@@ -3822,6 +3986,7 @@ impl Win {
                             away::News::Ready(files, _) => c.files = files,
                             away::News::Here { straight } => (c.straight, c.gone) = (Some(straight), false),
                             away::News::Gone => c.gone = true,
+                            away::News::Paused(on) => (c.held, c.pace) = (on, away::Pace::default()),
                             // How fast that went says nothing about the line.
                             away::News::Looks(on) => (c.looks, c.gone, c.pace) = (on, false, away::Pace::default()),
                             _ => {}
@@ -3947,6 +4112,7 @@ impl Win {
                 }
                 News::FilesDone(done, shown, turn, right) => {
                     self.changing = self.changing.saturating_sub(1);
+                    self.look_at_room();
                     let still = self.changing > 0;
                     std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(|f| f.changing = still);
                     for dir in std::mem::take(&mut self.touched) {
@@ -3975,7 +4141,8 @@ impl Win {
                 }
                 News::JobDone(done, from) => self.job_done(done, from),
                 News::Kept(recent, searches) => (self.view.recent, self.view.searches) = (recent, searches),
-                News::Bin(held) => self.view.bin = held,
+                News::Bin(held) | News::Room(room::Told::Bin(held)) => self.view.bin = held,
+                News::Room(room::Told::Drives(now)) => self.view.set_room(&now),
                 News::Git(dir, marks) => std::iter::once(&mut self.view.files).chain(&mut self.view.other).for_each(|f| f.set_git(&dir, marks.clone())),
                 News::Slide(key, picture) => {
                     // One may have gone on by now.
@@ -4030,6 +4197,7 @@ impl Win {
                         Err(disc::Stays::InUse) if names.is_empty() => format!("Something still uses {name}. Close what is open from it, and try again."),
                         Err(disc::Stays::InUse) => format!("{name} is still in use by {}. Close it there first.", lang::named(&names.join(", "))),
                     });
+                    self.watch_room();
                     self.read_places();
                 }
                 News::Shortcuts(all) => {
@@ -4152,6 +4320,7 @@ impl Win {
         // And out of sight nothing has to move.
         let is_seen = !self.rests && self.warms == 0;
         let moves = view.smooth && is_seen && self.text.heard.borrow().is_none();
+        self.text.boxes.begin();
         self.text.motion.begin(self.started.elapsed().as_secs_f64() * 1000.0, moves);
         let drawn = draw_on(&self.surface, &self.dev.dwrite, &self.text, &theme, self.scale, |p| {
             if let Some(back) = own_back {
@@ -4423,6 +4592,8 @@ struct Coming {
     gone: bool,
     /// What came the last time is compared with what they have.
     looks: bool,
+    /// Whoever sends it has paused it.
+    held: bool,
     pace: away::Pace,
 }
 
@@ -4442,6 +4613,11 @@ fn own_book() -> Book {
 }
 
 impl Coming {
+    /// It rests, as somebody wanted that here.
+    fn paused(&self) -> String {
+        if self.files == 0 { "Paused".into() } else { format!("{} · Paused", crate::taskmgr::words::count(self.files, "file", "files")) }
+    }
+
     fn title(&self, total: u64) -> String {
         use crate::taskmgr::words;
         let what = words::count(self.files, "file", "files");
@@ -4449,6 +4625,7 @@ impl Coming {
             (None, ..) if self.files == 0 => "Looking for the other PC".into(),
             _ if self.gone => format!("{what} · the line is gone, it is tried again"),
             _ if self.looks => format!("{what} · comparing what is here already"),
+            _ if self.held => format!("{what} · Paused by them"),
             (Some(false), Some(speed), _) => format!("{what} · {} · through a relay", words::rate(speed)),
             (_, Some(speed), Some(left)) => format!("{what} · {} · {} left", words::rate(speed), words::duration(left.max(60))),
             _ => what,
@@ -4571,6 +4748,104 @@ mod tests {
     }
 
     #[test]
+    fn what_rests_keeps_nobody_awake_and_goes_on_with_the_same_button() {
+        let dir = TestDir::new("window rests");
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
+        let win = || state(w.0).unwrap();
+        win().redraw();
+        assert!(!win().awake.0 && !win().only_rests(), "nothing is on its way");
+        // Something that comes from far away.
+        win().view.job = Some(Job { title: "2 files".into(), progress: Arc::default(), copies: false, pauses: true, since: Instant::now() - Duration::from_secs(9) });
+        win().redraw();
+        assert!(win().awake.0);
+        let paused = || win().view.job.as_ref().unwrap().progress.paused.load(Ordering::Relaxed);
+        w.click(Hit::File(FileHit::PauseJob));
+        win().redraw();
+        assert!(paused() && !win().awake.0);
+        w.click(Hit::File(FileHit::PauseJob));
+        win().redraw();
+        assert!(!paused() && win().awake.0);
+        // What is packed or copied has no such button.
+        win().view.job.as_mut().unwrap().pauses = false;
+        win().redraw();
+        assert!(!win().hits.iter().any(|h| h.1 == Hit::File(FileHit::PauseJob)));
+        win().carry_out(Want::PauseJob);
+        assert!(!paused());
+        win().view.job = None;
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    /// With the mouse, as somebody does it who renames a file.
+    #[test]
+    fn the_mouse_goes_into_a_text_and_chooses_in_it() {
+        let dir = TestDir::new("window text");
+        std::fs::write(dir.0.join("Hoday in Rome.txt"), "x").unwrap();
+        let _queue = crate::ui_thread().unwrap();
+        let w = Hidden(open(RenderDevice::new().unwrap(), Start { role: Role::Files, begin: Begin::Folder(dir.0.clone()), shown: false, asker: None }).unwrap());
+        w.until("the folder is read", |w| w.view.files.rows() == 1);
+        let win = || state(w.0).unwrap();
+        w.click(Hit::File(FileHit::Row(0)));
+        w.click(Hit::File(FileHit::Cmd(Cmd::Rename)));
+        let name = Hit::File(FileHit::Box(false));
+        // Where a letter begins: as the one who looks at it would find it.
+        let x_of = |letter: usize| {
+            let (r, _) = win().hits.iter().rev().find(|h| h.1 == name).unwrap().clone();
+            let drawn = win().text.boxes.in_part(r).expect("it was drawn");
+            let all: Vec<f32> = (0..(r.w * 4.0) as usize).map(|i| r.x + i as f32 / 4.0).filter(|x| drawn.letter_at(*x) == letter).collect();
+            ((all[0] + all[all.len() - 1]) / 2.0, r.y + r.h / 2.0)
+        };
+        let send = |msg: u32, keys: usize, (x, y): (f32, f32)| {
+            let k = win().scale;
+            unsafe { SendMessageW(w.0, msg, Some(WPARAM(keys)), Some(LPARAM(((y * k).round() as isize) << 16 | (x * k).round() as isize))) }
+        };
+        let type_it = |s: &str| s.encode_utf16().for_each(|u| unsafe { let _ = SendMessageW(w.0, WM_CHAR, Some(WPARAM(u.into())), None); });
+        let text = || win().view.files.ask.as_ref().unwrap().field.text.clone();
+        send(WM_LBUTTONDOWN, MK_LBUTTON, x_of(2));
+        send(WM_LBUTTONUP, 0, x_of(2));
+        type_it("li");
+        assert_eq!(text(), "Holiday in Rome.txt");
+        // The arrows go on from there.
+        for vk in [VK_RIGHT, VK_RIGHT, VK_DELETE, VK_LEFT] {
+            unsafe { SendMessageW(w.0, WM_KEYDOWN, Some(WPARAM(vk.0.into())), None) };
+        }
+        type_it("-");
+        assert_eq!(text(), "Holid-a in Rome.txt");
+        // Twice on a word chooses it.
+        send(WM_LBUTTONDOWN, MK_LBUTTON, x_of(12));
+        send(WM_LBUTTONUP, 0, x_of(12));
+        send(WM_LBUTTONDBLCLK, MK_LBUTTON, x_of(12));
+        send(WM_LBUTTONUP, 0, x_of(12));
+        assert_eq!(win().view.chosen_text().as_deref(), Some("Rome"));
+        // Pulled over some letters it chooses these, and lets go with the button.
+        send(WM_LBUTTONDOWN, MK_LBUTTON, x_of(0));
+        send(WM_MOUSEMOVE, MK_LBUTTON, x_of(7));
+        send(WM_LBUTTONUP, 0, x_of(7));
+        send(WM_MOUSEMOVE, 0, x_of(3));
+        assert_eq!(win().view.chosen_text().as_deref(), Some("Holid-a"));
+        type_it("Trip");
+        assert_eq!(text(), "Trip in Rome.txt");
+        // The address is opened by a click, and by the next one it is gone into.
+        unsafe { SendMessageW(w.0, WM_KEYDOWN, Some(WPARAM(VK_ESCAPE.0.into())), None) };
+        win().view.type_address();
+        win().redraw();
+        let all = win().view.chosen_text().unwrap();
+        assert_eq!(all, dir.0.display().to_string());
+        let (r, _) = win().hits.iter().rev().find(|h| h.1 == Hit::File(FileHit::Address)).unwrap().clone();
+        send(WM_LBUTTONDOWN, MK_LBUTTON, (r.x + 20.0, r.y + 10.0));
+        send(WM_LBUTTONUP, 0, (r.x + 20.0, r.y + 10.0));
+        assert_eq!((win().view.chosen_text(), win().view.address.as_ref().unwrap().text.clone()), (None, all.clone()));
+        // Another one right after two is about all of it.
+        send(WM_LBUTTONDBLCLK, MK_LBUTTON, (r.x + 20.0, r.y + 10.0));
+        send(WM_LBUTTONUP, 0, (r.x + 20.0, r.y + 10.0));
+        assert_ne!(win().view.chosen_text().unwrap(), all);
+        send(WM_LBUTTONDOWN, MK_LBUTTON, (r.x + 20.0, r.y + 10.0));
+        send(WM_LBUTTONUP, 0, (r.x + 20.0, r.y + 10.0));
+        assert_eq!(win().view.chosen_text().unwrap(), all);
+        unsafe { DestroyWindow(w.0) }.unwrap();
+    }
+
+    #[test]
     fn what_moves_comes_to_rest_and_then_nothing_is_drawn_any_more() {
         let dir = TestDir::new("window smooth");
         (0..300).for_each(|i| std::fs::write(dir.0.join(format!("{i:03}.txt")), "x").unwrap());
@@ -4586,10 +4861,10 @@ mod tests {
 
         // A menu opens: it can be clicked at once, where it will be.
         let (x, y) = w.at(&Hit::File(FileHit::Row(2)));
+        // Before its first picture, which may take its time on a PC that is busy.
+        let begins = Instant::now();
         let want = win().view.right_click(Some(Hit::File(FileHit::Row(2))), (x, y));
         win().carry_out(want);
-        // The first picture of it may take its time on a PC that is busy.
-        let begins = Instant::now();
         win().redraw();
         let in_menu = |w: &Win| w.hits.iter().skip_while(|h| h.1 != Hit::File(FileHit::CloseMenu)).map(|h| (h.0.x, h.0.y)).collect::<Vec<_>>();
         let first = in_menu(win());
@@ -4988,7 +5263,7 @@ mod tests {
         win().read_cut_off();
         w.until("both again", |w| w.view.cut_off.len() == 2);
         // Looked for as if the code had just been typed.
-        win().view.job = Some(Job { title: String::new(), progress: Arc::default(), copies: false, since: Instant::now() });
+        win().view.job = Some(Job { title: String::new(), progress: Arc::default(), copies: false, pauses: false, since: Instant::now() });
         win().go_on(got.id);
         assert!(win().coming.is_none() && win().view.file_trouble.take().is_some_and(|t| t.starts_with("One thing after the other")));
         win().view.job = None;
@@ -5111,7 +5386,7 @@ mod tests {
         assert!(win().unseen.is_some() && win().away.is_some());
         // What is wanted from outside ends it at once: an update, or taking PixelR off.
         let other = explorer_in(&dir.0, 1);
-        state(other.0).unwrap().show_job(Job { title: "Packing".into(), progress: Arc::default(), copies: true, since: Instant::now() });
+        state(other.0).unwrap().show_job(Job { title: "Packing".into(), progress: Arc::default(), copies: true, pauses: false, since: Instant::now() });
         other.is_closed();
         assert!(state(other.0).unwrap().unseen.is_some());
         unsafe { SendMessageW(other.0, WM_CLOSE, None, None) };
@@ -5599,7 +5874,7 @@ mod tests {
         let (win, other) = (state(w.0).unwrap(), Arc::new(Progress::default()));
         let its_own = win.summing.clone().unwrap();
         win.view.files.set_sum(&dir.0.join("nothing.txt"), Ok(String::new()));
-        win.view.job = Some(Job { title: "Something else".into(), progress: other.clone(), copies: false, since: Instant::now() });
+        win.view.job = Some(Job { title: "Something else".into(), progress: other.clone(), copies: false, pauses: false, since: Instant::now() });
         let want = win.view.click(Hit::File(FileHit::CancelAsk));
         win.carry_out(want);
         assert!(its_own.stop.load(Ordering::Relaxed) && !other.stop.load(Ordering::Relaxed));
@@ -5666,7 +5941,7 @@ mod tests {
         let want = win.view.files.go(place.clone());
         let id = win.view.files.tab().id;
         let found = same::find(&dir.0, &Progress::default(), |_| ());
-        win.view.job = Some(Job { title: "Comparing".into(), progress: Arc::default(), copies: false, since: Instant::now() });
+        win.view.job = Some(Job { title: "Comparing".into(), progress: Arc::default(), copies: false, pauses: false, since: Instant::now() });
         win.under_way = Some((id, place.clone(), Some(found)));
         for _ in 0..2 {
             win.explore(want.clone());
@@ -5711,7 +5986,7 @@ mod tests {
         let place = Place::Map(dir.0.clone());
         win().view.files.go(place.clone());
         let (id, progress) = (win().view.files.tab().id, Arc::new(Progress::default()));
-        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, since: Instant::now() });
+        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, pauses: false, since: Instant::now() });
         win().under_way = Some((id, place.clone(), None));
         win().post.send(News::SoFar(id, place.clone(), map::read(&dir.0, &Progress::default(), |_| ())));
         w.until("what is known shows", |w| w.view.files.count() == 2);
@@ -5741,7 +6016,7 @@ mod tests {
         let place = Place::Map(dir.0.clone());
         win().view.files.go(place.clone());
         let (id, progress) = (win().view.files.tab().id, Arc::new(Progress::default()));
-        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, since: Instant::now() });
+        win().view.job = Some(Job { title: "Measuring".into(), progress: progress.clone(), copies: false, pauses: false, since: Instant::now() });
         win().under_way = Some((id, place.clone(), None));
         let part = map::read(&dir.0, &Progress::default(), |_| ()).only_a_part(true);
         win().post.send(News::Looked(id, place.clone(), Some(part), Some(progress)));

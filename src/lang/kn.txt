@@ -946,3 +946,5 @@ This drive can't have links.	ಈ ಡ್ರೈವ್‌ನಲ್ಲಿ ಲಿಂ�
 Windows can't read text in any of your languages. Add one with text recognition in Windows' settings.	ನಿಮ್ಮ ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ Windows ಪಠ್ಯ ಓದಲಾರದು. Windows ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪಠ್ಯ ಗುರುತಿಸುವ ಭಾಷೆ ಸೇರಿಸಿ.
 Smooth movement	ಮೃದು ಚಲನೆ
 Menus open softly, and tabs and lists glide into place.	ಮೆನುಗಳು ಮೃದುವಾಗಿ ತೆರೆಯುತ್ತವೆ, ಟ್ಯಾಬ್ ಮತ್ತು ಪಟ್ಟಿಗಳು ಜಾರಿ ಸ್ಥಳಕ್ಕೆ ಬರುತ್ತವೆ.
+Paused by them	ಅವರು ವಿರಾಮಗೊಳಿಸಿದ್ದಾರೆ
+Only this PC gets nothing more	ಈ ಪಿಸಿಗೆ ಮಾತ್ರ ಇನ್ನೇನೂ ಸಿಗುವುದಿಲ್ಲ

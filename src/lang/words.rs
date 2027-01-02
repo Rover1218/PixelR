@@ -992,6 +992,9 @@ pub const WORDS: &[(&str, &str, &str)] = &[
     // Movement.
     ("Smooth movement", "মসৃণ নড়াচড়া", "मुलायम गति"),
     ("Menus open softly, and tabs and lists glide into place.", "মেনু আস্তে খোলে, আর ট্যাব ও তালিকা পিছলে জায়গায় আসে।", "मेन्यू धीरे से खुलते हैं, टैब और सूचियाँ सरककर जगह पर आती हैं।"),
+    // Pausing what goes far away.
+    ("Paused by them", "ওরা থামিয়ে রেখেছে", "उन्होंने रोका है"),
+    ("Only this PC gets nothing more", "শুধু এই পিসি আর কিছু পাবে না", "केवल इस पीसी को आगे कुछ नहीं मिलेगा"),
 ];
 
 /// The months as dates here write them.

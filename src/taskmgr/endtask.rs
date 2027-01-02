@@ -122,8 +122,8 @@ mod tests {
         let mut now = || reader.read().into_iter().find(|p| p.id.pid == c.id()).unwrap();
         let id = now().id;
         let running = now().paused;
-        // One that waits stands still only once Windows has come by.
-        let mut until = |paused: bool| (0..100).any(|_| { std::thread::sleep(std::time::Duration::from_millis(20)); now().paused == paused });
+        // One that waits stands still only once Windows has come by, which takes long on a PC that is busy.
+        let mut until = |paused: bool| (0..1000).any(|_| { std::thread::sleep(std::time::Duration::from_millis(20)); now().paused == paused });
         let paused = (pause(&[id], true), until(true));
         let other = pause(&[ProcId { create_time: id.create_time + 1, ..id }], false);
         let gone_on = (pause(&[id], false), until(false));

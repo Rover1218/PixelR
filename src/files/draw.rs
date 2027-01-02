@@ -68,6 +68,8 @@ pub enum FileHit {
     /// Another folder for what somebody sends.
     ReceiveInto,
     StopJob,
+    /// It rests, or goes on.
+    PauseJob,
     /// What goes on below the list: shows more of it, where there is more.
     Job,
     CloseMenu,
@@ -121,6 +123,8 @@ pub struct Job {
     pub progress: Arc<Progress>,
     /// Files are copied: closing the window waits for them.
     pub copies: bool,
+    /// It can rest for a while, and go on.
+    pub pauses: bool,
     pub since: std::time::Instant,
 }
 
@@ -665,7 +669,7 @@ fn dots(p: &mut Painter, a: &Around, x: f32, y: f32, on: Option<Tag>, hit: impl 
 /// A button without words, and the room beside it.
 const COMMAND_W: f32 = 34.0;
 /// How the folder is shown, two panes, and undo.
-const AT_THE_RIGHT: f32 = 6.0;
+const AT_THE_RIGHT: f32 = 7.0;
 
 fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hits) {
     let chosen = f.chosen();
@@ -732,6 +736,8 @@ fn draw_commands(f: &Files, p: &mut Painter, c: RectF, a: &Around, hits: &mut Hi
             ('\u{E8FF}', FileHit::Cmd(Cmd::Preview), f.preview, true),
             ('\u{F168}', shows, f.panel == Some(Panel::Style), rows),
             ('\u{E80A}', FileHit::Cmd(Cmd::Grid), f.is_grid() && rows, rows),
+            // An eye, and one that is crossed out.
+            (if f.hidden { '\u{E7B3}' } else { '\u{ED1A}' }, FileHit::Cmd(Cmd::Hidden), f.hidden && rows, rows),
             ('\u{EB05}', FileHit::Cmd(Cmd::Sizes), f.sized && rows, rows),
             ('\u{E7A7}', FileHit::Cmd(Cmd::Undo), false, f.can_undo()),
         ];
@@ -955,7 +961,10 @@ fn place_icon(p: &mut Painter, icons: &Icons, s: &Shortcut, r: RectF, colour: cr
 /// How full a drive is; red when there is hardly any room.
 fn draw_full(p: &mut Painter, bar: RectF, full: f32) {
     p.round_rect(bar, bar.h / 2.0, faint(0x20));
-    p.round_rect(RectF { w: bar.w * full.clamp(0.02, 1.0), ..bar }, bar.h / 2.0, if full > 0.9 { crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF) } else { p.theme.accent });
+    // It slides to what is there now.
+    let key = motion::key(("full", bar.x.to_bits(), bar.y.to_bits(), bar.w.to_bits()));
+    let w = p.motion().glides(key, bar.w * full.clamp(0.02, 1.0), motion::USUAL * 2.0);
+    p.round_rect(RectF { w, ..bar }, bar.h / 2.0, if full > 0.9 { crate::config::Rgba(0xE0, 0x5A, 0x4E, 0xFF) } else { p.theme.accent });
 }
 
 /// The colour of a kind of file in the map: hues that also those tell apart who
@@ -1079,7 +1088,7 @@ fn draw_rows(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
     }
     if f.count() > 0 {
         let all = RectF { x: area.x + 10.0, y: HEAD_Y + (26.0 - TICK) / 2.0, w: TICK, h: TICK };
-        tick(p, a.ptr, all, f.all_picked());
+        tick(p, a.ptr, all, f.all_ticked());
         hits.push((around(all), FileHit::TickAll));
     }
     hairline(p, area.x, area.y - 2.0, area.w);
@@ -1187,8 +1196,8 @@ fn draw_rows(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
             // From its icon to the end of its name it is the file; the rest is room.
             let end = name_x + p.name_width(&name, &st).min(name_w) + 8.0;
             hits.push((RectF { x: end, w: (inner.right() - end).max(0.0), ..inner }.clipped(area), FileHit::Beside(row)));
-            if shows_tick(f, on, a.ptr.look(inner)) {
-                tick(p, a.ptr, RectF { x: r.x + 10.0, y: r.y + (r.h - TICK) / 2.0, w: TICK, h: TICK }, on);
+            if shows_tick(f, f.is_ticked(row), a.ptr.look(inner)) {
+                tick(p, a.ptr, RectF { x: r.x + 10.0, y: r.y + (r.h - TICK) / 2.0, w: TICK, h: TICK }, f.is_ticked(row));
             }
             hits.push((RectF { w: TICK_W + 6.0, ..inner }.clipped(area), FileHit::Tick(row)));
             let mut x = r.x + cols[0].2;
@@ -1279,8 +1288,8 @@ fn draw_grid(f: &Files, p: &mut Painter, area: RectF, a: &Around, hits: &mut Hit
                 hits.push((RectF { x, w: TICK_W, ..tile }.clipped(area), FileHit::Beside(row)));
             }
             let corner = RectF { x: tile.x + 6.0, y: tile.y + 6.0, w: TICK, h: TICK };
-            if shows_tick(f, on, a.ptr.look(tile)) {
-                tick(p, a.ptr, corner, on);
+            if shows_tick(f, f.is_ticked(row), a.ptr.look(tile)) {
+                tick(p, a.ptr, corner, f.is_ticked(row));
             }
             hits.push((around(corner).clipped(area), FileHit::Tick(row)));
         });
@@ -1355,7 +1364,7 @@ pub struct Shared {
 
 impl Shared {
     pub fn job(&self) -> Job {
-        Job { title: self.way.words().unwrap_or_else(|| "Waiting for the other device".into()), progress: self.way.progress.clone(), copies: false, since: self.since }
+        Job { title: self.way.words().unwrap_or_else(|| "Waiting for the other device".into()), progress: self.way.progress.clone(), copies: false, pauses: false, since: self.since }
     }
 }
 
@@ -1474,13 +1483,15 @@ pub struct Each {
 
 impl Each {
     fn is_at_it(&self) -> bool {
-        self.seen.is_there && !self.seen.has_all
+        self.seen.is_there && !self.seen.has_all && !self.seen.paused && !self.seen.rests
     }
 
     fn says(&self, total: u64) -> String {
         let far = format!("{} of {}", words::size(self.seen.done.min(total)), words::size(total));
         match self.pace.left(total) {
             _ if self.seen.has_all => "Has everything".into(),
+            _ if self.seen.paused => format!("{far} · Paused"),
+            _ if self.seen.rests => format!("{far} · Paused by them"),
             _ if !self.seen.is_there => format!("{far} · the line is gone, it is tried again"),
             Some(left) => format!("{far} · {} left", words::duration(left.max(60))),
             None => far,
@@ -1518,11 +1529,13 @@ impl Sending {
         (all > 0).then_some(all)
     }
 
-    /// Those who have a line of their own: nobody, as long as only one has come.
+    /// Those who have a line of their own: nobody, as long as only one has come, and
+    /// that one wasn't paused by itself: then its button is there.
     /// Those who are at it go before those who may come back, and before those
     /// who have it all.
     pub fn lines_of_each(&self, room: usize) -> Vec<&Each> {
-        let mut all: Vec<&Each> = self.each.iter().filter(|_| self.each.len() > 1).collect();
+        let alone = self.each.len() == 1 && (self.is_paused() || !self.each[0].seen.paused);
+        let mut all: Vec<&Each> = self.each.iter().filter(|_| !alone).collect();
         all.sort_by_key(|e| (e.seen.has_all, !e.seen.is_there, std::cmp::Reverse(e.seen.number)));
         all.truncate(room);
         all.sort_by_key(|e| e.seen.number);
@@ -1537,11 +1550,28 @@ impl Sending {
     pub fn job(&self) -> Job {
         let what = words::count(self.files, "file", "files");
         let title = match (&self.step, self.speed()) {
+            _ if self.is_paused() => format!("Sending {what} · Paused"),
             (Step::Goes { .. }, Some(speed)) => format!("Sending {what} · {}", words::rate(speed)),
             (Step::Arrived, _) => "They have everything.".into(),
             _ => format!("Sending {what}"),
         };
-        Job { title, progress: self.progress.clone(), copies: false, since: self.since }
+        Job { title, progress: self.progress.clone(), copies: false, pauses: self.can_pause(), since: self.since }
+    }
+
+    /// Not once it is over, and not before it can begin.
+    fn can_pause(&self) -> bool {
+        matches!(self.step, Step::Waits | Step::Goes { .. } | Step::Gone)
+    }
+
+    /// Everybody who is there rests, whoever wanted that.
+    fn all_rest(&self) -> bool {
+        let mut there = self.each.iter().filter(|e| e.seen.is_there && !e.seen.has_all).peekable();
+        there.peek().is_some() && there.all(|e| !e.is_at_it())
+    }
+
+    /// Nothing goes to anybody now, as that is wanted here.
+    pub fn is_paused(&self) -> bool {
+        self.can_pause() && self.progress.paused.load(Ordering::Relaxed)
     }
 
     /// What goes on, and what there is to know about it.
@@ -1550,6 +1580,9 @@ impl Sending {
         let done = self.progress.done.load(Ordering::Relaxed).min(total);
         let first = match &self.step {
             Step::Begins => "Getting ready…".into(),
+            _ if self.is_paused() => "Paused".into(),
+            Step::Goes { .. } if matches!(&self.each[..], [one] if one.seen.rests && !one.seen.paused) => "Paused by them".into(),
+            _ if self.can_pause() && self.all_rest() => "Paused".into(),
             Step::Waits => "Waiting for them".into(),
             Step::Goes { .. } => match (self.speed(), self.left(total)) {
                 (Some(speed), Some(left)) => format!("{} · {} left", words::rate(speed), words::duration(left.max(60))),
@@ -1579,15 +1612,30 @@ impl Sending {
     fn to_how_many(&self) -> String {
         let n = self.each.iter().filter(|e| e.is_at_it()).count();
         match (&self.step, self.speed()) {
+            _ if self.is_paused() || self.all_rest() => self.lines().0,
             (Step::Goes { .. }, Some(speed)) if n > 0 => format!("{} to {}", words::rate(speed), words::count(n, "PC", "PCs")),
             _ => self.lines().0,
         }
     }
 }
 
-/// The window for somebody far away. Answers with its buttons: for the code,
-/// to go on out of sight, and to end it.
-pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [RectF; 3] {
+/// What can be pressed in the window for somebody far away.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SendHit {
+    /// The code, onto the clipboard.
+    Copy,
+    /// It goes on out of sight.
+    Hide,
+    Stop,
+    /// For the PC with this number, or for all: it rests, or goes on.
+    Pause(Option<usize>, bool),
+    /// The PC with this number gets nothing more.
+    TurnAway(usize),
+}
+
+/// The window for somebody far away. Answers with its buttons.
+pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> Vec<(RectF, SendHit)> {
+    let mut hits = Vec::new();
     const H: f32 = 316.0;
     /// The bar and the line below it, where there is one PC; and a line of its own for each.
     const ONE_H: f32 = 28.0;
@@ -1610,8 +1658,8 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
     let y = b.bottom() + 48.0;
     let bad = matches!(s.step, Step::Trouble(_));
     let bold = TextStyle { size: 14.5, weight: 600, color: if bad { WRONG } else { ink() }, ..TextStyle::default() };
-    let bar = |p: &mut Painter, y: f32, part: Option<f32>| {
-        let bar = RectF { y, h: 5.0, ..t };
+    let bar = |p: &mut Painter, w: f32, y: f32, part: Option<f32>| {
+        let bar = RectF { y, h: 5.0, w, ..t };
         p.round_rect(bar, 2.5, faint(0x20));
         if let Some(part) = part {
             p.round_rect(RectF { w: (bar.w * part).max(5.0), ..bar }, 2.5, p.theme.accent);
@@ -1621,31 +1669,51 @@ pub fn draw_sending(s: &Sending, p: &mut Painter, c: RectF, ptr: &Pointer) -> [R
         let (first, second) = s.lines();
         p.text(&first, RectF { y, h: 22.0, ..t }, &bold);
         let shows = matches!(s.step, Step::Goes { .. } | Step::Gone | Step::Arrived) || s.progress.done.load(Ordering::Relaxed) > 0;
-        bar(p, y + 27.0, shows.then(|| s.progress.part()));
+        bar(p, t.w, y + 27.0, shows.then(|| s.progress.part()));
         p.text_fit(&second, RectF { y: y + 36.0, h: 18.0, ..t }, &small);
     } else {
         p.text(&s.to_how_many(), RectF { y, h: 22.0, ..t }, &bold);
         let total = s.progress.total.load(Ordering::Relaxed);
+        /// Two small buttons at the end of each line.
+        const BOTH: f32 = 62.0;
         for (i, e) in each.into_iter().enumerate() {
-            let line = RectF { y: y + 26.0 + i as f32 * EACH_H, h: 18.0, ..t };
+            let line = RectF { y: y + 26.0 + i as f32 * EACH_H, h: 18.0, w: t.w - BOTH, ..t };
+            // Whoever has everything needs neither.
+            if !e.seen.has_all && s.can_pause() {
+                let (number, paused) = (e.seen.number, e.seen.paused);
+                let one = RectF { x: t.right() - 54.0, y: line.y - 1.0, w: 26.0, h: 26.0 };
+                for (r, glyph, hit) in [(one, if paused { '\u{E768}' } else { '\u{E769}' }, SendHit::Pause(Some(number), !paused)), (RectF { x: one.x + 28.0, ..one }, '\u{E711}', SendHit::TurnAway(number))] {
+                    p.round_rect(r, R_CONTROL, line_fill(false, ptr.look(r)));
+                    p.icon(glyph, r, 12.0, if paused && r.x == one.x { p.theme.accent } else { ink() });
+                    hits.push((r, hit));
+                }
+            }
             let label = format!("PC {}", e.seen.number);
             let own = TextStyle { weight: 600, color: ink(), ..small };
             let w = p.text_width(&label, &own).ceil() + 8.0;
             p.text(&label, RectF { w, ..line }, &own);
             p.text_fit(&e.says(total), RectF { x: line.x + w, w: line.w - w, ..line }, &TextStyle { align: Align::Right, ..small });
-            bar(p, line.bottom() + 3.0, Some(if total == 0 { 1.0 } else { (e.seen.done as f64 / total as f64).min(1.0) as f32 }));
+            bar(p, line.w, line.bottom() + 3.0, Some(if total == 0 { 1.0 } else { (e.seen.done as f64 / total as f64).min(1.0) as f32 }));
         }
     }
     let faintly = TextStyle { size: 11.5, color: faint(0x90), ..small };
     let end = button(p, ptr, t.right(), r.bottom() - 28.0, if s.step == Step::Arrived { "Close" } else { "Stop" }, false);
-    let hide = button(p, ptr, end.x - 8.0, r.bottom() - 28.0, "Hide", false);
+    let mut left = end.x;
+    if s.can_pause() {
+        let on = !s.is_paused();
+        let rest = button(p, ptr, left - 8.0, r.bottom() - 28.0, if on { "Pause" } else { "Go on" }, false);
+        hits.push((rest, SendHit::Pause(None, on)));
+        left = rest.x;
+    }
+    let hide = button(p, ptr, left - 8.0, r.bottom() - 28.0, "Hide", false);
     if s.again {
         p.text_fit(GOES_ON, RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &TextStyle { color: ink(), ..faintly });
     } else {
         p.text_fit("You can close PixelR: this goes on, with an icon by the clock.", RectF { y: r.bottom() - 84.0, h: 17.0, ..t }, &faintly);
     }
     p.text_fit("Whoever has the code can take these files.", RectF { y: r.bottom() - 67.0, h: 17.0, ..t }, &faintly);
-    [copy, hide, end]
+    hits.extend([(copy, SendHit::Copy), (hide, SendHit::Hide), (end, SendHit::Stop)]);
+    hits
 }
 
 /// How high the line about something that was cut off is, and the room below it.
@@ -1842,6 +1910,13 @@ fn draw_foot(f: &Files, p: &mut Painter, r: RectF, a: &Around, hits: &mut Hits) 
     if let Some(job) = a.job.filter(|j| j.is_slow()) {
         let b = button(p, a.ptr, r.right(), r.y + r.h / 2.0 - 1.0, "Stop", false);
         hits.push((b, FileHit::StopJob));
+        let b = if job.pauses {
+            let rest = button(p, a.ptr, b.x - 6.0, r.y + r.h / 2.0 - 1.0, if job.progress.paused.load(Ordering::Relaxed) { "Go on" } else { "Pause" }, false);
+            hits.push((rest, FileHit::PauseJob));
+            rest
+        } else {
+            b
+        };
         let bar = RectF { x: b.x - 172.0, y: r.y + r.h / 2.0 - 3.0, w: 160.0, h: 4.0 };
         p.round_rect(bar, 2.0, faint(0x20));
         let part = p.motion().glides(motion::key(("job", job.title.len())), job.progress.part(), motion::USUAL);
